@@ -171,3 +171,23 @@ async def test_sonst_steht_das_pseudonym_nirgends_mehr(async_engine, gelaufen):
         if n:
             reste.append(f"{schluessel}: {n}")
     assert reste == []
+
+
+async def test_verwaltung_filtert_assistenten_ohne_eigentuemerin(test_client, auth_headers, async_engine):
+    """Schritt 4: `/admin/assistants?ohne_eigentuemerin=true` zeigt, was die Löschung hinterließ."""
+    fabrik = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
+    async with fabrik() as db:
+        db.add_all([Assistant(name="U waise", system_prompt="x", model="m", scope="teachers", created_by=None),
+                    Assistant(name="U mit", system_prompt="x", model="m", scope="teachers", created_by=AKTIV)])
+        await db.commit()
+    try:
+        resp = await test_client.get("/admin/assistants", params={"ohne_eigentuemerin": "true", "limit": 500},
+                                     headers=auth_headers)
+        assert resp.status_code == 200, resp.text
+        namen = {a["name"] for a in resp.json()["items"]}
+        assert "U waise" in namen and "U mit" not in namen
+        assert all(a["created_by"] is None for a in resp.json()["items"])
+    finally:
+        async with fabrik() as db:
+            await db.execute(sa.delete(Assistant).where(Assistant.name.in_(["U waise", "U mit"])))
+            await db.commit()

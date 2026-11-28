@@ -46,6 +46,9 @@
     // Filter
     let filterStatus = $state(""); // '' | 'draft' | 'active' | 'disabled' | 'archived'
     let filterAudience = $state(""); // '' | 'student' | 'teacher' | 'all'
+    // Päckchen U (0.70): Assistenten, deren Lehrkraft die Schule verlassen hat. Die Kontolöschung
+    // nimmt ihnen die Eigentümer:in (`created_by` NULL); nur Admins können sie dann bearbeiten.
+    let filterOhneEigentuemerin = $state(false);
 
     // Import
     let importOpen = $state(false);
@@ -116,6 +119,7 @@
             const params = {};
             if (filterStatus) params.status = filterStatus;
             if (filterAudience) params.audience = filterAudience;
+            if (filterOhneEigentuemerin) params.ohne_eigentuemerin = true;
             const result = await getAdminAssistants(params);
             assistants = result.items;
             total = result.total;
@@ -277,6 +281,7 @@
     $effect(() => {
         filterStatus;
         filterAudience;
+        filterOhneEigentuemerin;
         reload();
     });
 
@@ -370,6 +375,10 @@
                     <option value="all">Alle</option>
                 </select>
             </div>
+            <label class="flex items-center gap-2 text-sm text-light-tx-2 dark:text-dark-tx-2">
+                <input type="checkbox" bind:checked={filterOhneEigentuemerin} class="rounded" />
+                Nur ohne Eigentümer:in
+            </label>
             <span class="text-sm text-light-tx-2 dark:text-dark-tx-2">
                 {total} Assistenten
             </span>
@@ -483,6 +492,17 @@
                                              (Paket 7, AP4): Ein Löschantrag schaltet
                                              nichts ab — der Assistent bleibt im
                                              Unterricht, bis hier jemand entscheidet. -->
+                                        <!-- Päckchen U: Das Konto der Lehrkraft wurde gelöscht (created_by NULL). -->
+                                        {#if !assistant.created_by}
+                                            <span
+                                                title="Das Konto der Lehrkraft, die ihn angelegt hat, wurde nach 90 Tagen ohne Anmeldung gelöscht. Der Assistent läuft weiter; ändern, abschalten oder löschen können ihn nur Admins."
+                                                class="ml-1 px-2 py-1 rounded-full text-xs
+                                                       bg-light-ui-2 dark:bg-dark-ui-2
+                                                       text-light-tx-2 dark:text-dark-tx-2"
+                                            >
+                                                ohne Eigentümer:in
+                                            </span>
+                                        {/if}
                                         {#if assistant.deletion_requested_at}
                                             <span
                                                 title={assistant.deletion_reason ||

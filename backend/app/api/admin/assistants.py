@@ -71,6 +71,9 @@ class ModelCheckResponse(BaseModel):
 async def list_assistants(
     status: Optional[str] = None,
     audience: Optional[str] = None,
+    # Päckchen U (0.70): geteilte Assistenten, deren Lehrkraft gelöscht wurde. Die Kontolöschung
+    # setzt `created_by` auf NULL; bearbeiten können sie dann nur Admins (ADR-011 §4.3).
+    ohne_eigentuemerin: bool = False,
     limit: int = 50,
     offset: int = 0,
     _: JwtPayload = Depends(require_role("admin")),
@@ -83,6 +86,8 @@ async def list_assistants(
         stmt = stmt.where(Assistant.status == status)
     if audience is not None:
         stmt = stmt.where(Assistant.audience == audience)
+    if ohne_eigentuemerin:
+        stmt = stmt.where(Assistant.created_by.is_(None))
     
     # Gesamtzahl
     total_stmt = select(text("count(*)")).select_from(stmt.subquery())
