@@ -515,6 +515,16 @@ faelle:
       Am 21.11.2026 erst Rang 5, hinter Ethik-Kompetenzen. Ob der Aspekt damit noch in die
       Vorab-Suche kommt, hängt an deren Schwelle.
 
+  # ── Hilfe als Kontext (0.69, Päckchen BI) ─────────────────────────────────────
+  # Abschnitte der Hilfeseiten (`hilfe_abschnitt`), eingespielt beim Start. Der Prüfsatz sucht
+  # ohne Rolle, also wie eine Schülerin: Abschnitte für Lehrkräfte bleiben dabei draußen.
+  - frage: Kann meine Lehrerin meine Chats lesen?
+    knoten: Wer sieht meine Chats
+    notiz: >-
+      Bedienungsfrage einer Schülerin ohne die Wörter der Überschrift. Am 28.11.2026 Rang 2,
+      hinter „Datenschutz › Wer kann meine Chats lesen?“ (Namensähnlichkeit) — beide richtig.
+      Die Rohläufe „Index“/„exakt“ der Details filtern die Rolle nicht; maßgeblich ist „produktiv“.
+
 # ── Aufzählungen ──────────────────────────────────────────────────────────────
 #
 # Eine andere Frageklasse und deshalb ein eigener Abschnitt: „alle, die …" verlangt

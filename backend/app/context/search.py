@@ -372,7 +372,31 @@ def _grundabfrage(profil: Suchprofil):
         stmt = stmt.where(ContextNode.id.in_(teilgraph(profil.anchor_ids)))
     if profil.ohne_typen:
         stmt = stmt.where(ContextNode.content_type.notin_(profil.ohne_typen))
+    rolle = _hilfe_nach_rolle(profil)
+    if rolle is not None:
+        stmt = stmt.where(rolle)
     return stmt
+
+
+#: Hilfe als Kontext für den Chat (0.69, Päckchen BI): Abschnitte der Hilfeseiten.
+HILFE_TYP = "hilfe_abschnitt"
+
+
+def _hilfe_nach_rolle(profil: Suchprofil):
+    """Keine Hilfe-Abschnitte für Lehrkräfte an Schüler:innen (BI, F5 a).
+
+    Kein Lesebereich: Die Hilfe ist nicht geheim, die Seiten bleiben für alle erreichbar. Aber
+    eine Schülerin, der der Chat das Anlegen eines Curriculums erklärt, sucht eine Funktion, die
+    es für sie nicht gibt. Die Rolle steht in ``metadata.rolle`` (``alle`` | ``teacher``).
+    Admins zählen als Lehrkräfte; in der Vorschau gilt die simulierte Rolle (``profil.rollen``).
+
+    ⚠️ ``IS DISTINCT FROM`` statt ``!=``: ``content_type`` darf NULL sein, und ``NULL != x`` ist
+    in SQL nicht wahr — so fielen alle Knoten ohne Typ still aus jeder Suche.
+    """
+    if {"teacher", "admin"} & set(profil.rollen or ()):
+        return None
+    return sa.or_(ContextNode.content_type.is_distinct_from(HILFE_TYP),
+                  ContextNode.metadata_["rolle"].astext == "alle")
 
 
 def _bonus(bedingung, wert: float):
@@ -1315,6 +1339,23 @@ VORAB_ANGEBOT = 0.50
 #: Wie viele Titel das Angebot höchstens nennt — Nennungen zuerst, dann Distanz.
 VORAB_ANGEBOT_MAX = 5
 
+#: Hilfe-Abschnitte in der Vorab-Suche (0.69, Päckchen BI, F6′ a). Ein eigener Zweig, nicht über
+#: ``VORAB_TYPEN``: Die Hilfe verschöbe sonst die gemessenen Prompts. Sicher ist ein Abschnitt
+#: nur, wenn er **nah** liegt (:data:`VORAB_HILFE_SCHWELLE`) und der nächste Fachbaustein
+#: **deutlich weiter weg** (:data:`VORAB_HILFE_ABSTAND`). Kein Weg über Namen oder Aliase, kein
+#: Angebot.
+#:
+#: Gemessen 28.11.2026 (``scripts/hilfe_abstaende.py``, Befund in
+#: ``Plaene/Messungen-Hilfe/befund-lauf1.md``): 40 Plattformfragen, 1.244 andere Nachrichten
+#: aus allen Szenarien. Die Abstände allein trennen schlecht (Plattformfragen 0,25–0,46,
+#: Szenarien ab 0,29). Mit beiden Bedingungen: 19 von 40 Plattformfragen sicher, 2 Fehlalarme
+#: (Entfall, Jahresplan — Lehrkräfte-Szenarien, die tatsächlich Bedienung berühren).
+#: Die Regel „näher an der Hilfe als am Fach“ allein trennte gar nicht: Fast jede Nachricht
+#: liegt näher an der Hilfe.
+VORAB_HILFE_SCHWELLE = 0.36
+VORAB_HILFE_ABSTAND = 0.18
+VORAB_HILFE_MAX = 2
+
 #: Metadatenfeld und Wert, mit denen eine Fachschaft einen Knoten aus dem Angebot **über die
 #: Distanz** nimmt (0.16, Plan „Vorab-Suche-Begriffe" § 7.9). Für Einträge, deren Thema einem
 #: Alltagsthema nahe liegt, die aber nur fachlich gemeint sind: „Umwelt (GHS09)" stand bei
@@ -1344,6 +1385,9 @@ class Vorabergebnis:
     #: trägt ``quelle`` (``nennung`` oder ``distanz``) und ``distanz``; beides nur für
     #: Messung und Statistik, ins Modell gehen Titel und Fach.
     angebot: list[dict] = field(default_factory=list)
+    #: Hilfe-Abschnitte mit Inhalt (0.69, BI) — höchstens :data:`VORAB_HILFE_MAX`. Jeder trägt
+    #: ``pfad`` (``/help/…#…``), ``distanz`` und ``abstand_fach``.
+    hilfe: list[dict] = field(default_factory=list)
 
 
 def _nennbar(profil: Suchprofil) -> set[int] | None:
@@ -1504,7 +1548,40 @@ async def vorab(
     # Beide Stufen in **einem** Durchgang: Die sicheren stehen vorn, also bleiben sie, wie
     # sie allein blieben — und eine andere Fassung desselben Begriffs fällt aus dem Angebot.
     alle = await _auf_geltende_fassung([*sicher[:VORAB_MAX], *angebot], profil, db)
+    fach_naechster = min((float(z["distanz"]) for z in naechste), default=None)
     return Vorabergebnis(
         sicher=[t for t in alle if "quelle" not in t],
         angebot=[t for t in alle if "quelle" in t],
+        hilfe=await _hilfe_vorab(vektor, fach_naechster, profil, db),
     )
+
+
+async def _hilfe_vorab(vektor, fach_naechster: float | None, profil: Suchprofil,
+                       db: AsyncSession) -> list[dict]:
+    """Der Zweig der Hilfe (0.69, BI, F6′ a): nah an der Hilfe, weit weg vom Fach.
+
+    ``fach_naechster`` ist die rohe Distanz des nächsten Kandidaten der Vorab-Typen, so wie
+    :func:`vorab` sie ohnehin geholt hat — keine eigene Abfrage. Ohne Fachkandidaten (leerer
+    Bestand) zählt nur die Schwelle. Die Rolle filtert :func:`_grundabfrage`.
+    """
+    roh = ContextNode.embedding.cosine_distance(vektor)
+    zeilen = (await db.execute(
+        _grundabfrage(profil)
+        .add_columns(roh.label("distanz"))
+        .where(ContextNode.content_type == HILFE_TYP)
+        .where(ContextNode.embedding.is_not(None))
+        .order_by(roh)
+        .limit(VORAB_HILFE_MAX)
+    )).mappings().all()
+    treffer = []
+    for z in zeilen:
+        d = float(z["distanz"])
+        abstand = None if fach_naechster is None else fach_naechster - d
+        if d > VORAB_HILFE_SCHWELLE or (abstand is not None and abstand < VORAB_HILFE_ABSTAND):
+            continue
+        t = _treffer(z)
+        t["pfad"] = (z["metadata"] or {}).get("pfad")
+        t["distanz"] = d
+        t["abstand_fach"] = abstand
+        treffer.append(t)
+    return treffer

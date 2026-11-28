@@ -1,0 +1,159 @@
+"""Hilfe-Abschnitte in der Vorab-Suche und in der Suche (0.69, Päckchen BI, F5 a und F6′ a).
+
+Vektoren von Hand wie in ``test_vorab_suche_db.py``: Nur so sind Distanzen bekannte Zahlen
+und die Regel „nah an der Hilfe, weit weg vom Fach“ prüfbar.
+"""
+import math
+import uuid
+
+import pytest
+
+from app.config import settings
+from app.context.search import (VORAB_HILFE_ABSTAND, VORAB_HILFE_MAX, VORAB_HILFE_SCHWELLE,
+                                Suchprofil, suche, vorab)
+from app.db.models import ContextNode, Subject
+
+pytestmark = pytest.mark.asyncio
+
+DIM = settings.embedding_dimensions
+
+
+def _vektor(winkel: float) -> list[float]:
+    v = [0.0] * DIM
+    v[0], v[1] = math.cos(winkel), math.sin(winkel)
+    return v
+
+
+FRAGE = _vektor(0.0)
+
+
+def _fuer_distanz(d: float) -> list[float]:
+    return _vektor(math.acos(1.0 - d))
+
+
+@pytest.fixture
+async def bestand(db_session):
+    fach = Subject(slug=f"vh-{uuid.uuid4().hex[:8]}", name="Testfach BI", fach_code="VBI1")
+    db_session.add(fach)
+    await db_session.flush()
+
+    def hilfe(titel, distanz, rolle="alle"):
+        return ContextNode(
+            category="document", content_type="hilfe_abschnitt", title=titel, content="So geht es.",
+            status="active", read_scope="global", write_scope="global",
+            metadata_={"rolle": rolle, "pfad": f"/help/test#{titel.lower()}", "schluessel": titel},
+            embedding=_fuer_distanz(distanz),
+        )
+
+    def begriff(titel, distanz):
+        return ContextNode(
+            category="concept", content_type="begriff", title=titel, content="Inhalt",
+            subject_id=fach.id, status="active", read_scope="school", write_scope="school",
+            embedding=_fuer_distanz(distanz),
+        )
+
+    return hilfe, begriff
+
+
+def _profil(rolle="student", **extra) -> Suchprofil:
+    return Suchprofil(pseudonym="p-bi", rollen=(rolle,), **extra)
+
+
+async def _hilfe(db, rolle="student") -> list[str]:
+    return [t["title"] for t in (await vorab("egal", _profil(rolle), db, vektor=FRAGE)).hilfe]
+
+
+class TestRegel:
+    async def test_nah_an_der_hilfe_und_weit_vom_fach(self, db_session, bestand):
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Modell wechseln", 0.30), begriff("Mol", 0.60)])
+        await db_session.flush()
+        ergebnis = await vorab("egal", _profil(), db_session, vektor=FRAGE)
+        assert [t["title"] for t in ergebnis.hilfe] == ["Modell wechseln"]
+        t = ergebnis.hilfe[0]
+        assert t["pfad"] == "/help/test#modell wechseln"
+        assert t["distanz"] == pytest.approx(0.30, abs=1e-4)
+        assert t["abstand_fach"] == pytest.approx(0.30, abs=1e-4)
+        # Kein Weg in die Stufen der Fachbausteine
+        assert "Modell wechseln" not in [x["title"] for x in ergebnis.sicher + ergebnis.angebot]
+
+    async def test_zu_weit_von_der_hilfe(self, db_session, bestand):
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Fern", VORAB_HILFE_SCHWELLE + 0.02), begriff("Mol", 0.90)])
+        await db_session.flush()
+        assert await _hilfe(db_session) == []
+
+    async def test_fach_zu_nah(self, db_session, bestand):
+        """Eine Fachfrage, die zufällig auch der Hilfe nahe liegt, bekommt keinen Abschnitt."""
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Nah", 0.30),
+                            begriff("Mol", 0.30 + VORAB_HILFE_ABSTAND - 0.02)])
+        await db_session.flush()
+        assert await _hilfe(db_session) == []
+
+    async def test_genau_an_den_grenzen(self, db_session, bestand):
+        hilfe, begriff = bestand
+        # Etwas innerhalb beider Grenzen (Gleitkomma der Kosinus-Distanz)
+        d = VORAB_HILFE_SCHWELLE - 0.001
+        db_session.add_all([hilfe("Grenze", d), begriff("Mol", d + VORAB_HILFE_ABSTAND + 0.001)])
+        await db_session.flush()
+        assert await _hilfe(db_session) == ["Grenze"]
+
+    async def test_hoechstens_zwei(self, db_session, bestand):
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("A", 0.20), hilfe("B", 0.21), hilfe("C", 0.22), begriff("Mol", 0.9)])
+        await db_session.flush()
+        assert await _hilfe(db_session) == ["A", "B"][:VORAB_HILFE_MAX]
+
+    async def test_ohne_fachbausteine_zaehlt_nur_die_schwelle(self, db_session, bestand):
+        hilfe, _ = bestand
+        db_session.add(hilfe("Allein", 0.30))
+        await db_session.flush()
+        # Andere Fachknoten der Test-DB könnten näher liegen; hier zählt, dass ohne Fachkandidaten
+        # nichts abbricht. Mit leerem Bestand an Vorab-Typen ist `abstand_fach` None.
+        ergebnis = await vorab("egal", _profil(), db_session, vektor=FRAGE)
+        for t in ergebnis.hilfe:
+            assert t["abstand_fach"] is None or t["abstand_fach"] >= VORAB_HILFE_ABSTAND
+
+    async def test_archiviert_bleibt_draussen(self, db_session, bestand):
+        hilfe, begriff = bestand
+        alt = hilfe("Alt", 0.20)
+        alt.status = "archived"
+        db_session.add_all([alt, begriff("Mol", 0.9)])
+        await db_session.flush()
+        assert await _hilfe(db_session) == []
+
+
+class TestRolle:
+    async def test_lehrkraefte_abschnitt_nicht_fuer_schueler(self, db_session, bestand):
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Curriculum anlegen", 0.20, rolle="teacher"),
+                            hilfe("Modell wechseln", 0.25), begriff("Mol", 0.9)])
+        await db_session.flush()
+        assert await _hilfe(db_session, "student") == ["Modell wechseln"]
+        assert await _hilfe(db_session, "teacher") == ["Curriculum anlegen", "Modell wechseln"]
+        assert await _hilfe(db_session, "admin") == ["Curriculum anlegen", "Modell wechseln"]
+
+    async def test_auch_die_suche_des_werkzeugs_filtert(self, db_session, bestand):
+        """`search_context_nodes` geht über `suche()` — dieselbe Grundabfrage."""
+        hilfe, _ = bestand
+        db_session.add_all([hilfe("Zugangstoken anlegen", 0.10, rolle="teacher"),
+                            hilfe("Budget ansehen", 0.10)])
+        await db_session.flush()
+
+        async def titel(rolle):
+            erg = await suche("Zugangstoken anlegen Budget ansehen", _profil(rolle), db_session,
+                              nur_identifikation=True)
+            return {t["title"] for t in erg.identifikation.treffer}
+
+        assert "Zugangstoken anlegen" not in await titel("student")
+        assert "Zugangstoken anlegen" in await titel("teacher")
+
+    async def test_knoten_ohne_typ_fallen_nicht_heraus(self, db_session, bestand):
+        """⚠️ `IS DISTINCT FROM`: Mit `!=` verschwänden Knoten mit content_type NULL."""
+        db_session.add(ContextNode(category="concept", content_type=None, title="Ohne Typ BI",
+                                   content="x", status="active", read_scope="school",
+                                   write_scope="school"))
+        await db_session.flush()
+        erg = await suche("Ohne Typ BI", _profil("student"), db_session, nur_identifikation=True)
+        assert "Ohne Typ BI" in {t["title"] for t in erg.identifikation.treffer}
