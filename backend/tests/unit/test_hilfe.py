@@ -232,3 +232,17 @@ def test_die_echte_hilfe_hat_keine_dateiverweise_mehr():
     rest = [(x.pfad, m) for x in hilfe.abschnitte(DOCS)
             for m in re.findall(r"\]\(([a-z0-9-]+\.md[^)]*)\)", x.text, re.IGNORECASE)]
     assert rest == []
+
+
+def test_rollenmarke_in_der_ersten_zeile_unter_der_ueberschrift():
+    """Für verlinkte Abschnitte: Die Marke in der Überschrift änderte den Anker."""
+    md = ("# T\n\n## KI-Programme verbinden\n\n*(nur für Lehrkräfte)*\n\nText.\n\n"
+          "## Budget\n\nAlle.\n\n*(nur für Lehrkräfte)*\n")
+    rollen = {x.anker: x.rolle for x in zerlege(md, ALLE)}
+    assert rollen == {"ki-programme-verbinden": "teacher", "budget": "alle"}
+
+
+def test_ki_programme_verbinden_ist_fuer_lehrkraefte():
+    rollen = {x.pfad: x.rolle for x in hilfe.abschnitte(DOCS)}
+    assert rollen["/help/profil#ki-programme-verbinden"] == "teacher"
+    assert rollen["/help/chat#warten-und-antwort-stoppen"] == "alle"

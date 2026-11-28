@@ -113,9 +113,9 @@ def _vorab_block(eintraege: list[dict], angebot: Sequence[Angebot] = ()) -> str:
 HILFE_SATZ = (
     "Diese Abschnitte stammen aus der Hilfe dieser Plattform und wurden automatisch zur letzten "
     "Nachricht herausgesucht. Geht es um die Bedienung der Plattform, antworte daraus und "
-    "verweise auf die passende Stelle als Markdown-Link mit dem angegebenen Pfad, etwa "
-    "[Modell wechseln](/help/chat#modell-wechseln). Was nicht passt, lässt du weg. Steht die "
-    "Antwort nicht darin, sag das, statt eine Bedienung zu erfinden."
+    "verweise auf die passende Stelle als Markdown-Link mit genau dem angegebenen Pfad, ohne "
+    "Adresse davor, etwa [Modell wechseln](/help/chat#modell-wechseln). Was nicht passt, lässt "
+    "du weg. Steht die Antwort nicht darin, sag das, statt eine Bedienung zu erfinden."
 )
 
 

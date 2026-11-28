@@ -8,7 +8,7 @@ Anker, Rolle, Text und Hash. Der Abgleich in den Kontextspeicher baut darauf auf
   ``MAX_ZEICHEN`` werden an den ``###`` geteilt; der Vorspann bleibt beim Abschnitt selbst.
 - **Rolle (F5 a):** die Rolle der Seite aus ``docs/user/hilfe.yaml``. Auf Seiten für alle
   machen Überschriften wie „… (nur Lehrkräfte)“ oder „Für Lehrkräfte: …“ einen Abschnitt zu
-  einem für Lehrkräfte. Markierte Sätze mitten im Text bleiben, wie auf der Seite.
+  einem für Lehrkräfte, ebenso eine erste Zeile ``*(nur für Lehrkräfte)*`` unter der Überschrift. Markierte Sätze mitten im Text bleiben, wie auf der Seite.
 - **Nicht übernommen:** geschützte Seiten und Seiten für Admins (``guardrails``) sowie das
   Inhaltsverzeichnis der Übersicht.
 - **Anker** wie ``ueberschriftId()`` in ``frontend/src/lib/markdown.js``. Dieselben Fälle
@@ -153,10 +153,19 @@ class Abschnitt:
         return hashlib.sha256("\x1f".join(teile).encode("utf-8")).hexdigest()
 
 
-def _rolle(ueberschrift: str, oben: str) -> str:
+#: Marke in der ersten Zeile unter einer Überschrift, wie auf Seitenebene (Zeile 3 von
+#: `curriculum.md`). Für Abschnitte, deren Anker verlinkt ist: Eine Marke in der Überschrift
+#: änderte ihn (`profil#ki-programme-verbinden` steht im Backend und in der Admin-Doku).
+_MARKE_IM_TEXT = re.compile(r"^\s*\*\((?:nur\s+)?(?:für\s+)?lehrkräfte\)\*\s*$", re.IGNORECASE)
+
+
+def _rolle(ueberschrift: str, oben: str, text: str = "") -> str:
     if oben != "alle":
         return oben
-    return "teacher" if _LEHRKRAFT.search(_lesbar(ueberschrift)) else "alle"
+    erste = next((z for z in text.splitlines() if z.strip()), "")
+    if _LEHRKRAFT.search(_lesbar(ueberschrift)) or _MARKE_IM_TEXT.match(erste):
+        return "teacher"
+    return "alle"
 
 
 def _bloecke(zeilen: list[str], marke: str) -> list[tuple[str, list[str]]]:
@@ -194,9 +203,9 @@ def zerlege(markdown: str, seite: Seite, slugs: dict[str, str] | None = None) ->
         titel = _lesbar(ueberschrift)
         if (seite.slug, titel) in AUSGELASSEN:
             continue
-        rolle = _rolle(ueberschrift, oben)
-        anker = ueberschrift_id(ueberschrift) if ueberschrift else ""
         text = "\n".join(inhalt).strip()
+        rolle = _rolle(ueberschrift, oben, text) if ueberschrift else oben
+        anker = ueberschrift_id(ueberschrift) if ueberschrift else ""
         if len(text) <= MAX_ZEICHEN:
             if text:
                 roh.append((titel, anker, rolle, text))
@@ -209,7 +218,7 @@ def zerlege(markdown: str, seite: Seite, slugs: dict[str, str] | None = None) ->
                 roh.append((titel, anker, rolle, utext))
             else:
                 roh.append((f"{titel} › {_lesbar(unter)}" if titel else _lesbar(unter),
-                            ueberschrift_id(unter), _rolle(unter, rolle), utext))
+                            ueberschrift_id(unter), _rolle(unter, rolle, utext), utext))
 
     gesehen: dict[str, int] = {}
     ergebnis = []

@@ -67,6 +67,22 @@ ROLLEN_REGEL = (
 )
 
 
+#: Bedienungsfragen nur aus der Hilfe (0.69, Päckchen BI, F10 b) — **für alle**, in jedem Chat.
+#:
+#: Gemessen 28.11.2026 (`Plaene/Messungen-Hilfe/befund-antworten.md`): Stand kein Hilfe-Abschnitt
+#: im Prompt — die Vorab-Regel trifft nur etwa die Hälfte der Bedienungsfragen —, riet das Modell
+#: in 3 von 4 Fällen. „Dunkelmodus gibt es nicht“ (es gibt ihn), „schreib eine neue Nachricht,
+#: dann breche ich ab“ (es gibt einen Stopp-Knopf), Curriculum anlegen „über IServ oder Moodle“.
+#: Gesucht hat es nur einmal, obwohl die Suche die Hilfe findet.
+HILFE_REGEL = (
+    "Fragen zur Bedienung dieser Plattform – wo etwas zu finden ist, wie eine Funktion geht, ob "
+    "es sie gibt – beantwortest du nur aus ihrer Hilfe: aus dem Abschnitt „Aus der Hilfe der "
+    "Plattform“, wenn er dasteht, sonst über dein Suchwerkzeug, falls du eines hast. Findest du "
+    "dort nichts, sag das und verweise auf die Hilfe unter [Hilfe](/help), statt eine Bedienung "
+    "zu erfinden oder zu behaupten, eine Funktion gebe es nicht."
+)
+
+
 def stufen_hinweis(stufe: int | None) -> str:
     """Die eine Zeile zur Klassenstufe — leer, wenn sie unbekannt ist."""
     if stufe is None:
@@ -124,6 +140,8 @@ def compose_system_content(
     if vorrang:
         parts.append(vorrang)
     parts.append(extension.strip())
+    # 0.69 (BI, F10 b): für alle Rollen, vor den Regeln nur für Schüler:innen.
+    parts.append(HILFE_REGEL)
 
     # ⚠️ **Nur bei Schüler-Behandlung.** Eine Lehrkraft, die den Unterricht einer
     # neunten Klasse vorbereitet, braucht alle Fassungen ohne Zurückhaltung — sie

@@ -10,14 +10,16 @@ Auf dem Tablet schreibt es sich im **Hochformat** bequemer: Im Querformat nimmt 
 
 Die KI antwortet direkt im Gesprächsfenster. Sie sieht dabei immer den gesamten bisherigen Verlauf des aktuellen Gesprächs — du musst Zusammenhänge nicht jedes Mal neu erklären.
 
-**Während du wartest:** Dauert es einen Moment, bis die ersten Worte kommen, steht in der Antwort, was gerade passiert, etwa „Antwort wird vorbereitet …“, „Denkt nach …“, „Sucht in der Bibliothek …“ oder „Erstellt ein Bild …“. Bei umfangreichen Aufgaben, zum Beispiel im Curriculum-Assistenten, wechselt der Satz mehrmals, und es kann eine Weile dauern. Kommt lange nichts, erscheint ein Hinweis: Du kannst warten oder die Antwort stoppen.
-
-**Antwort stoppen:** Während die KI schreibt, wird aus dem Senden-Knopf ein **Stopp-Knopf** (■). Ein Klick beendet die Antwort; was bis dahin kam, bleibt stehen und ist mit „— abgebrochen" markiert. Ebenso bleibt eine Antwort erhalten, wenn du den Tab schließt oder die Verbindung abreißt.
-
 **Letzte Nachricht bearbeiten:** Unter deiner letzten Nachricht steht **Bearbeiten**. Der Text kommt zurück ins Eingabefeld; was du dann sendest, **ersetzt** die alte Nachricht samt Antwort — im Verlauf siehst du danach nur noch die neue. Zwei Dinge bleiben dabei, wie sie sind: Hat die alte Antwort schon etwas geändert (etwa einen Stundenentwurf oder die Jahresplanung) oder ein Bild erzeugt, macht das Bearbeiten das nicht rückgängig — ein Hinweis über dem Eingabefeld sagt es dir vorher. Und Anhänge der alten Nachricht fügst du bitte neu hinzu, wenn sie wieder dabei sein sollen. Frühere Nachrichten lassen sich nicht bearbeiten.
 
 > 📷 *Screenshot folgt: Eingabefeld mit Büroklammer (Datei), Suche-Button und Modell-Auswahl.*
 <!-- Ersetzen durch: ![Chat-Eingabefeld](/help-images/chat/eingabefeld.png) -->
+
+## Warten und Antwort stoppen
+
+**Während du wartest:** Dauert es einen Moment, bis die ersten Worte kommen, steht in der Antwort, was gerade passiert, etwa „Antwort wird vorbereitet …“, „Denkt nach …“, „Sucht in der Bibliothek …“ oder „Erstellt ein Bild …“. Bei umfangreichen Aufgaben, zum Beispiel im Curriculum-Assistenten, wechselt der Satz mehrmals, und es kann eine Weile dauern. Kommt lange nichts, erscheint ein Hinweis: Du kannst warten oder die Antwort stoppen.
+
+**Antwort stoppen:** Während die KI schreibt, wird aus dem Senden-Knopf ein **Stopp-Knopf** (■). Ein Klick beendet die Antwort; was bis dahin kam, bleibt stehen und ist mit „— abgebrochen" markiert. Ebenso bleibt eine Antwort erhalten, wenn du den Tab schließt oder die Verbindung abreißt.
 
 ## Modell wechseln
 

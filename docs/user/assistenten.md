@@ -151,7 +151,21 @@ Weiterschreiben kannst du jederzeit; der Kasten verschwindet dann. Fragen nach e
 
 ## Eigene Assistenten erstellen
 
-Das Anlegen von Assistenten ist Lehrkräften und Administratoren vorbehalten. Wenn du eine Idee für einen nützlichen Assistenten hast, sprich deine Lehrkraft oder den IT-Verantwortlichen an.
+**Als Lehrkraft** legst du einen Assistenten unter **Assistenten → Meine Assistenten** mit
+**„Neuer Assistent“** an:
+
+1. Gib im Editor einen **Namen**, eine kurze **Beschreibung** und den **System-Prompt** ein, also
+   den Text, der dem Assistenten sagt, wie er arbeiten soll.
+2. Wähle das **Fach** und unter **„Freigabe für“**, wen er erreicht: nur dich, eine
+   Unterrichtsgruppe, eine Fachschaft oder eine AG.
+3. Probiere ihn im **Testchat** daneben aus und speichere.
+
+Privat, für eine Unterrichtsgruppe, Fachschaft oder AG ist er sofort einsatzbereit, ohne Freigabe.
+Was du danach mit ihm tun kannst, steht im nächsten Abschnitt. Einen eigenen Stundenassistenten
+legst du dort mit **„Stundenassistent anlegen“** als Kopie des schulweiten an.
+
+**Als Schüler:in** kannst du keine Assistenten anlegen. Wenn du eine Idee für einen nützlichen
+Assistenten hast, sprich deine Lehrkraft oder den IT-Verantwortlichen an.
 
 ## Für Lehrkräfte: den eigenen Assistenten pflegen
 

@@ -182,6 +182,8 @@ Behandle den Tokentext wie ein Passwort: nicht per Mail verschicken, nicht in ge
 
 ## KI-Programme verbinden
 
+*(nur für Lehrkräfte)*
+
 Hat deine Schule ein KI-Abo, etwa für Claude, kann das Programm Curricula, Jahresverlaufspläne, Bildungspläne und Leitlinien direkt aus der Plattform lesen. Dann kannst du dort zum Beispiel fragen: „Wo kommt BNE in unseren Curricula der Klassen 7 und 8 vor, und wo fehlt es?“ oder „Vergleiche die Curricula Mathematik und Physik in Klasse 9.“
 
 Das geht nur, wenn die Schule es eingeschaltet hat. Die Adresse, die du im Programm einträgst, bekommst du von der Schule; sie steht auch beim Anlegen eines Zugangstokens unter der Berechtigung **„Curricula, Jahresverlaufspläne, Bildungspläne und Leitlinien lesen — für KI-Programme“**.

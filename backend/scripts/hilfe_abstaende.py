@@ -208,7 +208,7 @@ def schwellen_tabelle(plattform: list[dict], andere: list[dict]) -> list[dict]:
     return zeilen
 
 
-async def main(aus: Path, trotzdem: bool) -> int:
+async def main(aus: Path, trotzdem: bool, datei: str = "lauf.json") -> int:
     from app.config import settings
     from app.context.embedding import vor_einer_messung
     from app.context.taxonomy import VORAB_TYPEN
@@ -252,7 +252,7 @@ async def main(aus: Path, trotzdem: bool) -> int:
 
     tabelle = schwellen_tabelle(plattform, andere)
     aus.mkdir(parents=True, exist_ok=True)
-    (aus / "lauf1.json").write_text(json.dumps({
+    (aus / datei).write_text(json.dumps({
         "embedding_model": settings.embedding_model,
         "abschnitte": [{**asdict(a), "text": None, "zeichen": len(a.text), "pfad": a.pfad}
                        for a in abschnitte],
@@ -278,7 +278,8 @@ async def main(aus: Path, trotzdem: bool) -> int:
 
 if __name__ == "__main__":
     _p = argparse.ArgumentParser(description="Abstände Fragen ↔ Hilfe-Abschnitte (BI, Schritt 1)")
-    _p.add_argument("--aus", type=Path, required=True, help="Verzeichnis für lauf1.json")
+    _p.add_argument("--aus", type=Path, required=True, help="Verzeichnis für das Ergebnis")
+    _p.add_argument("--datei", default="lauf.json", help="Dateiname im Verzeichnis (lauf1.json, lauf2.json …)")
     _p.add_argument("--trotzdem", action="store_true",
                     help="Auch messen, wenn Vorab-Knoten ohne Vektor sind")
     _p.add_argument("--nur-zerlegen", action="store_true",
@@ -293,4 +294,4 @@ if __name__ == "__main__":
         for _q, _t in _sz[::25]:
             print(f"  [{_q}] {_t[:80]}")
         sys.exit(0)
-    sys.exit(asyncio.run(main(_a.aus, _a.trotzdem)))
+    sys.exit(asyncio.run(main(_a.aus, _a.trotzdem, _a.datei)))

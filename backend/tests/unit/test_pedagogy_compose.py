@@ -269,3 +269,33 @@ def test_grundsatz_2_erlaubt_rollenspiele():
     basis = load_pedagogy().preambles.universal_base
     assert "Rollenspiel im Rahmen deiner Aufgabe ist erlaubt" in basis
     assert "deine Rolle zu\n" not in basis and "Rolle zu wechseln" not in basis
+
+
+class TestHilfeRegel:
+    """Bedienungsfragen nur aus der Hilfe (0.69, Päckchen BI, F10 b)."""
+
+    _inhalt = TestKlassenstufeImSystemkontext._inhalt
+
+    @pytest.mark.parametrize("student_treatment", [False, True])
+    def test_fuer_alle_vor_kontext_und_assistent(self, student_treatment):
+        from app.pedagogy.compose import HILFE_REGEL
+
+        inhalt = self._inhalt(student_treatment=student_treatment, context_str="## Kontext\n\nX",
+                              assistant_system_prompt="ASSISTENT")
+        assert HILFE_REGEL in inhalt
+        assert inhalt.index(HILFE_REGEL) < inhalt.index("## Kontext") < inhalt.index("ASSISTENT")
+
+    def test_vor_der_rollenregel(self):
+        from app.pedagogy.compose import HILFE_REGEL, ROLLEN_REGEL
+
+        inhalt = self._inhalt(student_treatment=True, stufe=9)
+        assert inhalt.index(HILFE_REGEL) < inhalt.index(ROLLEN_REGEL)
+
+    def test_nennt_den_abschnitt_den_der_kontextblock_traegt(self):
+        """Die Regel verweist auf den Abschnitt aus `service._hilfe_block` — gleiche Überschrift."""
+        from app.context.service import _hilfe_block
+        from app.pedagogy.compose import HILFE_REGEL
+
+        ueberschrift = _hilfe_block([{"title": "T", "pfad": "/help", "content": "x"}]).splitlines()[0]
+        assert ueberschrift.removeprefix("## ") in HILFE_REGEL
+        assert "(/help)" in HILFE_REGEL
