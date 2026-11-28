@@ -110,6 +110,8 @@ class CleanupStats:
     litellm_delete_failed: int = 0
     litellm_key_delete_ok: int = 0
     litellm_key_delete_failed: int = 0
+    litellm_customer_delete_ok: int = 0      # Päckchen U, F8′
+    litellm_customer_delete_failed: int = 0
     skipped_protected: int = 0  # wegen Krisen-Aufbewahrung übersprungen
     errors: int = 0
     duration_ms: int = 0
@@ -195,6 +197,20 @@ async def cleanup_inactive_accounts(
                     stats.litellm_delete_failed += 1
                     logger.warning(
                         "LiteLLM-User konnte nicht gelöscht werden pseudonym=%s error=%s",
+                        pseudonym,
+                        exc,
+                    )
+
+                # Die Endnutzer:in des Proxys (Ausgaben je Feld `user`) — `/user/delete` nimmt sie
+                # nicht mit (Päckchen U, F8′). Ein Fehlschlag hält die lokale Löschung nicht auf,
+                # wie beim Nutzer oben.
+                try:
+                    await client.delete_customer(pseudonym)
+                    stats.litellm_customer_delete_ok += 1
+                except Exception as exc:
+                    stats.litellm_customer_delete_failed += 1
+                    logger.warning(
+                        "LiteLLM-Endnutzer:in konnte nicht gelöscht werden pseudonym=%s error=%s",
                         pseudonym,
                         exc,
                     )

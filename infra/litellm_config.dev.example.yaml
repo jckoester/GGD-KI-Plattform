@@ -87,6 +87,13 @@ general_settings:
   # der App kollidiert. Siehe LITELLM_DATABASE_URL in .env.example.
   database_url: os.environ/LITELLM_DATABASE_URL
 
+  # Ausgabenprotokolle des Proxys (`LiteLLM_SpendLogs`) nach 93 Tagen löschen, wie die
+  # Konversationen (Päckchen U, 0.70). Je Anfrage stehen dort Pseudonym, Modell, Tokens, Kosten
+  # und IP; `/user/delete` bei der Kontolöschung nimmt sie nicht mit. Die Plattform braucht sie
+  # nur Sekunden nach der Anfrage (Kosten); Budgets zählt der Proxy am Nutzer und am Schlüssel.
+  # Tagessummen (`LiteLLM_DailyUserSpend`) löscht diese Frist nicht — siehe Betriebsdoku.
+  maximum_spend_logs_retention_period: "93d"
+
   # Über die Admin-UI angelegte Modelle/Credentials in die DB schreiben und beim
   # Start neu laden. Ohne dies (Default False) leben sie nur im Speicher und sind
   # nach einem Neustart WEG. Die model_list oben bleibt die statische Basis; die

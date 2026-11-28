@@ -52,13 +52,16 @@ async def run_cleanup(
         )
     logger.info(
         "cleanup_inactive_accounts done found=%d deleted_local=%d litellm_ok=%d litellm_failed=%d "
-        "key_delete_ok=%d key_delete_failed=%d errors=%d duration_ms=%d",
+        "key_delete_ok=%d key_delete_failed=%d customer_delete_ok=%d customer_delete_failed=%d "
+        "errors=%d duration_ms=%d",
         stats.found,
         stats.deleted_local,
         stats.litellm_delete_ok,
         stats.litellm_delete_failed,
         stats.litellm_key_delete_ok,
         stats.litellm_key_delete_failed,
+        stats.litellm_customer_delete_ok,
+        stats.litellm_customer_delete_failed,
         stats.errors,
         stats.duration_ms,
     )

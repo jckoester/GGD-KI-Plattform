@@ -505,3 +505,9 @@ general_settings:
   master_key: os.environ/LITELLM_MASTER_KEY
   database_url: os.environ/LITELLM_DATABASE_URL
   store_model_in_db: true
+  # Ausgabenprotokolle des Proxys (`LiteLLM_SpendLogs`) nach 93 Tagen löschen, wie die
+  # Konversationen (Päckchen U, 0.70). Je Anfrage stehen dort Pseudonym, Modell, Tokens, Kosten
+  # und IP; `/user/delete` bei der Kontolöschung nimmt sie nicht mit. Die Plattform braucht sie
+  # nur Sekunden nach der Anfrage (Kosten); Budgets zählt der Proxy am Nutzer und am Schlüssel.
+  # Tagessummen (`LiteLLM_DailyUserSpend`) löscht diese Frist nicht — siehe Betriebsdoku.
+  maximum_spend_logs_retention_period: "93d"

@@ -286,6 +286,28 @@ class LiteLLMClient:
         )
         raise RuntimeError(f"Failed to delete LiteLLM user: {response.text}")
 
+    async def delete_customer(self, pseudonym: str) -> None:
+        """POST /customer/delete — die Endnutzer:in, die der Proxy aus dem Feld `user` der Anfragen
+        anlegt (`LiteLLM_EndUserTable`, Ausgaben je Pseudonym). `/user/delete` nimmt sie nicht mit
+        (Päckchen U, F8′; LiteLLM 1.83.7).
+
+        404 („do not exist in db“) gilt als Erfolg: Nicht jedes Konto hat je eine Anfrage gestellt.
+        """
+        client = await self._get_client()
+        url = f"{self.base_url}/customer/delete"
+        headers = {
+            "Authorization": f"Bearer {self.master_key}",
+            "Content-Type": "application/json",
+        }
+        response = await client.post(url, headers=headers, json={"user_ids": [pseudonym]})
+        if response.status_code in (200, 202, 204, 404) or "do not exist" in response.text:
+            return
+        logger.error(
+            "LiteLLM delete_customer fehlerhaft: status=%d, body=%s, pseudonym=%s",
+            response.status_code, response.text, pseudonym,
+        )
+        raise RuntimeError(f"Failed to delete LiteLLM customer: {response.text}")
+
     async def create_team(self, team_id: str) -> None:
         """
         POST /team/new — legt Team an, falls noch nicht vorhanden.

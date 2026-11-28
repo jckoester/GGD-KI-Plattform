@@ -190,3 +190,13 @@ def test_backend_wartet_nicht_auf_den_proxy():
 
 def test_proxy_wartet_auf_die_datenbank(dienst):
     assert dienst["depends_on"]["db"]["condition"] == "service_healthy"
+
+
+@pytest.mark.parametrize("vorlage", ["litellm_config.example.yaml", "litellm_config.ionos.example.yaml",
+                                     "litellm_config.dev.example.yaml"])
+def test_vorlagen_begrenzen_die_ausgabenprotokolle(vorlage):
+    """Päckchen U, F8′: `/user/delete` nimmt die SpendLogs nicht mit — sie brauchen eine Frist."""
+    einstellungen = yaml.safe_load((REPO / "infra" / vorlage).read_text(encoding="utf-8"))["general_settings"]
+    assert einstellungen.get("maximum_spend_logs_retention_period") == "93d"
+    # Chatinhalte gehören nicht in den Proxy (ab Werk aus; hier ausdrücklich nicht eingeschaltet).
+    assert not einstellungen.get("store_prompts_in_spend_logs")

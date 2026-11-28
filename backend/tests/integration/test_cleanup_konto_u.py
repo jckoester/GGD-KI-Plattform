@@ -103,12 +103,16 @@ async def gelaufen(async_engine, bestand):
     with patch("app.crons.cleanup_service.LiteLLMClient") as klient:
         klient.return_value.delete_user = AsyncMock()
         klient.return_value.delete_key = AsyncMock()
+        klient.return_value.delete_customer = AsyncMock()
         klient.return_value.close = AsyncMock()
         fabrik = async_sessionmaker(async_engine, expire_on_commit=False)
         async with fabrik() as db:
             stats = await cleanup_inactive_accounts(db, now=STICHTAG)
     assert stats.deleted_local == 1, "Genau das verlassene Konto sollte gelöscht werden"
     assert stats.errors == 0
+    # F8′: auch die Endnutzer:in des Proxys (`/customer/delete`)
+    klient.return_value.delete_customer.assert_awaited_once_with(VERLASSEN)
+    assert stats.litellm_customer_delete_ok == 1
     return bestand
 
 

@@ -195,8 +195,9 @@ docker compose exec backend python scripts/node_lifecycle.py --dry-run
 
 ### Was die Kontolöschung abräumt
 
-`cleanup_inactive_accounts` entfernt **dreizehn** Datenkategorien und macht **drei**
-weitere personenbezugsfrei; im Audit-Log fällt das Pseudonym in einem Teil der Einträge. Die Unterscheidung ist Absicht: Was nur der Person gehört,
+`cleanup_inactive_accounts` löscht, was nur der Person gehört, und macht anderes
+personenbezugsfrei; im Audit-Log fällt das Pseudonym in einem Teil der Einträge. Die Tabelle
+unten nennt jede Kategorie (die Zahl stand bis 0.70 als Wort im Text und veraltete). Die Unterscheidung ist Absicht: Was nur der Person gehört,
 fällt; was mit anderen geteilt wurde oder als Beleg gebraucht wird, verliert den
 Personenbezug und bleibt.
 
@@ -233,6 +234,23 @@ erzwingt seit 0.70 für jede **Spalte** mit Pseudonym eine Entscheidung im **Cod
 nannte sie fünf von dreizehn Kategorien — die Löschung geschah trotzdem vollständig, aber
 eine Auskunft, die eine Kategorie verschweigt, ist falsch. Dieselbe Tabelle steht in
 ADR-003 Teil 6; sie ist beim Ändern mitzuziehen.
+
+#### Beim Proxy (LiteLLM) *(seit 0.70)*
+
+Der Proxy führt eine eigene Datenbank. Die Kontolöschung löscht dort den Nutzer samt Schlüsseln
+und Mitgliedschaften (`/user/delete`) und die Endnutzer:in, unter der der Proxy die Ausgaben je
+Pseudonym zählt (`/customer/delete`). Darüber hinaus gilt:
+
+| Bestand beim Proxy | Was geschieht |
+|---|---|
+| Ausgabenprotokolle (`LiteLLM_SpendLogs`): je Anfrage Pseudonym, Modell, Tokens, Kosten, IP-Adresse | nach **93 Tagen** gelöscht, unabhängig vom Konto — sofern in der Konfiguration des Proxys `maximum_spend_logs_retention_period: "93d"` steht (so in den Vorlagen unter `infra/`; bestehende Installationen tragen die Zeile von Hand nach) |
+| Tagessummen je Pseudonym (`LiteLLM_DailyUserSpend`, `LiteLLM_DailyEndUserSpend`): Datum, Modell, Beträge | **bleiben** — LiteLLM bietet dafür keine Löschung; sie enthalten keine Inhalte |
+| Protokoll gelöschter Schlüssel (`LiteLLM_DeletedVerificationToken`) | **bleibt**, mit Pseudonym — Revisionsspur des Proxys |
+| Inhalte von Chats | liegen beim Proxy **nicht**: `store_prompts_in_spend_logs` ist ab Werk aus und bleibt es |
+
+Das Pseudonym ist ohne `pseudonym_audit` und ohne das Schulgeheimnis nicht auf eine Person
+zurückzuführen; wer das Schulgeheimnis hat, kann es aus der Kennung des Schulkontos aber neu
+berechnen. Die verbleibenden Tagessummen sind deshalb pseudonyme, keine anonymen Daten.
 
 Eine Tabelle behält ihre Zeilen: **Rückmeldungen** (`feedback`). Eine Fehlermeldung ist ein Befund über die Software, kein Kontodatum — sie zu löschen, weil die meldende Person die Schule verlassen hat, nähme der Sichtung die Vorgeschichte einer Regression. Der Personenbezug geht trotzdem: Pseudonym **und** die freiwillige Kontaktangabe werden geleert. Der Eintrag verschwindet damit auch aus „Meine Meldungen“.
 

@@ -371,3 +371,45 @@ async def test_create_user_verlangt_keinen_zweitschluessel():
     # Der Zeitraum darf weiterhin NICHT mitgeschickt werden — sonst setzt LiteLLM den
     # Verbrauch periodisch zurück und das Wochenmodell läuft daneben her.
     assert "budget_duration" not in payload
+
+
+# ── Endnutzer:in (Päckchen U, F8′) ────────────────────────────────────────────
+
+def _antwort(status: int, text: str = "") -> MagicMock:
+    r = MagicMock()
+    r.status_code = status
+    r.text = text
+    return r
+
+
+@pytest.mark.asyncio
+async def test_delete_customer_ruft_customer_delete():
+    client = LiteLLMClient()
+    http_client = AsyncMock()
+    http_client.post = AsyncMock(return_value=_antwort(200, '{"deleted_customers": 1}'))
+    with patch.object(client, "_get_client", new=AsyncMock(return_value=http_client)):
+        await client.delete_customer("pseudo-1")
+    call_args = http_client.post.await_args
+    assert call_args.args[0].endswith("/customer/delete")
+    assert call_args.kwargs["json"] == {"user_ids": ["pseudo-1"]}
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status,text", [(404, ""), (400, '{"error": "End User Id(s)=x do not exist in db"}')])
+async def test_delete_customer_ohne_anfragen_ist_kein_fehler(status, text):
+    """Nicht jedes Konto hat je eine Anfrage gestellt — dann gibt es keine Endnutzer:in."""
+    client = LiteLLMClient()
+    http_client = AsyncMock()
+    http_client.post = AsyncMock(return_value=_antwort(status, text))
+    with patch.object(client, "_get_client", new=AsyncMock(return_value=http_client)):
+        await client.delete_customer("pseudo-1")
+
+
+@pytest.mark.asyncio
+async def test_delete_customer_meldet_andere_fehler():
+    client = LiteLLMClient()
+    http_client = AsyncMock()
+    http_client.post = AsyncMock(return_value=_antwort(500, "boom"))
+    with patch.object(client, "_get_client", new=AsyncMock(return_value=http_client)):
+        with pytest.raises(RuntimeError):
+            await client.delete_customer("pseudo-1")
