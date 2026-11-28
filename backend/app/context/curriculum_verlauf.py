@@ -33,9 +33,11 @@ from app.db.models import ContextEdge, ContextNode, CurriculumSnapshot
 VERLAUF_LIMIT = 30
 
 #: Felder eines Knotens, die ein Stand festhält. Nicht dabei: `status` (siehe oben), Zeitstempel,
-#: Vektor.
+#: Vektor — und seit Päckchen U (0.70) `owner_pseudonym`: „Rückgängig“ ändert keine
+#: Eigentümerschaft, und ein Pseudonym im JSON überlebte sonst die Kontolöschung. Schlimmer: Es
+#: käme mit „Rückgängig“ an den Knoten zurück, aus dem die Löschung es entfernt hat.
 FELDER = ("category", "content_type", "title", "title_locked", "content", "metadata_",
-          "owner_pseudonym", "read_scope", "write_scope", "read_scope_group_id",
+          "read_scope", "write_scope", "read_scope_group_id",
           "write_scope_group_id", "assistant_id", "subject_id", "min_grade", "max_grade", "niveau",
           "bp_version", "valid_until", "schuljahr")
 _VEKTOR_FELDER = ("title", "content", "metadata_")
@@ -177,7 +179,9 @@ async def zuruecknehmen(db: AsyncSession, curriculum: ContextNode) -> dict:
     for nid, daten in gesichert.items():
         node = await db.get(ContextNode, nid)
         if node is None:
-            node = ContextNode(id=nid)
+            # Ein seitdem gelöschter Teil kommt mit der Eigentümer:in des Curriculums zurück —
+            # der Stand trägt seine eigene nicht mehr (U, F3).
+            node = ContextNode(id=nid, owner_pseudonym=curriculum.owner_pseudonym)
             db.add(node)
         alt = {f: getattr(node, f, None) for f in _VEKTOR_FELDER}
         for f in FELDER:

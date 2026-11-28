@@ -187,3 +187,36 @@ async def test_nur_wer_schreiben_darf(db, welt):
             await weg(welt["cur"].id, db=db, user=FREMDE)
         # Entwurf: Fremde Lehrkräfte lesen ihn seit 0.52, den Verlauf führt nur die Fachschaft.
         assert e.value.status_code == 403
+
+
+# ── Päckchen U, F3: Stände tragen keine Eigentümer:in ──────────────────────────────────
+
+async def test_stand_traegt_kein_pseudonym_und_rueckgaengig_aendert_keine_eigentuemerschaft(db, welt):
+    """Ein Pseudonym im JSON überlebte die Kontolöschung — und käme mit „Rückgängig“ zurück."""
+    from app.db.models import CurriculumSnapshot
+
+    w = welt
+    await curriculum_sichern(w["cur"].id, db=db, user=LEHRKRAFT)
+    stand = (await db.execute(sa.select(CurriculumSnapshot).where(
+        CurriculumSnapshot.curriculum_id == w["cur"].id))).scalars().one()
+    assert all("owner_pseudonym" not in k for k in stand.payload["knoten"])
+
+    # Die Kontolöschung nimmt die Eigentümer:in (geteilter Baustein bleibt, Pseudonym fällt).
+    w["ls"].owner_pseudonym = None
+    w["ls"].title = "geändert"
+    await db.flush()
+    await curriculum_zuruecknehmen(w["cur"].id, db=db, user=LEHRKRAFT)
+    ls = await _knoten(db, w["ls"].id)
+    assert ls.title == "LS 1" and ls.owner_pseudonym is None
+
+
+async def test_geloeschter_teil_kommt_mit_der_eigentuemerin_des_curriculums(db, welt):
+    w = welt
+    await curriculum_sichern(w["cur"].id, db=db, user=LEHRKRAFT)
+    kap_id = w["kap"].id
+    await db.execute(sa.delete(ContextNode).where(ContextNode.id.in_([kap_id, w["ls"].id])))
+    db.expunge(w["kap"])
+    db.expunge(w["ls"])
+    await db.flush()
+    await curriculum_zuruecknehmen(w["cur"].id, db=db, user=LEHRKRAFT)
+    assert (await _knoten(db, kap_id)).owner_pseudonym == w["cur"].owner_pseudonym == MITGLIED
