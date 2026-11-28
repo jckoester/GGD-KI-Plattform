@@ -5,6 +5,14 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.68.0] – 2026-11-28
+
+### Neu
+
+- Chat: Bis zum ersten Wort zeigt die Antwort, was gerade passiert — etwa „Denkt nach …“, „Sucht in der
+  Bibliothek …“ oder „Liest das Curriculum …“ —, nach langer Wartezeit mit einem Hinweis auf den Stopp-Knopf.
+  Gilt auch im Test-Chat des Assistenten-Editors.
+
 ### Behoben
 
 - Chat: In einem neuen Chat ließ sich das Modell nicht wechseln — es sprang auf das bevorzugte zurück, und der

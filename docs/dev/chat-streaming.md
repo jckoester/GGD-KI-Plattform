@@ -157,7 +157,8 @@ Ereignisgrenze ist die Leerzeile: Ein Block ohne `event:`-Zeile ist ein Token.
 |-------|-------|------|
 | `crisis` | fertige Hilfe-Kontakte aus `help_resources.yaml` | als Erstes, wenn die Krisen-Erkennung ein Banner verlangt |
 | *(kein Event-Typ)* | OpenAI-Delta-JSON | Token vom Modell (durchgeleitet) |
-| `tool_status` | `{"tool": "finde_stunde", "round": 1}` | vor jedem Werkzeugaufruf; die Oberfläche wertet es nicht aus |
+| `phase` | `{"phase": "denkt", "runde": 1, "text": "Denkt nach", "werkzeug": …}` | bis zum ersten Wort (seit 0.68, s. „Anzeige bis zum ersten Wort“) |
+| `tool_status` | `{"tool": "finde_stunde", "round": 1}` | vor jedem Werkzeugaufruf; die Oberfläche wertet es nicht aus, Messskripte schon (`chat_probe.py`). Fällt weg, sobald sie `phase` lesen |
 | `image` | `{"image_id", "size", "bildart", "provider_model", "prompt"}` | ein Werkzeug hat ein Bild erzeugt |
 | `bezug` | `{"group_id", "subject_id", "stunde_node_id"}` | ein Werkzeug hat Stunde oder Gruppe gesetzt (`waehle_stunde`) |
 | `modell_hinweis` | `{"detail": "Dein bevorzugtes Modell …", "modell": "chat-komplex"}` | neuer Chat: die Vorliebe ließ sich nicht anwenden (s. „Modellwahl“) |
@@ -179,6 +180,7 @@ async generator und liefert vereinheitlichte Objekte:
 { type: 'image',   image_id, size, bildart, provider_model, prompt }
 { type: 'bezug',   groupId, subjectId, stundeId }
 { type: 'modell_hinweis', detail: '...', modell: '...' }
+{ type: 'phase',   phase: 'denkt', text: 'Denkt nach', runde: 1, werkzeug: null }
 { type: 'title',   title: '...' }
 { type: 'kontext', bausteine: [...] }
 { type: 'message', message_id: '...' }
@@ -190,6 +192,28 @@ Das `start`-Event enthält neben `conversationId` auch `model` und `assistantId`
 `+page.svelte` nutzt diese Werte, um bei einem Modell- oder Assistent-Wechsel einen
 `role: 'change'`-Trenner in das `messages`-Array einzufügen (gefiltert aus `apiMessages`,
 sichtbar im UI als horizontale Linie mit Label).
+
+## Anzeige bis zum ersten Wort (seit 0.68)
+
+Plan `Plaene/Denk-Animation-BG-Plan.md`, Messung `Plaene/Messungen-Wartezeit/`.
+
+**Ereignis `phase`** (`app/chat/phase.py`):
+- `denkt`: beim ersten Denk-Chunk einer Runde (`delta.reasoning_content` oder `reasoning`), solange die Runde noch keinen Text hat. Ab Runde 2 schon vor der Folgeanfrage, sonst bliebe bei einem Modell ohne Denken „Werkzeug läuft“ stehen.
+- `werkzeug_vorbereitet`: beim ersten Namen eines Funktionsaufrufs. Die Argumente können danach lange dauern (bis 42 s beim Curriculum-Assistenten).
+- `werkzeug_laeuft`: vor der Ausführung.
+- Dieselbe Phase zweimal hintereinander wird nicht gesendet. Der Inhalt des Denkens geht nie mit.
+- `text` ist der Satz für die Anzeige, aus `WERKZEUG_TEXTE` (je Werkzeug), sonst `FAEHIGKEIT_TEXTE`, sonst „Arbeitet an der Antwort“. Ohne Subjekt, nie in der 1. Person, nie der Funktionsname. Wächter `tests/unit/test_chat_phase.py`: Ein neues Werkzeug ohne Text lässt ihn scheitern.
+- `werkzeug` ist der Funktionsname. Er wird nicht angezeigt; die Oberfläche braucht ihn nur für die Schwelle bei Bildern.
+
+**Vor dem Strom** kann das Backend nichts melden: Vorarbeit und die Kopfzeilen der ersten LiteLLM-Anfrage liegen vor `StreamingResponse`. Gemessen: Vorarbeit 0,2 s, LiteLLM rund 1 s, das erste Denken kommt mit dessen Kopfzeilen. Die Oberfläche zeigt bis dahin „Antwort wird vorbereitet“ (Entscheidung F1 a).
+
+**Oberfläche:**
+- `lib/chat_phase.js` (rein): `beginnen`, `weiter`, `anzeige`. Die Anzeige erscheint 0,5 s nach dem Absenden bzw. dem letzten Wort. Den Hinweis auf Stopp gibt es nach 25 s, bei `generate_image` nach 45 s.
+- `AntwortPhase.svelte` zeigt Punkte und Text und führt die eigene Uhr; mit `prefers-reduced-motion` stehen die Punkte still. `role="status"`.
+- Chatseite und Editor-Testchat führen den Zustand und reichen ihn als `phase` an `MessageBubble`.
+- ⚠️ Die Chatseite hängt unbekannte Stücke aus `streamChat` als Text an. Ein neues Ereignis muss dort ausdrücklich übergangen werden (wie `phase`).
+
+**Zeitmarken:** Je Zug schreibt `chat()` eine Logzeile `Chat-Zeiten` (`app/chat/zeiten.py`): `vorarbeit`, `litellm_kopf`, `strom`, `erstes_denken`, `erster_aufruf`, `erstes_wort`, `ende` (Sekunden ab Eingang), dazu `runden`, `modell`, `assistent`. Inhalte und Pseudonym stehen nicht darin. Außerhalb der Produktion gehen die Marken auch über `vorab_debug.zeiten`; `chat_probe.py` misst zusätzlich `t_kopf`.
 
 ## Werkzeugrunden, Rundenlimit, Abbruch
 

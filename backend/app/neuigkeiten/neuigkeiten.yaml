@@ -720,3 +720,14 @@
     Vernetzung der Fächer hat jetzt eine Übersicht: eine Tabelle Fach × Fach mit Absprachen und
     Querverweisen. Ein Klick auf eine Zelle öffnet die Zeitachse der beiden Fächer.
   link: /help/vernetzung#übersicht
+
+- id: "0.68-antwort-warten"
+  version: "0.68.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-11-28
+  rollen: [student, teacher]
+  titel: "Du siehst, woran die Antwort arbeitet"
+  text: >-
+    Dauert eine Antwort, steht in der Blase jetzt, was gerade passiert, etwa „Denkt nach …“ oder
+    „Sucht in der Bibliothek …“. Kommt lange nichts, erinnert ein Hinweis an den Stopp-Knopf.
+  link: /help/chat
