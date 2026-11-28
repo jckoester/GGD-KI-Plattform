@@ -24,6 +24,20 @@ alembic current
 nicht alles zuverlässig — insbesondere CHECK-Constraints, benutzerdefinierte
 Datentypen und Index-Optionen können fehlen oder falsch sein.
 
+### Spalten mit Pseudonym
+
+Eine neue Spalte, die ein Pseudonym trägt, **endet auf `_pseudonym`** (`owner_pseudonym`,
+`erstellt_von_pseudonym`). Ältere Spalten heißen anders (`created_by`, `erstellt_von`,
+`updated_by`, `requested_by`, `coreviewer`, `viewer`); umbenannt werden sie nicht.
+
+Jede solche Spalte braucht eine Entscheidung, was die Kontolöschung mit ihr tut: löschen, auf
+NULL setzen, per Cascade abdecken oder mit Begründung behalten. Die Liste steht in
+`ENTSCHEIDUNG` in `tests/unit/test_pseudonym_deletion_coverage.py`. Der Test erkennt die Spalten
+am Namen und prüft die Entscheidung gegen `cleanup_inactive_accounts`. Eine Spalte, die dem
+Muster folgt, aber kein Pseudonym trägt, kommt in `KEIN_PSEUDONYM`. Ein Pseudonym **im JSON**
+sieht der Test nicht; dafür gibt es keine allgemeine Prüfung (Beispiel:
+`curriculum_snapshots.payload`, Päckchen U).
+
 ## Tests
 
 ### Struktur
