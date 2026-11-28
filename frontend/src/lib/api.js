@@ -493,6 +493,18 @@ export async function* streamChat(
         continue;
       }
 
+      // Was bis zum ersten Wort passiert (Päckchen BG, Schritt 2–3): Denken, Werkzeug in
+      // Vorbereitung oder in Arbeit — mit dem Satz für die Anzeige. `werkzeug` (Funktionsname)
+      // wird nie angezeigt; nur die Bild-Schwelle hängt daran (`chat_phase.js`).
+      if (currentEventType === "phase") {
+        try {
+          const { phase, text, runde, werkzeug } = JSON.parse(payload);
+          yield { type: "phase", phase, text, runde: runde ?? 1, werkzeug: werkzeug ?? null };
+        } catch {}
+        currentEventType = null;
+        continue;
+      }
+
       // Das bevorzugte Modell griff nicht (0.51, AV): Grund und das Modell, mit dem es läuft.
       if (currentEventType === "modell_hinweis") {
         try {
