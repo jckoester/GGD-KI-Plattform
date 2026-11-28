@@ -1224,3 +1224,27 @@ async def test_aufruf_ohne_index_wie_bisher():
     assert aufrufe == [{}]
     folge = modell.nutzlasten[1]["messages"]
     assert [m["tool_call_id"] for m in folge if m.get("role") == "tool"] == ["call-1"]
+
+
+@pytest.mark.asyncio
+async def test_chat_zeiten_im_log(caplog):
+    """Päckchen BG, Schritt 1: je Zug eine Zeile mit den Zeitmarken — Denken, Aufruf, erstes
+    Wort, Runden; ohne Inhalte."""
+    import logging
+
+    def antwort(req, n):
+        if n == 1:
+            return _Strom([_zeile({"reasoning_content": "geheimer Gedanke"}, None),
+                           _zeile({"tool_calls": [{"id": "call-1", "function": {"name": "probe", "arguments": "{}"}}]},
+                                  "tool_calls")])
+        return _text("Fertig.")
+
+    with caplog.at_level(logging.INFO, logger="app.chat.router"):
+        await _chat_mit_werkzeug(_Modell(antwort))
+    zeilen = [r.getMessage() for r in caplog.records if r.getMessage().startswith("Chat-Zeiten:")]
+    assert len(zeilen) == 1
+    z = zeilen[0]
+    for marke in ("vorarbeit=", "litellm_kopf=", "strom=", "erstes_denken=", "erster_aufruf=", "erstes_wort=", "ende=",
+                  "runden=2", "modell=chat-standard"):
+        assert marke in z, (marke, z)
+    assert "geheimer" not in z and "Fertig" not in z and "Hallo" not in z

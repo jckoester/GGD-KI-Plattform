@@ -951,7 +951,10 @@ def main() -> None:
                         "nachher": zuege[-1]["stand"] if zuege else None,
                         "zuege": [{"frage": z["frage"], "namen": z["namen"], "aufrufe": z["aufrufe"],
                                    "antwort": z["antwort"], "zeit": z["zeit"], "fehler": z.get("fehler"),
-                                   "modell": z.get("modell")} for z in zuege],
+                                   "modell": z.get("modell"),
+                                   # Päckchen BG: Wartezeit bis zum Strom und Zeitmarken des Backends
+                                   "t_kopf": z.get("t_kopf"), "t_erste": z.get("t_erste"), "t_ende": z.get("t_ende"),
+                                   "zeiten": z.get("zeiten")} for z in zuege],
                     }
                     laeufe.append(eintrag)
                     ergebnisse.append(eintrag)

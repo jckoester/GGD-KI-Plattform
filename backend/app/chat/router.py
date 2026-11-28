@@ -43,6 +43,7 @@ from app.chat.image_models import (
     standard_unter,
 )
 from app.chat import aufgabe, kosten_nachtrag
+from app.chat.zeiten import Zeitmarken, denkt as _denkt
 from app.core.hintergrund import im_hintergrund
 from app.crisis.benachrichtigung import benachrichtige
 from app.crisis.config import help_topic_fuer_kategorie
@@ -482,6 +483,7 @@ def _vorab_debug_ereignis(
     lehrkraft: Optional[dict] = None,
     curriculum: Optional[list[dict]] = None,
     aufgabe: Optional[dict] = None,
+    zeiten: Optional[dict] = None,
 ) -> str | None:
     """Messkanal der Vorab-Suche (0.16, Plan „Vorab-Suche-Begriffe" § 7.2) — **nur außerhalb
     der Produktion**.
@@ -532,6 +534,8 @@ def _vorab_debug_ereignis(
         "curriculum": list(curriculum or []),
         # Aufgaben-Weiterleitung (7a): Urteil, Grund, Dauer und der Satz des Klassifikators.
         "aufgabe": aufgabe,
+        # Päckchen BG, Schritt 1: Zeitmarken bis hierher (wie die Logzeile `Chat-Zeiten`).
+        "zeiten": zeiten,
     }
     return f"event: vorab_debug\ndata: {json.dumps(nutzlast, ensure_ascii=False, default=str)}\n\n"
 
@@ -2013,6 +2017,8 @@ async def chat(
 ):
     model_used = request.model_id or settings.chat_default_model
     system_prompt_snapshot: Optional[str] = None
+    # Päckchen BG, Schritt 1: Wo entsteht die Wartezeit bis zum ersten Wort? (`zeiten.py`)
+    _zeiten = Zeitmarken()
 
     if request.ersetzt_letzte and request.conversation_id is None:
         raise HTTPException(status_code=422, detail="Eine neue Unterhaltung hat nichts zu ersetzen.")
@@ -2569,7 +2575,9 @@ async def chat(
             headers={"Authorization": f"Bearer {litellm_key}"},
             json=litellm_payload,
         )
+        _zeiten.setze("vorarbeit")
         response = await client.send(req, stream=True)
+        _zeiten.setze("litellm_kopf")
     except httpx.HTTPError as exc:
         await client.aclose()
         logger.error("LiteLLM nicht erreichbar (%s): %s", type(exc).__name__, exc)
@@ -2734,6 +2742,7 @@ async def chat(
                 )
             return antwort, None
 
+        _zeiten.setze("strom")
         # Hilfe-Ressourcen-Banner (ADR-008 Teil 3) zuerst — erreicht die Schüler:in
         # auch dann, wenn der LLM-Stream später abbricht.
         _crisis_event = _crisis_sse_event(crisis_record)
@@ -2743,6 +2752,7 @@ async def chat(
         try:
             # Eine Runde mehr als erlaubt: für die eine Wiederholung am Rundenlimit (s. u.).
             for _round in range(_MAX_TOOL_ROUNDS + 2):
+                _zeiten.runden += 1
                 # Im Werkzeug-Loop kann ein anderes Deployment antworten (Fallback,
                 # Lastverteilung) — die letzte Antwort ist die, die den Text erzeugt.
                 _deployment_id = (
@@ -2781,8 +2791,11 @@ async def chat(
                         fr = choice.get("finish_reason")
                         if fr:
                             _finish_reason = fr
+                        if _denkt(delta):
+                            _zeiten.setze("erstes_denken")
 
                         if delta.get("tool_calls"):
+                            _zeiten.setze("erster_aufruf")
                             for tc in delta["tool_calls"]:
                                 # Ohne `index` (manche Anbieter) alles in einen Aufruf — wie bisher.
                                 aufruf = _aufrufe.setdefault(
@@ -2801,6 +2814,7 @@ async def chat(
 
                         token = delta.get("content") or ""
                         if token:
+                            _zeiten.setze("erstes_wort")
                             # Erster Text dieser Runde nach Text aus einer früheren: als
                             # eigener Absatz — im Strom wie in der gespeicherten Nachricht.
                             if not _runde_hat_text:
@@ -3228,10 +3242,16 @@ async def chat(
             lehrkraft.debug() if lehrkraft is not None else None,
             _curriculum_aufrufe,
             _aufgabe_urteil.fuer_debug() if _aufgabe_urteil is not None else None,
+            zeiten={**_zeiten.marken, "runden": _zeiten.runden},
         )
         if _debug:
             yield _debug
 
+        _zeiten.setze("ende")
+        logger.info(_zeiten.zeile(
+            modell=model_used, assistent=active_assistant_id, test=conversation_is_test or None,
+            werkzeuge=len(_tool_map) or None,
+        ))
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(

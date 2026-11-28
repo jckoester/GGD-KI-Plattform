@@ -137,6 +137,7 @@ def test_messkanal_ausserhalb_der_produktion():
         "lehrkraft": None,
         "curriculum": [],
         "aufgabe": None,
+        "zeiten": None,
     }
 
 

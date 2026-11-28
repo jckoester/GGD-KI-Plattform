@@ -93,6 +93,9 @@ def frage_stellen(
         if strom.status_code != 200:
             strom.read()
             raise SystemExit(f"HTTP {strom.status_code}: {strom.text[:400]}")
+        # Päckchen BG: bis hierher wartet die Oberfläche ohne jedes Zeichen (Vorarbeit und
+        # Kopfzeilen von LiteLLM liegen vor dem Strom).
+        t_kopf = _zeit.monotonic() - beginn
         konversation = strom.headers.get("X-Conversation-Id") or konversation
         modell_genutzt = strom.headers.get("X-Model-Id") or None
         name: str | None = None
@@ -147,6 +150,9 @@ def frage_stellen(
         "t_vorschlag": t_vorschlag,
         "t_ende": _zeit.monotonic() - beginn,
         "t_erste": t_erste,
+        "t_kopf": t_kopf,
+        # Zeitmarken des Backends (`app/chat/zeiten.py`) aus dem Messkanal — nur außerhalb der Produktion
+        "zeiten": (vorab_debug or {}).get("zeiten"),
         # Die Kennzahlen aus dem Messplan (N8): Kürze und Rückfragen sind das, was die
         # neue Präambel ändern soll — sie hier mitzuzählen erspart das Nachzählen von
         # Hand und macht zwei Läufe vergleichbar.
