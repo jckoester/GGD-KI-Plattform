@@ -25,6 +25,7 @@
     import KontextListe from './KontextListe.svelte';
     import { kontextEintraege } from '$lib/kontext_anzeige.js';
     import { zoomAnhaengen } from '$lib/zoom.js';
+    import AntwortPhase from '$lib/components/AntwortPhase.svelte';
     // `userPrompt`: die vorangegangene Nutzernachricht — sie gehört als eigene
     // Eingabe in die Quellenangabe, steht aber in einer anderen Nachricht.
     let {
@@ -49,6 +50,9 @@
         // Daumen an der Antwort (0.31)? Nur der Chat setzt das — Editor-Testchat und
         // Krisen-Einsicht bleiben bei der Vorgabe. Ob der Chat bewertbar ist, sagt der Server.
         bewertbar = false,
+        // Päckchen BG: Zustand der Anzeige bis zum ersten Wort (`$lib/chat_phase.js`), nur an
+        // der Antwort, die gerade entsteht. Ohne ihn bleibt der Strich.
+        phase = null,
     } = $props();
 
     // ── Antwortbewertung (0.31, ADR-020) ────────────────────────────────────
@@ -446,7 +450,9 @@
                  use:copyButtons use:renderDiagrams use:renderServerBlocks use:libraryButtons>
                 {@html renderedContent}
             </div>
-            {#if isStreaming}
+            {#if isStreaming && phase}
+                <AntwortPhase zustand={phase} />
+            {:else if isStreaming}
                 <span class="animate-pulse cursor-default text-light-tx-2 dark:text-dark-tx-2 text-sm ml-0.5">|</span>
             {:else if message.abgebrochen}
                 <p class="text-xs italic text-light-tx-2 dark:text-dark-tx-2 mt-1">— abgebrochen</p>

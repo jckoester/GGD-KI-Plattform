@@ -75,6 +75,7 @@
         zeilenZuListe,
     } from "$lib/ausloeser_editor.js";
     import { refreshPendingCount } from "$lib/stores/pendingAssistants.js";
+    import { beginnen as phaseBeginnen, weiter as phaseWeiter } from "$lib/chat_phase.js";
 
     // ── Props ─────────────────────────────────────────────────────────────────
     let {
@@ -205,6 +206,7 @@
     let testMessages = $state([]);
     let testInput = $state("");
     let testIsStreaming = $state(false);
+    let testPhase = $state(null);   // Päckchen BG: Anzeige bis zum ersten Wort
     let testError = $state(null);
     let testTextarea = $state(null);
     let testAreaRows = $state(1);
@@ -1024,6 +1026,7 @@
         ];
         testMessages = [...testMessages, { role: "assistant", content: "" }];
         testIsStreaming = true;
+        testPhase = phaseBeginnen(Date.now());
         testError = null;
 
         try {
@@ -1037,6 +1040,7 @@
                 Number(assistantId),
                 true,
             )) {
+                testPhase = phaseWeiter(testPhase, item, Date.now());
                 if (item.type === "start") {
                     testConversationId = item.conversationId;
                 } else if (item.type === "title") {
@@ -1060,6 +1064,7 @@
             }
         } finally {
             testIsStreaming = false;
+            testPhase = null;
         }
     }
 
@@ -2478,6 +2483,7 @@
                                     isStreaming={testIsStreaming &&
                                         i === testMessages.length - 1 &&
                                         message.role === "assistant"}
+                                    phase={testIsStreaming && i === testMessages.length - 1 ? testPhase : null}
                                 />
                             {/each}
                         {/if}

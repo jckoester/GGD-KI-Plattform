@@ -116,6 +116,8 @@
     let input = $state("");
     let textarea = $state(null);
     let isStreaming = $state(false);
+    // Päckchen BG: was bis zum ersten Wort passiert (`$lib/chat_phase.js`)
+    let phase = $state(null);
     // Stopp-Knopf (0.19): der AbortController des laufenden Stroms.
     let abbruch = null;
     // Letzte Nachricht bearbeiten (0.19): Index der Nachricht, die beim Senden ersetzt wird.
@@ -538,6 +540,7 @@
     });
 
     import { updateConversationTitle } from "$lib/stores/conversations.js";
+    import { beginnen as phaseBeginnen, weiter as phaseWeiter } from "$lib/chat_phase.js";
     async function loadModels() {
         modelsLoading = true;
         modelsError = null;
@@ -777,6 +780,7 @@
         messages = [...messages, mitSchluessel({ role: "assistant", content: "" })];
 
         isStreaming = true;
+        phase = phaseBeginnen(Date.now());
         abbruch = new AbortController();
         const signal = abbruch.signal;
         const meineNummer = ++streamNummer;
@@ -836,6 +840,9 @@
                     kontextIds: conversationId ? [] : pendingContextNodes.map((n) => n.node_id),
                 },
             )) {
+                if (meineNummer === streamNummer) phase = phaseWeiter(phase, item, Date.now());
+                // Phase (BG): nur für die Anzeige, kein Text
+                if (item.type === "phase") continue;
                 // Start-Event mit conversationId
                 if (item.type === "start") {
                     const wasNewConversation = conversationId == null;
@@ -1088,6 +1095,7 @@
             if (meineNummer === streamNummer) {
                 isStreaming = false;
                 abbruch = null;
+                phase = null;
             }
             // Konversationen in Sidebar neu laden
             triggerSidebarRefresh();
@@ -1692,6 +1700,7 @@
                             ? messages[i - 1].content
                             : null}
                         isStreaming={isStreaming && i === messages.length - 1}
+                        phase={isStreaming && i === messages.length - 1 ? phase : null}
                         ohneFett={schuelerAssistenten.has(message.assistantId)}
                         {bewertbar}
                         kostenSichtbar={granularity === "message" ||
