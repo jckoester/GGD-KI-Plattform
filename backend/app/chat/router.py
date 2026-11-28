@@ -2810,7 +2810,8 @@ async def chat(
                                 fn = tc.get("function") or {}
                                 if fn.get("name"):
                                     aufruf["name"] = fn["name"]
-                                    if (_ph := _phasen.ereignis(WERKZEUG_VORBEREITET, _round + 1, fn["name"])):
+                                    if (_ph := _phasen.ereignis(WERKZEUG_VORBEREITET, _round + 1, fn["name"],
+                                                                     getattr(_tool_map.get(fn["name"]), "groups", ()))):
                                         yield _ph
                                 if fn.get("arguments"):
                                     aufruf["args"].append(fn["arguments"])
@@ -2881,7 +2882,7 @@ async def chat(
                         )
                         tool = _unbekanntes_werkzeug(_tc_name, sorted(_tool_map))
 
-                    if (_ph := _phasen.ereignis(WERKZEUG_LAEUFT, _round + 1, _tc_name)):
+                    if (_ph := _phasen.ereignis(WERKZEUG_LAEUFT, _round + 1, _tc_name, tool.groups)):
                         yield _ph
                     yield (
                         f"event: tool_status\n"

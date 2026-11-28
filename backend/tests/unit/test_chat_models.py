@@ -1273,10 +1273,11 @@ async def test_phasen_denken_aufruf_ausfuehrung_folgeanfrage():
     ausgabe, aufrufe, _ = await _chat_mit_werkzeug(_Modell(antwort))
     assert aufrufe == [{}]
     assert _phasen(ausgabe) == [
-        {"phase": "denkt", "runde": 1},
-        {"phase": "werkzeug_vorbereitet", "runde": 1, "werkzeug": "probe"},
-        {"phase": "werkzeug_laeuft", "runde": 1, "werkzeug": "probe"},
-        {"phase": "denkt", "runde": 2},          # vor der Folgeanfrage; das Denken danach ist schon gemeldet
+        {"phase": "denkt", "runde": 1, "text": "Denkt nach"},
+        # `probe` hat keinen eigenen Text: Rückfall über die Fähigkeit (planning)
+        {"phase": "werkzeug_vorbereitet", "runde": 1, "werkzeug": "probe", "text": "Arbeitet am Jahresplan"},
+        {"phase": "werkzeug_laeuft", "runde": 1, "werkzeug": "probe", "text": "Arbeitet am Jahresplan"},
+        {"phase": "denkt", "runde": 2, "text": "Denkt nach"},   # vor der Folgeanfrage; das Denken danach ist schon gemeldet
     ]
     assert "geheimer" not in ausgabe and "dritter" not in ausgabe
     assert ausgabe.index("event: phase") < ausgabe.index("event: tool_status")   # tool_status bleibt vorerst
