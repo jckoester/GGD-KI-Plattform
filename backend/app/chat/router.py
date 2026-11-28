@@ -43,6 +43,7 @@ from app.chat.image_models import (
     standard_unter,
 )
 from app.chat import aufgabe, kosten_nachtrag
+from app.chat.phase import DENKT, WERKZEUG_LAEUFT, WERKZEUG_VORBEREITET, Phasen
 from app.chat.zeiten import Zeitmarken, denkt as _denkt
 from app.core.hintergrund import im_hintergrund
 from app.crisis.benachrichtigung import benachrichtige
@@ -2743,6 +2744,7 @@ async def chat(
             return antwort, None
 
         _zeiten.setze("strom")
+        _phasen = Phasen()   # Päckchen BG, Schritt 2: Ereignis `phase` (`phase.py`)
         # Hilfe-Ressourcen-Banner (ADR-008 Teil 3) zuerst — erreicht die Schüler:in
         # auch dann, wenn der LLM-Stream später abbricht.
         _crisis_event = _crisis_sse_event(crisis_record)
@@ -2793,6 +2795,8 @@ async def chat(
                             _finish_reason = fr
                         if _denkt(delta):
                             _zeiten.setze("erstes_denken")
+                            if not _runde_hat_text and (_ph := _phasen.ereignis(DENKT, _round + 1)):
+                                yield _ph
 
                         if delta.get("tool_calls"):
                             _zeiten.setze("erster_aufruf")
@@ -2806,6 +2810,8 @@ async def chat(
                                 fn = tc.get("function") or {}
                                 if fn.get("name"):
                                     aufruf["name"] = fn["name"]
+                                    if (_ph := _phasen.ereignis(WERKZEUG_VORBEREITET, _round + 1, fn["name"])):
+                                        yield _ph
                                 if fn.get("arguments"):
                                     aufruf["args"].append(fn["arguments"])
                             if "usage" in chunk:
@@ -2856,6 +2862,8 @@ async def chat(
                         "Werkzeugaufruf trotz Rundenlimit (%d) — letzte Anfrage wird wiederholt",
                         _MAX_TOOL_ROUNDS,
                     )
+                    if (_ph := _phasen.ereignis(DENKT, _round + 2)):
+                        yield _ph
                     current_response, _abbruch = await _folgeanfrage(next_payload)
                     if _abbruch:
                         break
@@ -2873,6 +2881,8 @@ async def chat(
                         )
                         tool = _unbekanntes_werkzeug(_tc_name, sorted(_tool_map))
 
+                    if (_ph := _phasen.ereignis(WERKZEUG_LAEUFT, _round + 1, _tc_name)):
+                        yield _ph
                     yield (
                         f"event: tool_status\n"
                         f"data: {json.dumps({'tool': _tc_name, 'round': _round + 1})}\n\n"
@@ -3005,6 +3015,9 @@ async def chat(
                     next_payload["messages"] = current_messages + [
                         {"role": "user", "content": _RUNDENLIMIT_HINWEIS},
                     ]
+                # Die Folgeanfrage läuft: bis zum ersten Denk-Chunk oder Wort wartet die Oberfläche
+                if (_ph := _phasen.ereignis(DENKT, _round + 2)):
+                    yield _ph
                 current_response, _abbruch = await _folgeanfrage(next_payload)
                 if _abbruch:
                     break

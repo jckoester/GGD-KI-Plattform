@@ -1248,3 +1248,44 @@ async def test_chat_zeiten_im_log(caplog):
                   "runden=2", "modell=chat-standard"):
         assert marke in z, (marke, z)
     assert "geheimer" not in z and "Fertig" not in z and "Hallo" not in z
+
+
+def _phasen(ausgabe: str) -> list[dict]:
+    import json as _json
+    teile = [b for b in ausgabe.split("\n\n") if b.startswith("event: phase\n")]
+    return [_json.loads(b.split("data: ", 1)[1]) for b in teile]
+
+
+@pytest.mark.asyncio
+async def test_phasen_denken_aufruf_ausfuehrung_folgeanfrage():
+    """Päckchen BG, Schritt 2 (F2): je Runde einmal `denkt`, `werkzeug_vorbereitet` beim Namen,
+    `werkzeug_laeuft` vor der Ausführung, `denkt` vor der Folgeanfrage — ohne den Inhalt des Denkens."""
+    def antwort(req, n):
+        if n == 1:
+            return _Strom([
+                _zeile({"reasoning_content": "geheimer Gedanke"}),
+                _zeile({"reasoning_content": "noch einer"}),
+                _zeile({"tool_calls": [{"index": 0, "id": "call-1", "function": {"name": "probe", "arguments": ""}}]}),
+                _zeile({"tool_calls": [{"index": 0, "function": {"arguments": "{}"}}]}, "tool_calls"),
+            ])
+        return _Strom([_zeile({"reasoning_content": "dritter"}), _zeile({"content": "Fertig."}, "stop")])
+
+    ausgabe, aufrufe, _ = await _chat_mit_werkzeug(_Modell(antwort))
+    assert aufrufe == [{}]
+    assert _phasen(ausgabe) == [
+        {"phase": "denkt", "runde": 1},
+        {"phase": "werkzeug_vorbereitet", "runde": 1, "werkzeug": "probe"},
+        {"phase": "werkzeug_laeuft", "runde": 1, "werkzeug": "probe"},
+        {"phase": "denkt", "runde": 2},          # vor der Folgeanfrage; das Denken danach ist schon gemeldet
+    ]
+    assert "geheimer" not in ausgabe and "dritter" not in ausgabe
+    assert ausgabe.index("event: phase") < ausgabe.index("event: tool_status")   # tool_status bleibt vorerst
+
+
+@pytest.mark.asyncio
+async def test_keine_phase_ohne_denken_und_kein_denken_nach_dem_ersten_wort():
+    ausgabe, _, _ = await _chat_mit_werkzeug(_Modell(lambda req, n: _text("Hallo.")))
+    assert _phasen(ausgabe) == []
+    ausgabe, _, _ = await _chat_mit_werkzeug(_Modell(lambda req, n: _Strom([
+        _zeile({"content": "Erst Text, "}), _zeile({"reasoning_content": "dann gedacht"}), _zeile({"content": "Ende."}, "stop")])))
+    assert _phasen(ausgabe) == []
