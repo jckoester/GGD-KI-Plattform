@@ -107,6 +107,30 @@ def _vorab_block(eintraege: list[dict], angebot: Sequence[Angebot] = ()) -> str:
     return "\n\n".join(teile)
 
 
+#: Der Satz über den Hilfe-Abschnitten (0.69, Päckchen BI, F7). Er sagt die Herkunft — die
+#: Abschnitte hat niemand angefordert —, verlangt den Verweis auf die Stelle und verbietet das
+#: Erfinden einer Bedienung, wo der Abschnitt nicht passt.
+HILFE_SATZ = (
+    "Diese Abschnitte stammen aus der Hilfe dieser Plattform und wurden automatisch zur letzten "
+    "Nachricht herausgesucht. Geht es um die Bedienung der Plattform, antworte daraus und "
+    "verweise auf die passende Stelle als Markdown-Link mit dem angegebenen Pfad, etwa "
+    "[Modell wechseln](/help/chat#modell-wechseln). Was nicht passt, lässt du weg. Steht die "
+    "Antwort nicht darin, sag das, statt eine Bedienung zu erfinden."
+)
+
+
+def _hilfe_block(hilfe: Sequence[dict]) -> str:
+    """Hilfe-Abschnitte als Prompt-Abschnitt (0.69, BI): Überschrift, Pfad, Text.
+
+    Fließtext statt JSON wie bei der Grundschicht: Die Abschnitte haben keine Felder, die das
+    Modell aus dem Werkzeugergebnis kennt — nur Titel, Pfad und Markdown.
+    """
+    teile = ["## Aus der Hilfe der Plattform\n", HILFE_SATZ, ""]
+    for h in hilfe:
+        teile.append(f"### {h['title']}\nPfad: {h.get('pfad') or '/help'}\n\n{h.get('content') or ''}\n")
+    return "\n".join(teile).rstrip()
+
+
 def _assemble_context(
     semantic_treffer: list[dict],
     engagement_entries: list[EngagementEntry],
@@ -114,8 +138,12 @@ def _assemble_context(
     vorab_eintraege: list[dict] | None = None,
     vorab_angebot: Sequence[Angebot] = (),
     produkte: Sequence = (),
+    hilfe: Sequence[dict] = (),
 ) -> str:
     """Den Kontext-Block für den Prompt bauen.
+
+    ``hilfe`` sind Abschnitte der Hilfeseiten aus der Vorab-Suche (0.69, BI); sie stehen
+    direkt hinter der Grundschicht (:func:`_hilfe_block`).
 
     ``produkte`` sind angehängte Produkte aus der eigenen Werkstatt (0.41, Schritt 10); sie
     stehen im selben Abschnitt wie die angehefteten Bausteine, nach ihnen.
@@ -132,6 +160,9 @@ def _assemble_context(
 
     if vorab_eintraege or vorab_angebot:
         sections.append(_vorab_block(vorab_eintraege or [], vorab_angebot))
+
+    if hilfe:
+        sections.append(_hilfe_block(hilfe))
 
     if semantic_treffer:
         lines = ["## Relevante Lerninhalte\n"]
@@ -236,6 +267,9 @@ class _Grundschicht:
     bausteine: list[Baustein] = field(default_factory=list)
     angebot: list[Angebot] = field(default_factory=list)
     subject_id: int | None = None
+    #: Hilfe-Abschnitte der Vorab-Suche (0.69, BI): Titel, Pfad, Inhalt — für
+    #: :func:`_hilfe_block`. Ihre Bausteine stehen in ``bausteine``.
+    hilfe: list[dict] = field(default_factory=list)
 
 
 async def _grundschicht(
@@ -289,18 +323,25 @@ async def _grundschicht(
         for t in ergebnis.angebot
     ]
     treffer = ergebnis.sicher
+    # Die Hilfe (0.69, BI) steht unter der Antwort hinter den Fachbausteinen.
+    hilfe = [{"title": t["title"], "pfad": t.get("pfad"), "content": t.get("content") or ""}
+             for t in ergebnis.hilfe]
+    hilfe_bausteine = aus_treffern(ergebnis.hilfe, VORAB)
     if not treffer:
-        return _Grundschicht(angebot=angebot, subject_id=subject_id)
+        return _Grundschicht(angebot=angebot, subject_id=subject_id, hilfe=hilfe,
+                             bausteine=hilfe_bausteine,
+                             ids={t["node_id"] for t in ergebnis.hilfe})
 
     grenzen = await abgrenzungen_zu(db, [t["node_id"] for t in treffer])
     baender = await bp_baender_zu(db, treffer, stufe) if stufe is not None else {}
     merkmale = stufen_vermerke(treffer, stufe, baender)
     return _Grundschicht(
         eintraege=fuer_modell(treffer, grenzen, merkmale),
-        ids={t["node_id"] for t in treffer},
-        bausteine=aus_treffern(treffer, VORAB),
+        ids={t["node_id"] for t in [*treffer, *ergebnis.hilfe]},
+        bausteine=[*aus_treffern(treffer, VORAB), *hilfe_bausteine],
         angebot=angebot,
         subject_id=subject_id,
+        hilfe=hilfe,
     )
 
 
@@ -453,7 +494,7 @@ async def kontext_fuer_frage(
 
     base = _assemble_context(
         semantic_treffer, engagement_entries, pinned_nodes, grund.eintraege, grund.angebot,
-        produkte=produkte,
+        produkte=produkte, hilfe=grund.hilfe,
     )
 
     # UP-7: Planungs-Block „Aktueller Unterricht" für Conversations mit Gruppenbezug.

@@ -169,7 +169,17 @@ class KontextBaustein(BaseModel):
     #: Mittel 36 KB SVG, bis 126 KB (Dev, 07.10.2026; die meisten Antworten haben
     #: Bausteine).
     hat_abbildungen: bool = False
+    #: Linkziel eines Hilfe-Abschnitts (`/help/…#…`, 0.69, BI) — sonst ``None``, und die
+    #: Oberfläche verlinkt auf `/knowledge/{id}`. Die Hilfe hat ihren Ort unter /help.
+    pfad: str | None = None
 
+
+#: Nur Hilfe-Abschnitte tragen einen Pfad; ein zufälliges `pfad` im Metadata anderer Typen
+#: würde sonst zum Link.
+_PFAD = sa.case(
+    (ContextNode.content_type == "hilfe_abschnitt", ContextNode.metadata_["pfad"].astext),
+    else_=None,
+)
 
 _ILLUSTRATIONEN = ContextNode.metadata_["illustrationen"]
 
@@ -219,6 +229,7 @@ async def kontext_der_nachrichten(
             MessageContextNode.aehnlichkeit,
             ContextNode.updated_at,
             _HAT_ABBILDUNGEN,
+            _PFAD,
         )
         .join(ContextNode, ContextNode.id == MessageContextNode.node_id)
         .outerjoin(Subject, Subject.id == ContextNode.subject_id)
@@ -228,10 +239,10 @@ async def kontext_der_nachrichten(
     )).all()
     ergebnis: dict[UUID, list[KontextBaustein]] = {}
     for (message_id, node_id, titel, fassung, typ, fach, herkunft, aehnlichkeit,
-         geaendert, abbildungen) in zeilen:
+         geaendert, abbildungen, pfad) in zeilen:
         ergebnis.setdefault(message_id, []).append(KontextBaustein(
             node_id=node_id, title=titel, fassung=fassung or None, content_type=typ,
             fach=fach, herkunft=herkunft, aehnlichkeit=aehnlichkeit, updated_at=geaendert,
-            hat_abbildungen=bool(abbildungen),
+            hat_abbildungen=bool(abbildungen), pfad=pfad,
         ))
     return ergebnis

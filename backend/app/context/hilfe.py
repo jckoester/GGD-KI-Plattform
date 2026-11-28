@@ -60,6 +60,32 @@ def ueberschrift_id(text: str) -> str:
     return re.sub(r"\s+", "-", t)
 
 
+_VERWEIS = re.compile(r"\]\(([^)\s]+)\)")
+_DATEIVERWEIS = re.compile(r"^([a-z0-9-]+)\.md(#.*)?$", re.IGNORECASE)
+
+
+def verweise_auf_hilfe(text: str, slug: str, slugs: dict[str, str]) -> str:
+    """Verweise zwischen Hilfeseiten auf Adressen der Anwendung umschreiben.
+
+    Die Seiten verlinken einander mit Dateinamen (``[Werkstatt](werkstatt.md)``), weil sie
+    auch im Repository gelesen werden; auf `/help` schreibt ``alsHilfepfad()`` in
+    ``markdown.js`` sie um. Im Chat tut das niemand: Übernähme das Modell einen solchen Link,
+    führte er ins Leere. Deshalb hier, beim Zerlegen. Ein reiner Anker (``#abschnitt``)
+    bekommt die eigene Seite davor. ``slugs``: Datei → Pfadstück aus ``hilfe.yaml``.
+    """
+    def ersetze(m: re.Match) -> str:
+        ziel = m.group(1)
+        if ziel.startswith("#"):
+            return f"]({'/help/' + slug if slug else '/help'}{ziel})"
+        d = _DATEIVERWEIS.match(ziel)
+        if not d or d.group(1) not in slugs:
+            return m.group(0)
+        ziel_slug = slugs[d.group(1)]
+        return f"]({'/help/' + ziel_slug if ziel_slug else '/help'}{d.group(2) or ''})"
+
+    return _VERWEIS.sub(ersetze, text)
+
+
 def _lesbar(ueberschrift: str) -> str:
     """Überschrift ohne Hervorhebung, für Titel und Prompt."""
     return re.sub(r"[*_`]", "", ueberschrift).strip()
@@ -147,8 +173,13 @@ def _bloecke(zeilen: list[str], marke: str) -> list[tuple[str, list[str]]]:
     return bloecke
 
 
-def zerlege(markdown: str, seite: Seite) -> list[Abschnitt]:
-    """Eine Seite → ihre Abschnitte. Schlüssel sind je Seite eindeutig."""
+def zerlege(markdown: str, seite: Seite, slugs: dict[str, str] | None = None) -> list[Abschnitt]:
+    """Eine Seite → ihre Abschnitte. Schlüssel sind je Seite eindeutig.
+
+    ``slugs`` (Datei → Pfadstück) schreibt Verweise auf andere Seiten um
+    (:func:`verweise_auf_hilfe`); ohne Angabe nur die Anker der eigenen Seite.
+    """
+    markdown = verweise_auf_hilfe(markdown, seite.slug, slugs or {})
     zeilen = markdown.splitlines()
     seitentitel = seite.label
     for i, z in enumerate(zeilen):
@@ -194,11 +225,13 @@ def zerlege(markdown: str, seite: Seite) -> list[Abschnitt]:
 def abschnitte(verzeichnis: Path | None = None) -> list[Abschnitt]:
     """Alle Abschnitte der Hilfe, die in den Chat kommen, in der Reihenfolge der Seiten."""
     verzeichnis = verzeichnis or standard_verzeichnis()
+    alle = seiten(verzeichnis)
+    slugs = {s.file: s.slug for s in alle}
     ergebnis = []
-    for s in seiten(verzeichnis):
+    for s in alle:
         if not s.uebernommen:
             continue
-        ergebnis += zerlege((verzeichnis / f"{s.file}.md").read_text(encoding="utf-8"), s)
+        ergebnis += zerlege((verzeichnis / f"{s.file}.md").read_text(encoding="utf-8"), s, slugs)
     return ergebnis
 
 

@@ -144,7 +144,37 @@ async def test_neuladen_liefert_die_liste_an_der_antwort(test_client, auth_heade
         str(antwort["mit_fach"]), str(antwort["ohne_fach"]), str(antwort["bauteil"])]
     # Nur das Kennzeichen, nie die SVGs selbst — die holt die Oberfläche beim Aufklappen.
     assert set(liste[0]) == {"node_id", "title", "fassung", "content_type", "fach",
-                             "herkunft", "aehnlichkeit", "updated_at", "hat_abbildungen"}
+                             "herkunft", "aehnlichkeit", "updated_at", "hat_abbildungen", "pfad"}
     assert liste[0]["fach"] == "Kontextprobe-Chemie"
     assert nachrichten[str(antwort["ohne"])]["kontext"] == []
     assert nachrichten[str(antwort["frage"])]["kontext"] == []
+
+
+async def test_hilfe_abschnitt_traegt_seinen_pfad(db_session):
+    """0.69 (BI): Ein Hilfe-Abschnitt führt unter der Antwort nach /help, nicht in die Bibliothek.
+    Ein `pfad` im Metadata eines anderen Typs wird kein Link."""
+    hilfe = ContextNode(category="document", content_type="hilfe_abschnitt",
+                        title="Den Chat nutzen › Modell wechseln", content="Oben rechts.",
+                        read_scope="global", write_scope="global", status="active",
+                        metadata_={"pfad": "/help/chat#modell-wechseln", "rolle": "alle"})
+    anderer = ContextNode(category="concept", content_type="begriff", title="Kontextprobe Pfad",
+                          content="x", read_scope="school", write_scope="school", status="active",
+                          metadata_={"pfad": "/irgendwo"})
+    konv = Conversation(id=uuid4(), pseudonym=TEACHER1_PSEUDO, model_used="model-x")
+    db_session.add_all([hilfe, anderer, konv])
+    await db_session.flush()
+    nachricht = Message(conversation_id=konv.id, role="assistant", content="Antwort.")
+    db_session.add(nachricht)
+    await db_session.flush()
+    db_session.add_all([
+        MessageContextNode(message_id=nachricht.id, node_id=hilfe.id, position=0, herkunft=VORAB,
+                           aehnlichkeit=0.7),
+        MessageContextNode(message_id=nachricht.id, node_id=anderer.id, position=1, herkunft=VORAB),
+    ])
+    await db_session.flush()
+
+    liste = (await kontext_der_nachrichten(db_session, [nachricht.id], TEACHER1_PSEUDO, ["teacher"]))[nachricht.id]
+    assert [(b.title, b.pfad) for b in liste] == [
+        ("Den Chat nutzen › Modell wechseln", "/help/chat#modell-wechseln"),
+        ("Kontextprobe Pfad", None),
+    ]

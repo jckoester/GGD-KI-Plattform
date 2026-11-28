@@ -157,3 +157,35 @@ class TestRolle:
         await db_session.flush()
         erg = await suche("Ohne Typ BI", _profil("student"), db_session, nur_identifikation=True)
         assert "Ohne Typ BI" in {t["title"] for t in erg.identifikation.treffer}
+
+
+class TestPrompt:
+    """Schritt 5: Die Abschnitte stehen mit Pfad im Kontextblock und unter der Antwort."""
+
+    async def test_grundschicht_bringt_hilfe_in_text_und_bausteine(self, db_session, bestand):
+        from app.context.service import HILFE_SATZ, _assemble_context, _grundschicht
+
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Modell wechseln", 0.30), begriff("Mol", 0.60)])
+        await db_session.flush()
+        grund = await _grundschicht("egal", db_session, pseudonym="p-bi", rollen=("student",),
+                                    chat_id=None, anchor_ids=(), jwt_stufe=None, vektor=FRAGE)
+        assert [b.titel for b in grund.bausteine] == ["Modell wechseln"]
+        assert grund.bausteine[0].herkunft == "vorab"
+        assert grund.eintraege == []          # keine Fachbausteine sicher
+        text = _assemble_context([], [], [], grund.eintraege, grund.angebot, hilfe=grund.hilfe)
+        assert "## Aus der Hilfe der Plattform" in text
+        assert HILFE_SATZ in text
+        assert "### Modell wechseln\nPfad: /help/test#modell wechseln\n\nSo geht es." in text
+
+    async def test_ohne_treffer_kein_abschnitt(self, db_session, bestand):
+        from app.context.service import _assemble_context, _grundschicht
+
+        _, begriff = bestand
+        db_session.add(begriff("Mol", 0.60))
+        await db_session.flush()
+        grund = await _grundschicht("egal", db_session, pseudonym="p-bi", rollen=("student",),
+                                    chat_id=None, anchor_ids=(), jwt_stufe=None, vektor=FRAGE)
+        assert grund.hilfe == []
+        assert "Hilfe der Plattform" not in _assemble_context([], [], [], grund.eintraege,
+                                                              grund.angebot, hilfe=grund.hilfe)

@@ -45,9 +45,7 @@ export function kontextEintraege(message, stufe, isStreaming = false, zurueck = 
         // Wie der Dateiname eines Begriffs: „Oxidation (Elektronenabgabe)".
         titel: b.fassung ? `${b.title} (${b.fassung})` : b.title,
         fach: b.fach ?? null,
-        href: zurueck
-            ? `/knowledge/${b.node_id}?back=${encodeURIComponent(zurueck)}`
-            : `/knowledge/${b.node_id}`,
+        href: ziel(b, zurueck),
         details: stufe === "ausfuehrlich" ? details(b) : [],
         // Nur ausführlich (Entscheidung Jan, 27.09.2026) — und geladen wird erst, wenn
         // die Liste aufgeklappt ist, also die Komponente steht.
@@ -55,8 +53,20 @@ export function kontextEintraege(message, stufe, isStreaming = false, zurueck = 
     }));
 }
 
+/**
+ * Wohin der Titel führt. Ein Hilfe-Abschnitt (0.69, BI) hat seinen Ort unter /help, nicht in
+ * der Bibliothek — das Backend liefert dann `pfad` (`/help/chat#modell-wechseln`).
+ */
+function ziel(b, zurueck) {
+    if (b.pfad) return b.pfad;
+    return zurueck
+        ? `/knowledge/${b.node_id}?back=${encodeURIComponent(zurueck)}`
+        : `/knowledge/${b.node_id}`;
+}
+
 function details(b) {
     const teile = [];
+    if (b.pfad) teile.push("aus der Hilfe");
     if (b.herkunft === "werkzeug") teile.push("vom Assistenten nachgeschlagen");
     else teile.push("vorab zur Frage gefunden");
     // Eine Ähnlichkeit hat nur ein thematischer Treffer. Ein Vorab-Treffer ohne sie kam

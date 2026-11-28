@@ -71,6 +71,16 @@ describe("kontextEintraege", () => {
         expect(kontextEintraege(antwort, "kurz")[0].href).toBe("/knowledge/n1");
     });
 
+    it("ein Hilfe-Abschnitt führt in die Hilfe, nicht in die Bibliothek (0.69)", () => {
+        const hilfe = {
+            node_id: "h1", title: "Den Chat nutzen › Modell wechseln", content_type: "hilfe_abschnitt",
+            fach: null, herkunft: "vorab", aehnlichkeit: 0.7, pfad: "/help/chat#modell-wechseln",
+        };
+        const [e] = kontextEintraege({ role: "assistant", kontext: [hilfe] }, "ausfuehrlich", false, "/chat?id=k-1");
+        expect(e.href).toBe("/help/chat#modell-wechseln");
+        expect(e.details[0]).toBe("aus der Hilfe");
+    });
+
     it("die Chatseite gibt die Konversation als Rückweg mit", async () => {
         // ⚠️ Nicht `$page.url`: Ein neuer Chat steht dort als `/chat` ohne `?id=`.
         const { readFileSync } = await import("node:fs");

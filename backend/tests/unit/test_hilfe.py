@@ -188,3 +188,47 @@ def test_ausschluesse_des_backend_abbilds():
     assert not (WURZEL / "backend" / ".dockerignore").exists(), (
         "backend/.dockerignore wirkt beim Kontext Wurzel nicht mehr — Regeln gehören in "
         "backend/Dockerfile.dockerignore")
+
+
+# ── Der Abschnitt im Prompt (Schritt 5) ─────────────────────────────────────────────────
+
+def test_hilfe_block_steht_hinter_der_grundschicht():
+    from app.context.service import HILFE_SATZ, _assemble_context
+
+    h = [{"title": "Den Chat nutzen › Modell wechseln", "pfad": "/help/chat#modell-wechseln",
+          "content": "Oben rechts."}]
+    text = _assemble_context([], [], [], [{"titel": "Mol"}], (), hilfe=h)
+    assert text.index("Mol") < text.index("## Aus der Hilfe der Plattform")
+    assert text.endswith("### Den Chat nutzen › Modell wechseln\nPfad: /help/chat#modell-wechseln"
+                         "\n\nOben rechts.")
+    assert "[Modell wechseln](/help/chat#modell-wechseln)" in HILFE_SATZ
+    assert _assemble_context([], [], [], [], (), hilfe=[]) == ""
+
+
+def test_hilfe_satz_ohne_erste_person():
+    from app.context.service import HILFE_SATZ
+
+    for wort in (" ich ", " mich ", " mir ", " wir "):
+        assert wort not in f" {HILFE_SATZ.lower()} "
+
+
+def test_verweise_zwischen_seiten_werden_adressen_der_anwendung():
+    """Im Chat schreibt niemand `werkstatt.md` um — ein übernommener Link führte ins Leere."""
+    from app.context.hilfe import verweise_auf_hilfe
+
+    slugs = {"werkstatt": "werkstatt", "README": "", "profil": "profil"}
+    text = ("In der [Werkstatt](werkstatt.md), unter [Token](profil.md#zugangstoken-nur-lehrkräfte), "
+            "zur [Übersicht](README.md), [weiter unten](#export), [extern](https://example.org/a.md), "
+            "[unbekannt](gibtsnicht.md).")
+    assert verweise_auf_hilfe(text, "chat", slugs) == (
+        "In der [Werkstatt](/help/werkstatt), unter [Token](/help/profil#zugangstoken-nur-lehrkräfte), "
+        "zur [Übersicht](/help), [weiter unten](/help/chat#export), [extern](https://example.org/a.md), "
+        "[unbekannt](gibtsnicht.md).")
+
+
+def test_die_echte_hilfe_hat_keine_dateiverweise_mehr():
+    import re
+
+    rest = [(x.pfad, m) for x in hilfe.abschnitte(DOCS)
+            for m in re.findall(r"\]\(([a-z0-9-]+\.md[^)]*)\)", x.text, re.IGNORECASE)]
+    assert rest == []
