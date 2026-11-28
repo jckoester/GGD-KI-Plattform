@@ -28,6 +28,7 @@ from app.context.modellsicht import fuer_modell, mit_lesehinweis
 from app.context.search import (
     Suchprofil,
     abgrenzungen_zu,
+    sieht_nach_hilfe,
     thematisch,
     vektor_oder_none,
     vorab,
@@ -270,6 +271,8 @@ class _Grundschicht:
     #: Hilfe-Abschnitte der Vorab-Suche (0.69, BI): Titel, Pfad, Inhalt — für
     #: :func:`_hilfe_block`. Ihre Bausteine stehen in ``bausteine``.
     hilfe: list[dict] = field(default_factory=list)
+    #: Sieht die Nachricht nach einer Bedienungsfrage aus (F11, :func:`sieht_nach_hilfe`)?
+    nach_hilfe: bool = False
 
 
 async def _grundschicht(
@@ -327,9 +330,10 @@ async def _grundschicht(
     hilfe = [{"title": t["title"], "pfad": t.get("pfad"), "content": t.get("content") or ""}
              for t in ergebnis.hilfe]
     hilfe_bausteine = aus_treffern(ergebnis.hilfe, VORAB)
+    nach_hilfe = sieht_nach_hilfe(ergebnis.hilfe_naechster, ergebnis.hilfe_abstand_fach)
     if not treffer:
         return _Grundschicht(angebot=angebot, subject_id=subject_id, hilfe=hilfe,
-                             bausteine=hilfe_bausteine,
+                             bausteine=hilfe_bausteine, nach_hilfe=nach_hilfe,
                              ids={t["node_id"] for t in ergebnis.hilfe})
 
     grenzen = await abgrenzungen_zu(db, [t["node_id"] for t in treffer])
@@ -342,6 +346,7 @@ async def _grundschicht(
         angebot=angebot,
         subject_id=subject_id,
         hilfe=hilfe,
+        nach_hilfe=nach_hilfe,
     )
 
 
@@ -504,7 +509,8 @@ async def kontext_fuer_frage(
     else:
         text = base
     return Kontext(text=text, bausteine=grund.bausteine, angebot=grund.angebot,
-                   subject_id=grund.subject_id, block_angebot=im_block, vektor=await vektor_task)
+                   subject_id=grund.subject_id, block_angebot=im_block, vektor=await vektor_task,
+                   nach_hilfe=grund.nach_hilfe)
 
 
 async def stufe_der_person(

@@ -2372,7 +2372,11 @@ async def chat(
     # dazu `message` und das Ende des Wartens — im Debug-Kanal, auch nach einem Zeitlimit.
     _vorschlag_zeiten: dict = {}
     _vorschlag_t0 = time.monotonic()
-    if (_vorschlag_moeglich(current_user, conversation_is_test, conversation_stunde_id)
+    # F11 (0.69, BI): Eine Bedienungsfrage bekommt keinen Assistenten angeboten. Die Antwort
+    # kommt aus der Hilfe; ein Schreib- oder Bildassistent hülfe hier nicht weiter.
+    _vorschlag_erlaubt = _vorschlag_moeglich(current_user, conversation_is_test, conversation_stunde_id)
+    _vorschlag_wegen_hilfe = _vorschlag_erlaubt and kontext.nach_hilfe
+    if (_vorschlag_erlaubt and not _vorschlag_wegen_hilfe
             and kontext.vektor is not None and user_message.strip()):
         _vorschlag_task = asyncio.create_task(_vorschlag_im_hintergrund(
             current_user, user_message, kontext.vektor, active_assistant_id,
@@ -3217,6 +3221,9 @@ async def chat(
         # entfällt er still. Erscheint er, zählt er für die Ruheregel (F4: beim Anzeigen).
         # Nach einem Abbruch nicht — die Oberfläche zeigt dann einen Fehler.
         _vorschlag, _vorschlag_debug = None, None
+        if _vorschlag_wegen_hilfe:
+            # Messkanal: warum kein Vorschlag kam
+            _vorschlag_debug = {"optionen": [], "unterdrueckt": "hilfe"}
         if _vorschlag_task is not None and _abbruch:
             _vorschlag_task.cancel()
             _vorschlag_debug = {"abgebrochen": "Antwort abgebrochen"}

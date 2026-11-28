@@ -246,3 +246,13 @@ def test_ki_programme_verbinden_ist_fuer_lehrkraefte():
     rollen = {x.pfad: x.rolle for x in hilfe.abschnitte(DOCS)}
     assert rollen["/help/profil#ki-programme-verbinden"] == "teacher"
     assert rollen["/help/chat#warten-und-antwort-stoppen"] == "alle"
+
+
+def test_sieht_nach_hilfe_an_den_grenzen():
+    from app.context.search import HILFE_FRAGE_ABSTAND as G, HILFE_FRAGE_SCHWELLE as S, sieht_nach_hilfe
+
+    assert sieht_nach_hilfe(S, G)
+    assert not sieht_nach_hilfe(S + 0.001, G)
+    assert not sieht_nach_hilfe(S, G - 0.001)
+    assert sieht_nach_hilfe(0.30, None)          # ohne Fachkandidaten zählt nur die Schwelle
+    assert not sieht_nach_hilfe(None, None)

@@ -1185,6 +1185,61 @@ async def test_vorschau_zaehlt_nicht():
     assert "[DONE]" in ausgabe
 
 
+# ── Kein Assistenten-Vorschlag bei Bedienungsfragen (0.69, BI, F11) ──────────
+
+async def _chat_mit_vorschlag(nach_hilfe: bool):
+    from app.context.bausteine import Kontext
+
+    kontext = Kontext(text="", subject_id=None, vektor=[0.1, 0.2], nach_hilfe=nach_hilfe)
+    vorschlag = AsyncMock(return_value=None)
+    db = AsyncMock()
+    db.add = MagicMock()
+    db.flush = AsyncMock()
+    db.commit = AsyncMock()
+    db.execute = _make_execute_mock()
+
+    async def _refresh(obj):
+        obj.id = uuid4()
+
+    db.refresh = AsyncMock(side_effect=_refresh)
+    request = ChatRequest(messages=[{"role": "user", "content": "Wie erstelle ich hier ein Bild?"}],
+                          model_id=None)
+    with patch("app.chat.router.httpx.AsyncClient", return_value=_FakeHttpClient()), \
+         patch("app.chat.router._persist", new=AsyncMock(return_value=_NACHRICHT)), \
+         patch("app.chat.router.anbietermodell", new=AsyncMock(return_value=None)), \
+         patch("app.chat.router.kontext_fuer_frage", new=AsyncMock(return_value=kontext)), \
+         patch("app.chat.router.kontext_der_nachrichten", new=AsyncMock(return_value={})), \
+         patch("app.chat.router.vorab_zaehlen", new=AsyncMock()), \
+         patch("app.chat.router._vorschlag_im_hintergrund", new=vorschlag), \
+         patch("app.chat.router.settings") as mock_settings:
+        mock_settings.chat_default_model = "chat-standard"
+        mock_settings.litellm_verify_ssl = True
+        mock_settings.title_model = ""
+        mock_settings.litellm_proxy_url = "http://litellm:4000"
+        mock_settings.litellm_master_key = "test-key"
+        mock_settings.upload_max_files = 3
+        mock_settings.environment = "development"
+
+        response = await chat(request, current_user=_fake_payload(), db=db)
+        ausgabe = await _stream_text(response)
+    return vorschlag, ausgabe
+
+
+@pytest.mark.asyncio
+async def test_bedienungsfrage_bekommt_keinen_vorschlag():
+    vorschlag, ausgabe = await _chat_mit_vorschlag(nach_hilfe=True)
+    vorschlag.assert_not_called()
+    assert '"unterdrueckt": "hilfe"' in ausgabe        # Messkanal sagt, warum
+    assert "[DONE]" in ausgabe
+
+
+@pytest.mark.asyncio
+async def test_sonst_laeuft_der_vorschlag():
+    vorschlag, ausgabe = await _chat_mit_vorschlag(nach_hilfe=False)
+    vorschlag.assert_called_once()
+    assert "unterdrueckt" not in ausgabe
+
+
 # ── Parallele Werkzeugaufrufe (27.10.2026) ────────────────────────────────────
 #
 # Claude ruft in einer Runde zwei Werkzeuge zugleich auf; die Teile kommen verschachtelt,

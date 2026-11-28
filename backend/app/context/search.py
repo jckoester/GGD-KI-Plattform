@@ -1356,6 +1356,18 @@ VORAB_HILFE_SCHWELLE = 0.36
 VORAB_HILFE_ABSTAND = 0.18
 VORAB_HILFE_MAX = 2
 
+#: Sieht die Nachricht nach einer Bedienungsfrage aus? Dann bietet der Chat keinen Assistenten
+#: an (0.69, Päckchen BI, F11). **Breiter** als die Regel für den Prompt: Ein Fehlgriff kostet
+#: hier nur einen Vorschlagskasten, der ausbleibt, kein falsch geglaubter Abschnitt.
+#:
+#: Gerechnet 28.11.2026 aus ``Plaene/Messungen-Hilfe/lauf2.json``: 17 von 20 Bedienungsfragen
+#: von Schüler:innen ohne Vorschlag; von den 364 Beispielnachrichten des Vorschlags
+#: (``scripts/szenarien/assistent_vorschlag.yaml``) verliert genau eine ihn („Arduino-Ampel“).
+#: Bei 0,45 / 0,10 wären es sieben gewesen. Gemessen gegen **alle** Abschnitte, wie die
+#: Regel rechnet: Für die Frage, ob es um die Plattform geht, zählt die Rolle nicht.
+HILFE_FRAGE_SCHWELLE = 0.42
+HILFE_FRAGE_ABSTAND = 0.12
+
 #: Metadatenfeld und Wert, mit denen eine Fachschaft einen Knoten aus dem Angebot **über die
 #: Distanz** nimmt (0.16, Plan „Vorab-Suche-Begriffe" § 7.9). Für Einträge, deren Thema einem
 #: Alltagsthema nahe liegt, die aber nur fachlich gemeint sind: „Umwelt (GHS09)" stand bei
@@ -1388,6 +1400,19 @@ class Vorabergebnis:
     #: Hilfe-Abschnitte mit Inhalt (0.69, BI) — höchstens :data:`VORAB_HILFE_MAX`. Jeder trägt
     #: ``pfad`` (``/help/…#…``), ``distanz`` und ``abstand_fach``.
     hilfe: list[dict] = field(default_factory=list)
+    #: Rohe Distanz des nächsten Hilfe-Abschnitts **jeder Rolle** und sein Vorsprung vor dem
+    #: nächsten Fachbaustein — auch, wenn er nicht sicher ist. Für :func:`sieht_nach_hilfe` (F11).
+    hilfe_naechster: float | None = None
+    hilfe_abstand_fach: float | None = None
+
+
+def sieht_nach_hilfe(distanz: float | None, abstand_fach: float | None) -> bool:
+    """Bedienungsfrage nach :data:`HILFE_FRAGE_SCHWELLE` und :data:`HILFE_FRAGE_ABSTAND`.
+
+    Ohne Fachkandidaten zählt nur die Schwelle, wie in :func:`_hilfe_vorab`."""
+    if distanz is None or distanz > HILFE_FRAGE_SCHWELLE:
+        return False
+    return abstand_fach is None or abstand_fach >= HILFE_FRAGE_ABSTAND
 
 
 def _nennbar(profil: Suchprofil) -> set[int] | None:
@@ -1549,20 +1574,27 @@ async def vorab(
     # sie allein blieben — und eine andere Fassung desselben Begriffs fällt aus dem Angebot.
     alle = await _auf_geltende_fassung([*sicher[:VORAB_MAX], *angebot], profil, db)
     fach_naechster = min((float(z["distanz"]) for z in naechste), default=None)
+    hilfe, hilfe_naechster = await _hilfe_vorab(vektor, fach_naechster, profil, db)
     return Vorabergebnis(
         sicher=[t for t in alle if "quelle" not in t],
         angebot=[t for t in alle if "quelle" in t],
-        hilfe=await _hilfe_vorab(vektor, fach_naechster, profil, db),
+        hilfe=hilfe,
+        hilfe_naechster=hilfe_naechster,
+        hilfe_abstand_fach=(None if hilfe_naechster is None or fach_naechster is None
+                            else fach_naechster - hilfe_naechster),
     )
 
 
 async def _hilfe_vorab(vektor, fach_naechster: float | None, profil: Suchprofil,
-                       db: AsyncSession) -> list[dict]:
+                       db: AsyncSession) -> tuple[list[dict], float | None]:
     """Der Zweig der Hilfe (0.69, BI, F6′ a): nah an der Hilfe, weit weg vom Fach.
 
     ``fach_naechster`` ist die rohe Distanz des nächsten Kandidaten der Vorab-Typen, so wie
     :func:`vorab` sie ohnehin geholt hat — keine eigene Abfrage. Ohne Fachkandidaten (leerer
     Bestand) zählt nur die Schwelle. Die Rolle filtert :func:`_grundabfrage`.
+
+    Liefert die sicheren Treffer und die Distanz des nächsten Abschnitts überhaupt, ohne
+    Rollenfilter (F11).
     """
     roh = ContextNode.embedding.cosine_distance(vektor)
     zeilen = (await db.execute(
@@ -1584,4 +1616,12 @@ async def _hilfe_vorab(vektor, fach_naechster: float | None, profil: Suchprofil,
         t["distanz"] = d
         t["abstand_fach"] = abstand
         treffer.append(t)
-    return treffer
+    # F11: Für „ist das eine Bedienungsfrage?“ zählt jeder Abschnitt, auch einer für Lehrkräfte —
+    # „Wie lege ich ein Curriculum an?“ fragt auch eine Schülerin nach der Plattform. In den
+    # Prompt kommt davon nichts; die Zahl entscheidet nur über den Vorschlagskasten.
+    naechster = (await db.execute(
+        select(sa.func.min(roh))
+        .where(ContextNode.content_type == HILFE_TYP, ContextNode.status == "active",
+               ContextNode.embedding.is_not(None))
+    )).scalar()
+    return treffer, (None if naechster is None else float(naechster))

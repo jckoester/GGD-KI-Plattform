@@ -88,6 +88,9 @@ class Kontext:
     #: Vektor der Nachricht (oder ``None``) — der Assistenten-Vorschlag (C2) vergleicht ihn mit
     #: den Auslöser-Beispielen, statt die Nachricht ein zweites Mal einzubetten.
     vektor: list | None = None
+    #: Die Nachricht sieht nach einer Bedienungsfrage aus (0.69, BI, F11) — dann bietet der Chat
+    #: keinen Assistenten an (`app/chat/router.py`).
+    nach_hilfe: bool = False
 
 
 def aus_treffern(treffer: Iterable, herkunft: str) -> list[Baustein]:

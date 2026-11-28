@@ -189,3 +189,49 @@ class TestPrompt:
         assert grund.hilfe == []
         assert "Hilfe der Plattform" not in _assemble_context([], [], [], grund.eintraege,
                                                               grund.angebot, hilfe=grund.hilfe)
+
+
+class TestBedienungsfrage:
+    """F11: Die Vorab-Suche meldet die Nähe zur Hilfe auch ohne sicheren Treffer."""
+
+    async def test_graubereich_nicht_im_prompt_aber_bedienungsfrage(self, db_session, bestand):
+        from app.context.search import HILFE_FRAGE_SCHWELLE, sieht_nach_hilfe
+
+        hilfe, begriff = bestand
+        d = (VORAB_HILFE_SCHWELLE + HILFE_FRAGE_SCHWELLE) / 2
+        db_session.add_all([hilfe("Dunkelmodus", d), begriff("Mol", 0.9)])
+        await db_session.flush()
+        e = await vorab("egal", _profil(), db_session, vektor=FRAGE)
+        assert e.hilfe == []
+        assert e.hilfe_naechster == pytest.approx(d, abs=1e-4)
+        assert sieht_nach_hilfe(e.hilfe_naechster, e.hilfe_abstand_fach)
+
+    async def test_fachfrage_bleibt_vorschlagbar(self, db_session, bestand):
+        from app.context.search import sieht_nach_hilfe
+
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Irgendwas", 0.38), begriff("Mol", 0.40)])
+        await db_session.flush()
+        e = await vorab("egal", _profil(), db_session, vektor=FRAGE)
+        assert not sieht_nach_hilfe(e.hilfe_naechster, e.hilfe_abstand_fach)
+
+    async def test_grundschicht_reicht_es_durch(self, db_session, bestand):
+        from app.context.service import _grundschicht
+
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Dunkelmodus", 0.40), begriff("Mol", 0.9)])
+        await db_session.flush()
+        grund = await _grundschicht("egal", db_session, pseudonym="p-bi", rollen=("student",),
+                                    chat_id=None, anchor_ids=(), jwt_stufe=None, vektor=FRAGE)
+        assert grund.nach_hilfe is True and grund.hilfe == []
+
+    async def test_lehrkraefte_abschnitt_zaehlt_fuer_die_frage_nicht_fuer_den_prompt(self, db_session, bestand):
+        """„Wie lege ich ein Curriculum an?“ als Schülerin: kein Abschnitt, aber auch kein Vorschlag."""
+        from app.context.search import sieht_nach_hilfe
+
+        hilfe, begriff = bestand
+        db_session.add_all([hilfe("Curriculum anlegen", 0.25, rolle="teacher"), begriff("Mol", 0.9)])
+        await db_session.flush()
+        e = await vorab("egal", _profil("student"), db_session, vektor=FRAGE)
+        assert e.hilfe == []
+        assert sieht_nach_hilfe(e.hilfe_naechster, e.hilfe_abstand_fach)
