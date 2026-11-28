@@ -1,51 +1,22 @@
 /**
  * Das Inhaltsverzeichnis der Hilfe (Paket 8, AP1/AP2).
  *
- * ⚠️ **Kuratiert, nicht erzeugt** (Entscheidung Jan, 26.09.2026). Aus den Dateinamen
- * abgeleitet stünde „Bibliothek" vor „Erste Schritte" — die Reihenfolge ist eine
- * redaktionelle Entscheidung, sie führt vom Einstieg zu den Einzelthemen. Erzeugt wird
- * nur die **Vollständigkeit**: `help_nav.test.js` hält diese Liste gegen `docs/user/`,
- * in beide Richtungen.
+ * ⚠️ **Die Liste steht seit 0.69 in `docs/user/hilfe.yaml`**, nicht mehr hier. Dort liest sie
+ * auch das Backend: Der Chat braucht die Rolle je Seite, damit Schüler:innen keine Abschnitte
+ * für Lehrkräfte bekommen (Päckchen BI, F5). Felder und Begründungen stehen in der Datei.
  *
- * ⚠️ **Warum das nötig wurde:** Bis zum 26.09.2026 kostete jede Seite ein eigenes
+ * ⚠️ **Warum es die Liste gibt:** Bis zum 26.09.2026 kostete jede Seite ein eigenes
  * Verzeichnis mit einer `+page.svelte`, die immer dasselbe tat. Acht von achtzehn
  * Dokumenten hatten keins und waren in der Anwendung unerreichbar — darunter
- * `stundenplan.md`, das vier Tage zuvor deutlich erweitert worden war. Wer Doku
- * schreibt, schreibt sie in `docs/user/` und merkt nicht, dass sie nicht ankommt.
- *
- * Felder:
- * - `fuer` — für wen der Eintrag im Verzeichnis **erscheint**. Die Seite selbst bleibt
- *   erreichbar: Sie ist nicht geheim, nur unpassend (F2).
- * - `geschuetzt` — die Ausnahme: Diese Seite weist Nicht-Admins ab. Sie beschreibt die
- *   Konfiguration der Guardrails und stand schon immer unter dieser Prüfung.
+ * `stundenplan.md`, das vier Tage zuvor deutlich erweitert worden war. `help_nav.test.js`
+ * hält die Liste gegen `docs/user/`, in beide Richtungen.
  */
+import yaml from 'js-yaml'
+import roh from '$docs/hilfe.yaml?raw'
 
-export const helpNav = [
-    { label: 'Übersicht',           slug: '',                    file: 'README' },
-    { label: 'Erste Schritte',      slug: 'erste-schritte',      file: 'erste-schritte' },
-    { label: 'Die ersten 30 Minuten', slug: 'erste-30-minuten',  file: 'erste-30-minuten', fuer: 'teacher' },
-    { label: 'Für Schüler:innen',   slug: 'schueler',            file: 'schueler' },
-    { label: 'Chat nutzen',         slug: 'chat',                file: 'chat' },
-    { label: 'Assistenten',         slug: 'assistenten',         file: 'assistenten' },
-    { label: 'Bilder erzeugen',     slug: 'bilder-erzeugen',     file: 'bilder-erzeugen' },
-    { label: 'Diagramme & Graphen', slug: 'diagramme',           file: 'diagramme' },
-    { label: 'Werkstatt',           slug: 'werkstatt',           file: 'werkstatt' },
-    { label: 'KI-Ergebnisse zitieren', slug: 'zitieren',         file: 'zitieren' },
-    { label: 'Fächer und Gruppen',  slug: 'faecher',             file: 'faecher' },
-    { label: 'Bibliothek',          slug: 'bibliothek',          file: 'bibliothek' },
-    { label: 'Fachbegriffe pflegen', slug: 'fachbegriffe-pflegen', file: 'fachbegriffe-pflegen', fuer: 'teacher' },
-    { label: 'Bessere Antworten',   slug: 'bessere-antworten',   file: 'bessere-antworten', fuer: 'teacher' },
-    { label: 'Als Schüler:in ansehen', slug: 'vorschau',         file: 'vorschau', fuer: 'teacher' },
-    { label: 'Schulcurriculum',     slug: 'curriculum',          file: 'curriculum', fuer: 'teacher' },
-    { label: 'Jahresverlaufsplan',  slug: 'jahresverlaufsplan',  file: 'jahresverlaufsplan', fuer: 'teacher' },
-    { label: 'Vernetzung der Fächer', slug: 'vernetzung',        file: 'vernetzung', fuer: 'teacher' },
-    { label: 'Unterrichtsplanung',  slug: 'unterrichtsplanung',  file: 'unterrichtsplanung', fuer: 'teacher' },
-    { label: 'Stundenplan übernehmen', slug: 'stundenplan',      file: 'stundenplan', fuer: 'teacher' },
-    { label: 'Profil & Budget',     slug: 'profil',              file: 'profil' },
-    { label: 'Feedback geben',      slug: 'feedback',            file: 'feedback' },
-    { label: 'Datenschutz',         slug: 'datenschutz',         file: 'datenschutz' },
-    { label: 'Inhaltsrichtlinien',  slug: 'guardrails',          file: 'guardrails', fuer: 'admin', geschuetzt: true },
-].map((e) => ({ ...e, path: e.slug ? `/help/${e.slug}` : '/help' }))
+/** @type {{ label: string, slug: string, file: string, fuer?: 'teacher'|'admin', geschuetzt?: boolean, path: string }[]} */
+export const helpNav = /** @type {any[]} */ (yaml.load(roh))
+    .map((e) => ({ ...e, path: e.slug ? `/help/${e.slug}` : '/help' }))
 
 /**
  * Seiten, die es unter anderem Namen gab: alt → neu. Lesezeichen und Links aus älteren

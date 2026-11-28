@@ -5,6 +5,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Behoben
+
+- Hilfe „Werkstatt“: Die Abschnitte „Exportieren“ und „Gut zu wissen“ erschienen als Codeblock.
+
 ## [0.68.0] – 2026-11-28
 
 ### Neu

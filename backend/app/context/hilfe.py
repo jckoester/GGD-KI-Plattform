@@ -1,0 +1,210 @@
+"""Die Hilfeseiten als Abschnitte für den Chat (Päckchen BI, 0.69).
+
+Reine Zerlegung, ohne Datenbank: ``docs/user/*.md`` → ``Abschnitt`` mit Seite, Überschrift,
+Anker, Rolle, Text und Hash. Der Abgleich in den Kontextspeicher baut darauf auf.
+
+- **Zuschnitt (F1 a):** ein Abschnitt je Überschrift ``##`` samt Unterabschnitten. Der Text
+  vor der ersten ``##`` ist ein eigener Abschnitt ohne Anker. Abschnitte über
+  ``MAX_ZEICHEN`` werden an den ``###`` geteilt; der Vorspann bleibt beim Abschnitt selbst.
+- **Rolle (F5 a):** die Rolle der Seite aus ``docs/user/hilfe.yaml``. Auf Seiten für alle
+  machen Überschriften wie „… (nur Lehrkräfte)“ oder „Für Lehrkräfte: …“ einen Abschnitt zu
+  einem für Lehrkräfte. Markierte Sätze mitten im Text bleiben, wie auf der Seite.
+- **Nicht übernommen:** geschützte Seiten und Seiten für Admins (``guardrails``) sowie das
+  Inhaltsverzeichnis der Übersicht.
+- **Anker** wie ``ueberschriftId()`` in ``frontend/src/lib/markdown.js``. Dieselben Fälle
+  prüfen beide Seiten (``frontend/src/lib/ueberschrift_faelle.json``).
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+#: Ab hier wird ein Abschnitt an seinen ``###`` geteilt.
+MAX_ZEICHEN = 4000
+
+#: Abschnitte, die nichts erklären, sondern nur auf andere zeigen.
+AUSGELASSEN = {("", "Inhaltsverzeichnis")}
+
+ROLLEN = ("alle", "teacher")
+
+_LEHRKRAFT = re.compile(
+    r"\((?:nur\s+)?(?:für\s+)?lehrkräfte\)|^(?:für\s+lehrkräfte\b|als\s+lehrkraft\b)",
+    re.IGNORECASE,
+)
+_ZAUN = re.compile(r"^\s*(```|~~~)")
+
+
+def standard_verzeichnis() -> Path:
+    """``docs/user``: im Entwicklungsbaum neben ``backend/``, im Container ``/app/docs/user``.
+
+    Die Wurzel kommt aus ``app.core.paths`` (beide Anordnungen), nie aus ``parents[n]``.
+    """
+    from app.core.paths import aufloesen
+    return aufloesen("docs/user")
+
+
+def ueberschrift_id(text: str) -> str:
+    """Anker einer Überschrift, wie ``ueberschriftId()`` im Frontend.
+
+    Kleingeschrieben, HTML-Tags weg, alles außer Buchstaben, Ziffern, Leerraum und ``-``
+    weg, Leerraum zu ``-``. Umlaute bleiben. Eingabe ist der **rohe** Überschriftentext,
+    so wie ``marked`` ihn liefert (mit ``*`` und `````).
+    """
+    t = str(text).lower().strip()
+    t = re.sub(r"<[^>]*>", "", t)
+    t = "".join(z for z in t if z.isalpha() or z.isnumeric() or z.isspace() or z == "-")
+    return re.sub(r"\s+", "-", t)
+
+
+def _lesbar(ueberschrift: str) -> str:
+    """Überschrift ohne Hervorhebung, für Titel und Prompt."""
+    return re.sub(r"[*_`]", "", ueberschrift).strip()
+
+
+# ── Seitenliste ─────────────────────────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class Seite:
+    label: str
+    slug: str
+    file: str
+    fuer: str = "alle"            # alle | teacher | admin
+    geschuetzt: bool = False
+
+    @property
+    def uebernommen(self) -> bool:
+        """Kommt die Seite in den Chat? Nicht, was nur Admins betrifft oder gesperrt ist."""
+        return not self.geschuetzt and self.fuer != "admin"
+
+
+def seiten(verzeichnis: Path | None = None) -> list[Seite]:
+    """Die Einträge aus ``hilfe.yaml``, in ihrer Reihenfolge."""
+    verzeichnis = verzeichnis or standard_verzeichnis()
+    daten = yaml.safe_load((verzeichnis / "hilfe.yaml").read_text(encoding="utf-8")) or []
+    ergebnis = []
+    for e in daten:
+        fuer = e.get("fuer") or "alle"
+        if fuer not in ("alle", "teacher", "admin"):
+            raise ValueError(f"hilfe.yaml: unbekannte Rolle {fuer!r} bei {e.get('file')!r}")
+        ergebnis.append(Seite(label=str(e["label"]), slug=str(e.get("slug") or ""),
+                              file=str(e["file"]), fuer=fuer,
+                              geschuetzt=bool(e.get("geschuetzt", False))))
+    return ergebnis
+
+
+# ── Abschnitte ──────────────────────────────────────────────────────────────────────────
+
+@dataclass(frozen=True)
+class Abschnitt:
+    seite: str            # slug, '' ist die Übersicht
+    seitentitel: str
+    titel: str            # lesbare Überschrift; '' beim Text vor der ersten ##
+    anker: str            # Fragment ohne '#'; '' ohne Überschrift
+    rolle: str            # alle | teacher
+    text: str
+    schluessel: str       # eindeutig je Abschnitt, Grundlage des Abgleichs
+
+    @property
+    def pfad(self) -> str:
+        basis = f"/help/{self.seite}" if self.seite else "/help"
+        return f"{basis}#{self.anker}" if self.anker else basis
+
+    @property
+    def anzeigetitel(self) -> str:
+        return f"{self.seitentitel} › {self.titel}" if self.titel else self.seitentitel
+
+    def einbettung(self) -> str:
+        """Seite, Überschrift und Text: nie nur der Titel (stumme Falle 2)."""
+        return f"{self.anzeigetitel}\n\n{self.text}"
+
+    @property
+    def hash(self) -> str:
+        teile = (self.seitentitel, self.titel, self.anker, self.rolle, self.text)
+        return hashlib.sha256("\x1f".join(teile).encode("utf-8")).hexdigest()
+
+
+def _rolle(ueberschrift: str, oben: str) -> str:
+    if oben != "alle":
+        return oben
+    return "teacher" if _LEHRKRAFT.search(_lesbar(ueberschrift)) else "alle"
+
+
+def _bloecke(zeilen: list[str], marke: str) -> list[tuple[str, list[str]]]:
+    """Teilt an Überschriften der Ebene ``marke`` (``## `` oder ``### ``), nicht in Code."""
+    bloecke: list[tuple[str, list[str]]] = [("", [])]
+    im_code = False
+    for z in zeilen:
+        if _ZAUN.match(z):
+            im_code = not im_code
+        if not im_code and z.startswith(marke):
+            bloecke.append((z[len(marke):].strip(), []))
+        else:
+            bloecke[-1][1].append(z)
+    return bloecke
+
+
+def zerlege(markdown: str, seite: Seite) -> list[Abschnitt]:
+    """Eine Seite → ihre Abschnitte. Schlüssel sind je Seite eindeutig."""
+    zeilen = markdown.splitlines()
+    seitentitel = seite.label
+    for i, z in enumerate(zeilen):
+        if z.startswith("# "):
+            seitentitel = _lesbar(z[2:])
+            zeilen = zeilen[:i] + zeilen[i + 1:]
+            break
+    oben = "teacher" if seite.fuer == "teacher" else "alle"
+
+    roh: list[tuple[str, str, str, str]] = []      # (titel, anker, rolle, text)
+    for ueberschrift, inhalt in _bloecke(zeilen, "## "):
+        titel = _lesbar(ueberschrift)
+        if (seite.slug, titel) in AUSGELASSEN:
+            continue
+        rolle = _rolle(ueberschrift, oben)
+        anker = ueberschrift_id(ueberschrift) if ueberschrift else ""
+        text = "\n".join(inhalt).strip()
+        if len(text) <= MAX_ZEICHEN:
+            if text:
+                roh.append((titel, anker, rolle, text))
+            continue
+        for i, (unter, uinhalt) in enumerate(_bloecke(inhalt, "### ")):
+            utext = "\n".join(uinhalt).strip()
+            if not utext:
+                continue
+            if i == 0:
+                roh.append((titel, anker, rolle, utext))
+            else:
+                roh.append((f"{titel} › {_lesbar(unter)}" if titel else _lesbar(unter),
+                            ueberschrift_id(unter), _rolle(unter, rolle), utext))
+
+    gesehen: dict[str, int] = {}
+    ergebnis = []
+    for titel, anker, rolle, text in roh:
+        basis = f"{seite.slug}#{anker}"
+        n = gesehen[basis] = gesehen.get(basis, 0) + 1
+        ergebnis.append(Abschnitt(seite=seite.slug, seitentitel=seitentitel, titel=titel,
+                                  anker=anker, rolle=rolle, text=text,
+                                  schluessel=basis if n == 1 else f"{basis}~{n}"))
+    return ergebnis
+
+
+def abschnitte(verzeichnis: Path | None = None) -> list[Abschnitt]:
+    """Alle Abschnitte der Hilfe, die in den Chat kommen, in der Reihenfolge der Seiten."""
+    verzeichnis = verzeichnis or standard_verzeichnis()
+    ergebnis = []
+    for s in seiten(verzeichnis):
+        if not s.uebernommen:
+            continue
+        ergebnis += zerlege((verzeichnis / f"{s.file}.md").read_text(encoding="utf-8"), s)
+    return ergebnis
+
+
+def sichtbar(abschnitt: Abschnitt, rollen) -> bool:
+    """Bekommt jemand mit diesen Rollen den Abschnitt? Admins zählen als Lehrkräfte."""
+    if abschnitt.rolle == "alle":
+        return True
+    r = set(rollen or ())
+    return "teacher" in r or "admin" in r

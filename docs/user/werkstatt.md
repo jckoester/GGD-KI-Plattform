@@ -114,8 +114,8 @@ Der Editor ist zweigeteilt: links schreibst du in **Markdown**, rechts siehst du
 | `\| A \| B \|` … | Tabelle |
 | `$x^2$` | Formel |
 
-Diagramme, Schaltpläne und Funktionsgraphen funktionieren wie im Chat (```mermaid, ```circuitikz,
-```plot) und erscheinen in der Vorschau. **Speichern** sichert das Dokument; ungespeicherte
+Diagramme, Schaltpläne und Funktionsgraphen funktionieren wie im Chat (Codeblöcke `mermaid`,
+`circuitikz` und `plot`) und erscheinen in der Vorschau. **Speichern** sichert das Dokument; ungespeicherte
 Änderungen zeigt der Editor oben an.
 
 ## Exportieren

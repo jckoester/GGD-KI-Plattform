@@ -1,0 +1,161 @@
+"""Zerlegung der Hilfeseiten in Abschnitte für den Chat (Päckchen BI, 0.69)."""
+import json
+from pathlib import Path
+
+import pytest
+
+from app.context import hilfe
+from app.context.hilfe import Seite, sichtbar, ueberschrift_id, zerlege
+
+WURZEL = Path(__file__).resolve().parents[3]
+DOCS = WURZEL / "docs" / "user"
+FAELLE = WURZEL / "frontend" / "src" / "lib" / "ueberschrift_faelle.json"
+
+ALLE = Seite(label="Test", slug="test", file="test")
+LEHRKRAFT = Seite(label="Test", slug="test", file="test", fuer="teacher")
+
+
+# ── Anker ───────────────────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("text,anker", json.loads(FAELLE.read_text(encoding="utf-8"))["faelle"])
+def test_anker_wie_im_frontend(text, anker):
+    """⚠️ Gegenstück zu doku_anker.test.js: Ein abweichender Anker führt ins Leere."""
+    assert ueberschrift_id(text) == anker
+
+
+# ── Seitenliste ─────────────────────────────────────────────────────────────────────────
+
+def test_hilfe_yaml_und_dateien_passen_in_beide_richtungen():
+    eingetragen = {s.file for s in hilfe.seiten(DOCS)}
+    vorhanden = {p.stem for p in DOCS.glob("*.md")}
+    assert vorhanden - eingetragen == set(), "Datei ohne Eintrag in hilfe.yaml"
+    assert eingetragen - vorhanden == set(), "Eintrag ohne Datei"
+
+
+def test_rollen_der_seiten():
+    s = {x.slug: x for x in hilfe.seiten(DOCS)}
+    assert s["curriculum"].fuer == "teacher"
+    assert s["chat"].fuer == "alle"
+    assert s["guardrails"].geschuetzt and not s["guardrails"].uebernommen
+    assert s[""].file == "README"
+
+
+# ── Zerlegung ───────────────────────────────────────────────────────────────────────────
+
+SEITE = """# Den Chat nutzen
+
+Kurz vorweg.
+
+## Modell wechseln
+
+Oben rechts.
+
+## Bevorzugte Modelle (nur Lehrkräfte)
+
+Nur für euch.
+
+## Für Lehrkräfte: Assistenten, die mitplanen
+
+Planung.
+
+## Leer
+
+## Code
+
+```bash
+## keine Überschrift
+```
+"""
+
+
+def test_ein_abschnitt_je_ueberschrift_und_der_vorspann():
+    a = zerlege(SEITE, ALLE)
+    assert [x.titel for x in a] == ["", "Modell wechseln", "Bevorzugte Modelle (nur Lehrkräfte)",
+                                    "Für Lehrkräfte: Assistenten, die mitplanen", "Code"]
+    assert a[0].pfad == "/help/test" and a[0].anzeigetitel == "Den Chat nutzen"
+    assert a[1].pfad == "/help/test#modell-wechseln"
+    assert a[1].anzeigetitel == "Den Chat nutzen › Modell wechseln"
+    assert "## keine Überschrift" in a[4].text          # im Code nicht geteilt
+
+
+def test_rolle_aus_der_ueberschrift():
+    rollen = {x.titel: x.rolle for x in zerlege(SEITE, ALLE)}
+    assert rollen["Modell wechseln"] == "alle"
+    assert rollen["Bevorzugte Modelle (nur Lehrkräfte)"] == "teacher"
+    assert rollen["Für Lehrkräfte: Assistenten, die mitplanen"] == "teacher"
+
+
+def test_seite_fuer_lehrkraefte_gibt_jedem_abschnitt_die_rolle():
+    assert {x.rolle for x in zerlege(SEITE, LEHRKRAFT)} == {"teacher"}
+
+
+def test_lange_abschnitte_werden_an_den_unterueberschriften_geteilt():
+    lang = "x " * (hilfe.MAX_ZEICHEN // 2 + 10)
+    md = f"# T\n\n## Planen\n\nVorspann.\n\n### Als Lehrkraft\n\n{lang}\n\n### Danach\n\nEnde.\n"
+    a = zerlege(md, ALLE)
+    assert [(x.titel, x.anker, x.rolle) for x in a] == [
+        ("Planen", "planen", "alle"),
+        ("Planen › Als Lehrkraft", "als-lehrkraft", "teacher"),
+        ("Planen › Danach", "danach", "alle"),
+    ]
+    assert a[0].text == "Vorspann."
+
+
+def test_kurze_abschnitte_bleiben_samt_unterabschnitten_zusammen():
+    a = zerlege("# T\n\n## Planen\n\nA\n\n### Teil\n\nB\n", ALLE)
+    assert len(a) == 1 and "### Teil" in a[0].text
+
+
+def test_schluessel_sind_eindeutig_auch_bei_gleichen_ueberschriften():
+    lang = "x " * (hilfe.MAX_ZEICHEN // 2 + 10)
+    md = (f"# T\n\n## Eins\n\n{lang}\n\n### Export\n\na\n\n"
+          f"## Zwei\n\n{lang}\n\n### Export\n\nb\n")
+    schluessel = [x.schluessel for x in zerlege(md, ALLE)]
+    assert len(set(schluessel)) == len(schluessel)
+    assert "test#export~2" in schluessel
+
+
+def test_hash_folgt_dem_inhalt():
+    a = zerlege(SEITE, ALLE)[1]
+    b = zerlege(SEITE.replace("Oben rechts.", "Oben links."), ALLE)[1]
+    assert a.hash != b.hash
+    assert a.hash == zerlege(SEITE, ALLE)[1].hash
+
+
+def test_einbettung_traegt_titel_und_text():
+    a = zerlege(SEITE, ALLE)[1]
+    assert a.einbettung() == "Den Chat nutzen › Modell wechseln\n\nOben rechts."
+
+
+def test_sichtbarkeit():
+    alle, nur = zerlege(SEITE, ALLE)[1], zerlege(SEITE, ALLE)[2]
+    assert sichtbar(alle, ["student"]) and not sichtbar(nur, ["student"])
+    assert sichtbar(nur, ["teacher"]) and sichtbar(nur, ["admin"])
+    assert not sichtbar(nur, [])
+
+
+# ── Die echte Hilfe ─────────────────────────────────────────────────────────────────────
+
+def test_die_echte_hilfe():
+    a = hilfe.abschnitte(DOCS)
+    assert len(a) > 150
+    assert not [x for x in a if x.seite == "guardrails"], "geschützte Seite übernommen"
+    assert not [x for x in a if x.titel == "Inhaltsverzeichnis"]
+    assert len({x.schluessel for x in a}) == len(a)
+    rollen = {x.pfad: x.rolle for x in a}
+    assert rollen["/help/profil#zugangstoken-nur-lehrkräfte"] == "teacher"
+    assert rollen["/help/profil#budget"] == "alle"
+    assert rollen["/help/erste-schritte#die-einrichtung-lehrkräfte"] == "teacher"
+    assert rollen["/help/curriculum#ein-curriculum-anlegen"] == "teacher"
+
+
+def test_jeder_anker_der_echten_hilfe_ist_ein_ziel_im_frontend():
+    """Der Anker steht so in der Seite: Er kommt aus derselben Überschrift."""
+    for x in hilfe.abschnitte(DOCS):
+        if not x.anker:
+            continue
+        datei = next(s.file for s in hilfe.seiten(DOCS) if s.slug == x.seite)
+        md = (DOCS / f"{datei}.md").read_text(encoding="utf-8")
+        ueberschriften = [z.lstrip("#").strip() for z in md.splitlines()
+                          if z.startswith("## ") or z.startswith("### ")]
+        assert x.anker in {ueberschrift_id(u) for u in ueberschriften}, x.pfad

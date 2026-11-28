@@ -46,6 +46,16 @@ describe("Inhaltsverzeichnis und Dokumente", () => {
         expect(helpEintrag("chat")?.path).toBe("/help/chat")
     })
 
+    it("die Liste kommt aus docs/user/hilfe.yaml, Reihenfolge und Beschriftungen bleiben", () => {
+        // Seit 0.69 liest auch das Backend die Datei (Rolle je Seite für den Chat).
+        expect(helpNav[0]).toMatchObject({ label: "Übersicht", slug: "", file: "README", path: "/help" })
+        expect(helpEintrag("diagramme")?.label).toBe("Diagramme & Graphen")
+        expect(helpEintrag("vorschau")?.label).toBe("Als Schüler:in ansehen")
+        expect(helpEintrag("curriculum")?.fuer).toBe("teacher")
+        expect(helpEintrag("chat")?.fuer).toBeUndefined()
+        expect(helpNav.at(-1)).toMatchObject({ slug: "guardrails", fuer: "admin", geschuetzt: true })
+    })
+
     it("unbekannte Pfadstücke ergeben keinen Eintrag — die Route antwortet mit 404", () => {
         expect(helpEintrag("gibt-es-nicht")).toBeNull()
     })

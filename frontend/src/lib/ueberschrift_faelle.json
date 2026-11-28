@@ -1,0 +1,19 @@
+{
+  "_zweck": "Anker der Hilfe-Überschriften: gleiche Fälle für ueberschriftId() (markdown.js) und ueberschrift_id() (backend/app/context/hilfe.py). Der Chat verlinkt auf /help/…#anker; ein abweichender Anker führt ins Leere.",
+  "faelle": [
+    ["Modell wechseln", "modell-wechseln"],
+    ["Die Einrichtung (Lehrkräfte)", "die-einrichtung-lehrkräfte"],
+    ["1. Anmelden und einmal chatten *(2 Minuten)*", "1-anmelden-und-einmal-chatten-2-minuten"],
+    ["Was du **nicht** einrichten musst", "was-du-nicht-einrichten-musst"],
+    ["Umbenennen und die Kennung `id`", "umbenennen-und-die-kennung-id"],
+    ["Für Schüler:innen: Fach heißt Unterrichtsgruppe", "für-schülerinnen-fach-heißt-unterrichtsgruppe"],
+    ["Wochenmuster übernehmen — Gruppe für Gruppe", "wochenmuster-übernehmen-gruppe-für-gruppe"],
+    ["Feedback & Neuigkeiten", "feedback-neuigkeiten"],
+    ["Hoch, quer oder quadratisch?", "hoch-quer-oder-quadratisch"],
+    ["  Leerraum   am Rand  ", "leerraum-am-rand"],
+    ["Ein <em>Tag</em> darin", "ein-tag-darin"],
+    ["Dateiname_mit_Unterstrich", "dateinamemitunterstrich"],
+    ["CO₂ und m²", "co₂-und-m²"],
+    ["Bindestrich-Wort bleibt", "bindestrich-wort-bleibt"]
+  ]
+}
