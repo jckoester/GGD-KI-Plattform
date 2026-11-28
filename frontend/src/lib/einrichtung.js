@@ -133,9 +133,10 @@ export function gutZuWissen(daten, budget) {
         },
         {
             titel: 'Wer lange nicht da ist, verliert sein Konto.',
-            text: `Nach ${konto} Tagen ohne Anmeldung wird es gelöscht — mit Chats, Werkstatt und ` +
-                'privaten Bausteinen. Was du mit einer Gruppe oder der Schule teilst, auch die ' +
-                'Planung, bleibt.',
+            // Assistenten seit 0.70 (Päckchen U, F1): private gehen mit, geteilte bleiben.
+            text: `Nach ${konto} Tagen ohne Anmeldung wird es gelöscht — mit Chats, Werkstatt, ` +
+                'privaten Bausteinen und Assistenten, die nur für dich sind. Was du mit einer ' +
+                'Gruppe oder der Schule teilst, auch die Planung und geteilte Assistenten, bleibt.',
         },
         { titel: 'Budget.', text: budgetText(budget) },
     ]

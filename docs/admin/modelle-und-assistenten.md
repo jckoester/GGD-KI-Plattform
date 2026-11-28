@@ -697,6 +697,20 @@ weiterhin genau die Frage, ob ein Assistent benutzbar ist.
 Assistenten mit eigener Reichweite — privat, Unterrichtsgruppe, Fachschaft, AG — löschen
 Lehrkräfte selbst; dort erscheint nie ein Antrag.
 
+## Assistenten ohne Eigentümer:in *(seit 0.70)*
+
+Meldet sich eine Lehrkraft 90 Tage nicht an, wird ihr Konto gelöscht. Ihre Assistenten:
+
+- **nur für sie selbst freigegeben** (privat): werden mit dem Konto gelöscht;
+- **geteilt** (Gruppe, Fachschaft, AG, Lehrkräfte, Schüler:innen, alle): bleiben und laufen
+  weiter, verlieren aber die Eigentümer:in. Ändern, abschalten oder löschen können sie danach nur
+  Admins.
+
+In `/assistants/manage` tragen sie die Marke **„ohne Eigentümer:in“**; das Kästchen **„Nur ohne
+Eigentümer:in“** über der Liste zeigt nur sie. Entscheiden Sie je Assistent: behalten (etwa ein
+Assistent, mit dem eine Fachschaft arbeitet), abschalten oder löschen — über die vorhandenen
+Knöpfe. Bestehende Chats laufen in allen drei Fällen weiter.
+
 ## Assistenten mit verschwundenem Modell
 
 Ein Assistent kann fest an ein Modell gebunden sein (Feld **Modell** gesetzt statt

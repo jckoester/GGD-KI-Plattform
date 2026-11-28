@@ -5,6 +5,18 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.70.0] – 2026-11-28
+
+### Geändert
+
+- Kontolöschung: Private Assistenten werden mit dem Konto gelöscht; geteilte bleiben ohne Eigentümer:in. Ebenso
+  entfällt das Pseudonym bei vergebenen Zuschlägen, Ständen für „Rückgängig“ und Site-Texten. Die Spuren der
+  Krisen-Einsicht bleiben bewusst.
+- Kontolöschung: Auch die Endnutzer:in beim Proxy wird gelöscht. Die Vorlagen der Proxy-Konfiguration löschen
+  Ausgabenprotokolle nach 93 Tagen.
+- „Rückgängig“ im Curriculum ändert keine Eigentümerschaft mehr.
+- Assistenten verwalten: Marke und Filter „ohne Eigentümer:in“.
+
 ## [0.69.0] – 2026-11-28
 
 ### Neu

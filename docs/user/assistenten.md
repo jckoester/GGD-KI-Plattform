@@ -180,6 +180,10 @@ den Knopf **Löschen** im Editor. Beim Löschen bleiben die bisherigen Chats erh
 Assistent verschwindet aus ihnen. Ist er mit einer Gruppe oder Fachschaft geteilt, verlieren
 die anderen dort den Zugang — die Rückfrage sagt es dir.
 
+**Wenn dein Konto gelöscht wird** (nach 90 Tagen ohne Anmeldung): Ein Assistent, den nur du
+nutzt, geht mit. Ein geteilter bleibt und läuft weiter, ohne deinen Namen; die Verwaltung zeigt
+ihn als „ohne Eigentümer:in“, und ändern, abschalten oder löschen können ihn dann nur Admins.
+
 **Ausprobieren:** Der Testchat im Editor zeigt, wie der Assistent antwortet. Mit **Als
 Schüler:in testen** daneben siehst du ihn so, wie eine Schüler:in ihn findet und benutzt —
 siehe [Als Schüler:in ansehen](vorschau.md).

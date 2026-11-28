@@ -107,10 +107,16 @@ describe('Gut zu wissen', () => {
         expect(absaetze[2].text).toContain('90 Tagen')
     })
 
-    it('keine Bildkosten, kein Satz zu Assistenten (Prüfung 3, Schritt 0)', () => {
+    it('keine Bildkosten (Prüfung 3, Schritt 0)', () => {
         const alles = gutZuWissen(daten, budget).map((a) => a.text).join(' ')
         expect(alles).not.toMatch(/Bild/)
-        expect(alles).not.toMatch(/Assistent/)
+    })
+
+    it('Assistenten bei der Kontolöschung erst, seit es die Regel gibt (0.70, Päckchen U)', () => {
+        // Bis 0.69 bewusst kein Satz: ADR-011 §4.3 war entschieden, aber nicht umgesetzt.
+        const konto = gutZuWissen(daten, budget)[2].text
+        expect(konto).toContain('Assistenten, die nur für dich sind')
+        expect(konto).toContain('geteilte Assistenten, bleibt')
     })
 
     it('Budget mit eigenen Zahlen, ohne Antwort allgemein', () => {

@@ -101,6 +101,8 @@ und wird nur in diesen geregelten Verfahren — und außerhalb der Software — 
 | Gesamter Account | 3 Monate nach dem letzten Login |
 | Eigene Bausteine, die nur du siehst *(Lehrkräfte)* | mit dem Account |
 | Eigene Bausteine, die du geteilt hast *(Lehrkräfte)* | bleiben — ohne deinen Namen |
+| Eigene Assistenten, die nur du nutzt *(Lehrkräfte)* | mit dem Account |
+| Eigene Assistenten, die du geteilt hast *(Lehrkräfte)* | bleiben — ohne deinen Namen; ändern können sie dann nur Admins |
 | Deine Werkstatt (Bilder, Diagramme, Dokumente) | nach der Aufbewahrungsfrist oder mit dem Account |
 | Gruppenmitgliedschaften, Lernstand, eigene Einstellungen | mit dem Account |
 | Rückmeldungen (Feedback) | 180 Tage nach dem Abschluss; offene bleiben stehen |
