@@ -368,6 +368,29 @@ läuft. Das ist kein Schalter, sondern ein Ausbauschritt mit eigenen Folgen (Bud
 je Worker überzogen werden, Cooldowns wirken nur lokal) — er gehört gemessen, nicht
 vermutet.
 
+## Hilfe im Chat *(seit 0.69)*
+
+Der Chat beantwortet Fragen zur Bedienung aus der Anwenderhilfe (`docs/user`). Die Hilfe ist
+Teil des Abbilds: Nach jedem Update übernimmt das Backend beim Start im Hintergrund den neuen
+Stand in den Wissensspeicher. Dabei bettet es nur geänderte Abschnitte neu ein; die Kosten
+liegen im Bruchteil eines Cents. Zu tun ist dafür nichts. Im Log steht nach dem Start eine Zeile
+wie
+
+```
+Hilfe-Abgleich: 3 neu, 5 geändert, 1 archiviert, 220 unverändert, 8 eingebettet
+```
+
+- **Build-Kontext seit 0.69:** Backend und Cron werden aus dem Wurzelverzeichnis des Checkouts
+  gebaut (`docker-compose.yml`: `context: .`, `dockerfile: backend/Dockerfile`), damit
+  `docs/user` ins Abbild kommt. Mit `docker compose build` ändert sich für Sie nichts. Wer das
+  Abbild mit eigenen Befehlen baut, ruft `docker build -f backend/Dockerfile .` im
+  Wurzelverzeichnis auf, nicht mehr in `backend/`.
+- **Abschalten** nur zur Fehlersuche: `HILFE_ABGLEICH=false` in der `.env`. Der Chat kennt dann
+  den Stand des letzten Abgleichs.
+- **„Hilfe-Abgleich übersprungen: … hilfe.yaml fehlt“** heißt: Das Abbild enthält die Hilfe
+  nicht, meist weil es noch aus dem alten Build-Kontext stammt. Dann einmal
+  `docker compose build --no-cache` ausführen. Archiviert wird in diesem Fall nichts.
+
 ## Embeddings: Knoten ohne Vektor
 
 Fehlt einem Knoten das Embedding, taucht er in der semantischen Suche nicht auf. Der
@@ -588,6 +611,8 @@ Häufige Meldungen und ihre Bedeutung:
 | `Connection refused` zu LiteLLM | LiteLLM-Container nicht erreichbar | `LITELLM_PROXY_URL` in `.env` prüfen |
 | `alembic.util.exc.CommandError` beim Start | Datenbank-Migration fehlt | `alembic upgrade head` ausführen |
 | `SCHOOL_SECRET not set` | Pflichtumgebungsvariable fehlt | `.env` prüfen |
+| `Hilfe-Abgleich: … neu, … geändert …` | Hilfe nach dem Start übernommen (seit 0.69) | Kein Handlungsbedarf |
+| `Hilfe-Abgleich übersprungen: … hilfe.yaml fehlt` | Abbild ohne `docs/user` | `docker compose build --no-cache` ([Hilfe im Chat](#hilfe-im-chat-seit-069)) |
 | `… Rückmeldung(en) sind seit über 365 Tagen offen` | Unerledigte Meldungen im Feedback-Kanal | Kein Fehler — unter `/feedback/manage` abschließen oder bewusst behalten ([Leitfaden](feedback.md)) |
 
 ## Troubleshooting

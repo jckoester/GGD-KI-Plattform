@@ -5,6 +5,23 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.69.0] – 2026-11-28
+
+### Neu
+
+- Chat: Fragen zur Bedienung der Plattform beantwortet der Chat aus der Hilfe und verlinkt die passende
+  Stelle. Schüler:innen bekommen dabei nichts, was nur für Lehrkräfte gilt. Findet er nichts, verweist er auf
+  die Hilfe, statt zu raten.
+- Chat: Abschnitte der Hilfe stehen in der Zeile „Kontext“ unter der Antwort und führen zur Hilfeseite.
+- Chat: Bei Fragen zur Bedienung schlägt der Chat Schüler:innen keinen Assistenten vor.
+- Hilfe: Anleitung zum Anlegen eigener Assistenten für Lehrkräfte; eigener Abschnitt „Warten und Antwort
+  stoppen“.
+
+### Geändert
+
+- Betrieb: Backend und Cron werden aus dem Wurzelverzeichnis gebaut, das Abbild enthält die Hilfe. Beim Start
+  übernimmt das Backend sie in den Wissensspeicher (abschaltbar mit `HILFE_ABGLEICH=false`).
+
 ### Behoben
 
 - Hilfe „Werkstatt“: Die Abschnitte „Exportieren“ und „Gut zu wissen“ erschienen als Codeblock.

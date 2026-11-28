@@ -269,6 +269,11 @@ nur in den O-Fällen — vor allem längere Ausgaben.
 
 ## Die Vorab-Suche: Zusage und Angebot (0.16)
 
+> **Hilfe-Abschnitte (seit 0.69)** haben einen eigenen Zweig mit eigener, engerer Regel
+> (`VORAB_HILFE_SCHWELLE` 0,36 und Fachabstand ≥ 0,18, höchstens 2). Sie laufen nicht über
+> `VORAB_TYPEN`, kein Angebot. Dazu kommt ein Rollenfilter in `_grundabfrage`. Siehe
+> [Hilfe als Kontext für den Chat](hilfe-im-chat.md).
+
 **Ein Inhalt wird geglaubt, also muss er sicher sein. Ein Titel kostet nichts, also darf er
 breit sein.** Darauf beruht die Grundschicht seit 0.16 (Plan „Vorab-Suche-Begriffe" § 7,
 ADR-017, Nachtrag 14.10.2026). Bis 0.15 gab es nur Inhalte, und jeder Weg, Begriffe in

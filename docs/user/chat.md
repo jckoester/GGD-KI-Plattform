@@ -88,12 +88,27 @@ das Produkt hängt schon an der ersten Frage.
 - Was du später am Produkt änderst, sieht die KI bei der nächsten Frage.
 - Löschst du das Produkt, verschwindet es auch aus dem Chat; der Chat selbst bleibt.
 
+## Fragen zur Plattform
+
+Du kannst den Chat auch fragen, wie die Plattform funktioniert, etwa „Wie erstelle ich hier ein
+Bild?“ oder „Wie lange werden meine Chats gespeichert?“. Die Antwort kommt aus dieser Hilfe,
+und ein Link führt zur passenden Stelle; er öffnet sich in einem neuen Tab, dein Chat bleibt
+stehen. Findet der Chat in der Hilfe nichts, sagt er das und verweist auf die
+[Übersicht der Hilfe](README.md), statt zu raten.
+
+Du bekommst dabei nur, was für dich gilt: Schüler:innen erhalten keine Anleitungen für
+Funktionen, die es nur für Lehrkräfte gibt. Einen Assistenten schlägt der Chat bei Fragen zur
+Plattform nicht vor, denn der hülfe dabei nicht weiter.
+
 ## Kontext unter der Antwort
 
 Unter einer Antwort steht oft **„Kontext (n)“**. Aufgeklappt zeigt die Zeile die Bausteine
 aus dem Wissensspeicher der Schule, die der KI beim Antworten **vorlagen** — mit Fach und
 einem Link zum Baustein. Die Plattform sucht zu jeder Nachricht selbst passende Bausteine
 heraus; schlägt der Assistent beim Antworten weitere nach, stehen sie mit dabei.
+
+Stammt etwas aus dieser Hilfe, führt der Link nicht in die Bibliothek, sondern zur Stelle in
+der Hilfe.
 
 Manche Bausteine nennt die Plattform der KI nur mit dem **Titel** und überlässt ihr, ob sie
 nachschlägt — etwa wenn ein Fachbegriff mitten in einem längeren Satz steht. Solche Angebote

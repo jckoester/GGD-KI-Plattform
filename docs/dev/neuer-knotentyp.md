@@ -441,6 +441,13 @@ beantworten die Frage einer Lehrkraft, nicht die einer Schülerin.
 Fällt die Antwort auseinander (Sammlung ja, Prompt nein — oder umgekehrt), ist das Flag
 zu teilen. Heute deckt eine Frage beide Fälle; das ist keine Zusage für immer.
 
+**Beispiel für einen eigenen Weg: `hilfe_abschnitt` (0.69).** Die Hilfe soll ungefragt in den
+Prompt, aber nicht nach der Regel der Fachbausteine: Mit `VORAB_SCHWELLE` 0,45 bekämen rund 170
+Nachrichten aus den gemessenen Szenarien einen Hilfe-Abschnitt. Der Typ setzt deshalb kein
+`collection.schueler` und hat einen eigenen Zweig in `search.vorab` mit eigener, gemessener
+Regel. Wer einen Typ hat, der ungefragt in den Prompt soll, aber anders als die Fachbausteine,
+nimmt diesen Weg: [Hilfe als Kontext für den Chat](hilfe-im-chat.md).
+
 ### 18. Prüfsatz
 
 Mindestens **ein Fall** in `config/search_eval.yaml`. Ohne ihn ist nicht messbar, ob der
@@ -529,6 +536,10 @@ flowchart LR
     begriff["begriff ◆"]:::emb
     stoff["stoffsteckbrief ◆"]:::emb
     code["code_beispiel ◆"]:::emb
+  end
+
+  subgraph HILFE["Hilfe der Plattform (global, Abgleich beim Start, 0.69)"]
+    hilfe["hilfe_abschnitt ◆"]:::emb
   end
 
   subgraph SUS["Schüler-Artefakte (private, alle ruhend bis 0.9)"]

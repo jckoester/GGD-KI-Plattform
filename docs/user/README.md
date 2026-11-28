@@ -28,7 +28,7 @@ Willkommen bei **ki@schule**. Diese Plattform gibt dir Zugang zu Künstlicher In
 - [Erste Schritte](erste-schritte.md) — Anmelden, Oberfläche, erster Chat
 - [Die ersten 30 Minuten](erste-30-minuten.md) — *(Lehrkräfte)* der Weg von der Anmeldung zum ersten Jahresplan
 - [Für Schüler:innen](schueler.md) — was das hier ist, wer was sieht, wie man zitiert
-- [Den Chat nutzen](chat.md) — Nachrichten, Dateien, Modelle, Verlauf
+- [Den Chat nutzen](chat.md) — Nachrichten, Dateien, Modelle, Verlauf, Fragen zur Plattform
 - [Fächer und Unterrichtsgruppen](faecher.md) — die Übersichtsseite, „Jetzt", Archiv früherer Schuljahre
 - [Assistenten](assistenten.md) — Was sind Assistenten und wie nutzt man sie?
 - [Bilder erzeugen](bilder-erzeugen.md) — Bild-Assistenten finden, nutzen, Grenzen & Kosten
@@ -52,6 +52,9 @@ Willkommen bei **ki@schule**. Diese Plattform gibt dir Zugang zu Künstlicher In
 ---
 
 ## Häufige Fragen
+
+**Ich finde eine Funktion nicht.**
+Frag den Chat, zum Beispiel „Wo stelle ich den Dunkelmodus ein?“. Er antwortet aus dieser Hilfe und verlinkt die passende Stelle (siehe [Chat nutzen](chat.md#fragen-zur-plattform)).
 
 **Ich kann mich nicht einloggen.**
 Die Anmeldung läuft über dein Schulkonto (SSO). Wenn die Anmeldung fehlschlägt, prüfe zunächst, ob du dich bei deinem Schulkonto sonst normal anmelden kannst. Falls das Problem bestehen bleibt, wende dich an deine Lehrkraft oder den IT-Support der Schule.

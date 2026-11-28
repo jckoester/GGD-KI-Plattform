@@ -59,6 +59,7 @@ cd frontend && npm install && npm run dev
 - [Auth-Flow & Pseudonymisierung](auth-flow.md) — Adapter-Interface, JWT, Pseudonymisierung
 - [Chat & Streaming](chat-streaming.md) — Chat-Request → LiteLLM → SSE-Antwort
 - [Kontextsuche](kontextsuche.md) — Suchschicht, Stellschrauben fürs Feintuning, Prüfsatz
+- [Hilfe als Kontext für den Chat](hilfe-im-chat.md) — Zerlegung von `docs/user`, Typ `hilfe_abschnitt`, Abgleich beim Start, Backend-Abbild aus der Wurzel, Vorab-Zweig, Rollen, Prompt, kein Assistenten-Vorschlag bei Bedienungsfragen, Messskripte (seit 0.69)
 - [Fachbegriffe einspielen](fachbegriffe-import.md) — Schnittstelle des Seed-Skripts, Idempotenz, Bericht
 - [Planung: Archiv, Rechte, Kopieren](planung-archiv-kopieren.md) — wer lesen und ändern darf, Archiv, was eine Kopie mitnimmt
 - [Jahresverlaufsplan](jahresverlaufsplan.md) — Knotentyp `verlaufsplan`, eigener Schreibweg, Zeitrechnung, Kalender je Schuljahr, Übernehmen, Puffer (seit 0.59)

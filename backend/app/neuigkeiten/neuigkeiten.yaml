@@ -731,3 +731,14 @@
     Dauert eine Antwort, steht in der Blase jetzt, was gerade passiert, etwa „Denkt nach …“ oder
     „Sucht in der Bibliothek …“. Kommt lange nichts, erinnert ein Hinweis an den Stopp-Knopf.
   link: /help/chat
+
+- id: "0.69-hilfe-im-chat"
+  version: "0.69.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-11-28
+  rollen: [student, teacher]
+  titel: "Frag den Chat, wie die Plattform funktioniert"
+  text: >-
+    Wo stelle ich den Dunkelmodus ein, wie lade ich ein Bild hoch? Der Chat antwortet jetzt aus der Hilfe
+    und verlinkt die passende Stelle.
+  link: /help/chat#fragen-zur-plattform

@@ -14,6 +14,7 @@ Eine selbst gehostete KI-Zugangsplattform für Schulen. Sie bietet eine Web-Ober
 - **Modellauswahl** — freigeschaltete Modelle pro Nutzergruppe wählbar
 - **Budget-System** — monatliche EUR-Limits pro Jahrgang und Rolle, automatische EUR→USD-Umrechnung via EZB-Kurs, Anzeige des Restbudgets
 - **Konversationsverlauf** mit automatischer Titelgenerierung
+- **Hilfe im Chat** — Fragen zur Bedienung beantwortet der Chat aus der Anwenderhilfe, mit Link zur Stelle und nach Rolle gefiltert (seit 0.69)
 - **Admin-Bereich** — Modell-Freischaltungsmatrix, Budget-Übersicht, Nutzungsstatistiken, Assistentenverwaltung, Site-Texte
 - **Automatische Datenlöschung** — Konten nach 90 Tagen ohne Login, Konversationen nach 93 Tagen ohne neue Nachricht
 - **Authentifizierung** via OAuth2/OIDC (Produktivbetrieb) oder YAML-Testadapter (Entwicklung)

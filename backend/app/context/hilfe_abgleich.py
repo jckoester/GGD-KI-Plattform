@@ -133,6 +133,8 @@ async def beim_start() -> None:
         return
     async with AsyncSessionLocal() as db:
         ergebnis = await abgleichen(db)
-    logger.info(ergebnis.zeile())
+    # Ein Abbild ohne Hilfe ist ein Baufehler (alter Build-Kontext), kein Normalfall.
+    (logger.warning if ergebnis.uebersprungen and "fehlt" in ergebnis.uebersprungen
+     else logger.info)(ergebnis.zeile())
     for f in ergebnis.fehler:
         logger.warning("Hilfe-Abgleich: %s", f)
