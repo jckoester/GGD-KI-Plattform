@@ -169,7 +169,8 @@ async def test_erfundenes_format_faellt_still_auf_den_standard(exec_image):
 
     assert result["format"] == "quer"
     assert call["size"] == "1344x768"
-    assert result["note"] == "Bild wurde erzeugt und gespeichert."
+    from app.chat.router import _BILD_NOTIZ
+    assert result["note"] == _BILD_NOTIZ and "nicht als Bild" in _BILD_NOTIZ
 
 
 async def test_rohe_pixelangabe_wird_nicht_durchgereicht(exec_image):

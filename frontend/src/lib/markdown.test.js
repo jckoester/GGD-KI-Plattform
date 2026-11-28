@@ -540,3 +540,15 @@ describe('renderMarkdown — rohes HTML wie im Export (0.39, wieImExport)', () =
         expect(renderMarkdown(quelle)).toContain('<u>unter</u>')
     })
 })
+
+describe('Bild-Platzhalter im Chat (28.11.2026)', () => {
+    it('lässt erfundene Quellen weg, echte bleiben', async () => {
+        const { renderMarkdown } = await import('./markdown.js')
+        const text = 'Hier:\n\n![Skizze](bild)\n\n![B](bild.png) ![E](https://example.org/a.png) ![I](/api/images/1)'
+        const chat = renderMarkdown(text, { ohneBildPlatzhalter: true })
+        expect(chat).not.toContain('src="bild')
+        expect(chat).toContain('src="https://example.org/a.png"')
+        expect(chat).toContain('src="/api/images/1"')
+        expect(renderMarkdown(text)).toContain('src="bild"')     // außerhalb des Chats unverändert
+    })
+})

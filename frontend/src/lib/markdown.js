@@ -97,6 +97,20 @@ renderer.link = ({ href, title, text }) => {
 };
 
 /**
+ * Bild-Platzhalter im Chat (28.11.2026, Bild-Assistent): Das Modell schrieb nach einem
+ * erzeugten Bild selbst `![Skizze](bild)` oder `(bild.png)` in den Text — eine Quelle, die es
+ * nicht gibt; das echte Bild hängt der Chat ohnehin unter die Antwort. Mit `ohneBildPlatzhalter`
+ * fallen Bilder ohne echte Quelle (nicht `https:`/`http:`/`data:`, nicht `/…`) weg. Nur im Chat —
+ * Bausteine und Hilfe bleiben, wie sie sind.
+ */
+let _ohneBildPlatzhalter = false;
+const _echteBildquelle = /^(?:https?:|data:image\/|\/)/i;
+renderer.image = function(token) {
+    if (_ohneBildPlatzhalter && !_echteBildquelle.test(String(token.href || '').trim())) return '';
+    return marked.Renderer.prototype.image.call(this, token);
+};
+
+/**
  * Ob Fettdruck als einfacher Text erscheint (0.26, Arbeitsanweisung Lauf 3, B1).
  *
  * Antworten von Schüler-Assistenten: Die Regel „keine Fettungen“ im Prompt hielt in den
@@ -383,9 +397,10 @@ function escapeAttr(s) {
 // Anführungszeichen, `"[^"]*"` deckt sie deshalb ab.
 const TAG = '<(?:[^>"]|"[^"]*")*>';
 
-export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieImExport = false } = {}) {
+export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieImExport = false, ohneBildPlatzhalter = false } = {}) {
     if (!text) return '';
     _dokuLinks = dokuLinks;
+    _ohneBildPlatzhalter = ohneBildPlatzhalter;
     _ohneFett = ohneFett;
     _wieImExport = wieImExport;
     // Per-Aufruf-Speicher zurücksetzen; Nonce verhindert Kollision mit echtem Inhalt.

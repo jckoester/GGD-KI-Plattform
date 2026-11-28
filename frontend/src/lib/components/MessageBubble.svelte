@@ -100,7 +100,7 @@
     );
 
     let renderedContent = $derived(
-        message.role === 'assistant' ? renderMarkdown(message.content, { ohneFett }) : ''
+        message.role === 'assistant' ? renderMarkdown(message.content, { ohneFett, ohneBildPlatzhalter: true }) : ''
     );
 
     // Die verwendete Bildart interessiert Lehrkräfte (greift das Routing sinnvoll?);

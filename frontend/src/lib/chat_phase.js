@@ -14,7 +14,7 @@
  */
 
 export const VERZOEGERUNG = 500
-export const HINWEIS_NACH = 15_000
+export const HINWEIS_NACH = 25_000   // Sichtprobe Jan 28.11.2026: 15 s kam zu früh
 export const HINWEIS_NACH_BILD = 45_000
 export const VORBEREITET_TEXT = 'Antwort wird vorbereitet'
 export const HINWEIS_TEXT = 'Das dauert länger als sonst. Du kannst warten oder mit Stopp abbrechen.'

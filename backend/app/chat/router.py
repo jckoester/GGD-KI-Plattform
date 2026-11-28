@@ -1372,6 +1372,10 @@ def bildarten_fuer(
     return freigegeben
 
 
+_BILD_NOTIZ = ("Bild wurde erzeugt und gespeichert. Es erscheint automatisch unter der Antwort — "
+               "nicht als Bild oder Link in den Text einfügen.")
+
+
 def _generate_image_definition(ctx: SchemaContext) -> dict:
     """Schema-Callable: wird je Chat mit Assistent und Modell-Freigaben ausgewertet."""
     return _build_generate_image_tool(
@@ -1618,10 +1622,10 @@ async def _exec_generate_image(args: dict, ctx: ToolContext) -> dict:
         "format": format_name,
         "size": size,
         "cost_usd": result.cost_usd,
+        # Der zweite Satz seit 28.11.2026: Modelle schrieben sonst `![…](bild)` mit erfundener
+        # Quelle in die Antwort (die Oberfläche lässt solche Platzhalter inzwischen weg).
         "note": (
-            f"Bild wurde erzeugt und gespeichert. {format_hinweis}"
-            if format_hinweis
-            else "Bild wurde erzeugt und gespeichert."
+            f"{_BILD_NOTIZ} {format_hinweis}" if format_hinweis else _BILD_NOTIZ
         ),
     }
 

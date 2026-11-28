@@ -25,10 +25,10 @@ describe('Anzeige bis zum ersten Wort (BG)', () => {
     expect(weiter(z, '', 3600)).toBe(z)
     expect(weiter(z, { type: 'kontext' }, 3600)).toBe(z)
   })
-  it('Hinweis nach 15 s ohne neues Wort, bei einem Bild nach 45 s', () => {
+  it('Hinweis nach 25 s ohne neues Wort, bei einem Bild nach 45 s', () => {
     let z = weiter(beginnen(0), phase('denkt', 'Denkt nach'), 2000)
-    expect(anzeige(z, 14_999).hinweis).toBeNull()
-    expect(anzeige(z, 15_000).hinweis).toBe(HINWEIS_TEXT)
+    expect(anzeige(z, 24_999).hinweis).toBeNull()
+    expect(anzeige(z, 25_000).hinweis).toBe(HINWEIS_TEXT)
     z = weiter(beginnen(0), phase('werkzeug_laeuft', 'Erstellt ein Bild', 'generate_image'), 2000)
     expect(anzeige(z, 30_000).hinweis).toBeNull()
     expect(anzeige(z, 45_000).hinweis).toBe(`${HINWEIS_BILD_TEXT} ${HINWEIS_TEXT}`)

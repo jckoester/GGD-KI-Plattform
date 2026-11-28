@@ -42,14 +42,15 @@
         height: 5px;
         border-radius: 9999px;
         background: currentColor;
-        opacity: 0.35;
-        animation: puls 1.4s ease-in-out infinite;
+        opacity: 0.3;
+        animation: puls 1.2s ease-in-out infinite;
     }
     .punkte i:nth-child(2) { animation-delay: 0.2s; }
     .punkte i:nth-child(3) { animation-delay: 0.4s; }
+    /* Sichtprobe Jan 28.11.2026: nur Deckkraft war kaum zu sehen — dazu ein leichtes Heben */
     @keyframes puls {
-        0%, 80%, 100% { opacity: 0.35; }
-        40% { opacity: 1; }
+        0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+        40% { opacity: 1; transform: translateY(-3px); }
     }
     /* Reduzierte Bewegung: stehende Punkte (F5) */
     @media (prefers-reduced-motion: reduce) {
