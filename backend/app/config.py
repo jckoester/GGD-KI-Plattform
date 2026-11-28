@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # Inline-Embedding-Generierung beim Anlegen/Ändern von Knoten (enqueue_embedding_job).
     # In Tests deaktivierbar, da dort kein LiteLLM-Proxy läuft.
     embeddings_enabled: bool = True
+    # Hilfe als Kontext für den Chat (0.69, BI): Beim Start spielt ein Hintergrundlauf die
+    # Abschnitte aus `docs/user` in den Kontextspeicher (`app/context/hilfe_abgleich.py`).
+    # Abschalten nur zur Fehlersuche — ohne ihn kennt der Chat einen veralteten Stand.
+    hilfe_abgleich: bool = True
     # ── Embedding-Modell (Kontextspeicher) ────────────────────────────────────
     # Der Name, unter dem der LiteLLM-Proxy das Embedding-Modell führt. Die Defaults
     # entsprechen bewusst dem BISHERIGEN Stand (OpenAI text-embedding-3-small, 1536

@@ -9,8 +9,15 @@
 # Frontend-Build-Artefakt
 frontend/build
 
-# Backend-venv
+# Backend-venv und -Tests. Das Backend-Abbild hat eigene Regeln
+# (`backend/Dockerfile.dockerignore`); diese hier gelten für den Frontend-Bau und für
+# Docker ohne BuildKit.
 backend/venv
+backend/tests
+**/.env
+
+# Wissensgraph der Entwicklung (über 1 GB)
+graphify-out/
 
 # Lokale Konfiguration (wird per Volume gemountet)
 .env

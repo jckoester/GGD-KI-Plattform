@@ -183,6 +183,24 @@ categories:
         scope_defaults: {read_scope: group,    write_scope: private }
         # Material zum Thema — trägt nur, soweit `content` Text enthält.
         embedding: true
+      # Hilfe als Kontext für den Chat (0.69, Päckchen BI). Ein Abschnitt einer Hilfeseite
+      # (`docs/user`), eingespielt beim Start (`app/context/hilfe_abgleich.py`).
+      # Existenz: eigener Erzeugungsweg (Abgleich aus Dateien), nicht bearbeitbar (EIGENE_WEGE),
+      # eigenes Linkziel (/help/…), eigene Vorab-Regel. Klasse K1 (importiert-global): Das
+      # Release ersetzt, niemand pflegt in der Oberfläche.
+      # Ruhend: Es gibt keinen Weg, so einen Knoten anzulegen — kein Formular, kein Filter.
+      # Nicht in der Bibliothek (`planung_content_types`); ihr Ort ist /help. Der Chat findet ihn.
+      # Global lesbar: Die Hilfe ist nicht geheim. Wer welchen Abschnitt im Chat bekommt,
+      # entscheidet `metadata.rolle` (F5), nicht der Scope.
+      # Embedding: „Wie stoppe ich eine Antwort?“ fragt, wer die Seite nicht kennt. Titel
+      # („Seite › Abschnitt“) und Text, wie in der Messung (BI Schritt 1).
+      - key: hilfe_abschnitt
+        label_de: "Hilfe-Abschnitt"
+        icon: LifeBuoy
+        scope_defaults: {read_scope: global, write_scope: global}
+        ui_status: ruhend
+        embedding: true
+        embedding_input: ["title", "content"]
 
   knowledge:
     label_de: "Wissen"
@@ -859,6 +877,8 @@ planung_content_types:
   - unterrichtsstunde
   # Jahresverlaufsplan der Fachschaft (BD, 0.59) — nicht in der Bibliothek (F9).
   - verlaufsplan
+  # Abschnitte der Hilfe (BI, 0.69): Ihr Ort ist /help, nicht die Bibliothek (F2).
+  - hilfe_abschnitt
 
 # Importierte Bildungsplan-/Curriculum-Knotentypen. Sie gehören in die BildungsplanTree-/
 # Curricula-Ansichten, NICHT in die freie /knowledge-Liste (dort kosten sie Ladezeit und

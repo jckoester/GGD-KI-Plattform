@@ -159,3 +159,32 @@ def test_jeder_anker_der_echten_hilfe_ist_ein_ziel_im_frontend():
         ueberschriften = [z.lstrip("#").strip() for z in md.splitlines()
                           if z.startswith("## ") or z.startswith("### ")]
         assert x.anker in {ueberschrift_id(u) for u in ueberschriften}, x.pfad
+
+
+# ── Die Hilfe im Backend-Abbild (F3 b) ──────────────────────────────────────────────────
+# Docker ist in der Entwicklung nicht installiert, also statisch geprüft.
+
+def test_backend_abbild_baut_aus_der_wurzel_und_bringt_die_hilfe_mit():
+    import yaml
+
+    dienste = yaml.safe_load((WURZEL / "docker-compose.yml").read_text(encoding="utf-8"))["services"]
+    for name in ("backend", "cron"):
+        assert dienste[name]["build"] == {"context": ".", "dockerfile": "backend/Dockerfile"}, name
+    dockerfile = (WURZEL / "backend" / "Dockerfile").read_text(encoding="utf-8")
+    # Ziel /app/docs/user: dort sucht app.core.paths.aufloesen("docs/user") im Container.
+    assert "COPY docs/user/ ./docs/user/" in dockerfile
+    assert "WORKDIR /app" in dockerfile
+    # Die docker-compose.yml darf nicht ins Abbild: Sie ist das Merkmal des Entwicklungsbaums.
+    assert "COPY . ." not in dockerfile
+
+
+def test_ausschluesse_des_backend_abbilds():
+    zeilen = [z.strip() for z in (WURZEL / "backend" / "Dockerfile.dockerignore")
+              .read_text(encoding="utf-8").splitlines() if z.strip() and not z.startswith("#")]
+    assert zeilen[0] == "*", "Positivliste: erst alles aus"
+    assert {"!backend/", "!docs/user/"} <= set(zeilen)
+    for weg in ("backend/venv/", "backend/tests/", "backend/.env"):
+        assert weg in zeilen, weg
+    assert not (WURZEL / "backend" / ".dockerignore").exists(), (
+        "backend/.dockerignore wirkt beim Kontext Wurzel nicht mehr — Regeln gehören in "
+        "backend/Dockerfile.dockerignore")

@@ -30,6 +30,9 @@ _settings.embeddings_enabled = False
 # Ebenso die Begriffsvorschläge (0.18): Nach jedem `update_lesson_phases` liefe sonst ein
 # echter Modellaufruf im Hintergrund. Tests, die ihn brauchen, setzen das Modell selbst.
 _settings.begriffe_model = ""
+# Ebenso der Hilfe-Abgleich beim Start (0.69): Er legte sonst rund 230 Knoten in jede Test-DB,
+# deren Zählungen Tests nicht erwarten. `test_hilfe_abgleich.py` ruft ihn ausdrücklich.
+_settings.hilfe_abgleich = False
 
 # OID des PostgreSQL-Typs `uuid`. psycopg2 liefert solche Spalten standardmäßig als
 # `str`; erst ein registrierter Typadapter macht `uuid.UUID` daraus.

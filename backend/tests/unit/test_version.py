@@ -39,10 +39,11 @@ def test_fehlende_datei_macht_health_nicht_kaputt(tmp_path, monkeypatch):
 
 def test_die_datei_kommt_in_beide_images():
     """Docker ist in der Entwicklung nicht installiert — also statisch: Das Backend-Image
-    (Kontext `./backend`, `COPY . .`) schließt die Datei nicht aus, und der Frontend-Build
-    (Kontext Wurzel) kopiert sie dorthin, wo `vite.config.js` sie liest."""
-    ausschluss = [z.strip() for z in (BACKEND / ".dockerignore").read_text().splitlines()
+    (Kontext Wurzel seit 0.69, `COPY backend/ .`) schließt die Datei nicht aus, und der
+    Frontend-Build (Kontext Wurzel) kopiert sie dorthin, wo `vite.config.js` sie liest."""
+    ausschluss = [z.strip() for z in (BACKEND / "Dockerfile.dockerignore").read_text().splitlines()
                   if z.strip() and not z.startswith("#")]
-    assert not any(muster.rstrip("/") in ("VERSION", "*", "/VERSION") for muster in ausschluss)
-    assert "COPY . ." in (BACKEND / "Dockerfile").read_text()
+    assert "!backend/" in ausschluss
+    assert not any(muster.rstrip("/") in ("backend/VERSION", "/backend/VERSION") for muster in ausschluss)
+    assert "COPY backend/ ." in (BACKEND / "Dockerfile").read_text()
     assert "COPY backend/VERSION /repo/backend/VERSION" in (WURZEL / "frontend" / "Dockerfile").read_text()

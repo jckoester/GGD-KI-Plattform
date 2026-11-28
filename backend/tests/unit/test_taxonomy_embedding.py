@@ -67,6 +67,8 @@ EXPECTED_EMBEDDING_TYPES = frozenset({
     # Stoffsteckbriefe (Paket 9, 26.09.2026): „Was ist das weiße Pulver, das mit
     # Säure schäumt?“ soll den Stoff finden, ohne dass man ihn benennen kann.
     'stoffsteckbrief',
+    # Hilfe-Abschnitte (0.69, BI): „Wie stoppe ich eine Antwort?“ fragt, wer die Seite nicht kennt.
+    'hilfe_abschnitt',
 })
 
 # Typen, deren Embedding-Input ausdrücklich festgelegt ist, statt sich aus `content` plus
@@ -78,6 +80,9 @@ EXPECTED_INPUT_KEYS = {
     # Stoffsteckbrief: Alltagsnamen **hinein** („Kochsalz“, „Trockeneis“ —
     # danach fragen Schüler:innen), Eigenschaftstabelle **heraus**.
     ('concept', 'stoffsteckbrief'),
+    # Hilfe-Abschnitt: Titel „Seite › Abschnitt“ immer davor, wie in der Messung (BI Schritt 1).
+    # Der Standardaufbau ließe ihn weg, wo er im Text schon vorkommt.
+    ('document', 'hilfe_abschnitt'),
 }
 
 EXPECTED_ENRICHMENT_KEYS = {

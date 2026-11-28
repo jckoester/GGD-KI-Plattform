@@ -11,7 +11,8 @@ export const CONTENT_TYPES = {
     "konvention",
     "methodenblatt",
     "operatorenblatt",
-    "praesentation"
+    "praesentation",
+    "hilfe_abschnitt"
   ],
   "knowledge": [
     "fachplan",
@@ -98,13 +99,15 @@ export const PLANUNG_CONTENT_TYPES = [
   "jahresplan",
   "unterrichtseinheit",
   "unterrichtsstunde",
-  "verlaufsplan"
+  "verlaufsplan",
+  "hilfe_abschnitt"
 ]
 
 // Typen mit `ui_status: ruhend` — erscheinen in keiner Auswahl, keinem Filter und
 // keiner Such-Facette (ADR-019 F6). Vorhandene Knoten bleiben sicht- und suchbar;
 // zum Filtern die Helfer in `knotentypen.js` verwenden, nicht diese Menge direkt.
 export const RUHENDE_CONTENT_TYPES = new Set([
+  "hilfe_abschnitt",
   "pruefungsanforderung",
   "lernplan",
   "schuelertext",
@@ -551,6 +554,7 @@ export const CONTENT_TYPE_LABELS = {
   "methodenblatt": "Methodenblatt",
   "operatorenblatt": "Operatorenblatt",
   "praesentation": "Präsentation",
+  "hilfe_abschnitt": "Hilfe-Abschnitt",
   "fachplan": "Fachplan",
   "themengebiet": "Themengebiet",
   "leitidee": "Leitidee",
@@ -619,6 +623,10 @@ export const SCOPE_DEFAULTS = {
   "praesentation": [
     "group",
     "private"
+  ],
+  "hilfe_abschnitt": [
+    "global",
+    "global"
   ],
   "fachplan": [
     "global",

@@ -80,7 +80,10 @@ services:
     restart: unless-stopped
 
   backend:
-    build: ./backend
+    # Kontext Repo-Wurzel seit 0.69: Das Abbild bringt die Hilfe (`docs/user`) mit.
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     env_file: .env
     environment:
       # Zeitzone. Ohne sie läuft das Image in UTC, und `date.today()` liefert zwischen
@@ -212,7 +215,10 @@ services:
     restart: unless-stopped
 
   cron:
-    build: ./backend
+    # Kontext Repo-Wurzel seit 0.69: Das Abbild bringt die Hilfe (`docs/user`) mit.
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     env_file: .env
     environment:
       # Zeitzone. Ohne sie läuft das Image in UTC, und `date.today()` liefert zwischen

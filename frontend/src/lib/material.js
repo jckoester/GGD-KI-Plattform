@@ -78,6 +78,8 @@ const KEIN_MATERIAL = new Set([
     "schuelerpraesentation",
     "lernplan",
     "feedback_text",
+    // Hilfe-Abschnitte (0.69, BI) erklären die Plattform, sie sind kein Unterrichtsmaterial.
+    "hilfe_abschnitt",
 ])
 
 /**

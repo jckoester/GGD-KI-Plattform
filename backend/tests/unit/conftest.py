@@ -89,3 +89,16 @@ def _keine_vorschau():
     marke = vorschau._AKTIV.set(None)
     yield
     vorschau._AKTIV.reset(marke)
+
+
+@pytest.fixture(autouse=True)
+def _kein_hilfe_abgleich(monkeypatch):
+    """Kein Hilfe-Abgleich aus `lifespan` (0.69, BI).
+
+    Tests der Startprüfungen durchlaufen `lifespan` mit gepatchter Sitzung in `app.main`. Der
+    Abgleich holt sich seine eigene aus `app.db.session` — er schriebe sonst im Hintergrund in
+    die Datenbank aus `.env`, auf einem Entwicklungsrechner also in die Dev-Datenbank.
+    """
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "hilfe_abgleich", False)

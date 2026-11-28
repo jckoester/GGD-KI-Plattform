@@ -106,6 +106,8 @@ VALID_UNTIL_DEFAULTS_DAYS: Final[dict[str, int | None]] = {
     # Ruht nach dem Schuljahr über `metadata.schuljahr` (Archiv), läuft nicht ab (BD).
     "verlaufsplan": None,
     "pruefungsanforderung": None,
+    # Der Abgleich beim Start ersetzt und archiviert (BI); ein Ablaufdatum hätte nichts zu tun.
+    "hilfe_abschnitt": None,
     "lfdb_baustein": None,
     "lfdb_themenblock": None,
     "lfdb_kompetenz": None,

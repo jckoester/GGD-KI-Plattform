@@ -237,6 +237,13 @@ async def lifespan(app: FastAPI):
             "(z. B. CHAT_DEFAULT_MODEL=chat-standard)."
         )
 
+    # Hilfe als Kontext für den Chat (0.69, BI): Abschnitte aus `docs/user` übernehmen. Im
+    # Hintergrund — der erste Lauf bettet rund 230 Abschnitte ein, das soll den Start nicht
+    # aufhalten. Schlägt er fehl, kennt der Chat den vorigen Stand; der Start geht weiter.
+    from app.context.hilfe_abgleich import beim_start as hilfe_abgleich
+    from app.core.hintergrund import im_hintergrund
+    im_hintergrund(hilfe_abgleich, was="Hilfe-Abgleich")
+
     # Schnittstelle für KI-Abos (0.54): Der Session-Manager des MCP-SDK läuft mit der App.
     from app.mcp.server import lebenszyklus
 

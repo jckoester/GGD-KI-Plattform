@@ -76,6 +76,7 @@ NICHT_UEBERNEHMBAR: dict[str, str] = {
     "schuelertext": "Schüler-Arbeit — bleibt seit 0.41 als Produkt in der Werkstatt",
     "lernplan": "Schüler-Arbeit — bleibt seit 0.41 als Produkt in der Werkstatt",
     "schuelerpraesentation": "Schüler-Arbeit — bleibt seit 0.41 als Produkt in der Werkstatt",
+    "hilfe_abschnitt": "kommt aus den Hilfeseiten des Release — eingespielt beim Start (BI, 0.69)",
 }
 
 NUR_LEHRKRAEFTE = (

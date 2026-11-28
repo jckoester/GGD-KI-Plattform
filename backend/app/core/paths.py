@@ -45,7 +45,8 @@ def _basis() -> Path:
     """Das Verzeichnis, auf das sich relative Pfade aus der Konfiguration beziehen.
 
     Die `docker-compose.yml` ist der Marker: Sie liegt in der Repo-Wurzel und wird nicht
-    ins Image kopiert (der Build-Kontext ist `backend/`). Fehlt sie, ist die Anordnung
+    ins Image kopiert (das Dockerfile kopiert nur `backend/` und `docs/user`; seit 0.69 ist
+    der Build-Kontext die Wurzel, `test_hilfe.py` hält das fest). Fehlt sie, ist die Anordnung
     die des Containers.
     """
     entwicklungsbaum = _APP_PAKET.parent.parent

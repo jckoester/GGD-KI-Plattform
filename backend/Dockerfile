@@ -52,10 +52,18 @@ RUN arch="$(dpkg --print-architecture)" \
 
 WORKDIR /app
 
-COPY requirements.txt .
+# Build-Kontext ist seit 0.69 die Repo-Wurzel (docker-compose.yml: `context: .`), damit die
+# Hilfe ins Abbild kommt (Päckchen BI, F3 b). Was hineindarf, regelt
+# `backend/Dockerfile.dockerignore` (Positivliste) — nicht mehr `backend/.dockerignore`.
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+COPY backend/ .
+
+# Die Hilfeseiten: Der Chat beantwortet Bedienungsfragen aus ihnen (`app/context/hilfe.py`).
+# Ziel `/app/docs/user`, dort sucht `app.core.paths.aufloesen("docs/user")` im Container.
+# Teil des Abbilds statt eines Mounts: Der Stand der Hilfe ist der des Release.
+COPY docs/user/ ./docs/user/
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

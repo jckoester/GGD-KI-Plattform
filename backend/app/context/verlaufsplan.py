@@ -51,13 +51,23 @@ EIGENE_WEGE = frozenset({TYP})
 EIGENER_WEG = "Jahresverlaufspläne bearbeitest du in ihrer eigenen Ansicht in der Bibliothek."
 
 
+#: Weitere Typen ohne allgemeinen Schreibweg, je mit ihrer Meldung. Hilfe-Abschnitte (BI, 0.69)
+#: schreibt nur der Abgleich beim Start; eine Änderung hier überschriebe das nächste Update.
+FREMDE_EIGENE_WEGE = {
+    "hilfe_abschnitt": "Hilfe-Abschnitte kommen aus den Hilfeseiten und lassen sich hier nicht ändern.",
+}
+
+
 def pruefe_eigener_weg(content_type: str | None) -> None:
     """422 für die allgemeinen Schreibwege (Anlegen, PATCH, Verwalten, Kopieren, Löschen):
-    Abschnitte, Status und Kanten des Plans prüft nur `verlaufsplan_router.py`."""
+    Abschnitte, Status und Kanten des Plans prüft nur `verlaufsplan_router.py`. Dasselbe Tor
+    sperrt die Typen aus :data:`FREMDE_EIGENE_WEGE`."""
     from fastapi import HTTPException
 
     if content_type in EIGENE_WEGE:
         raise HTTPException(status_code=422, detail=EIGENER_WEG)
+    if content_type in FREMDE_EIGENE_WEGE:
+        raise HTTPException(status_code=422, detail=FREMDE_EIGENE_WEGE[content_type])
 
 
 def planungsart(plan_oder_meta) -> str:

@@ -10,7 +10,8 @@ APP = Path(__file__).resolve().parents[2] / "app"
 def test_die_planungstypen():
     # Seit 0.59 (BD) dazu der Jahresverlaufsplan der Fachschaft: ebenfalls nicht in der Bibliothek.
     assert set(taxonomy.PLANUNG_CONTENT_TYPES) == {
-        "jahresplan", "unterrichtseinheit", "unterrichtsstunde", "verlaufsplan"}
+        "jahresplan", "unterrichtseinheit", "unterrichtsstunde", "verlaufsplan",
+        "hilfe_abschnitt"}   # BI, 0.69: Ihr Ort ist /help
     assert set(taxonomy.PLANUNG_CONTENT_TYPES) <= set(taxonomy.CONTENT_TYPE_TO_CATEGORY)
 
 

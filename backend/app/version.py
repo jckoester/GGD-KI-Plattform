@@ -1,6 +1,6 @@
 """Die Plattformversion — aus `backend/VERSION`, der **einzigen** Quelle (0.13, P4).
 
-Das Backend-Image wird mit dem Kontext `./backend` gebaut und enthält die Datei; der
+Das Backend-Image enthält die Datei (`COPY backend/ .`, Kontext Wurzel seit 0.69); der
 Frontend-Build liest dieselbe Datei (`frontend/vite.config.js`, `frontend/Dockerfile`).
 Bis 0.13 stand die Version nur in `frontend/package.json` — dort, wo das Backend sie nicht
 erreicht. Zwei Zahlen wären eine, die bei einer Release vergessen wird.

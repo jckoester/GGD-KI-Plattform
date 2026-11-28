@@ -1,0 +1,21 @@
+# Ausschlüsse für den Bau des Backend-Abbilds (Kontext: Repo-Wurzel, seit 0.69).
+#
+# BuildKit liest diese Datei statt der `.dockerignore` der Wurzel, weil sie neben dem
+# Dockerfile liegt und dessen Namen trägt. Bis 0.68 war der Kontext `./backend` und die Regeln
+# standen in `backend/.dockerignore`.
+#
+# Positivliste: Das Backend braucht nur `backend/` und die Hilfe. Alles andere — Frontend,
+# `graphify-out`, `data/`, `.git` — bliebe sonst Teil jedes Baus.
+*
+!backend/
+!docs/user/
+
+# Aus `backend/` nicht ins Abbild (wie bisher)
+backend/venv/
+backend/tests/
+backend/.env
+backend/.pytest_cache/
+**/__pycache__/
+**/*.pyc
+**/*.pyo
+**/.DS_Store
