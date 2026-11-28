@@ -1537,10 +1537,14 @@
         }
     }
 
-    // Reagieren auf URL-Änderungen
+    // Reagieren auf URL-Änderungen — **nur** auf sie. ⚠️ Ohne `untrack` zählte alles, was
+    // `loadConversation` vor dem ersten `await` liest, als Abhängigkeit: seit 0.51 auch
+    // `selectedModelId` und `availableModels` (Start mit der Vorliebe). Jeder Modellwechsel und
+    // das Laden der Modelle setzten dann einen neuen Chat zurück — Modell zurück auf die
+    // Vorliebe, Gruppe und Fach aus der Adresse weg (Jan, 28.11.2026).
     $effect(() => {
         $page.url;
-        loadConversation();
+        untrack(() => loadConversation());
     });
 
     // Assistenten-ID aus URL-Parameter auswerten

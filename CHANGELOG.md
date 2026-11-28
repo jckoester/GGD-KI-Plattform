@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Behoben
+
+- Chat: In einem neuen Chat ließ sich das Modell nicht wechseln — es sprang auf das bevorzugte zurück, und der
+  Versuch löschte die Unterrichtsgruppe. Ein Chat aus der Seite einer Unterrichtsgruppe begann ohne die Gruppe.
+
 ## [0.67.0] – 2026-11-28
 
 ### Neu
