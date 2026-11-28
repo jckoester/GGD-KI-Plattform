@@ -210,7 +210,7 @@ Personenbezug und bleibt.
 | `oauth_codes` | gelöscht — noch nicht eingelöste Autorisierungscodes (gelten ohnehin nur Minuten) |
 | `jwt_revocations` | gelöscht |
 | `budget_accruals` | gelöscht — die Zuteilungshistorie des Wochenmodells |
-| `budget_grants` | gelöscht — von Hand aufgebuchte Zuschläge samt ihrem Protokoll (wer, wann, warum) |
+| `budget_grants` | gelöscht — von Hand aufgebuchte Zuschläge samt ihrem Protokoll (wer, wann, warum); hat die Person Zuschläge **vergeben**, bleiben diese für die Empfänger:in stehen, `erstellt_von` wird `NULL` (seit 0.70) |
 | `artifacts` | gelöscht, Datenbankzeilen **und** Dateien — die Werkstatt ist strikt privat |
 | `node_engagement` | gelöscht — persönlicher Lernzustand; der Zustand je Gruppe bleibt |
 | `group_memberships` | gelöscht, alle Herkünfte |
@@ -219,11 +219,16 @@ Personenbezug und bleibt.
 | `context_nodes` (privat) | gelöscht — `read_scope = private`, siehe unten |
 | `context_nodes` (geteilt) | **bleibt**, `owner_pseudonym` wird `NULL` — sonst verschwänden Bausteine, mit denen eine Fachschaft arbeitet |
 | `feedback` | **bleibt**, Pseudonym und Kontaktangabe fallen (siehe unten) |
+| `assistants` (privat) | gelöscht — nur für die Lehrkraft selbst freigegeben (`scope = private`); aus den Rückfall-Listen anderer Assistenten genommen (seit 0.70) |
+| `assistants` (geteilt) | **bleibt** und läuft weiter, `created_by` und `updated_by_pseudonym` werden `NULL`; die Verwaltung zeigt ihn als „ohne Eigentümer:in“, bearbeiten können ihn nur Admins (seit 0.70) |
+| `slot_plan_snapshots`, `curriculum_snapshots` | **bleiben** — Stände für „Rückgängig“ gehören zur Gruppe bzw. zum Curriculum; `created_by` wird `NULL` (seit 0.70) |
+| `site_config` | **bleibt** — Site-Texte und Guardrail-Prompt; `updated_by` wird `NULL`, wer geändert hat, steht im Audit-Log (seit 0.70) |
+| `conversation_access_requests`, `conversation_access_audit` | **bleiben** mit Pseudonym — Antrag, Zweitfreigabe und Einsicht der Krisen-Einsicht. Wer in den Chat eines Kindes gesehen hat, bleibt nachvollziehbar, auch wenn diese Person die Schule verlässt; die Zeilen gehen mit dem Chat der Schüler:in nach den Fristen der Krisen-Einsicht |
 | `group_join_codes.erstellt_von` | auf `NULL` — der Code gehört der Gruppe, nicht der Person |
 | `audit_log` | **bleibt** bis zum Ende der Frist; bei Anmelde- und Moderationsereignissen wird das Pseudonym `NULL`, die Rolle bleibt. Verwaltungsereignisse behalten es (siehe [Audit-Log](#audit-log-seit-028)) |
 
 ⚠️ **Diese Tabelle wird geprüft, nicht gepflegt.** `test_pseudonym_deletion_coverage.py`
-erzwingt für jede neue Tabelle mit Pseudonym-Spalte eine Entscheidung im **Code**, und
+erzwingt seit 0.70 für jede **Spalte** mit Pseudonym eine Entscheidung im **Code**, und
 `test_doku_deckt_wirklichkeit.py` hält diese **Beschreibung** dagegen. Bis zum 25.09.2026
 nannte sie fünf von dreizehn Kategorien — die Löschung geschah trotzdem vollständig, aber
 eine Auskunft, die eine Kategorie verschweigt, ist falsch. Dieselbe Tabelle steht in

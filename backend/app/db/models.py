@@ -1131,7 +1131,8 @@ class BudgetGrant(Base):
     betrag_usd: Mapped[float] = mapped_column(nullable=False)
     grund: Mapped[str] = mapped_column(Text, nullable=False)
     # Pseudonym der vergebenden Person — keine reale Identität.
-    erstellt_von: Mapped[str] = mapped_column(Text, nullable=False)
+    # NULL nach der Kontolöschung der vergebenden Person (Päckchen U, F2; Alembic 0115).
+    erstellt_von: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     erstellt_am: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
     )

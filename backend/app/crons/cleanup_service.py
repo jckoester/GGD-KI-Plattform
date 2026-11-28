@@ -8,6 +8,7 @@ from sqlalchemy import and_, delete, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
+    Assistant,
     AuditLog,
     Artifact,
     BudgetAccrual,
@@ -16,6 +17,7 @@ from app.db.models import (
     ContextNode,
     Conversation,
     ConversationFlag,
+    CurriculumSnapshot,
     Feedback,
     GroupJoinCode,
     GroupMembership,
@@ -25,6 +27,8 @@ from app.db.models import (
     OAuthCode,
     PersonalAccessToken,
     PseudonymAudit,
+    SiteConfig,
+    SlotPlanSnapshot,
     TeacherGroupExclusion,
     UserPreference,
 )
@@ -246,6 +250,67 @@ async def cleanup_inactive_accounts(
                         # hier ausdrücklich; sonst bliebe das Pseudonym zurück.
                         await db.execute(
                             delete(BudgetGrant).where(BudgetGrant.pseudonym == pseudonym)
+                        )
+                        # Wer einen Zuschlag **vergeben** hat (Päckchen U, F2). Die Zeile
+                        # gehört der Empfänger:in und bleibt; die Spur der Vergabe steht im
+                        # Audit-Log mit eigener Frist (`budget_grant`, Kategorie `admin`).
+                        await db.execute(
+                            update(BudgetGrant)
+                            .where(BudgetGrant.erstellt_von == pseudonym)
+                            .values(erstellt_von=None)
+                        )
+                        # ── Assistenten (Päckchen U, F1; ADR-011 §4.3, vereinfacht) ──
+                        #
+                        # Dieselbe Regel wie bei den Bausteinen: Was nur für die Lehrkraft
+                        # selbst freigegeben war (`scope = private`), konnte nie jemand anders
+                        # nutzen — es geht mit dem Konto. Ihre Chats sind ohnehin weg; Bezüge in
+                        # fremden Zeilen setzt die Datenbank auf NULL. Geteiltes bleibt und läuft
+                        # weiter, nur ohne Eigentümer:in: „verwaist“ heißt `created_by IS NULL`,
+                        # bearbeiten können es dann nur Admins (`/assistants/manage`).
+                        privat = (await db.execute(
+                            select(Assistant.id).where(
+                                Assistant.created_by == pseudonym, Assistant.scope == "private"
+                            )
+                        )).scalars().all()
+                        for assistant_id in privat:
+                            # Aus den Rückfall-Listen der anderen nehmen — ein Array kennt keinen
+                            # Fremdschlüssel (wie `api/assistants.delete_assistant`).
+                            await db.execute(
+                                update(Assistant)
+                                .where(Assistant.fallbacks.any(assistant_id))
+                                .values(fallbacks=func.array_remove(Assistant.fallbacks, assistant_id))
+                            )
+                        if privat:
+                            await db.execute(delete(Assistant).where(Assistant.id.in_(privat)))
+                        await db.execute(
+                            update(Assistant)
+                            .where(Assistant.created_by == pseudonym)
+                            .values(created_by=None)
+                        )
+                        await db.execute(
+                            update(Assistant)
+                            .where(Assistant.updated_by_pseudonym == pseudonym)
+                            .values(updated_by_pseudonym=None)
+                        )
+                        # ── Stände für „Rückgängig“ und Site-Texte (Päckchen U, F3/F4) ──
+                        #
+                        # Der Stand bleibt — er gehört zur Gruppe bzw. zum Curriculum, nicht zur
+                        # Person, die ihn ausgelöst hat. Wer einen Site-Text geändert hat, steht
+                        # im Audit-Log (`admin` behält das Pseudonym, ADR-010 §2.5).
+                        await db.execute(
+                            update(SlotPlanSnapshot)
+                            .where(SlotPlanSnapshot.created_by == pseudonym)
+                            .values(created_by=None)
+                        )
+                        await db.execute(
+                            update(CurriculumSnapshot)
+                            .where(CurriculumSnapshot.created_by == pseudonym)
+                            .values(created_by=None)
+                        )
+                        await db.execute(
+                            update(SiteConfig)
+                            .where(SiteConfig.updated_by == pseudonym)
+                            .values(updated_by=None)
                         )
                         # ── Eigene Wissensbausteine (M2, Entscheidung 07.09.2026) ──
                         #

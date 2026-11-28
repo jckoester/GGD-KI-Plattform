@@ -105,6 +105,11 @@ _TABELLE = {
     "Feedback": "feedback",
     "GroupJoinCode": "group_join_codes",
     "AuditLog": "audit_log",
+    # Päckchen U (0.70)
+    "Assistant": "assistants",
+    "SlotPlanSnapshot": "slot_plan_snapshots",
+    "CurriculumSnapshot": "curriculum_snapshots",
+    "SiteConfig": "site_config",
 }
 
 
