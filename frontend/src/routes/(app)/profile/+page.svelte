@@ -22,6 +22,7 @@
     import { patchPreferences, getPreferences } from "$lib/api.js";
     import { kontextStufe, kontextStufenOptionen } from "$lib/kontext_anzeige.js";
     import { ENTER_OPTIONEN, ENTER_SCHLUESSEL, enterModus } from "$lib/chat_eingabe.js";
+    import { ANHANG_HINWEIS_SCHLUESSEL, anhangHinweisAn } from "$lib/anhang_hinweis.js";
     import { onMount } from "svelte";
     import Zugangstoken from "$lib/components/Zugangstoken.svelte";
     import { KACHELN, schalteKachel, zeigtKachel } from "$lib/stores/startkacheln.js";
@@ -416,6 +417,25 @@
                     Strg+Enter bzw. ⌘+Enter sendet immer.
                 </p>
             </div>
+        </section>
+
+        <!-- Hinweis bei Dateien im Chat (0.72.1): hier wieder einschalten, nachdem er im Chat
+             mit „Nicht mehr anzeigen“ abgeschaltet wurde. -->
+        <section class="mb-8">
+            <h2 class="text-base font-semibold mb-1 text-light-tx-2 dark:text-dark-tx-2">
+                Hinweis bei Dateien im Chat
+            {#if quittung === ANHANG_HINWEIS_SCHLUESSEL}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === ANHANG_HINWEIS_SCHLUESSEL}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
+            </h2>
+            <label class="flex items-center gap-2 text-sm text-light-tx dark:text-dark-tx">
+                <input
+                    type="checkbox"
+                    checked={anhangHinweisAn(preferences)}
+                    onchange={(e) => updatePreference(ANHANG_HINWEIS_SCHLUESSEL, e.currentTarget.checked)}
+                    disabled={loading}
+                    class="accent-primary"
+                />
+                Erinnern, dass Dateien nicht auf persönliche Daten geprüft werden
+            </label>
         </section>
 
         <!-- Bevorzugte Modelle (0.51, AV Schritt 7): nur Lehrkräfte (F8). -->

@@ -62,6 +62,13 @@ Du kannst Dateien direkt in ein Gespräch einbinden — zum Beispiel ein PDF, ei
 **Unterstützte Dateitypen:** PDF, gängige Bildformate (JPG, PNG, …), Textdateien  
 **Maximale Dateigröße:** 10 MB pro Datei
 
+**Schau vorher in die Datei.** Die Warnung vor persönlichen Daten prüft nur, was du tippst,
+keine Dateien. Was du sendest, geht an den KI-Anbieter. Namen, Adressen, Noten oder Fotos von
+anderen gehören deshalb nicht hinein. Daran erinnert ein Hinweis über der angehängten Datei.
+Mit **„Nicht mehr anzeigen“** schaltest du ihn ab, im [Profil](profil.md) wieder ein.
+Hochgeladen ist die Datei zunächst nur auf dem Schulserver; an den Anbieter geht sie erst, wenn
+du die Nachricht sendest.
+
 ## Kontextbausteine hinzufügen
 
 Über den **Suche-Button** (Lupensymbol) neben dem Textfeld kannst du passende Wissensbausteine aus der Bibliothek in den Chat einbinden — zum Beispiel Bildungsplan-Kompetenzen oder Unterrichtsmaterial. Die KI berücksichtigt diese Bausteine beim Antworten.

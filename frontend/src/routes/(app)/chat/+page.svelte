@@ -66,6 +66,10 @@
         addChatProdukt,
         removeChatProdukt,
     } from "$lib/api.js";
+    import { patchPreferences } from "$lib/api.js";
+    import {
+        ANHANG_HINWEIS_SCHLUESSEL, ANHANG_HINWEIS_TEXT, ANHANG_HINWEIS_TITEL, zeigeAnhangHinweis,
+    } from "$lib/anhang_hinweis.js";
     import { mentionEintraege, mitProdukt, produkteUebernehmen } from "$lib/produkt_im_chat.js";
     import { refreshConversations } from "$lib/stores/conversations.js";
     import { refreshConversationCounts } from "$lib/stores/conversationCounts.js";
@@ -189,6 +193,24 @@
 
     // Attachment-State
     let attachments = $state([]);
+    // Hinweis bei Dateien (0.72.1): neben den Chips, bis die Person ihn abschaltet. `weg` hält
+    // ihn auch dann fern, wenn das Speichern scheitert (etwa in der Vorschau).
+    let anhangHinweisWeg = $state(false);
+    const anhangHinweis = $derived(
+        !anhangHinweisWeg && zeigeAnhangHinweis($user?.preferences, attachments),
+    );
+    async function anhangHinweisAbschalten() {
+        anhangHinweisWeg = true;
+        try {
+            await patchPreferences({ [ANHANG_HINWEIS_SCHLUESSEL]: false });
+            user.update((u) => ({
+                ...u,
+                preferences: { ...u?.preferences, [ANHANG_HINWEIS_SCHLUESSEL]: false },
+            }));
+        } catch (err) {
+            console.error("Hinweis bei Dateien: nicht gespeichert", err);
+        }
+    }
     let fileInput = $state(null);
 
     // Assistenten-State
@@ -2048,6 +2070,16 @@
             <!-- Unter der Eingabe, was an der nächsten Nachricht hängt (0.49): Bausteine,
                  Produkte aus der Werkstatt, hochgeladene Dateien. Fach und Assistent gelten
                  für den ganzen Chat und stehen über der Eingabe. -->
+            {#if anhangHinweis}
+                <div class="mt-2 -mb-2">
+                    <InfoBanner
+                        title={ANHANG_HINWEIS_TITEL}
+                        message={ANHANG_HINWEIS_TEXT}
+                        onaction={anhangHinweisAbschalten}
+                        actionLabel="Nicht mehr anzeigen"
+                    />
+                </div>
+            {/if}
             <NachrichtenChips
                 nodes={displayContextNodes}
                 produkte={displayProdukte}

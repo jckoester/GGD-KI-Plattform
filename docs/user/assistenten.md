@@ -212,7 +212,9 @@ siehe [Unterrichtsplanung](unterrichtsplanung.md#ein-eigener-stundenassistent).
 **Kontext-Dokumente:** Im Editor kannst du einem Assistenten bis zu drei Dateien anhängen
 (PDF, TXT oder Markdown, je höchstens 2 MB, zusammen höchstens 15 000 Token), etwa eine Tabelle
 mit den Werten, mit denen deine Klasse rechnet. Der Assistent bekommt sie **bei jeder
-Nachricht vollständig** mit. Das ist der Unterschied zum Wissensspeicher: Dessen Bausteine
+Nachricht vollständig** mit, bei allen, die ihn nutzen. **Daten von Schüler:innen gehören
+deshalb nicht hinein**, keine Namen, Noten oder Bemerkungen zu Einzelnen; der Editor sagt das
+neben den Dokumenten. Das ist der Unterschied zum Wissensspeicher: Dessen Bausteine
 kommen nur dazu, wenn eine Frage passt. Dokumente sind deshalb für Kurzes gedacht, das immer
 gilt. Für viel Stoff ist der Wissensspeicher der bessere Weg, weil jedes Dokument jede
 Nachricht teurer macht.

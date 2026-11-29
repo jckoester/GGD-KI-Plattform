@@ -133,6 +133,12 @@ Was die Enter-Taste beim Schreiben im Chat tut:
 Ob am Tablet eine Tastatur angeschlossen ist, kann die Plattform nicht erkennen. Schreibst
 du am iPad mit Tastaturhülle, wähle **„Enter sendet"**, wenn Enter abschicken soll.
 
+## Hinweis bei Dateien im Chat
+
+Hängst du im Chat eine Datei an, erinnert dich ein Hinweis, dass die Warnung vor persönlichen
+Daten keine Dateien prüft. Hast du ihn dort mit „Nicht mehr anzeigen“ abgeschaltet, schaltest
+du ihn hier wieder ein.
+
 ## Bevorzugte Modelle (nur Lehrkräfte)
 
 Hier legst du fest, mit welchem Modell neue Chats beginnen — getrennt für zwei Fälle:

@@ -5,6 +5,14 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.72.1] – 2026-11-29
+
+### Neu
+
+- Chat: Ein Hinweis über angehängten Dateien erinnert daran, dass die Warnung vor persönlichen Daten keine
+  Dateien prüft. Abschaltbar im Chat, wieder einschaltbar im Profil.
+- Assistenten-Editor: Hinweis an den Kontext-Dokumenten, dass keine Daten von Schüler:innen hineingehören.
+
 ## [0.72.0] – 2026-11-29
 
 ### Neu

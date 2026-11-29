@@ -53,6 +53,12 @@ wurde zu diesem Zeitpunkt noch nichts.** Du entscheidest:
 Der Hinweis ist eine **Empfehlung, keine Sperre.** Die Prüfung läuft vollständig auf
 dem Schulserver, **ruft nichts extern auf** und **speichert nichts**.
 
+**Dateien prüft die Warnung nicht.** Hängst du eine Datei an, erinnert dich ein Hinweis
+darüber, selbst hineinzuschauen. Abschalten kannst du ihn mit „Nicht mehr anzeigen“, wieder
+einschalten im [Profil](profil.md). Eine Prüfung der Dateien schlüge bei fast jedem Arbeitsblatt
+an, weil Texte aus dem Unterricht viele Namen enthalten, und Bilder ließen sich ohnehin nicht
+prüfen.
+
 > **Ehrlich gesagt:** Die Erkennung findet vieles, aber nicht alles — verlass dich
 > nicht allein darauf. Die Entscheidung, welche Daten du teilst, bleibt bei dir.
 

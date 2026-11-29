@@ -1789,6 +1789,14 @@
                           (etwa „PSE mit Schulwerten“).
                         </p>
 
+                        <!-- Datenschutz (0.72.1, Plan „Hinweis beim Hochladen“, F4): fest, nicht
+                             abschaltbar — ein Dokument erreicht alle, die den Assistenten nutzen. -->
+                        <p class="text-xs text-light-tx dark:text-dark-tx">
+                          <strong>Keine Daten von Schüler:innen.</strong> Der Inhalt geht in jede
+                          Antwort dieses Assistenten, an den KI-Anbieter und an alle, die ihn
+                          nutzen. Namen, Noten oder Bemerkungen zu Einzelnen gehören nicht hinein.
+                        </p>
+
                         <!-- Token-Fortschrittsbalken -->
                         <div class="h-1.5 w-full rounded-full bg-light-ui-2 dark:bg-dark-ui-2 overflow-hidden">
                           <div
