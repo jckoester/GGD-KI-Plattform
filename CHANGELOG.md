@@ -5,6 +5,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Geändert
+- `check_litellm_config.py`: Ein Mistral-Eintrag ohne EU-Adresse (`api.eu.mistral.ai`) bekommt eine Warnung. Zu jedem Mistral-Eintrag mit EU-Adresse zeigt die Prüfung die wirksamen Preise für Eingabe, Ausgabe und Cache.
+- Die Währungsprüfung erfasst jetzt auch Einträge eigener Anbieter mit eigener `api_base`, etwa Mistral mit EU-Adresse. Als selbst bepreist gelten nur noch OpenAI-kompatible Fremd-Backends.
+
 ## [0.70.0] – 2026-11-28
 
 ### Geändert

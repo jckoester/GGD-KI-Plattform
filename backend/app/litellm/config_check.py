@@ -365,8 +365,73 @@ def check_config(
             f"config/image_models.yaml fehlt.",
         ))
 
+    findings.extend(_pruefe_mistral_region(entries, settings))
     findings.extend(_pruefe_waehrung(entries, settings))
     findings.extend(_pruefe_einheitenskala(entries, settings))
+    return findings
+
+
+# Mistrals Adresse mit Zusage zur Verarbeitung in EU/EFTA (Päckchen BO, 29.11.2026).
+MISTRAL_EU_HOST = "api.eu.mistral.ai"
+
+# Anbieter, unter denen ein Eintrag mit eigener `api_base` ein fremdes, OpenAI-kompatibles
+# Backend anspricht (IONOS, OVH, vLLM). LiteLLMs Preisliste kennt deren Modelle nicht, die
+# Preise stehen also in der Config. Ein eigener Anbieter wie `mistral` bleibt dagegen auch
+# mit eigener `api_base` in der Liste — dort kann ein Preis von LiteLLM stammen.
+_OPENAI_KOMPATIBEL = {"openai", "hosted_vllm"}
+
+
+def _anbieter(entry: dict) -> str:
+    """Der LiteLLM-Anbieter eines Eintrags: aus `model_info`, sonst das Präfix des Modells."""
+    anbieter = str(_info(entry).get("litellm_provider") or "")
+    if anbieter:
+        return anbieter
+    modell = _anbieter_id(entry)
+    return modell.split("/", 1)[0] if "/" in modell else ""
+
+
+def _api_base(entry: dict) -> str:
+    return str(((entry or {}).get("litellm_params") or {}).get("api_base") or "")
+
+
+def _je_mio(wert: Any) -> str:
+    if not isinstance(wert, (int, float)) or wert <= 0:
+        return "–"
+    return f"{wert * 1_000_000:.4g}".replace(".", ",")
+
+
+def _pruefe_mistral_region(entries: dict, settings: Any) -> list[Finding]:
+    """Läuft Mistral über die EU-Adresse, und stehen die Preise mit Aufschlag da?
+
+    Ohne EU-Adresse gibt es keine Zusage zum Ort der Verarbeitung. Mit ihr verlangt Mistral
+    den 1,1-fachen Listenpreis, auch für gelesene Cache-Tokens; LiteLLMs Preisliste führt den
+    Listenpreis. Ob ein Preis aus der Config oder aus der Liste stammt, verrät `/model/info`
+    nicht — es führt beides zusammen. Deshalb nur ein Hinweis mit den wirksamen Preisen, den
+    ein Mensch gegen die Preisliste hält.
+    """
+    findings: list[Finding] = []
+    einheit = _waehrung(settings)
+    for name, entry in sorted(entries.items()):
+        if _anbieter(entry) != "mistral":
+            continue
+        if MISTRAL_EU_HOST not in _api_base(entry):
+            findings.append(Finding(
+                WARNING,
+                f"'{name}': Mistral ohne EU-Adresse — Verarbeitung ohne Zusage zum Ort. "
+                f"`api_base: https://{MISTRAL_EU_HOST}/v1` am Eintrag setzen und die Preise "
+                f"×1,1 eintragen (`MISTRAL_API_BASE` wirkt nicht für Embeddings).",
+            ))
+            continue
+        info = _info(entry)
+        findings.append(Finding(
+            INFO,
+            f"'{name}' (Mistral EU): wirksame Preise je Mio. Tokens — Eingabe "
+            f"{_je_mio(info.get('input_cost_per_token'))}, Ausgabe "
+            f"{_je_mio(info.get('output_cost_per_token'))}, Cache "
+            f"{_je_mio(info.get('cache_read_input_token_cost'))} {einheit}. Erwartet: "
+            f"Listenpreis ×1,1, auch für den Cache. LiteLLMs Liste kennt den Aufschlag "
+            f"nicht; ob ein Preis aus der Config stammt, ist hier nicht erkennbar.",
+        ))
     return findings
 
 
@@ -439,32 +504,33 @@ def _pruefe_waehrung(entries: dict, settings: Any) -> list[Finding]:
     greifen weiter, Statistiken sehen plausibel aus — nur um den Kursfaktor daneben, und
     zwar dauerhaft.
 
-    Erkennbar ist es an einem einzigen Merkmal: Ein Deployment **ohne eigene `api_base`**
-    spricht den Endpunkt des Anbieters an, und dafür bringt LiteLLM eigene Preise mit —
-    seine eingebaute Tabelle ist **durchgängig USD**. Steht die Plattform auf Euro-Preisen,
-    rechnen genau diese Einträge in der falschen Einheit.
+    LiteLLMs Preisliste ist **durchgängig USD**. Steht die Plattform auf Euro-Preisen,
+    rechnet jeder Eintrag, dessen Preis aus der Liste kommen kann, in der falschen Einheit.
 
-    Umgekehrt ist ein Eintrag **mit** `api_base` (IONOS, OVH, lokale Server) immer
-    selbst bepreist — dort gilt, was in der Config steht.
+    Selbst bepreist ist sicher nur ein Eintrag, der ein OpenAI-kompatibles Fremd-Backend
+    anspricht (`openai/…` mit eigener `api_base`: IONOS, OVH, lokale Server) — die Liste
+    kennt dessen Modelle nicht. Ein eigener Anbieter wie `mistral` bleibt auch mit eigener
+    `api_base` (EU-Adresse) in der Liste. Bis 29.11.2026 galt jede `api_base` als „selbst
+    bepreist"; damit fiel Mistral EU aus dieser Prüfung.
     """
     if str(getattr(settings, "litellm_price_currency", "USD")).strip().upper() != "EUR":
         return []
 
     fremdbepreist = sorted(
         name for name, entry in entries.items()
-        if not (entry or {}).get("litellm_params", {}).get("api_base")
+        if not (_api_base(entry) and _anbieter(entry) in _OPENAI_KOMPATIBEL)
         # Lokale Modelle kosten nichts — Währung ist dort gegenstandslos.
-        and str(_info(entry).get("litellm_provider", "")) != "ollama"
+        and _anbieter(entry) != "ollama"
     )
     if not fremdbepreist:
         return []
 
     return [Finding(
         WARNING,
-        f"LITELLM_PRICE_CURRENCY=EUR, aber diese Modelle haben keine eigene `api_base` und "
-        f"beziehen ihre Preise deshalb aus LiteLLMs eingebauter Tabelle, die in **USD** "
-        f"geführt wird: {', '.join(fremdbepreist)}. Entweder `input_cost_per_token` / "
-        f"`output_cost_per_token` dort ausdrücklich in Euro eintragen, oder die Plattform "
+        f"LITELLM_PRICE_CURRENCY=EUR, aber diese Modelle können ihre Preise aus LiteLLMs "
+        f"Preisliste beziehen, die in **USD** geführt wird: {', '.join(fremdbepreist)}. "
+        f"Entweder `input_cost_per_token` / `output_cost_per_token` (und "
+        f"`cache_read_input_token_cost`) dort ausdrücklich in Euro eintragen, oder die Plattform "
         f"auf USD-Preise stellen. Sonst weicht die Kostenrechnung dauerhaft um den "
         f"Wechselkurs ab, ohne dass etwas fehlschlägt.",
     )]

@@ -459,3 +459,59 @@ def test_kein_kursverdacht_bei_deutlich_anderen_zahlen():
     """Ein Tippfehler um den Faktor 10 ist kein Währungsproblem — nicht falsch beraten."""
     meldung = _bildpreis_meldung(waehrung="EUR", dokumentiert=0.0131, wirksam=0.131)
     assert "Wechselkurs" not in meldung
+
+
+# ── Mistral über die EU-Adresse (Päckchen BO, 29.11.2026) ─────────────────────
+
+def _mistral(name="chat-standard", *, api_base=None, provider_im_info=True, **preise):
+    eintrag = _entry(name, target="mistral/mistral-small-2603", supports_function_calling=True,
+                     input_cost_per_token=1.65e-7, output_cost_per_token=6.6e-7, **preise)
+    if provider_im_info:
+        eintrag["model_info"]["litellm_provider"] = "mistral"
+    if api_base:
+        eintrag["litellm_params"]["api_base"] = api_base
+    return eintrag
+
+
+def _mistral_funde(eintrag, level):
+    return [m for m in _levels(check_config([eintrag, *_healthy()[1:]], _settings(),
+                                            bildarten=_BILDARTEN, image_prices={}), level)
+            if "Mistral" in m]
+
+
+def test_mistral_ohne_eu_adresse_ist_eine_warnung():
+    funde = _mistral_funde(_mistral(), WARNING)
+    assert len(funde) == 1 and "ohne EU-Adresse" in funde[0]
+
+
+def test_mistral_mit_globaler_adresse_ist_eine_warnung():
+    """Eine `api_base` allein genügt nicht — es muss die EU-Adresse sein."""
+    funde = _mistral_funde(_mistral(api_base="https://api.mistral.ai/v1"), WARNING)
+    assert len(funde) == 1 and "ohne EU-Adresse" in funde[0]
+
+
+def test_anbieter_wird_auch_am_praefix_erkannt():
+    """Fehlt `litellm_provider` in model_info, zählt das Präfix `mistral/`."""
+    funde = _mistral_funde(_mistral(provider_im_info=False), WARNING)
+    assert len(funde) == 1
+
+
+def test_mistral_eu_zeigt_die_wirksamen_preise():
+    """Woher ein Preis stammt, verrät /model/info nicht — also anzeigen statt raten."""
+    eintrag = _mistral(api_base="https://api.eu.mistral.ai/v1", cache_read_input_token_cost=1.65e-8)
+    assert not _mistral_funde(eintrag, WARNING)
+    infos = _mistral_funde(eintrag, INFO)
+    assert len(infos) == 1
+    assert "0,165" in infos[0] and "0,66" in infos[0] and "0,0165" in infos[0]
+    assert "×1,1" in infos[0]
+
+
+def test_fehlender_cache_preis_wird_als_strich_gezeigt():
+    infos = _mistral_funde(_mistral(api_base="https://api.eu.mistral.ai/v1"), INFO)
+    assert "Cache – " in infos[0]
+
+
+def test_ionos_eintraege_sind_nicht_betroffen():
+    infos = [m for m in _levels(check_config(_healthy(), _settings(), bildarten=_BILDARTEN,
+                                             image_prices={}), INFO) if "Mistral" in m]
+    assert not infos

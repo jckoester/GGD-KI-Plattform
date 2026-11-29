@@ -80,3 +80,6 @@ config/school_year_2025-26.yaml
 
 # graphify
 graphify-out/
+config/image_models.yaml.bak-2026-11-29
+infra/litellm_config.dev.yaml.bak-2026-11-29
+infra/litellm_config.dev.yaml.bak-2026-11-29-vor-eu

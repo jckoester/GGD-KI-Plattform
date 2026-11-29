@@ -106,3 +106,22 @@ def test_lokale_modelle_loesen_keine_warnung_aus():
         _eintrag("lokal", provider="ollama"),
     ]
     assert not _waehrungsfunde(entries, "EUR")
+
+
+def test_mistral_mit_eu_adresse_bleibt_in_der_pruefung():
+    """Bis 29.11.2026 galt jede `api_base` als selbst bepreist — Mistral EU fiel heraus,
+    obwohl LiteLLMs Liste (USD) das Modell kennt und den Preis liefern kann."""
+    entries = [
+        _eintrag("chat-standard", api_base="https://ionos…"),
+        _eintrag("chat-komplex", provider="mistral", api_base="https://api.eu.mistral.ai/v1"),
+    ]
+    funde = _waehrungsfunde(entries, "EUR")
+
+    assert len(funde) == 1 and "chat-komplex" in funde[0].message
+    assert "chat-standard" not in funde[0].message
+
+
+def test_openai_ohne_api_base_wird_gemeldet():
+    """Direkt bei OpenAI: Preise aus der Liste, also USD."""
+    funde = _waehrungsfunde([_eintrag("chat-standard")], "EUR")
+    assert len(funde) == 1
