@@ -85,6 +85,13 @@ Integrationstests laufen gegen eine lokale PostgreSQL-Instanz mit pgvector.
 Die Verbindungs-URL wird aus `TEST_DATABASE_URL` (`.env`) gelesen.
 Alembic-Migrationen werden automatisch vor der Test-Session eingespielt.
 
+**Sitzungen in Tests brauchen ein Konto** *(seit 0.72)*. Ein Token ohne Zeile in
+`pseudonym_audit` gilt als beendet (siehe [Auth-Flow](auth-flow.md)). Die Fixture
+`jwt_service` in `tests/integration/conftest.py` legt deshalb beim Ausstellen die Kontozeile
+an (`konto_anlegen`), mit eigener Verbindung und Commit und mit Anlagedatum 2020, damit
+nichts vom „neuen Konto“ abhängt. Wer ein Token mit `get_jwt_service()` direkt ausstellt,
+legt das Konto selbst an.
+
 ## Plattformversion
 
 Die Version steht in **`backend/VERSION`** — eine Zeile, die einzige Quelle. Bei der

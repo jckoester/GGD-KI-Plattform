@@ -521,6 +521,78 @@ zulässig ist und wer es tun darf, gehört in das Datenschutzkonzept der Schule.
 Für Einblicke in geflaggte Chats gibt es den geregelten Weg mit zweiter Freigabe; er hat
 eine eigene Spur (`conversation_access_audit`), siehe [Inhaltsmoderation](content-moderation.md).
 
+## Widerspruch und Auskunft (seit 0.72)
+
+### Widerspruch nach Art. 21 DSGVO
+
+Den Widerspruch nimmt die **Schule** entgegen, nicht die Plattform. Bei Minderjährigen sind meist
+die Erziehungsberechtigten entscheidungsberechtigt. Umgesetzt wird er über eine Gruppe im
+Schulkonto:
+
+1. Eine Gruppe im Schulkonto anlegen, etwa `keine_ki`, und in `config/auth.yaml` unter
+   `sso.objection_groups` eintragen ([Konfiguration](konfiguration.md)). Backend neu starten.
+2. Die Person in diese Gruppe aufnehmen.
+3. Bei ihrer **nächsten Anmeldung** erkennt die Plattform die Gruppe, bevor sie ein Konto anlegt
+   oder aktualisiert. Sie
+   - löscht den Bestand beim Proxy und auf der Plattform, wie die Kontolöschung nach 90 Tagen;
+   - lässt nur Konversationen mit einem Krisen-Flag stehen, das noch schützt. Sie gehen nach
+     dem Ende ihrer Frist mit dem normalen Lauf;
+   - weist die Anmeldung ab und zeigt die Seite `/access-disabled`.
+
+   Andere Sitzungen der Person enden mit: Ohne Kontozeile gilt keine Sitzung mehr.
+4. Den Text „Wieder Zugang bekommen“ auf dieser Seite pflegen Sie unter **Einstellungen → Texte →
+   Zugang nach Widerspruch**. Leer steht dort „Wende dich an deine Schule.“
+
+**Grenze:** Die Plattform erfährt die Gruppe nur bei einer Anmeldung. Meldet sich die Person nie
+wieder an, läuft eine bestehende Sitzung bis zu ihrem Ablauf (höchstens 30 Tage) weiter, und der
+Bestand geht erst nach 90 Tagen mit dem Konto. Wer die sofortige Löschung braucht, bittet die
+Person, sich einmal anzumelden.
+
+Eine Zuordnung des Pseudonyms durch Admins ist dafür **nicht** nötig. Das Audit-Log hält den
+Vorgang als `auth.account_objection` fest, **ohne** Pseudonym, nur mit der Angabe, ob ein Konto
+vorhanden war. `check_production.py` meldet eine leere Liste als Hinweis.
+
+Wird die Person wieder aus der Gruppe genommen, meldet sie sich wie neu an, mit leerem Konto. Nur
+Konversationen, die wegen eines Krisen-Flags noch aufbewahrt werden, stehen dann wieder in ihrem
+Verlauf, denn sie tragen dasselbe Pseudonym.
+
+### Auskunft nach Art. 15 DSGVO: „Meine Daten“
+
+Unter **Profil → Meine Daten** (`/profile/data`) sieht jede Person, was die Plattform zu ihrem
+Pseudonym speichert: je Art Anzahl, Zeitraum und Frist, getrennt nach eigenen Daten und
+Vermerken in Daten anderer. Dazu kommen die Daten außerhalb der Plattform: Abrechnung beim
+Proxy, KI-Anbieter, Sicherungen.
+
+- **Vollständig** ist die Übersicht, weil sie aus derselben Tabelle entsteht wie die
+  Kontolöschung (`backend/app/datenschutz/pseudonymspalten.py`). Ein Test verlangt für jede
+  Pseudonym-Spalte einen Eintrag.
+- **Kopie** (Art. 15 Abs. 3): „Kopie herunterladen“ liefert eine JSON-Datei mit allen eigenen
+  Daten samt Chats und Nachrichten. Dateien aus Werkstatt und Bilderzeugung stehen nur mit
+  ihren Angaben darin, ohne Inhalt.
+  - **Nicht enthalten** sind Krisen-Flags und das Einsichtsverfahren. Diese Ausnahme ist mit
+    dem Datenschutzbeauftragten abzustimmen.
+  - Ebenfalls nicht enthalten sind Geheimnisse und technische Felder: der Key beim Proxy,
+    Hashes von Zugangstoken, Vektoren.
+- **Gesperrt** in der Vorschau und für Zugangstoken.
+
+Die Person holt sich die Auskunft selbst; die Schule muss dafür kein Pseudonym zuordnen. Für
+Auskunftsersuchen ohne Anmeldung, etwa von Erziehungsberechtigten, legt die Schule ein Verfahren
+fest.
+
+### Alle eigenen Inhalte löschen
+
+Auf derselben Seite löscht die Person ihre Inhalte selbst, bestätigt mit dem Wort „löschen“.
+
+- **Es gehen:** Chats, Werkstatt, Einstellungen, Stundenplan-Kürzel, persönlicher Lernzustand,
+  private Bausteine und Assistenten sowie Zugänge für KI-Programme. Die Einrichtung beginnt
+  danach von vorn.
+- **Es bleiben:**
+  - Konto und Budget. Sonst entstünde beim nächsten Login ein neues Konto mit frischem Budget.
+  - Gruppenmitgliedschaften, Rückmeldungen und das Audit-Log.
+  - Alles Geteilte, mit der Person als Eigentümerin.
+  - Chats mit schützendem Krisen-Flag.
+- **Audit-Log:** `auth.own_content_deleted` mit Akteur und Zahlen je Art, ohne Inhalte.
+
 ## Hinweise für den Datenschutzbeauftragten
 
 Die folgenden Aspekte sind für einen Auftragsverarbeitungsvertrag (AVV) mit

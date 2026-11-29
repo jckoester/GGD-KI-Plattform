@@ -126,6 +126,39 @@ Planungen anderer. Der Baustein bleibt, die Verbindung zu dir wird entfernt.
 > **Denk daran:** Ergebnisse, die du aufbewahren möchtest, musst du
 > selbst kopieren — ki@schule ist kein dauerhafter Wissensspeicher.
 
+## Deine Daten ansehen, herunterladen, löschen
+
+Unter **Profil → Meine Daten** siehst du alles, was ki@schule zu dir speichert: je Art, wie
+viele Einträge es gibt, aus welcher Zeit und wann sie gelöscht werden. Die Liste ist
+vollständig, denn sie entsteht aus derselben Aufstellung, nach der dein Konto gelöscht wird.
+
+- **Vermerke in Daten anderer** stehen getrennt. Dort steht nur, *dass* du etwas getan hast,
+  zum Beispiel einen Stand der Unterrichtsplanung gespeichert. Die Einträge gehören anderen oder
+  der Schule.
+- **Kopie herunterladen:** Du bekommst eine Datei (JSON) mit allen deinen Daten, auch deinen
+  Chats und Nachrichten. Bilder und Dateien aus der Werkstatt stehen nur mit ihren Angaben
+  darin. Herunterladen kannst du sie in der [Werkstatt](werkstatt.md). Bewahre die Datei
+  sorgfältig auf: Sie enthält alles, was du geschrieben hast.
+- **Alle meine Inhalte löschen:**
+  - Es gehen deine Chats, deine Werkstatt, deine Einstellungen, private Bausteine und
+    Assistenten und deine Zugänge für KI-Programme.
+  - Dein Konto und dein Budget bleiben, ebenso alles, was du mit anderen teilst. Die Einrichtung
+    beginnt danach von vorn.
+  - Zum Bestätigen tippst du „löschen“ ein. Rückgängig machen lässt sich das nicht.
+
+In der Vorschau einer Lehrkraft zeigt die Seite nichts: Sie gehört zum eigenen Konto.
+
+### Wenn du der Nutzung widersprichst
+
+Du darfst der Verarbeitung deiner Daten widersprechen. Bei Schüler:innen entscheiden darüber
+meist die Erziehungsberechtigten. Der Widerspruch geht an die **Schule**, nicht an
+ki@schule. Die Schule trägt dich dann in eine Gruppe deines Schulkontos ein.
+
+Bei der nächsten Anmeldung schaltet ki@schule sich für dich ab und löscht deine Daten. Nur ein
+Gespräch, das die Schule wegen eines möglichen Krisen-Hinweises noch aufbewahren muss, bleibt bis
+zum Ende dieser Frist. Statt der Plattform siehst du dann eine Seite, auf der steht, wie du wieder
+Zugang bekommst.
+
 ## Rückmeldungen
 
 Wenn du über **„Feedback geben"** eine Meldung schreibst, werden drei Arten von Daten

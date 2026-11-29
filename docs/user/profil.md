@@ -242,6 +242,12 @@ Claude Code kann sich genauso verbinden: `claude mcp add --transport http schule
 
 Ein Token beendest du im Profil wie jedes andere.
 
+## Meine Daten
+
+Unter **Meine Daten** siehst du, was ki@schule zu dir speichert. Du kannst eine Kopie
+herunterladen und alle deine Inhalte löschen. Mehr dazu:
+[Datenschutz](datenschutz.md), Abschnitt „Deine Daten ansehen, herunterladen, löschen“.
+
 ## Accountdaten
 
 Dein Anzeigename und deine Nutzerrolle kommen direkt aus dem Schulkonto (SSO) und können innerhalb von ki@schule nicht geändert werden. Für Änderungen am Schulkonto wende dich an den IT-Support deiner Schule.

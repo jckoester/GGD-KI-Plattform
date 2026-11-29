@@ -69,11 +69,21 @@ class JwtPayload(BaseModel):
 
 Token-Lebensdauer: **30 Tage**, HttpOnly-Cookie (kein JavaScript-Zugriff).
 
-**Token-Revokation** — zwei Mechanismen in `JwtService.is_revoked()`:
+**Token-Revokation** — drei Mechanismen in `JwtService.is_revoked()`:
 1. **Gezielt:** `jti` ist in der Tabelle `jwt_revocations` vorhanden.
 2. **Massen-Revokation:** `iat` liegt vor `pseudonym_audit.revoked_all_before`
    — damit können alle Token eines Nutzers auf einmal ungültig gemacht werden
    (z. B. nach Passwortänderung).
+3. **Kein Konto, keine Sitzung** *(seit 0.72, Päckchen BP)*: Fehlt die Zeile in
+   `pseudonym_audit`, gilt das Token als beendet. Jede Anmeldung legt die Zeile an, bevor sie
+   ein Token ausstellt. Fehlt sie, ist das Konto gelöscht: sofort nach einem Widerspruch oder
+   nach 90 Tagen ohne Login. Ohne diese Regel liefe eine Sitzung auf einem anderen Gerät
+   weiter und legte Daten unter einem gelöschten Pseudonym an, die kein Lauf mehr fände.
+
+**Widerspruch beim Login** *(seit 0.72)*: Callback und `login_direct` prüfen
+`sso.objection_groups` **vor** `upsert_pseudonym_audit` (`app/datenschutz/widerspruch.py`).
+Ein Treffer löscht den Bestand und weist ab. Der Callback leitet dann auf `/access-disabled`,
+der direkte Login antwortet mit 403 `zugang_abgeschaltet`.
 
 ## Pseudonymisierung (`app/auth/pseudonym.py`)
 

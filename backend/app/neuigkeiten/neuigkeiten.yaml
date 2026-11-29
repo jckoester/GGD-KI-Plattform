@@ -742,3 +742,14 @@
     Wo stelle ich den Dunkelmodus ein, wie lade ich ein Bild hoch? Der Chat antwortet jetzt aus der Hilfe
     und verlinkt die passende Stelle.
   link: /help/chat#fragen-zur-plattform
+
+- id: "0.72-meine-daten"
+  version: "0.72.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-11-29
+  rollen: [student, teacher]
+  titel: "Sieh nach, was über dich gespeichert ist"
+  text: >-
+    Unter Profil → Meine Daten steht alles, was die Plattform zu dir speichert, und wann es gelöscht
+    wird. Du kannst eine Kopie herunterladen oder alle deine Inhalte auf einmal löschen.
+  link: /help/datenschutz#deine-daten-ansehen-herunterladen-löschen

@@ -5,6 +5,22 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.72.0] – 2026-11-29
+
+### Neu
+
+- Profil → „Meine Daten“: Übersicht über alles, was zum eigenen Pseudonym gespeichert ist, mit Anzahl,
+  Zeitraum und Frist. Dazu eine Kopie als JSON-Datei und „Alle meine Inhalte löschen“, bei dem Konto und
+  Budget bleiben.
+- Widerspruch: Wer in einer Gruppe aus `sso.objection_groups` (`auth.yaml`) ist, wird beim Login
+  abgewiesen; der Bestand wird dabei gelöscht. Neue Seite `/access-disabled` mit Site-Text „Zugang nach
+  Widerspruch“ (Migration 0116).
+
+### Geändert
+
+- Eine Sitzung ohne Konto gilt nicht mehr.
+- `check_production.py` meldet unbekannte Schlüssel unter `sso` in `auth.yaml`.
+
 ## [0.71.0] – 2026-11-29
 
 ### Geändert

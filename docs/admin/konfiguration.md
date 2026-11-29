@@ -399,7 +399,17 @@ sso:
     subject_department: '^FS\.(.+)$'        # FS.Mathematik → Fachschaft
     school_class: '^Klasse\.(.+)$'          # Klasse.8a → Schulklasse
     teaching_group: '^unterricht\.(.+)$'    # unterricht.8a.Mathematik → Unterrichtsgruppe
+
+  # Widerspruch nach Art. 21 DSGVO (seit 0.72): Gruppen im Schulkonto, deren Mitglieder
+  # beim Login abgewiesen und deren Daten gelöscht werden. Leer = aus.
+  objection_groups:
+    - keine_ki
 ```
+
+> **`objection_groups` gehört direkt unter `sso:`**, nicht unter `groups:`. Eine Ebene zu tief
+> eingerückt wirkt die Liste nicht; `check_production.py` meldet das als Fehler und andere
+> unbekannte Schlüssel unter `sso` als Warnung. Ablauf und Grenzen:
+> [Datenschutz & Betrieb, Widerspruch](datenschutz-betrieb.md#widerspruch-und-auskunft-seit-072).
 
 > **Fach-Aliase** (alternative SSO-Gruppennamen pro Fach, z. B. `fs.bildende.kunst`
 > → Kunst) werden **nicht** hier, sondern pro Fach in `config/subjects.yaml`
