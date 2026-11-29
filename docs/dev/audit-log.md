@@ -94,7 +94,7 @@ SELECT set_config('audit.aufraeumen', 'on', true);   -- gilt nur bis zum Ende de
 ```
 
 gesetzt hat. Das tun genau zwei Stellen: der Aufräum-Lauf (`app/crons/audit_cleanup_service.py`)
-und die Kontolöschung (`cleanup_inactive_accounts`). Sie setzen die Variable direkt danach
+und die Kontolöschung (`loesche_konto_lokal` in `app/datenschutz/kontoloeschung.py`). Sie setzen die Variable direkt danach
 wieder auf `off`, damit nichts Weiteres in derselben Transaktion mitläuft.
 
 Der Trigger ist kein Schutz gegen jemanden mit Datenbankzugang, der die Variable selbst

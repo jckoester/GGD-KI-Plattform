@@ -33,7 +33,7 @@ Eine neue Spalte, die ein Pseudonym trägt, **endet auf `_pseudonym`** (`owner_p
 Jede solche Spalte braucht eine Entscheidung, was die Kontolöschung mit ihr tut: löschen, auf
 NULL setzen, per Cascade abdecken oder mit Begründung behalten. Die Liste steht in
 `ENTSCHEIDUNG` in `tests/unit/test_pseudonym_deletion_coverage.py`. Der Test erkennt die Spalten
-am Namen und prüft die Entscheidung gegen `cleanup_inactive_accounts`. Eine Spalte, die dem
+am Namen und prüft die Entscheidung gegen `loesche_konto_lokal` (`app/datenschutz/kontoloeschung.py`). Eine Spalte, die dem
 Muster folgt, aber kein Pseudonym trägt, kommt in `KEIN_PSEUDONYM`. Ein Pseudonym **im JSON**
 sieht der Test nicht; dafür gibt es keine allgemeine Prüfung (Beispiel:
 `curriculum_snapshots.payload`, Päckchen U).

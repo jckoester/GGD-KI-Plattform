@@ -15,7 +15,7 @@ APP = Path(__file__).resolve().parents[2] / "app"
 BEKANNTE_SCHREIBER = {
     "planning/review_service.py": "Gruppenstand (`introduced`, ohne Pseudonym) aus der "
                                   "Nachbereitung — Lehrkraft-Wege und Auto-Bestätigung per Cron",
-    "crons/cleanup_service.py": "löscht mit dem Konto, schreibt nichts",
+    "datenschutz/kontoloeschung.py": "löscht mit dem Konto, schreibt nichts",
 }
 
 _SCHREIBEN = re.compile(

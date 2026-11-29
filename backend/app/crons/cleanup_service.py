@@ -4,41 +4,17 @@ from datetime import datetime, timedelta, timezone
 from time import perf_counter
 from uuid import UUID
 
-from sqlalchemy import and_, delete, func, or_, select, update
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import (
-    Assistant,
-    AuditLog,
-    Artifact,
-    BudgetAccrual,
-    BudgetGrant,
-    CalendarSyncStatus,
-    ContextNode,
     Conversation,
     ConversationFlag,
-    CurriculumSnapshot,
-    Feedback,
-    GroupJoinCode,
-    GroupMembership,
-    SsoGroupOffer,
-    JwtRevocation,
-    NodeEngagement,
-    OAuthCode,
-    PersonalAccessToken,
     PseudonymAudit,
-    SiteConfig,
-    SlotPlanSnapshot,
-    TeacherGroupExclusion,
-    UserPreference,
 )
-from app.artifacts.store import collect_pseudonym_artifact_paths
-from app.chat.image_store import (
-    collect_conversation_image_paths,
-    collect_pseudonym_image_paths,
-    unlink_paths,
-)
+from app.chat.image_store import collect_conversation_image_paths, unlink_paths
 from app.config import settings
+from app.datenschutz.kontoloeschung import loesche_konto_beim_proxy, loesche_konto_lokal
 from app.litellm.client import LiteLLMClient
 
 logger = logging.getLogger(__name__)
@@ -190,310 +166,24 @@ async def cleanup_inactive_accounts(
                     protected_pseudonyms.add(pseudonym)
                     continue
 
-                try:
-                    await client.delete_user(pseudonym)
+                proxy = await loesche_konto_beim_proxy(client, pseudonym, audit_entry.litellm_key)
+                if proxy.nutzer:
                     stats.litellm_delete_ok += 1
-                except Exception as exc:
+                else:
                     stats.litellm_delete_failed += 1
-                    logger.warning(
-                        "LiteLLM-User konnte nicht gelöscht werden pseudonym=%s error=%s",
-                        pseudonym,
-                        exc,
-                    )
-
-                # Die Endnutzer:in des Proxys (Ausgaben je Feld `user`) — `/user/delete` nimmt sie
-                # nicht mit (Päckchen U, F8′). Ein Fehlschlag hält die lokale Löschung nicht auf,
-                # wie beim Nutzer oben.
-                try:
-                    await client.delete_customer(pseudonym)
+                if proxy.endnutzer:
                     stats.litellm_customer_delete_ok += 1
-                except Exception as exc:
+                else:
                     stats.litellm_customer_delete_failed += 1
-                    logger.warning(
-                        "LiteLLM-Endnutzer:in konnte nicht gelöscht werden pseudonym=%s error=%s",
-                        pseudonym,
-                        exc,
-                    )
+                if proxy.key is True:
+                    stats.litellm_key_delete_ok += 1
+                elif proxy.key is False:
+                    stats.litellm_key_delete_failed += 1
 
-                # Virtual Key löschen falls vorhanden
-                if audit_entry.litellm_key:
-                    try:
-                        await client.delete_key(audit_entry.litellm_key)
-                        stats.litellm_key_delete_ok += 1
-                    except Exception as exc:
-                        stats.litellm_key_delete_failed += 1
-                        logger.warning(
-                            "LiteLLM-Key konnte nicht gelöscht werden pseudonym=%s error=%s",
-                            pseudonym,
-                            exc,
-                        )
-
-                # Bilddateien dieses Pseudonyms vor dem Row-Delete aufsammeln, nach
-                # erfolgreichem Commit von Disk räumen (die Rows gehen per Cascade mit
-                # den Konversationen).
-                image_paths = await collect_pseudonym_image_paths(db, pseudonym)
-                # Dasselbe für die Bibliothek — dort liegen die Bytes ebenfalls auf
-                # Disk, ohne Cascade, das sie mitnähme.
-                artifact_paths = await collect_pseudonym_artifact_paths(db, pseudonym)
                 try:
-                    # Atomare lokale Löschung pro Pseudonym.
-                    async with db.begin_nested():
-                        await db.execute(
-                            delete(Conversation).where(Conversation.pseudonym == pseudonym)
-                        )
-                        # Enthält u. a. das Stundenplan-Kürzel (UP-8): das einzige
-                        # Personenmerkmal der Kalenderanbindung, das die Schule speichert.
-                        await db.execute(
-                            delete(UserPreference).where(UserPreference.pseudonym == pseudonym)
-                        )
-                        # Abrufstatus des Stundenplan-Abgleichs (UP-8, Schritt 10a).
-                        # Eigene Tabelle, kein FK auf pseudonym_audit — ohne diese Zeile
-                        # bliebe je verlassenem Konto ein Pseudonym mit Zeitstempeln
-                        # zurück, den nichts mehr aufräumt.
-                        await db.execute(
-                            delete(CalendarSyncStatus).where(
-                                CalendarSyncStatus.pseudonym == pseudonym
-                            )
-                        )
-                        # Merkposten der wöchentlichen Budget-Zuteilung. Reine
-                        # Buchführung ohne Fremdbezug — sie hat ohne Konto keinen Zweck.
-                        await db.execute(
-                            delete(BudgetAccrual).where(BudgetAccrual.pseudonym == pseudonym)
-                        )
-                        # Zuschläge von Hand (0.12). Sie sind zugleich Protokoll — aber
-                        # eines über ein Konto, das es nicht mehr gibt, und ohne Konto
-                        # haben sie keinen Zweck. Kein FK auf pseudonym_audit, deshalb
-                        # hier ausdrücklich; sonst bliebe das Pseudonym zurück.
-                        await db.execute(
-                            delete(BudgetGrant).where(BudgetGrant.pseudonym == pseudonym)
-                        )
-                        # Wer einen Zuschlag **vergeben** hat (Päckchen U, F2). Die Zeile
-                        # gehört der Empfänger:in und bleibt; die Spur der Vergabe steht im
-                        # Audit-Log mit eigener Frist (`budget_grant`, Kategorie `admin`).
-                        await db.execute(
-                            update(BudgetGrant)
-                            .where(BudgetGrant.erstellt_von == pseudonym)
-                            .values(erstellt_von=None)
-                        )
-                        # ── Assistenten (Päckchen U, F1; ADR-011 §4.3, vereinfacht) ──
-                        #
-                        # Dieselbe Regel wie bei den Bausteinen: Was nur für die Lehrkraft
-                        # selbst freigegeben war (`scope = private`), konnte nie jemand anders
-                        # nutzen — es geht mit dem Konto. Ihre Chats sind ohnehin weg; Bezüge in
-                        # fremden Zeilen setzt die Datenbank auf NULL. Geteiltes bleibt und läuft
-                        # weiter, nur ohne Eigentümer:in: „verwaist“ heißt `created_by IS NULL`,
-                        # bearbeiten können es dann nur Admins (`/assistants/manage`).
-                        privat = (await db.execute(
-                            select(Assistant.id).where(
-                                Assistant.created_by == pseudonym, Assistant.scope == "private"
-                            )
-                        )).scalars().all()
-                        for assistant_id in privat:
-                            # Aus den Rückfall-Listen der anderen nehmen — ein Array kennt keinen
-                            # Fremdschlüssel (wie `api/assistants.delete_assistant`).
-                            await db.execute(
-                                update(Assistant)
-                                .where(Assistant.fallbacks.any(assistant_id))
-                                .values(fallbacks=func.array_remove(Assistant.fallbacks, assistant_id))
-                            )
-                        if privat:
-                            await db.execute(delete(Assistant).where(Assistant.id.in_(privat)))
-                        await db.execute(
-                            update(Assistant)
-                            .where(Assistant.created_by == pseudonym)
-                            .values(created_by=None)
-                        )
-                        await db.execute(
-                            update(Assistant)
-                            .where(Assistant.updated_by_pseudonym == pseudonym)
-                            .values(updated_by_pseudonym=None)
-                        )
-                        # ── Stände für „Rückgängig“ und Site-Texte (Päckchen U, F3/F4) ──
-                        #
-                        # Der Stand bleibt — er gehört zur Gruppe bzw. zum Curriculum, nicht zur
-                        # Person, die ihn ausgelöst hat. Wer einen Site-Text geändert hat, steht
-                        # im Audit-Log (`admin` behält das Pseudonym, ADR-010 §2.5).
-                        await db.execute(
-                            update(SlotPlanSnapshot)
-                            .where(SlotPlanSnapshot.created_by == pseudonym)
-                            .values(created_by=None)
-                        )
-                        await db.execute(
-                            update(CurriculumSnapshot)
-                            .where(CurriculumSnapshot.created_by == pseudonym)
-                            .values(created_by=None)
-                        )
-                        await db.execute(
-                            update(SiteConfig)
-                            .where(SiteConfig.updated_by == pseudonym)
-                            .values(updated_by=None)
-                        )
-                        # ── Eigene Wissensbausteine (M2, Entscheidung 07.09.2026) ──
-                        #
-                        # Getrennt nach `read_scope`, nicht nach Eigentum: Das
-                        # Pseudonym steht auf Privatem **und** auf Geteiltem.
-                        #
-                        # `private` konnte nie jemand anders sehen — Löschen
-                        # zerstört dort nichts Gemeinsames. Alles Übrige bleibt
-                        # stehen und verliert nur den Namen: Ein Arbeitsblatt, das
-                        # eine Klasse liest, oder ein Methodenblatt der Fachschaft
-                        # verschwinden zu lassen, risse in fremde Planungen Löcher,
-                        # die niemand mehr erklären kann. Das Arbeitsergebnis
-                        # gehört der Schule, der Personenbezug nicht.
-                        #
-                        # ⚠️ Anonymisierte Knoten mit `write_scope = private` haben
-                        # danach **keine Eigentümerin mehr** — nur Admins können sie
-                        # noch ändern (`_check_write_permission`). Das ist bewusst
-                        # so: Der `write_scope` bleibt unangetastet, weil ihn
-                        # anzuheben eine stille Rechteausweitung wäre. Verwaiste
-                        # Knoten sichtbar zu machen ist Sache der Oberfläche
-                        # (Todo: Filter „verwaist" in /knowledge).
-                        await db.execute(
-                            delete(ContextNode).where(
-                                ContextNode.owner_pseudonym == pseudonym,
-                                ContextNode.read_scope == "private",
-                            )
-                        )
-                        await db.execute(
-                            update(ContextNode)
-                            .where(ContextNode.owner_pseudonym == pseudonym)
-                            .values(owner_pseudonym=None)
-                        )
-                        # ── Bibliothek (Entscheidung 08.09.2026) ──────────────
-                        #
-                        # Artefakte haben zwar eine eigene Frist (`expires_at`),
-                        # aber die Bibliothek ist **strikt privat**: `list_artifacts`
-                        # filtert auf die Eigentümerin, `GET /artifacts/{id}` weist
-                        # Fremde mit 403 ab. Damit fällt sie unter dieselbe Regel wie
-                        # ein privater Baustein — was nie jemand anders sehen konnte,
-                        # geht mit dem Konto. Bis hierher überlebten Artefakte das
-                        # Konto samt Pseudonym bis zum Fristende, bei Lehrkräften
-                        # zwei Jahre.
-                        #
-                        # ⚠️ Ein übernommener Baustein (`metadata.source_artifact_id`,
-                        # AP8) verweist danach auf ein Artefakt, das es nicht mehr
-                        # gibt. Das ist der vorgesehene Zustand: Die Herkunft ist eine
-                        # Notiz, kein Fremdschlüssel — siehe `uebernahme.py`.
-                        await db.execute(
-                            delete(Artifact).where(Artifact.owner_pseudonym == pseudonym)
-                        )
-                        # ── Lernzustand (Entscheidung 08.09.2026) ─────────────
-                        #
-                        # Je Knoten „eingeführt/kennt/beherrscht/tut sich schwer".
-                        # Heute schreibt der einzige Erzeuger (`complete_review`) nur
-                        # die **Gruppen**-Zeile; die Personenspalte ist in der Praxis
-                        # leer. Die Regel steht trotzdem schon hier — sie soll gelten,
-                        # bevor es die Daten gibt, nicht danach.
-                        await db.execute(
-                            delete(NodeEngagement).where(
-                                NodeEngagement.pseudonym == pseudonym
-                            )
-                        )
-                        # ── Audit-Log (0.28, ADR-010 §2.5, Entscheidung 01.11.2026) ──
-                        #
-                        # Die Revisionsspur bleibt bis zum Ende ihrer Frist (§2.3) — das
-                        # ist ihr Zweck. Ausnahme `auth` und `moderation`: Dort ist der
-                        # Akteur meist eine Schüler:in, und die Frist sichert keine
-                        # Revision von Verwaltungsakten. Das Pseudonym wird NULL, die
-                        # Rolle bleibt (unterscheidet es von Systemereignissen ohne
-                        # Akteur). `admin`-Ereignisse behalten es — Akteur ist dort eine
-                        # Lehrkraft oder ein Admin, und genau das soll nachvollziehbar
-                        # bleiben. Der Trigger lässt die Änderung nur mit der
-                        # Sitzungsvariablen zu, und nur für diese eine Anweisung.
-                        await db.execute(select(func.set_config("audit.aufraeumen", "on", True)))
-                        await db.execute(
-                            update(AuditLog)
-                            .where(
-                                AuditLog.actor_pseudonym == pseudonym,
-                                AuditLog.category.in_(("auth", "moderation")),
-                            )
-                            .values(actor_pseudonym=None)
-                        )
-                        await db.execute(select(func.set_config("audit.aufraeumen", "off", True)))
-                        # ── Gruppenmitgliedschaften (Entscheidung 08.09.2026) ──
-                        #
-                        # `sync_groups` schreibt sie **beim Login** fort. Wer die
-                        # Schule verlässt, loggt sich nie wieder ein — die
-                        # Synchronisierung fasst also strukturell genau die Zeilen
-                        # nicht an, um die es geht. Ohne diese Zeile bleiben
-                        # Ehemalige Mitglied ihrer Klassen und Kurse, und
-                        # Gruppenlisten und Zählungen sind falsch.
-                        await db.execute(
-                            delete(GroupMembership).where(
-                                GroupMembership.pseudonym == pseudonym
-                            )
-                        )
-                        # Welche Klassen-/Fach-Kombination eine Lehrkraft ausgeblendet
-                        # hat — rein persönliche Ansichtseinstellung ohne Fremdbezug,
-                        # dieselbe Kategorie wie `user_preferences`.
-                        # Angebote für neue SSO-Unterrichtsgruppen (Alembic 0071).
-                        # **Gelöscht, nicht genullt:** Ein Angebot ohne Empfängerin ist
-                        # nichts — es fragt niemanden mehr.
-                        await db.execute(
-                            delete(SsoGroupOffer).where(
-                                SsoGroupOffer.pseudonym == pseudonym
-                            )
-                        )
-                        await db.execute(
-                            delete(TeacherGroupExclusion).where(
-                                TeacherGroupExclusion.pseudonym == pseudonym
-                            )
-                        )
-                        # ── Rückmeldungen (ADR-020, ADR-011 §6.2) ─────────────
-                        #
-                        # Die einzige Tabelle hier, die ihre Zeilen **behält**. Eine
-                        # Fehlermeldung ist ein Befund über die Software, kein
-                        # Kontodatum; sie zu löschen, weil die meldende Person die
-                        # Schule verlassen hat, nähme der Sichtung die Vorgeschichte
-                        # einer Regression. Der Personenbezug geht trotzdem: Pseudonym
-                        # **und** die freiwillige Kontaktangabe — die einzige Spalte im
-                        # System, die einen Klarnamen tragen kann.
-                        #
-                        # ⚠️ Damit verschwindet der Eintrag auch aus „Meine Meldungen".
-                        # Das ist der vorgesehene Zustand: Der Rückweg läuft über das
-                        # Pseudonym, und das gibt es nicht mehr.
-                        await db.execute(
-                            update(Feedback)
-                            .where(Feedback.pseudonym == pseudonym)
-                            .values(pseudonym=None, contact=None)
-                        )
-                        # ── Beitrittscodes (AP4) ──────────────────────────────
-                        #
-                        # Der Code gehört der **Gruppe**, nicht der Lehrkraft, die ihn
-                        # ausgegeben hat: Er berechtigt zum Beitritt und trägt kein
-                        # Merkmal der Person, die ihn einlöst. Verlässt die ausgebende
-                        # Lehrkraft die Schule, fällt deshalb nur ihr Pseudonym — der
-                        # Code bleibt gültig, bis er abläuft oder widerrufen wird.
-                        #
-                        # Ihn mitzulöschen wäre die falsche Richtung: Eine Gruppe
-                        # verlöre mitten im Schuljahr ihren Zugangsweg, weil jemand
-                        # anderes gegangen ist.
-                        await db.execute(
-                            update(GroupJoinCode)
-                            .where(GroupJoinCode.erstellt_von_pseudonym == pseudonym)
-                            .values(erstellt_von_pseudonym=None)
-                        )
-                        # Zugangstoken zuerst: Sie sind lebende Zugänge. Bliebe eines
-                        # stehen, während `pseudonym_audit` fällt, verlöre es zwar seine
-                        # Rollen und damit seine Wirkung — aber ein gültiger Schlüssel zu
-                        # einem gelöschten Konto hat in der Tabelle nichts verloren.
-                        # Seit 0.55 (AX) auch OAuth-Verbindungen — ihre `oauth_tokens` gehen per
-                        # Cascade mit. Offene Autorisierungscodes tragen das Pseudonym selbst.
-                        await db.execute(
-                            delete(PersonalAccessToken).where(
-                                PersonalAccessToken.pseudonym == pseudonym
-                            )
-                        )
-                        await db.execute(delete(OAuthCode).where(OAuthCode.pseudonym == pseudonym))
-                        await db.execute(
-                            delete(JwtRevocation).where(JwtRevocation.pseudonym == pseudonym)
-                        )
-                        await db.execute(
-                            delete(PseudonymAudit).where(PseudonymAudit.pseudonym == pseudonym)
-                        )
+                    pfade = await loesche_konto_lokal(db, pseudonym)
                     await db.commit()
-                    unlink_paths(image_paths)
-                    unlink_paths(artifact_paths)
+                    unlink_paths(pfade)
                     stats.deleted_local += 1
                 except Exception:
                     await db.rollback()

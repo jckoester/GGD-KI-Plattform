@@ -81,7 +81,8 @@ def test_die_doku_erfindet_keine_laeufe():
 
 # ── 3. Kontolöschung ─────────────────────────────────────────────────────────
 
-_CLEANUP = APP / "crons" / "cleanup_service.py"
+# Seit Päckchen BP (0.72) eine eigene Funktion, die Cron-Lauf und Widerspruch beide rufen.
+_CLEANUP = APP / "datenschutz" / "kontoloeschung.py"
 
 # Modellname → Tabellenname, soweit sie sich nicht durch Kleinschreibung ergeben.
 # Bewusst hier und nicht aus `Base.registry`: Der Test soll ohne Datenbank und ohne
@@ -114,7 +115,7 @@ _TABELLE = {
 
 
 def _abgeraeumte_modelle() -> set[str]:
-    """Modelle aus `delete(X)` und `update(X)` in `cleanup_inactive_accounts` — über den
+    """Modelle aus `delete(X)` und `update(X)` in `loesche_konto_lokal` — über den
     Syntaxbaum.
 
     `update` zählt mit: Was den Personenbezug verliert, statt gelöscht zu werden (Feedback,
@@ -124,7 +125,7 @@ def _abgeraeumte_modelle() -> set[str]:
     baum = ast.parse(_CLEANUP.read_text(encoding="utf-8"))
     fn = next(
         k for k in ast.walk(baum)
-        if isinstance(k, ast.AsyncFunctionDef) and k.name == "cleanup_inactive_accounts"
+        if isinstance(k, ast.AsyncFunctionDef) and k.name == "loesche_konto_lokal"
     )
     return {
         k.args[0].id

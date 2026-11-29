@@ -18,7 +18,7 @@ AUSNAHMEN = {
     "auth/vorschau.py": "der Helfer selbst",
     "auth/group_sync.py": "Abgleich beim Login — keine Vorschau, schreibt echte Mitgliedschaften",
     "api/admin/groups.py": "Admin-Wege, verwalten fremde Mitgliedschaften",
-    "crons/cleanup_service.py": "Kontolöschung, läuft ohne Anfrage",
+    "datenschutz/kontoloeschung.py": "Kontolöschung (Cron-Lauf und Widerspruch), läuft ohne Anfrage",
     "artifacts/schueler_wechsel.py": "einmaliger Überführungslauf (Skript), fragt nach anderen",
 }
 

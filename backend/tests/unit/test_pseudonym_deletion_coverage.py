@@ -7,7 +7,7 @@ vergessener Eintrag fällt nirgends auf, er hinterlässt nur still Daten.
 
 Dieser Test zwingt für **jede** Spalte mit Pseudonym eine Entscheidung (seit Päckchen U je
 Spalte, vorher je Tabelle): löschen, auf NULL setzen, per Cascade abdecken oder mit Begründung
-behalten — und prüft, dass `cleanup_inactive_accounts` sie umsetzt. Ob eine Entscheidung
+behalten — und prüft, dass die Kontolöschung (`loesche_konto_lokal`) sie umsetzt. Ob eine Entscheidung
 fachlich richtig ist, prüft er nicht; dafür stehen die Begründungen da.
 """
 
@@ -46,7 +46,7 @@ def _ist_pseudonymspalte(name: str) -> bool:
 
 LOESCHEN, NULL, CASCADE, BEHALTEN = "löschen", "null", "cascade", "behalten"
 
-# Was die Kontolöschung (`cleanup_inactive_accounts`) mit jeder Pseudonym-Spalte tut.
+# Was die Kontolöschung (`loesche_konto_lokal`) mit jeder Pseudonym-Spalte tut.
 # `löschen`: `delete(Modell)` · `null`: `update(Modell).values(spalte=None)` · `cascade`: die
 # Tabelle hängt mit ON DELETE CASCADE an einer gelöschten · `behalten`: mit Begründung.
 # Fachliche Begründungen stehen am Code in `cleanup_service.py` und in ADR-003 Teil 6.
@@ -84,11 +84,14 @@ ENTSCHEIDUNG: dict[str, tuple[str, str]] = {
     "conversation_access_audit.viewer": (BEHALTEN, "wer in einen geflaggten Chat gesehen hat (U, F5)"),
 }
 
-_CLEANUP = Path(__file__).resolve().parents[2] / "app" / "crons" / "cleanup_service.py"
+# Seit Päckchen BP (0.72) steht die Löschung je Pseudonym in einer eigenen Funktion; der
+# Cron-Lauf `cleanup_inactive_accounts` und der Widerspruch beim Login rufen beide sie.
+_CLEANUP = Path(__file__).resolve().parents[2] / "app" / "datenschutz" / "kontoloeschung.py"
+_FUNKTION = "loesche_konto_lokal"
 
 
 def _funktion() -> ast.AsyncFunctionDef:
-    """Der Syntaxbaum von `cleanup_inactive_accounts` — nicht der ganzen Datei.
+    """Der Syntaxbaum von `loesche_konto_lokal` — nicht der ganzen Datei.
 
     Über den Baum statt per Textsuche: Ein `delete(` in einem Kommentar oder in
     `cleanup_stale_conversations` soll nicht mitzählen.
@@ -97,12 +100,12 @@ def _funktion() -> ast.AsyncFunctionDef:
     return next(
         k
         for k in ast.walk(baum)
-        if isinstance(k, ast.AsyncFunctionDef) and k.name == "cleanup_inactive_accounts"
+        if isinstance(k, ast.AsyncFunctionDef) and k.name == _FUNKTION
     )
 
 
 def _geloeschte_modelle() -> set[str]:
-    """Modellnamen aus den `delete(X)`-Aufrufen in `cleanup_inactive_accounts`."""
+    """Modellnamen aus den `delete(X)`-Aufrufen in `loesche_konto_lokal`."""
     funktion = _funktion()
     namen = set()
     for knoten in ast.walk(funktion):
@@ -118,7 +121,7 @@ def _geloeschte_modelle() -> set[str]:
 
 
 def _genullte_spalten() -> set[tuple[str, str]]:
-    """(Modell, Spalte) aus `update(X)…values(spalte=None)` in `cleanup_inactive_accounts`.
+    """(Modell, Spalte) aus `update(X)…values(spalte=None)` in `loesche_konto_lokal`.
 
     Gezählt wird nur, was eine **Pseudonym-Spalte auf NULL** setzt. Ein `update(...)`, das
     irgendetwas anderes schreibt, macht eine Spalte nicht personenbezugsfrei.
@@ -185,7 +188,7 @@ def test_jede_pseudonym_spalte_hat_eine_entscheidung():
     offen = sorted(set(_spalten_mit_pseudonym()) - set(ENTSCHEIDUNG))
     assert not offen, (
         f"Spalte(n) mit Pseudonym ohne Entscheidung: {offen}. In `ENTSCHEIDUNG` eintragen "
-        "(löschen, null, cascade oder behalten mit Grund) und in `cleanup_inactive_accounts` "
+        "(löschen, null, cascade oder behalten mit Grund) und in `loesche_konto_lokal` "
         "umsetzen — oder, wenn sie kein Pseudonym trägt, in `KEIN_PSEUDONYM`."
     )
 
@@ -205,7 +208,7 @@ def test_die_loeschung_tut_was_entschieden_ist():
         f"Die Kontolöschung weicht von der Entscheidung ab: "
         f"{[(s, ENTSCHEIDUNG[s][0]) for s in falsch]}. War das Absicht, gehört die neue "
         "Entscheidung in ADR-003 Teil 6 und in `ENTSCHEIDUNG` — sonst die Zeile in "
-        "`cleanup_inactive_accounts` zurückholen."
+        "`loesche_konto_lokal` zurückholen."
     )
 
 
