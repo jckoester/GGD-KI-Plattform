@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Löscht Einträge des Audit-Logs nach Ablauf ihrer Frist (ADR-010 §2.3, 0.28).
+Löscht Einträge des Audit-Logs nach Ablauf ihrer Frist (ADR-010 §2.3, 0.28) und seit 0.73
+alte Tagesdateien des Löschprotokolls (`app/datenschutz/loeschprotokoll.py`).
 
 auth 180 Tage, admin 2 Jahre, moderation 1 Jahr, system 90 Tage, secret nie.
 
@@ -45,6 +46,12 @@ async def run_cleanup(*, dry_run: bool, now: datetime | None) -> int:
         "cleanup_audit_log done geloescht=%s duration_ms=%d",
         lauf.geloescht, lauf.duration_ms,
     )
+    # Löschprotokoll (0.73, BQ): hält BACKUP_KEEP_DAYS + 1 Tag, danach gibt es keinen Auszug
+    # mehr, aus dem eine Löschung zurückkehren könnte.
+    if not dry_run:
+        from app.datenschutz import loeschprotokoll
+        weg = loeschprotokoll.raeume_auf(heute=now.date() if now else None)
+        logger.info("loeschprotokoll aufgeraeumt dateien=%d", len(weg))
     return 0
 
 

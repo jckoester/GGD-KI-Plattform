@@ -943,6 +943,8 @@ async def delete_artifact_endpoint(
         raise HTTPException(status_code=404, detail="Produkt nicht gefunden")
     if record.owner_pseudonym != current_user.sub:
         raise HTTPException(status_code=403, detail="Zugriff verweigert")
+    from app.datenschutz import loeschprotokoll
+    loeschprotokoll.vermerke("produkt", kennung=artifact_id)  # 0.73, BQ
     mitgeloescht = await store.delete_artifact(db, record)
     return {"ok": True, "mitgeloescht": mitgeloescht}
 

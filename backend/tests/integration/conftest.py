@@ -40,6 +40,17 @@ _UUID_OID = 2950
 
 
 @pytest.fixture(autouse=True)
+def _loeschprotokoll_im_tmp(monkeypatch, tmp_path_factory):
+    """Das Löschprotokoll (0.73) schreibt in ein Verzeichnis je Test, nie nach `data/`.
+
+    Sonst legten Tests, die Chats, Produkte oder Zugänge löschen, Dateien mit Test-Pseudonymen
+    im Löschprotokoll des Entwicklungsrechners ab."""
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "loeschprotokoll_dir", str(tmp_path_factory.mktemp("loeschprotokoll")))
+
+
+@pytest.fixture(autouse=True)
 def _frischer_namensindex():
     """Der Namensindex der Begriffsnennung (0.16) liegt 60 s im Speicher. Ohne Verwerfen
     sähe ein Test die Knoten des vorigen — und seine eigenen, eben angelegten, nicht."""

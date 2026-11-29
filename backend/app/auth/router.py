@@ -82,6 +82,8 @@ async def _widerspruch(db: AsyncSession, pseudonym: str, identity) -> bool:
     gruppen = load_auth_config(settings.auth_config_path).sso.objection_groups
     if not widerspruch.hat_widersprochen(identity.sso_groups, gruppen):
         return False
+    from app.datenschutz import loeschprotokoll
+    loeschprotokoll.vermerke("widerspruch", pseudonym=pseudonym)  # 0.73, BQ
     try:
         await widerspruch.widerspruch_vollziehen(db, pseudonym)
     except Exception:

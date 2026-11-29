@@ -375,6 +375,13 @@ class Settings(BaseSettings):
     # ── Artefaktbibliothek (Phase 18) ────────────────────────────────────────
     # Ablage der Artefakt-Bytes (repo-root-relativ, falls nicht absolut).
     artifact_storage_dir: str = "data/artifacts"
+
+    # ── Datensicherung (0.73, Päckchen BQ) ───────────────────────────────────
+    # Löschprotokoll außerhalb der Datenbank (app/datenschutz/loeschprotokoll.py): übersteht
+    # das Zurückspielen einer Sicherung. Muss in backend UND cron derselbe Ort sein.
+    loeschprotokoll_dir: str = "data/loeschprotokoll"
+    # Aufbewahrung der Auszüge auf der Platte (Dienst `backup`); das Protokoll hält 1 Tag länger.
+    backup_keep_days: int = 7
     # Role-/jahrgangsbasierte Aufbewahrung + Quota (Struktur wie budget_tiers.yaml).
     artifact_limits_path: str = "config/artifact_limits.yaml"
 

@@ -191,9 +191,22 @@ async def widerrufe(db: AsyncSession, token_id: UUID, pseudonym: str) -> bool:
             PersonalAccessToken.revoked_at.is_(None),
         )
         .values(revoked_at=datetime.now(timezone.utc))
+        .returning(PersonalAccessToken.id)
     )
+    widerrufen = ergebnis.scalars().all()
+    vermerke_widerruf(widerrufen)
     await db.commit()
-    return ergebnis.rowcount > 0
+    return bool(widerrufen)
+
+
+def vermerke_widerruf(ids) -> None:
+    """Löschprotokoll (0.73, BQ): Ein Widerruf ginge mit dem Zurückspielen einer Sicherung
+    verloren, der Zugang gälte wieder. Vor dem Commit aufrufen, nur mit wirklich widerrufenen
+    Kennungen — sonst widerriefe das Nachholen einen fremden Zugang."""
+    from app.datenschutz import loeschprotokoll
+
+    for kennung in ids:
+        loeschprotokoll.vermerke("zugang", kennung=kennung)
 
 
 async def meine(db: AsyncSession, pseudonym: str) -> list[PersonalAccessToken]:

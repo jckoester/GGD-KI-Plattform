@@ -127,6 +127,8 @@ services:
       # ./data-Volume teilen backend + cron.
       IMAGE_STORAGE_DIR: /app/data/generated_images
       ARTIFACT_STORAGE_DIR: /app/data/artifacts
+      # Löschprotokoll (0.73): übersteht das Zurückspielen der Datenbank, siehe Dienst `backup`.
+      LOESCHPROTOKOLL_DIR: /app/data/loeschprotokoll
       EXPORT_TEMPLATE_DIR: /app/data/export_templates
     volumes:
       # Schreibbar, nicht `:ro`: `/budget` und der Ferienkalender schreiben
@@ -248,6 +250,8 @@ services:
       # Muss zu backend passen (dasselbe ./data-Volume) — sonst räumt der Cron ins Leere.
       IMAGE_STORAGE_DIR: /app/data/generated_images
       ARTIFACT_STORAGE_DIR: /app/data/artifacts
+      # Löschprotokoll (0.73): übersteht das Zurückspielen der Datenbank, siehe Dienst `backup`.
+      LOESCHPROTOKOLL_DIR: /app/data/loeschprotokoll
       # Kein Cron-Skript exportiert heute. Trotzdem gesetzt, damit beide Dienste
       # **dieselbe** Pfadliste tragen: Die Alternative wäre eine Ausnahmeliste je Dienst,
       # und zwei Listen laufen auseinander — genau das war hier schon einmal der Fall.

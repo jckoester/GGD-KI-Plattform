@@ -77,6 +77,7 @@ def daten_ziele() -> list[Schreibziel]:
         Schreibziel(aufloesen(settings.image_storage_dir), "erzeugte Bilder"),
         Schreibziel(aufloesen(settings.artifact_storage_dir), "Werkstatt"),
         Schreibziel(aufloesen(settings.export_template_dir), "Export-Vorlagen"),
+        Schreibziel(aufloesen(settings.loeschprotokoll_dir), "Löschprotokoll"),
     ]
 
 

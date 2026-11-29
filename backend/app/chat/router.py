@@ -3471,6 +3471,11 @@ async def delete_conversation(
     if not vorschau.darf_chat_sehen(conversation, current_user):
         raise HTTPException(status_code=403, detail="Zugriff verweigert")
 
+    # Löschprotokoll (0.73, BQ): auch das Ausblenden — nach dem Zurückspielen einer Sicherung
+    # stünde der Chat sonst wieder im Verlauf.
+    from app.datenschutz import loeschprotokoll
+    loeschprotokoll.vermerke("chat", kennung=conversation_id)
+
     # ADR-008 Teil 7: Konversationen mit einem nicht verworfenen Flag werden nicht hart
     # gelöscht, sondern nur für die Nutzerin ausgeblendet (sonst würde der Flag per
     # Cascade mitgelöscht). Der Unterschied wird der Nutzerin bewusst nicht kommuniziert.

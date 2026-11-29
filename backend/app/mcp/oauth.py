@@ -201,9 +201,11 @@ class Provider:
                 raise TokenError("invalid_grant", "Code bereits eingelöst")
             jetzt = datetime.now(timezone.utc)
             # Eine Verbindung je Person und Programm: Ein neues Verbinden ersetzt die alte.
-            await db.execute(sa.update(PersonalAccessToken).where(
+            ersetzt = await db.execute(sa.update(PersonalAccessToken).where(
                 PersonalAccessToken.pseudonym == pseudonym, PersonalAccessToken.oauth_client_id == client.client_id,
-                PersonalAccessToken.revoked_at.is_(None)).values(revoked_at=jetzt))
+                PersonalAccessToken.revoked_at.is_(None)).values(revoked_at=jetzt)
+                .returning(PersonalAccessToken.id))
+            tokens.vermerke_widerruf(ersetzt.scalars().all())
             verbindung = PersonalAccessToken(
                 pseudonym=pseudonym, name=client.client_name or "KI-Programm", token_hash=None,
                 scopes=list(authorization_code.scopes), expires_at=jetzt + VERBINDUNG,
@@ -249,6 +251,7 @@ class Provider:
                 # Ein schon eingelöster Refresh-Token kommt noch einmal: gestohlen. Verbindung beenden.
                 await db.execute(sa.update(PersonalAccessToken).where(PersonalAccessToken.id == verbindung.id)
                                  .values(revoked_at=datetime.now(timezone.utc)))
+                tokens.vermerke_widerruf([verbindung.id])
                 await db.commit()
                 return None
             if await tokens.pruefe_zeile(db, verbindung) is None:
@@ -304,6 +307,7 @@ class Provider:
             if zeile is not None:
                 await db.execute(sa.update(PersonalAccessToken).where(PersonalAccessToken.id == zeile.verbindung_id)
                                  .values(revoked_at=datetime.now(timezone.utc)))
+                tokens.vermerke_widerruf([zeile.verbindung_id])
                 await db.commit()
 
 

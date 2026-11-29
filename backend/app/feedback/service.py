@@ -228,6 +228,8 @@ async def ziehe_zurueck(db: AsyncSession, pseudonym: str, feedback_id: UUID) -> 
             status_code=409,
             detail="Die Meldung wird bereits bearbeitet und kann nicht mehr zurückgezogen werden.",
         )
+    from app.datenschutz import loeschprotokoll
+    loeschprotokoll.vermerke("rueckmeldung", kennung=feedback_id)  # 0.73, BQ
     await db.delete(eintrag)
     await db.commit()
     logger.info("feedback_withdrawn pseudonym=%s id=%s", pseudonym, feedback_id)

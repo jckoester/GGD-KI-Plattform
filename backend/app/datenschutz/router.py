@@ -125,6 +125,8 @@ async def post_inhalte_loeschen(
 
     if body.bestaetigung.strip().casefold() != BESTAETIGUNG:
         raise HTTPException(status_code=422, detail=f"Zum Bestätigen „{BESTAETIGUNG}“ eintippen.")
+    from app.datenschutz import loeschprotokoll
+    loeschprotokoll.vermerke("inhalte", pseudonym=current_user.sub)  # 0.73, BQ
     ergebnis = await loesche_inhalte(db, current_user.sub, krisenschutz_zum=datetime.now(timezone.utc))
     zahlen = {
         "chats": ergebnis.chats, "chats_aufbewahrt": ergebnis.chats_aufbewahrt,
