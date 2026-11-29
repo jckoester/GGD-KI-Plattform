@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.73.0] – 2026-11-29
+
 ### Neu
 
 - Datensicherung: Dienst `backup` in der Compose sichert jede Nacht beide Datenbanken nach `./backups`
@@ -20,6 +22,12 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Beispielkonfigurationen an den Stand angeglichen: Testnutzer mit `roles`, `display_name` und `sso_roles`;
   Bezugsfächer bei NwT; Bildart mit Formatwahl über FLUX.2; Beispiel für unterrichtsfreie Tage;
   `MISTRAL_API_KEY` und `ANTHROPIC_API_KEY` in `.env.example`.
+
+### Nach dem Update
+
+- `docker compose up -d` startet den neuen Dienst `backup`. In `docker compose logs backup` muss die Startzeile
+  `Zeitzone CET` (oder `CEST`) nennen; dann einmal `docker compose exec backup sh /backup.sh --jetzt`.
+- `./backups` in die Sicherung des Servers aufnehmen und einmal den Probelauf machen (Admin-Doku „Datensicherung“).
 
 ## [0.72.1] – 2026-11-29
 
