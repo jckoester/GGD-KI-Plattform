@@ -42,6 +42,8 @@ SCHREIBEN = True
 EREIGNISSE: dict[str, frozenset[str]] = {
     "auth": frozenset({
         "login_failed",
+        # Widerspruch (0.72, BP): Anmeldung abgewiesen, Bestand gelöscht — ohne Pseudonym.
+        "account_objection",
         "stepup_denied",
         "rate_limit_locked",
         # Abgewiesene Rückmeldung einer gesperrten Person (ADR-020 §3). Akteur ist die

@@ -35,3 +35,13 @@ users:
     grade: null
     sso_groups:
       - ki-reviewer
+
+  # Widerspruch (seit 0.72): Mit `sso.widerspruch_gruppen: [keine_ki]` in der auth.yaml wird
+  # diese Person beim Login abgewiesen, und ihr Bestand wird gelöscht.
+  - username: widerspruch01
+    password_hash: <bcrypt-hash>
+    roles: [student]
+    grade: "8"
+    sso_groups:
+      - Klasse.8
+      - keine_ki

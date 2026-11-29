@@ -14,12 +14,13 @@ Zwei Teile, weil sie verschieden scheitern dürfen:
 """
 import logging
 from dataclasses import dataclass
+from datetime import datetime
 
 from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.artifacts.store import collect_pseudonym_artifact_paths
-from app.chat.image_store import collect_pseudonym_image_paths
+from app.chat.image_store import collect_conversation_image_paths, collect_pseudonym_image_paths
 from app.db.models import (
     Assistant,
     AuditLog,
@@ -95,25 +96,43 @@ async def loesche_konto_beim_proxy(client, pseudonym: str, litellm_key: str | No
     return ProxyLoeschung(nutzer=nutzer, endnutzer=endnutzer, key=key)
 
 
-async def loesche_konto_lokal(db: AsyncSession, pseudonym: str) -> list:
+async def loesche_konto_lokal(
+    db: AsyncSession, pseudonym: str, *, krisenschutz_zum: datetime | None = None,
+) -> list:
     """Alle Zeilen zum Pseudonym löschen oder anonymisieren — ohne Commit.
 
     Läuft in `db.begin_nested()`; scheitert eine Anweisung, fällt der ganze Block. Zurück
     kommen die Dateipfade (erzeugte Bilder, Werkstatt), die **nach** dem Commit zu entfernen
     sind (`unlink_paths`). Vorher wären sie bei einem Rollback verloren.
+
+    **`krisenschutz_zum`** (Widerspruch, Päckchen BP F3 b): Konversationen mit einem Flag, das
+    zu diesem Zeitpunkt noch schützt, bleiben stehen, alles andere geht. Sie behalten ihr
+    Pseudonym, bis `cleanup_stale_conversations` sie nach Ende des Schutzes löscht. Der
+    Cron-Lauf braucht das nicht: Er überspringt ein geschütztes Konto ganz.
     """
-    # Bilddateien dieses Pseudonyms vor dem Row-Delete aufsammeln, nach
-    # erfolgreichem Commit von Disk räumen (die Rows gehen per Cascade mit
-    # den Konversationen).
-    image_paths = await collect_pseudonym_image_paths(db, pseudonym)
+    if krisenschutz_zum is not None:
+        # Spät importiert: `cleanup_service` importiert dieses Modul.
+        from app.crons.cleanup_service import _crisis_protected_exists
+
+        ohne_schutz = (await db.execute(
+            select(Conversation.id).where(
+                Conversation.pseudonym == pseudonym, ~_crisis_protected_exists(krisenschutz_zum)
+            )
+        )).scalars().all()
+        image_paths = await collect_conversation_image_paths(db, list(ohne_schutz))
+        konversationen = Conversation.id.in_(ohne_schutz)
+    else:
+        # Bilddateien dieses Pseudonyms vor dem Row-Delete aufsammeln, nach
+        # erfolgreichem Commit von Disk räumen (die Rows gehen per Cascade mit
+        # den Konversationen).
+        image_paths = await collect_pseudonym_image_paths(db, pseudonym)
+        konversationen = Conversation.pseudonym == pseudonym
     # Dasselbe für die Bibliothek — dort liegen die Bytes ebenfalls auf
     # Disk, ohne Cascade, das sie mitnähme.
     artifact_paths = await collect_pseudonym_artifact_paths(db, pseudonym)
     # Atomare lokale Löschung pro Pseudonym.
     async with db.begin_nested():
-        await db.execute(
-            delete(Conversation).where(Conversation.pseudonym == pseudonym)
-        )
+        await db.execute(delete(Conversation).where(konversationen))
         # Enthält u. a. das Stundenplan-Kürzel (UP-8): das einzige
         # Personenmerkmal der Kalenderanbindung, das die Schule speichert.
         await db.execute(

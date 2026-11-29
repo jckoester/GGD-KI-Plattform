@@ -71,6 +71,11 @@ class SsoGroupPatterns(BaseModel):
 class SsoConfig(BaseModel):
     groups: SsoGroupPatterns = SsoGroupPatterns()
     allow_manual_teaching_groups: bool = True
+    #: Gruppen im Schulkonto für einen Widerspruch nach Art. 21 DSGVO (0.72, Päckchen BP, F4).
+    #: Wer in einer davon ist, wird beim Login abgewiesen, und sein Bestand wird gelöscht
+    #: (`app/datenschutz/widerspruch.py`). Abgleich exakt, ohne Groß- und Kleinschreibung,
+    #: gegen dieselben Gruppennamen wie `group_role_map`. Leer = aus.
+    widerspruch_gruppen: list[str] = []
 
 
 class AuthConfig(BaseModel):

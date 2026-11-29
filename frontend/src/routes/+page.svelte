@@ -53,6 +53,11 @@
             await login(username, password);
             goto(ziel);
         } catch (e) {
+            // Widerspruch (0.72, Päckchen BP): eigene Seite statt Fehlermeldung.
+            if (e.message === "zugang_abgeschaltet") {
+                goto("/access-disabled");
+                return;
+            }
             error = e.message;
         } finally {
             loading = false;

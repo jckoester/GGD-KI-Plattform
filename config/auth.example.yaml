@@ -118,5 +118,12 @@ sso:
     # nicht greift, über untis_codes / fach_code — die Kursziffer (ch2 → CH) fällt
     # dabei weg. Stundenplan-Kürzel gehören deshalb NICHT zusätzlich in sso_aliases.
   allow_manual_teaching_groups: true # false = Sidebar-Vorschläge deaktiviert
+  #
+  # Widerspruch nach Art. 21 DSGVO (seit 0.72): Wer in einer dieser Gruppen des Schulkontos
+  # ist, wird beim Login abgewiesen; sein Bestand auf der Plattform wird dabei gelöscht.
+  # Den Widerspruch nimmt die Schule entgegen und trägt die Person in die Gruppe ein.
+  # Abgleich exakt, ohne Groß- und Kleinschreibung (wie group_role_map). Leer = aus.
+  widerspruch_gruppen: []
+  #   - keine_ki
   # Hinweis: Fach-Aliase (alternative SSO-Gruppennamen, z. B. fs.bildende.kunst → kunst)
   # werden pro Fach in config/subjects.yaml gepflegt (Feld sso_aliases) — nicht mehr hier.

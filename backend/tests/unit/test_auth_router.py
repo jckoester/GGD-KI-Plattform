@@ -29,11 +29,22 @@ def _make_jwt_service() -> JwtService:
     return JwtService(secret=_TEST_SECRET, algorithm="HS256")
 
 
+def _ohne_sperre(modell, *args, **kwargs):
+    """`db.get` ohne Sperre: keine Zeile in `jwt_revocations`, aber ein Konto.
+
+    Seit 0.72 (Päckchen BP) gilt eine Sitzung ohne Kontozeile als beendet; ein `get`, das
+    immer None liefert, hieße also „Konto gelöscht“.
+    """
+    from app.db.models import PseudonymAudit
+
+    return MagicMock(revoked_all_before=None) if modell is PseudonymAudit else None
+
+
 def _no_revocation_db():
     async def override():
         db = AsyncMock()
         db.add = MagicMock()
-        db.get.return_value = None
+        db.get.side_effect = _ohne_sperre
         yield db
 
     return override
@@ -222,7 +233,7 @@ class TestAuthRouterAuthenticated:
         async def capturing_db():
             db = AsyncMock()
             db.add = MagicMock()
-            db.get.return_value = None
+            db.get.side_effect = _ohne_sperre
             captured.append(db)
             yield db
 

@@ -114,7 +114,13 @@ class JwtService:
             return True
         # 2. Massen-Revokation: iat < pseudonym_audit.revoked_all_before?
         audit = await db.get(PseudonymAudit, payload.sub)
-        if audit and audit.revoked_all_before:
+        # 3. Kein Konto, keine Sitzung (0.72, Päckchen BP). Jede Anmeldung legt die Zeile an;
+        # fehlt sie, ist das Konto gelöscht — beim Widerspruch sofort, sonst nach 90 Tagen ohne
+        # Login. Ohne diese Prüfung liefe eine Sitzung auf einem anderen Gerät nach dem
+        # Widerspruch weiter und legte neue Daten unter dem gelöschten Pseudonym an.
+        if audit is None:
+            return True
+        if audit.revoked_all_before:
             if datetime.fromtimestamp(payload.iat, timezone.utc) < audit.revoked_all_before:
                 return True
         return False

@@ -37,6 +37,7 @@ KATEGORIEN: dict[str, str] = {
 
 BEZEICHNUNG: dict[str, str] = {
     "login_failed": "Anmeldung gescheitert",
+    "account_objection": "Widerspruch: Anmeldung abgewiesen, Daten gelöscht",
     "stepup_denied": "Bestätigung der Anmeldung abgelehnt",
     "rate_limit_locked": "Drossel gesperrt",
     "feedback_blocked": "Rückmeldung abgewiesen (gesperrt)",

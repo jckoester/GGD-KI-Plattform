@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.production_check import ERROR, WARNING, pruefe_produktion
+from app.core.production_check import ERROR, INFO, WARNING, pruefe_produktion
 
 
 def _settings(**over):
@@ -47,6 +47,7 @@ def _auth(**over):
         adapter="oauth",
         oauth={"jwks_url": "https://schule.example/idp/jwks"},
         group_role_map_dict={"admins": "admin", "kollegium": "teacher", "sozial": "review"},
+        sso=SimpleNamespace(widerspruch_gruppen=["keine_ki"]),
     )
     basis.update(over)
     return SimpleNamespace(**basis)
@@ -286,3 +287,13 @@ def test_verschiedene_listen_melden_nichts():
         crisis_notify_to=["a@beispielschule.de", "b@beispielschule.de"],
         crisis_review_notify_to=["c@beispielschule.de"],
     ) == []
+
+
+def test_leere_widerspruchsgruppen_sind_ein_hinweis():
+    """0.72, Päckchen BP (F4): leer heißt aus — Hinweis, kein Fehler."""
+    from app.core.production_check import _pruefe_auth
+
+    befunde = _pruefe_auth(_auth(sso=SimpleNamespace(widerspruch_gruppen=[])), True)
+    treffer = [b for b in befunde if "widerspruch_gruppen" in b.message]
+    assert len(treffer) == 1 and treffer[0].level == INFO
+    assert not [b for b in _pruefe_auth(_auth(), True) if "widerspruch_gruppen" in b.message]

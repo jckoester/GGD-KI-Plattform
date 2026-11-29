@@ -130,6 +130,14 @@ class TestJwtServiceIsRevoked:
         assert result is False
 
     @pytest.mark.asyncio
+    async def test_ohne_konto_keine_sitzung(self, jwt_service, mock_db):
+        """0.72, Päckchen BP: Ist die Kontozeile gelöscht (Widerspruch, 90 Tage), endet die Sitzung."""
+        token, _ = jwt_service.issue("test_pseudo", ["student"], "10")
+        payload = jwt_service.verify(token)
+        mock_db.get.side_effect = [None, None]
+        assert await jwt_service.is_revoked(mock_db, payload) is True
+
+    @pytest.mark.asyncio
     async def test_is_revoked_true_for_mass_revocation(self, jwt_service, mock_db):
         token, _ = jwt_service.issue("test_pseudo", ["student"], "10")
         payload = jwt_service.verify(token)

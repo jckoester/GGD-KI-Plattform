@@ -236,11 +236,55 @@ async def erklaerplan(db_url, run_migrations):
 
 # ── HTTP-TestClient und Auth-Fixtures ─────────────────────────────────────────
 
+#: Anlagedatum der Testkonten: weit zurück, damit nichts davon abhängt, dass ein Konto „neu“ ist
+#: (Neuigkeiten zeigen nur, was nach der Anlage erschien; die Einrichtung gilt für neue Konten).
+_KONTO_SEIT = "2020-01-01T00:00:00+00:00"
+
+
+def konto_anlegen(db_url: str, pseudonym: str, rollen: list[str], jahrgang: str | None) -> None:
+    """Kontozeile (`pseudonym_audit`) für eine Testperson, falls noch keine da ist.
+
+    Seit 0.72 (Päckchen BP) gilt eine Sitzung ohne Kontozeile als beendet — im Betrieb legt
+    jede Anmeldung die Zeile vorher an. Tests, die ein Token direkt ausstellen, brauchen sie
+    deshalb auch. Eigene Verbindung mit Commit: Die Zeile muss jede Sitzung der App sehen.
+    """
+    rolle = next((r for r in ("admin", "teacher", "student") if r in rollen), rollen[0] if rollen else "student")
+    from psycopg2.extras import Json
+
+    sync_url = db_url.replace("postgresql+asyncpg://", "postgresql://")
+    conn = psycopg2.connect(sync_url)
+    try:
+        with conn.cursor() as cur:
+            cur.execute(
+                "INSERT INTO pseudonym_audit (pseudonym, role, roles, grade, created_at) "
+                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (pseudonym) DO NOTHING",
+                (pseudonym, rolle, Json(list(rollen)), jahrgang, _KONTO_SEIT),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+class _TestJwtService:
+    """`JwtService`, der beim Ausstellen auch die Kontozeile anlegt (siehe `konto_anlegen`)."""
+
+    def __init__(self, echt, db_url):
+        self._echt = echt
+        self._db_url = db_url
+
+    def issue(self, pseudonym, roles, grade, *args, **kwargs):
+        konto_anlegen(self._db_url, pseudonym, list(roles or []), grade)
+        return self._echt.issue(pseudonym, roles, grade, *args, **kwargs)
+
+    def __getattr__(self, name):
+        return getattr(self._echt, name)
+
+
 @pytest.fixture(scope="session")
-def jwt_service():
-    """JWT-Service mit dem konfigurierten App-Secret (gecacht)."""
+def jwt_service(db_url, run_migrations):
+    """JWT-Service mit dem konfigurierten App-Secret (gecacht); legt beim Ausstellen das Konto an."""
     from app.auth.dependencies import get_jwt_service
-    return get_jwt_service()
+    return _TestJwtService(get_jwt_service(), db_url)
 
 
 @pytest.fixture

@@ -24,6 +24,7 @@ from app.auth.stepup import (
     sign_stepup_state,
 )
 from app.config import settings
+from app.datenschutz import widerspruch
 from app.db.session import get_db
 from app.litellm.user_service import ensure_litellm_team_membership, ensure_litellm_user
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -70,6 +71,22 @@ async def login_challenge(
         challenge.code_verifier = None  # niemals an den Client zurückgeben
     return challenge
 
+
+
+async def _widerspruch(db: AsyncSession, pseudonym: str, identity) -> bool:
+    """Hat die Person widersprochen? Dann Bestand löschen und `True` (Päckchen BP, F1 a).
+
+    Scheitert die Löschung, bleibt die Anmeldung trotzdem abgewiesen; der Fehler steht im Log,
+    und der nächste Versuch löscht erneut.
+    """
+    gruppen = load_auth_config(settings.auth_config_path).sso.widerspruch_gruppen
+    if not widerspruch.hat_widersprochen(identity.sso_groups, gruppen):
+        return False
+    try:
+        await widerspruch.widerspruch_vollziehen(db, pseudonym)
+    except Exception:
+        logger.exception("Widerspruch: Löschung beim Login fehlgeschlagen — Anmeldung abgewiesen")
+    return True
 
 @router.get("/callback", response_model=None)
 async def auth_callback(
@@ -140,6 +157,13 @@ async def auth_callback(
         await audit_getrennt("auth", "login_failed", daten={"grund": "austausch"})
         raise HTTPException(status_code=401, detail="Authentifizierung fehlgeschlagen")
     pseudonym = pseudonymize(identity.external_id, settings.school_secret)
+    # Widerspruch (0.72, Päckchen BP): vor allem anderen — sonst legte die Abweisung erst ein
+    # Konto und einen Nutzer beim Proxy an.
+    if await _widerspruch(db, pseudonym, identity):
+        abgewiesen = RedirectResponse(url=widerspruch.SEITE, status_code=303)
+        abgewiesen.delete_cookie(_OAUTH_LOGIN_COOKIE, path="/")
+        abgewiesen.delete_cookie("session", path="/")
+        return abgewiesen
     old_role, old_grade = await upsert_pseudonym_audit(db, pseudonym, identity)
     await ensure_litellm_user(
         db,
@@ -399,6 +423,9 @@ async def login_direct(
         await audit_getrennt("auth", "login_failed", daten={"grund": "anmeldedaten"})
         raise HTTPException(status_code=401, detail="Falsche Anmeldedaten")
     pseudonym = pseudonymize(identity.external_id, settings.school_secret)
+    # Widerspruch (0.72, Päckchen BP): wie im Callback, vor dem Anlegen des Kontos.
+    if await _widerspruch(db, pseudonym, identity):
+        raise HTTPException(status_code=403, detail=widerspruch.ZUGANG_ABGESCHALTET)
     old_role, old_grade = await upsert_pseudonym_audit(db, pseudonym, identity)
     await ensure_litellm_user(
         db,

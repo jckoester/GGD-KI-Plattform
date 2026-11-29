@@ -270,4 +270,13 @@ def _pruefe_auth(auth_config: Any, ist_produktion: bool) -> list[Befund]:
                 f"Keine Gruppe in `group_role_map` bildet auf die Rolle `{rolle}` ab. {satz}",
             ))
 
+    # Widerspruch (0.72, Päckchen BP, F4): ein Hinweis, kein Fehler — leer heißt aus.
+    sso = getattr(auth_config, "sso", None)
+    if not (getattr(sso, "widerspruch_gruppen", None) or []):
+        befunde.append(Befund(
+            INFO,
+            "`sso.widerspruch_gruppen` ist leer — ein Widerspruch nach Art. 21 DSGVO lässt sich "
+            "nicht über das Schulkonto umsetzen (Gruppe anlegen und hier eintragen).",
+        ))
+
     return befunde
