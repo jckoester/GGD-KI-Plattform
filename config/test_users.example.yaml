@@ -4,8 +4,9 @@
 users:
   - username: lehrer01
     password_hash: <bcrypt-hash>
-    role: teacher
+    roles: [teacher]          # Liste; `role: teacher` (einzeln) geht weiterhin
     grade: null
+    display_name: "Test Lehrkraft 1"   # optional, nur zur Anzeige
     # optional; folgt den Mustern aus auth.yaml sso.groups. Seit 0.46 laufen sso_groups und
     # sso_roles auch durch group_role_map (zusätzlich zu role/roles) — etwa ki-fachvorsitz →
     # fachvorsitz. Vorsicht: ki-admins macht den Testnutzer zum Admin.
@@ -13,18 +14,22 @@ users:
       - FS.Mathematik
       - Klasse.8a
       - unterricht.8a.Mathematik
+    # optional: Rollen-Token wie vom Schulkonto (z. B. Lehrer); laufen ebenfalls durch group_role_map
+    sso_roles:
+      - Lehrer
 
   - username: schueler01
     password_hash: <bcrypt-hash>
-    role: student
+    roles: [student]
     grade: "10"
+    display_name: "Test Schüler:in 10"
     sso_groups:
       - Klasse.10
       - unterricht.10.Mathematik
 
   - username: admin
     password_hash: <bcrypt-hash>
-    role: admin
+    roles: [teacher, admin]   # admin erweitert die Lehrkraft-Rolle (CLAUDE.md, Rollenmodell)
     grade: null
     sso_groups: []
 

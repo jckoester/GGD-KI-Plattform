@@ -139,6 +139,7 @@ subjects:
     max_grade: 12
     sort_order: 150
     fach_code: NWT
+    bezugsfaecher: [biologie, chemie, physik, mathematik]
 
   - slug: nwt-bf
     name: NwT BF
@@ -149,6 +150,7 @@ subjects:
     max_grade: 12
     sort_order: 150
     fach_code: NWTBFO
+    bezugsfaecher: [biologie, chemie, physik, mathematik]
     # AB Schukljahr 27/28 in Klasse 8
     #  - slug: nit
     #    name: NIT

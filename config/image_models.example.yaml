@@ -74,18 +74,20 @@ bildarten:
 
   # Ausbaustufe A — zweites Modell, das sich nur in der FÄHIGKEIT unterscheidet.
   # Der Name benennt genau die, und die Beschreibung nennt den Preis dafür.
+  # FLUX.2-klein beherrscht hoch und quer pixelgenau (gemessen 512² bis 1536²); dieselbe
+  # Bildart wie oben, nur mit mehr Formaten (`bild-flux2` in litellm_config.ionos.example.yaml).
   # - id: formatwahl
   #   label: "Mit Formatwahl (hoch/quer)"
   #   beschreibung: >
   #     Nur wählen, wenn das Bild ausdrücklich nicht quadratisch sein soll — etwa quer
-  #     für eine Folie oder hoch für ein Plakat. Erzeugt deutlich größere Dateien.
-  #   modell: bild-grossformat
+  #     für eine Folie oder hoch für ein Plakat.
+  #   modell: bild-flux2
   #   formate:
   #     quadratisch: "1024x1024"
   #     hoch: "768x1344"
   #     quer: "1344x768"
   #   standardformat: quer
-  #   response_format: "b64_json"
+  #   response_format: ""
 
   # Ausbaustufe B — ein Stilname ist hier zulässig, WEIL das Modell selbst auf Comics
   # spezialisiert ist. Mit einem allgemeinen Bildmodell wäre dieser Eintrag ein

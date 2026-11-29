@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Beispielkonfigurationen an den Stand angeglichen: Testnutzer mit `roles`, `display_name` und `sso_roles`;
+  Bezugsfächer bei NwT; Bildart mit Formatwahl über FLUX.2; Beispiel für unterrichtsfreie Tage;
+  `MISTRAL_API_KEY` und `ANTHROPIC_API_KEY` in `.env.example`.
+
 ## [0.72.1] – 2026-11-29
 
 ### Neu

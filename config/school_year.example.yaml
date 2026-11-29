@@ -37,5 +37,8 @@ feiertage:
   - 2027-05-24   # Pfingstmontag
   - 2027-06-03   # Fronleichnam
 
-# Bewegliche Ferientage, pädagogische Tage o. Ä. — gleiche Schreibweise wie feiertage
+# Bewegliche Ferientage, pädagogische Tage o. Ä. — gleiche Schreibweise wie feiertage, z. B.:
+#   unterrichtsfreie_tage:
+#     - { name: "Brückentag", datum: 2027-05-07 }
+#     - { name: "Pädagogischer Tag", datum: 2027-03-12 }
 unterrichtsfreie_tage: []
