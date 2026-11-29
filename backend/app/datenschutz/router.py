@@ -1,0 +1,78 @@
+"""„Meine Daten“: was die Plattform zu einer Person speichert (Auskunft, Art. 15 DSGVO; 0.72, BP).
+
+Die Übersicht entsteht aus derselben Tabelle wie die Kontolöschung
+(`app/datenschutz/pseudonymspalten.py`): je Pseudonym-Spalte die Zahl der Zeilen der Person,
+der Zeitraum und die Frist. Der Wächter `test_pseudonym_deletion_coverage.py` verlangt für jede
+Pseudonym-Spalte des Datenmodells einen Eintrag dort, also fehlt hier keine.
+
+**Gesperrt in der Vorschau** (F8): Das Token trägt dann die Rolle einer Schüler:in, das Pseudonym
+aber ist das der Lehrkraft. Die Übersicht zeigte deren Daten unter falscher Rolle. Zugangstoken
+erreichen den Pfad nicht (`app/auth/scopes.py`, deny-by-default).
+"""
+from fastapi import APIRouter, Depends, HTTPException
+import sqlalchemy as sa
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.auth.dependencies import get_current_user
+from app.auth.jwt import JwtPayload
+from app.datenschutz.pseudonymspalten import SPALTEN
+from app.db.models import Base
+from app.db.session import get_db
+
+router = APIRouter(prefix="/datenschutz", tags=["datenschutz"])
+
+#: Was nicht in den Tabellen der Plattform steht — feste Sätze, für jede Schule gleich. Was eine
+#: Schule darüber hinaus regelt (Anbieter, Sicherungen), steht in ihrer Datenschutzerklärung.
+AUSSERHALB = [
+    {"bezeichnung": "Abrechnung beim Vermittler zu den KI-Anbietern",
+     "inhalt": "Je Anfrage Zeitpunkt, Modell und Kosten, ohne Inhalte",
+     "frist": "wird nach der Frist gelöscht, die in der Einstellung des Vermittlers steht "
+              "(empfohlen 93 Tage), spätestens mit dem Konto"},
+    {"bezeichnung": "Tagessummen beim Vermittler",
+     "inhalt": "Kosten je Tag, ohne Inhalte",
+     "frist": "lassen sich dort nicht einzeln löschen"},
+    {"bezeichnung": "KI-Anbieter",
+     "inhalt": "Erhalten deine Nachrichten zur Beantwortung, mit dem Pseudonym statt deines Namens",
+     "frist": "ob und wie lange sie etwas aufbewahren, regelt der Vertrag der Schule; "
+              "siehe Datenschutzerklärung"},
+    {"bezeichnung": "Datensicherungen",
+     "inhalt": "Kopien der Datenbank für den Notfall",
+     "frist": "nach der Frist, die die Schule für Sicherungen festgelegt hat"},
+]
+
+
+async def meine_daten(db: AsyncSession, pseudonym: str) -> dict:
+    """Je Spalte aus `SPALTEN`: Anzahl, ältester und jüngster Eintrag der Person."""
+    tabellen = Base.metadata.tables
+    eigene, spuren = [], []
+    for schluessel, spalte in SPALTEN.items():
+        tabellenname, spaltenname = schluessel.split(".", 1)
+        tabelle = tabellen[tabellenname]
+        felder = [sa.func.count()]
+        if spalte.zeit:
+            felder += [sa.func.min(tabelle.c[spalte.zeit]), sa.func.max(tabelle.c[spalte.zeit])]
+        zeile = (await db.execute(
+            sa.select(*felder).select_from(tabelle).where(tabelle.c[spaltenname] == pseudonym)
+        )).one()
+        von = zeile[1] if spalte.zeit else None
+        bis = zeile[2] if spalte.zeit else None
+        eintrag = {
+            "schluessel": schluessel,
+            "bezeichnung": spalte.bezeichnung,
+            "anzahl": int(zeile[0] or 0),
+            "von": von.isoformat() if von else None,
+            "bis": bis.isoformat() if bis else None,
+            "frist": spalte.frist,
+        }
+        (eigene if spalte.eigen else spuren).append(eintrag)
+    return {"eigene": eigene, "spuren": spuren, "ausserhalb": AUSSERHALB}
+
+
+@router.get("/meine-daten")
+async def get_meine_daten(
+    db: AsyncSession = Depends(get_db),
+    current_user: JwtPayload = Depends(get_current_user),
+) -> dict:
+    if current_user.preview is not None:
+        raise HTTPException(status_code=403, detail="In der Vorschau nicht verfügbar.")
+    return await meine_daten(db, current_user.sub)

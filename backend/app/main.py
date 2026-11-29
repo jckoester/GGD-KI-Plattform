@@ -39,6 +39,7 @@ from app.api.groups import router as groups_router
 from app.api.subjects import router as subjects_router
 from app.site_texts.router import router as site_texts_router
 from app.einrichtung.router import router as einrichtung_router
+from app.datenschutz.router import router as datenschutz_router
 from app.upload.router import router as upload_router
 from app.context.router import router as context_router
 from app.planning.router import router as planning_router
@@ -331,6 +332,7 @@ app.include_router(feedback_router)
 app.include_router(bewertung_router)
 app.include_router(group_join_router)
 app.include_router(einrichtung_router)
+app.include_router(datenschutz_router)
 
 # Schnittstelle für KI-Abos (MCP, 0.54, Päckchen AW): nur mit MCP_AKTIV (F4), dann unter /mcp.
 from app.mcp.server import einhaengen as _mcp_einhaengen  # noqa: E402

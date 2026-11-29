@@ -96,6 +96,16 @@ export async function getPreferences() {
   return res.json();
 }
 
+// „Meine Daten“ (0.72, Päckchen BP): alles, was die Plattform zur eigenen Person speichert.
+export async function getMeineDaten() {
+  const res = await fetch(`${BASE}/datenschutz/meine-daten`, { credentials: "include" });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.detail ?? "Übersicht nicht verfügbar");
+  }
+  return res.json(); // { eigene: [...], spuren: [...], ausserhalb: [...] }
+}
+
 export async function patchPreferences(updates) {
   const res = await fetch(`${BASE}/preferences`, {
     method: "PATCH",
