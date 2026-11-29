@@ -34,55 +34,19 @@ from app.db.models import Base
 # aussieht, aber kein Pseudonym trägt, steht in `KEIN_PSEUDONYM`.
 _MUSTER = re.compile(r"^pseudonym$|_pseudonym$|_by$|_von$|^erstellt_von|^viewer$|coreviewer$")
 
-KEIN_PSEUDONYM = {
-    # Der Modell-Alias, der ohne Weiterleitung geantwortet hätte (Migration 0113).
-    "messages.weitergeleitet_von": "Modellname",
-}
+# Die Entscheidungen stehen seit Päckchen BP (0.72) im Code, in
+# `app/datenschutz/pseudonymspalten.py` — dieselbe Tabelle speist „Meine Daten“ (Auskunft).
+from app.datenschutz.pseudonymspalten import (  # noqa: E402
+    BEHALTEN, CASCADE, KEIN_PSEUDONYM, LOESCHEN, NULL, SPALTEN,
+)
 
 
 def _ist_pseudonymspalte(name: str) -> bool:
     return bool(_MUSTER.search(name))
 
 
-LOESCHEN, NULL, CASCADE, BEHALTEN = "löschen", "null", "cascade", "behalten"
-
-# Was die Kontolöschung (`loesche_konto_lokal`) mit jeder Pseudonym-Spalte tut.
-# `löschen`: `delete(Modell)` · `null`: `update(Modell).values(spalte=None)` · `cascade`: die
-# Tabelle hängt mit ON DELETE CASCADE an einer gelöschten · `behalten`: mit Begründung.
-# Fachliche Begründungen stehen am Code in `cleanup_service.py` und in ADR-003 Teil 6.
-ENTSCHEIDUNG: dict[str, tuple[str, str]] = {
-    "pseudonym_audit.pseudonym": (LOESCHEN, "Rückrechnung auf die Person endet"),
-    "conversations.pseudonym": (LOESCHEN, "Chats samt Nachrichten"),
-    "user_preferences.pseudonym": (LOESCHEN, "Einstellungen, Stundenplan-Kürzel"),
-    "calendar_sync_status.pseudonym": (LOESCHEN, "Abrufstatus des Stundenplans"),
-    "budget_accrual.pseudonym": (LOESCHEN, "Buchführung ohne Fremdbezug"),
-    "budget_grants.pseudonym": (LOESCHEN, "Zuschläge der Empfänger:in"),
-    "budget_grants.erstellt_von": (NULL, "wer vergeben hat; Spur im Audit-Log (U, F2)"),
-    "artifacts.owner_pseudonym": (LOESCHEN, "Werkstatt ist strikt privat"),
-    "context_nodes.owner_pseudonym": (NULL, "privat gelöscht, geteilt bleibt ohne Eigentümer:in"),
-    "node_engagement.pseudonym": (LOESCHEN, "Lernzustand der Person"),
-    "group_memberships.pseudonym": (LOESCHEN, "sonst bleiben Ehemalige Mitglied"),
-    "teacher_group_exclusions.pseudonym": (LOESCHEN, "persönliche Ansicht"),
-    "sso_group_offers.pseudonym": (LOESCHEN, "Angebot ohne Empfänger:in"),
-    "personal_access_tokens.pseudonym": (LOESCHEN, "lebende Zugänge"),
-    "oauth_codes.pseudonym": (LOESCHEN, "offene Autorisierungscodes"),
-    "jwt_revocations.pseudonym": (LOESCHEN, "Sitzungssperren"),
-    "feedback.pseudonym": (NULL, "Meldung bleibt, Personenbezug geht (ADR-020)"),
-    "group_join_codes.erstellt_von_pseudonym": (NULL, "Code gehört der Gruppe"),
-    "audit_log.actor_pseudonym": (NULL, "nur `auth`/`moderation`; `admin` behält es (ADR-010 §2.5)"),
-    "generated_images.pseudonym": (CASCADE, "geht mit den Konversationen"),
-    "assistants.created_by": (NULL, "privat gelöscht, geteilt bleibt ohne Eigentümer:in (U, F1)"),
-    "assistants.updated_by_pseudonym": (NULL, "Bearbeitungsspur (U, F1)"),
-    "slot_plan_snapshots.created_by": (NULL, "Stand des Planers bleibt (U, F3)"),
-    "curriculum_snapshots.created_by": (NULL, "Stand des Curriculums bleibt (U, F3)"),
-    "site_config.updated_by": (NULL, "Spur im Audit-Log (U, F4)"),
-    "conversation_access_requests.requested_by": (BEHALTEN, (
-        "Antrag auf Krisen-Einsicht (ADR-008). Wer in den Chat eines Kindes sehen wollte, bleibt "
-        "nachvollziehbar, auch wenn diese Person die Schule verlässt; die Zeile geht mit dem Chat "
-        "der Schüler:in (Cascade) nach den Fristen von ADR-008 (U, F5)")),
-    "conversation_access_requests.coreviewer": (BEHALTEN, "Zweitfreigabe der Krisen-Einsicht (U, F5)"),
-    "conversation_access_audit.viewer": (BEHALTEN, "wer in einen geflaggten Chat gesehen hat (U, F5)"),
-}
+#: Spalte → (Art, Grund); die Prüfungen unten lesen nur diese beiden Felder.
+ENTSCHEIDUNG: dict[str, tuple[str, str]] = {k: (v.art, v.grund) for k, v in SPALTEN.items()}
 
 # Seit Päckchen BP (0.72) steht die Löschung je Pseudonym in einer eigenen Funktion; der
 # Cron-Lauf `cleanup_inactive_accounts` und der Widerspruch beim Login rufen beide sie.
@@ -281,3 +245,45 @@ def test_staende_des_curriculums_tragen_keine_eigentuemerin():
     from app.context.curriculum_verlauf import FELDER
 
     assert "owner_pseudonym" not in FELDER
+
+
+# ── „Meine Daten“ (Päckchen BP, F7) ──────────────────────────────────────────
+#
+# Dieselbe Tabelle speist die Auskunft. Eine Spalte, die gelöscht wird, aber in „Meine Daten“
+# keine Bezeichnung hat, fehlte dort still — genau das soll nicht gehen.
+
+
+def test_jede_spalte_hat_bezeichnung_und_frist_fuer_meine_daten():
+    leer = sorted(k for k, v in SPALTEN.items()
+                  if len(v.bezeichnung.strip()) < 8 or len(v.frist.strip()) < 8)
+    assert not leer, f"Spalte(n) ohne Bezeichnung oder Frist für „Meine Daten“: {leer}"
+
+
+def test_zeitspalte_gibt_es_in_der_tabelle():
+    """`zeit` liefert den Zeitraum (ältester, jüngster Eintrag); ein Tippfehler fiele sonst erst
+    zur Laufzeit auf."""
+    falsch = []
+    for schluessel, spalte in SPALTEN.items():
+        if spalte.zeit is None:
+            continue
+        _, tabelle = _spalten_mit_pseudonym()[schluessel]
+        if spalte.zeit not in tabelle.columns:
+            falsch.append((schluessel, spalte.zeit))
+    assert not falsch, f"Zeitspalte(n) gibt es nicht: {falsch}"
+
+
+def test_spuren_werden_nicht_geloescht():
+    """`eigen=False` heißt: die Zeile gehört anderen. Wer sie löschte, nähme ihnen etwas weg."""
+    falsch = sorted(k for k, v in SPALTEN.items() if not v.eigen and v.art in (LOESCHEN, CASCADE))
+    assert not falsch, f"Spur in fremden Daten, aber gelöscht: {falsch}"
+
+
+def test_gegenprobe_fehlender_eintrag_ist_rot(monkeypatch):
+    """Eine Pseudonym-Spalte ohne Eintrag in `SPALTEN` muss den Wächter rot machen."""
+    import pytest
+
+    gekuerzt = dict(SPALTEN)
+    gekuerzt.pop("calendar_sync_status.pseudonym")
+    monkeypatch.setitem(globals(), "ENTSCHEIDUNG", {k: (v.art, v.grund) for k, v in gekuerzt.items()})
+    with pytest.raises(AssertionError):
+        test_jede_pseudonym_spalte_hat_eine_entscheidung()

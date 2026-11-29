@@ -46,7 +46,7 @@ Cron-Container (separat):
 | `api/` | Übrige Endpunkt-Module neben `api/admin/`: Gruppen, Fächer, Bildarten, Zugangstoken, Leitplanken, PII-Prüfung, Krisen-Freigabe (`review.py`), Archiv |
 | `artifacts/` | Artefaktbibliothek (Phase 18): Speicher (`store.py`), Übernahme aus dem Chat (`promote.py`, `uebernahme.py`), GeoGebra-Export, Mengengrenzen |
 | `core/` | Querschnitt ohne eigene Fachlichkeit: Client-IP, Hintergrundaufgaben, Pfade, Produktions-Selbstprüfung, Audit-Log schreiben (`audit.py`, [audit-log.md](audit-log.md)) |
-| `datenschutz/` | Datenschutz über Fachgrenzen hinweg (seit 0.72, Päckchen BP): Kontolöschung je Pseudonym (`kontoloeschung.py`), die der Cron-Lauf `cleanup_inactive_accounts` und der Widerspruch beim Login rufen |
+| `datenschutz/` | Datenschutz über Fachgrenzen hinweg (seit 0.72, Päckchen BP): Kontolöschung je Pseudonym (`kontoloeschung.py`), die der Cron-Lauf `cleanup_inactive_accounts` und der Widerspruch beim Login rufen; Tabelle aller Pseudonym-Spalten mit Löschentscheidung und Angaben für „Meine Daten“ (`pseudonymspalten.py`) |
 | `crisis/` | Krisenerkennung (ADR-008): Schlüsselwort-Erkennung (`detector.py`), Benachrichtigung, Erinnerungen an unerledigte Fälle |
 | `export/` | Ausgabeformate: PDF (weasyprint), DOCX/ODT (Pandoc), Vorlagen, Prärendern von Diagrammen |
 | `mail/` | SMTP-Versand — einzige Stelle, die Mails verschickt |

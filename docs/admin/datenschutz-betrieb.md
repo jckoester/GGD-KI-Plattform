@@ -204,7 +204,7 @@ Personenbezug und bleibt.
 | Tabelle | Was geschieht |
 |---|---|
 | `conversations` | gelöscht — samt Nachrichten, erzeugten Bildern, Krisen-Flags und Antwortbewertungen (`message_ratings`) |
-| `pseudonym_audit` | gelöscht — damit ist die Rückrechnung auf die Person endgültig unmöglich |
+| `pseudonym_audit` | gelöscht — die Kontozeile selbst (Rolle, Jahrgangsstufe, letzter Login); damit endet das Konto |
 | `user_preferences` | gelöscht; darin auch das Stundenplan-Kürzel |
 | `calendar_sync_status` | gelöscht — der Abrufstatus des Stundenplans |
 | `personal_access_tokens` | gelöscht — seit 0.55 auch die Verbindungen zu KI-Programmen per OAuth, ihre Token (`oauth_tokens`) mit |
@@ -229,7 +229,9 @@ Personenbezug und bleibt.
 | `audit_log` | **bleibt** bis zum Ende der Frist; bei Anmelde- und Moderationsereignissen wird das Pseudonym `NULL`, die Rolle bleibt. Verwaltungsereignisse behalten es (siehe [Audit-Log](#audit-log-seit-028)) |
 
 ⚠️ **Diese Tabelle wird geprüft, nicht gepflegt.** `test_pseudonym_deletion_coverage.py`
-erzwingt seit 0.70 für jede **Spalte** mit Pseudonym eine Entscheidung im **Code**, und
+erzwingt seit 0.70 für jede **Spalte** mit Pseudonym eine Entscheidung im **Code**
+(seit 0.72 in `backend/app/datenschutz/pseudonymspalten.py`, zugleich Grundlage der
+Auskunft „Meine Daten“), und
 `test_doku_deckt_wirklichkeit.py` hält diese **Beschreibung** dagegen. Bis zum 25.09.2026
 nannte sie fünf von dreizehn Kategorien — die Löschung geschah trotzdem vollständig, aber
 eine Auskunft, die eine Kategorie verschweigt, ist falsch. Dieselbe Tabelle steht in

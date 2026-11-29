@@ -31,8 +31,11 @@ Eine neue Spalte, die ein Pseudonym trägt, **endet auf `_pseudonym`** (`owner_p
 `updated_by`, `requested_by`, `coreviewer`, `viewer`); umbenannt werden sie nicht.
 
 Jede solche Spalte braucht eine Entscheidung, was die Kontolöschung mit ihr tut: löschen, auf
-NULL setzen, per Cascade abdecken oder mit Begründung behalten. Die Liste steht in
-`ENTSCHEIDUNG` in `tests/unit/test_pseudonym_deletion_coverage.py`. Der Test erkennt die Spalten
+NULL setzen, per Cascade abdecken oder mit Begründung behalten. Die Liste steht seit 0.72 im
+Code, in `SPALTEN` in `app/datenschutz/pseudonymspalten.py`. Jede Zeile trägt zusätzlich
+Bezeichnung, Frist und Zeitspalte für „Meine Daten“ (Auskunft) und ob die Spalte der Person
+gehört oder nur ihre Spur in Daten anderer ist. Der Wächter
+`tests/unit/test_pseudonym_deletion_coverage.py` erkennt die Spalten
 am Namen und prüft die Entscheidung gegen `loesche_konto_lokal` (`app/datenschutz/kontoloeschung.py`). Eine Spalte, die dem
 Muster folgt, aber kein Pseudonym trägt, kommt in `KEIN_PSEUDONYM`. Ein Pseudonym **im JSON**
 sieht der Test nicht; dafür gibt es keine allgemeine Prüfung (Beispiel:
