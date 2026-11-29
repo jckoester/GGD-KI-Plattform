@@ -144,7 +144,7 @@ dazukommt. Jetzt prüft ein Test sie gegen die `docker-compose.yml`
 | `cleanup_inactive_accounts` | täglich 02:00 Uhr | ✅ | Nutzerkonten ohne Login seit 90 Tagen löschen (inkl. aller Konversationen) |
 | `cleanup_stale_conversations` | täglich 02:30 Uhr | ✅ | Konversationen ohne neue Nachrichten seit 93 Tagen löschen, Chats aus dem Vorschaumodus nach 30 Tagen (seit 0.29) |
 | `cleanup_feedback` | täglich 02:50 Uhr | ✅ | Abgeschlossene Rückmeldungen 180 Tage nach dem Statuswechsel löschen |
-| `cleanup_audit_log` | täglich 02:55 Uhr | ✅ | Audit-Log nach Frist je Klasse löschen: Anmeldung 180 Tage, Verwaltung 2 Jahre, Moderation 1 Jahr, System 90 Tage, Geheimnisse nie (seit 0.28) |
+| `cleanup_audit_log` | täglich 02:55 Uhr | ✅ | Audit-Log nach Frist je Klasse löschen: Anmeldung 180 Tage, Verwaltung 2 Jahre, Moderation 1 Jahr, System 90 Tage, Geheimnisse nie (seit 0.28); Tagesdateien des Löschprotokolls nach `BACKUP_KEEP_DAYS` + 1 Tag (seit 0.73) |
 | `embedding_backfill` | täglich 03:15 Uhr | — | Embeddings für Knoten ohne Embedding nachgenerieren |
 | `auto_confirm_reviews` | täglich 03:45 Uhr | — | Nachbereitungen, die niemand bestätigt hat, automatisch abschließen |
 | `cleanup_rendered_svg` | täglich 04:00 Uhr | ✅ | Zwischengespeicherte Server-Renderings räumen |
@@ -158,7 +158,8 @@ dazukommt. Jetzt prüft ein Test sie gegen die `docker-compose.yml`
 | `refresh_ecb_rate` | monatlich, 1. um 06:00 Uhr | — | EZB-Wechselkurs EUR→USD holen |
 | `monthly_team_reconcile` | monatlich, 1. um 07:00 Uhr | — | LiteLLM-Teams und Budgets abgleichen |
 
-Die Löschung ist unwiederbringlich. Es gibt keine Wiederherstellungsfunktion.
+Die Löschung ist unwiederbringlich. Es gibt keine Wiederherstellungsfunktion — nur die
+[Datensicherung](#datensicherung-seit-073), in der Gelöschtes noch eine begrenzte Zeit liegt.
 
 ### Was `node_lifecycle` tut — und was nicht
 
@@ -592,6 +593,47 @@ Auf derselben Seite löscht die Person ihre Inhalte selbst, bestätigt mit dem W
   - Alles Geteilte, mit der Person als Eigentümerin.
   - Chats mit schützendem Krisen-Flag.
 - **Audit-Log:** `auth.own_content_deleted` mit Akteur und Zahlen je Art, ohne Inhalte.
+
+## Datensicherung *(seit 0.73)*
+
+Bedienung und Zurückspielen: [Updates & Wartung](updates-und-wartung.md#datensicherung-seit-073).
+Hier steht, was davon für DSFA und Verarbeitungsverzeichnis zählt.
+
+**Was gesichert wird.** Der Dienst `backup` legt jede Nacht (01:30) je Datenbank einen Auszug in
+`./backups` an: die Anwendungsdatenbank mit allen Konten, Chats, Planungen und dem Audit-Log, und
+die des Proxys mit Schlüsseln, Budgets und Ausgabenprotokollen. Die Auszüge liegen unverschlüsselt
+auf der Platte des Servers (Rechte nur für den Betriebsnutzer) — wie die laufende Datenbank auch.
+Ihr Schutz ist der Schutz des Servers und seiner Sicherung.
+
+**Fristen.** Gelöschte Daten bleiben in Sicherungen erhalten:
+
+| Wo | Wie lange | Wer bestimmt |
+|---|---|---|
+| Auszüge in `./backups` | `BACKUP_KEEP_DAYS` Tage, Vorgabe 7 | Schule (`.env`) |
+| Sicherung des Servers (enthält `./backups`, `./data`) | nach Vereinbarung mit dem Betreiber | Betreiber, z. B. Schulträger |
+
+Die Frist in Sicherungen ist die **Summe** beider Zeilen. Danach laufen die Daten dort ab; einzeln
+aus Sicherungen gelöscht wird nicht.
+
+**Löschungen gehen beim Zurückspielen nicht verloren.** Ein zurückgespielter Auszug brächte
+zurück, was Personen seit dem Auszug selbst gelöscht haben. Deshalb hält ein Löschprotokoll
+außerhalb der Datenbank (`data/loeschprotokoll`) jede solche Löschung fest; nach dem Zurückspielen
+werden sie erneut vollzogen (`scripts/loeschungen_nachholen.py`).
+
+- **Erfasst:** einzeln gelöschte Chats (auch nur ausgeblendete), Produkte der Werkstatt,
+  zurückgezogene Rückmeldungen, widerrufene Zugänge für KI-Programme, „Alle meine Inhalte
+  löschen“, Widerspruch, beendete Sitzungen.
+- **Nicht erfasst:** Löschungen nach Frist — die holen die nächtlichen Läufe von selbst nach.
+  Ebenso einzelne Bausteine, Planungen und Assistenten (Arbeitsmaterial der Lehrkräfte).
+- **Inhalt:** Zeitpunkt, Art und Pseudonym oder Kennung des Eintrags. **Kein Inhalt, kein Titel.**
+- **Frist:** `BACKUP_KEEP_DAYS` + 1 Tag, also 8 Tage. Danach gibt es keinen Auszug mehr, aus dem
+  die Löschung zurückkehren könnte.
+
+**Restrisiko.** Das Protokoll liegt auf demselben Server. Wird der ganze Server aus seiner
+Sicherung zurückgespielt, ist es so alt wie diese; Löschungen zwischen der letzten Sicherung des
+Servers und dem Ausfall kehren dann zurück — höchstens ein Sicherungsrhythmus des Betreibers.
+Widerspricht eine solche Person, wird ihr Bestand bei ihrem nächsten Anmeldeversuch erneut
+gelöscht; meldet sie sich nicht an, läuft das Konto nach 90 Tagen ab.
 
 ## Hinweise für den Datenschutzbeauftragten
 

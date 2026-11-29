@@ -53,8 +53,8 @@ volumes:
 ```
 
 Wichtig: Der Pfad **muss in beiden Diensten identisch** sein — sonst räumt der Cron ins Leere.
-Das Volume `./data` sollte in die Backup-Strategie einbezogen werden (die Dateien liegen sonst
-nirgends redundant).
+`./data` gehört in die Sicherung des Servers (die Dateien liegen sonst nirgends redundant), siehe
+[Datensicherung](updates-und-wartung.md#was-die-sicherung-des-servers-zusätzlich-mitnehmen-muss).
 
 ## Cleanup-Cron
 

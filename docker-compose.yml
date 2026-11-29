@@ -308,6 +308,8 @@ services:
       TZ: ${TZ:-Europe/Berlin}
       PGHOST: db
       PGUSER: postgres
+      # Auch für Befehle von Hand im Dienst (pg_restore, psql, createdb): kein Passwort tippen.
+      PGPASSWORD: ${POSTGRES_PASSWORD:-}
       BACKUP_DIR: /backups
     volumes:
       - ./infra/backup/backup.sh:/backup.sh:ro

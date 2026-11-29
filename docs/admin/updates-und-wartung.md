@@ -152,7 +152,7 @@ docker builder prune -f --filter until=168h   # alles älter als 7 Tage
 Ohne `--volumes` bzw. `docker volume prune` sind Datenbank und `./data` (generierte Bilder,
 Artefakte, Export-Vorlagen) nicht in Gefahr — `./data` ist ohnehin ein Verzeichnis des
 Servers, kein Docker-Volume. Vor größeren Aufräumaktionen trotzdem sicherheitshalber ein
-[Datenbank-Backup](#datenbank-backup) ziehen.
+Auszug ziehen (siehe [Datensicherung](#datensicherung-seit-073): `docker compose exec backup sh /backup.sh --jetzt`).
 
 ### Container-Logs
 
@@ -519,17 +519,135 @@ uv pip compile requirements.txt --generate-hashes -o requirements.lock
 pytest tests/unit -q
 ```
 
-## Datenbank-Backup
+## Datensicherung *(seit 0.73)*
 
-Ein tägliches Backup des PostgreSQL-Volumes wird empfohlen:
+Die Plattform sichert ihre Datenbanken selbst; den Rest übernimmt die Sicherung des Servers
+(bei einer VM: die Sicherung der ganzen VM durch den Betreiber).
 
-```bash
-docker compose exec db pg_dump -U postgres ggd_ki > backup_$(date +%F).sql
+### Was der Dienst `backup` tut
+
+Jede Nacht um `BACKUP_TIME` (Vorgabe 01:30, vor den Aufräumläufen ab 02:00) legt er je
+Datenbank einen Auszug an — `ggd_ki` und die des Proxys (`litellm`):
+
+```
+backups/ggd_ki-2026-11-29_0130.dump
+backups/litellm-2026-11-29_0130.dump
 ```
 
-Das Backup enthält alle Nutzerkonten, Konversationen und Budgetdaten.
-`SCHOOL_SECRET` separat sichern — ohne ihn ist eine De-Anonymisierung
-auch mit Backup nicht möglich.
+- Format `pg_dump -Fc` (gepackt, gezielt zurückspielbar). Der Dienst läuft auf dem Image der
+  Datenbank, `pg_dump` hat daher immer die Version des Servers.
+- Auf der Platte bleiben die Auszüge `BACKUP_KEEP_DAYS` Tage (Vorgabe 7), danach räumt der
+  Dienst sie ab — aber nur nach einem vollständig gelungenen Lauf. Scheitert die Sicherung,
+  bleiben die älteren stehen.
+- Ein Auszug entsteht unter `….unvollstaendig` und wird erst nach Erfolg umbenannt. Was auf
+  `.dump` endet, ist vollständig.
+- `./backups` hat die Rechte 700, die Auszüge 600. Sie enthalten **alle Daten der Plattform**.
+
+Prüfen, ob er läuft:
+
+```bash
+docker compose logs backup | head -3    # „Dienst gestartet: täglich 01:30 (Zeitzone CET …)“
+docker compose logs backup | tail -5    # letzte Läufe: „gesichert: …“ oder „FEHLER: …“
+ls -l backups/
+```
+
+⚠️ **Die Startzeile nennt die Zeitzone, die wirklich gilt.** Steht dort `UTC` statt `CET`/`CEST`,
+läuft die Sicherung zwei Stunden später — nach den ersten Aufräumläufen. Dann `TZ` in der `.env`
+prüfen.
+
+Einen Auszug von Hand anlegen, etwa vor einem Update mit Migration:
+
+```bash
+docker compose exec backup sh /backup.sh --jetzt
+```
+
+### Was die Sicherung des Servers zusätzlich mitnehmen muss
+
+Die Auszüge decken nur die Datenbanken ab. Mit dem Server zu sichern sind außerdem:
+
+| Was | Wo | Warum |
+|---|---|---|
+| Auszüge | `./backups` | stimmiger Stand der Datenbanken (die Kopie des laufenden Volumes `postgres_data` ist es nicht verlässlich) |
+| Dateien | `./data` | Werkstatt, erzeugte Bilder, Export-Vorlagen, Löschprotokoll |
+| Konfiguration | `config/`, `infra/litellm_config.yaml`, `docker-compose.yml` | |
+| Geheimnisse | `.env` | darunter `SCHOOL_SECRET` |
+
+⚠️ **`SCHOOL_SECRET` zusätzlich getrennt und sicher aufbewahren** (etwa im Passwortsafe der
+Schule). Aus ihm entstehen die Pseudonyme. Ein Auszug, der mit einem anderen Geheimnis
+zurückgespielt wird, passt nicht mehr zu den Anmeldungen: Jede Person bekäme ein neues, leeres
+Konto, ihre alten Daten blieben unerreichbar liegen.
+
+### Fristen in Sicherungen
+
+Was gelöscht wird, bleibt in Sicherungen noch erhalten: bis zu `BACKUP_KEEP_DAYS` Tage in
+`./backups` und darüber hinaus so lange, wie der Betreiber die Sicherungen des Servers aufbewahrt.
+Diese Summe ist die Frist, die in DSFA und Verarbeitungsverzeichnis gehört
+(siehe [Datenschutz & Betrieb](datenschutz-betrieb.md#datensicherung-seit-073)).
+
+### Zurückspielen
+
+Für den Fall einer misslungenen Migration, einer beschädigten Datenbank oder eines Bedienfehlers.
+Beide Datenbanken **aus derselben Nacht** zurückspielen, sonst passen Konten und Schlüssel des
+Proxys nicht zusammen. Vorher einmal [proben](#probelauf).
+
+```bash
+# 1. Plattform anhalten (Datenbank und Sicherungsdienst laufen weiter)
+docker compose stop backend cron litellm
+
+# 2. Beide Datenbanken neu anlegen und den Auszug einspielen
+#    ⚠️ dropdb löscht den aktuellen Stand — vorher den richtigen Auszug gewählt?
+docker compose exec backup sh -c '
+  dropdb --force ggd_ki && createdb ggd_ki &&
+  pg_restore --no-owner --dbname ggd_ki /backups/ggd_ki-2026-11-29_0130.dump'
+docker compose exec backup sh -c '
+  dropdb --force litellm && createdb litellm &&
+  pg_restore --no-owner --dbname litellm /backups/litellm-2026-11-29_0130.dump'
+
+# 3. Gab es seit dem Auszug ein Update mit Migration: erst den Code zurücksetzen
+#    (siehe „Eine Version zurück“), dann starten
+docker compose up -d
+
+# 4. Löschungen seit dem Auszug nachholen — erst trocken, dann richtig
+docker compose exec cron python /app/scripts/loeschungen_nachholen.py --seit 2026-11-29_0130 --trocken
+docker compose exec cron python /app/scripts/loeschungen_nachholen.py --seit 2026-11-29_0130
+```
+
+`pg_restore` meldet am Ende gelegentlich Warnungen zu Erweiterungen (`vector`), die es schon gibt;
+die sind harmlos. Ein Fehler zu einer Tabelle ist es nicht.
+
+**Warum Schritt 4.** Ein zurückgespielter Auszug bringt zurück, was Personen seit dem Auszug selbst
+gelöscht haben: einzelne Chats und Produkte, zurückgezogene Rückmeldungen, „Alle meine Inhalte
+löschen“, Widersprüche — und beendete Sitzungen und widerrufene Zugänge für KI-Programme, die
+damit wieder gälten. Das Löschprotokoll unter `data/loeschprotokoll` hält diese Vorgänge fest
+(nur Pseudonym oder Kennung, kein Inhalt); das Skript vollzieht sie erneut und startet danach die
+Aufräumläufe einmal, damit auch Abgelaufenes sofort geht. `--seit` ist der Zeitpunkt aus dem
+Dateinamen des Auszugs, in Ortszeit. Mehrfach aufrufen schadet nicht.
+
+⚠️ **Das Löschprotokoll liegt auf demselben Server.** Wird der **ganze Server** aus seiner
+Sicherung zurückgespielt, ist das Protokoll so alt wie der Server. Löschungen zwischen dieser
+Sicherung und dem Ausfall gehen dann verloren — höchstens ein Sicherungsrhythmus des Betreibers.
+In diesem Fall Schritt 4 trotzdem ausführen, mit dem Zeitpunkt des Auszugs, der in `./backups`
+lag: Er holt nach, was das Protokoll noch kennt.
+
+### Probelauf
+
+Einmal nach der Einrichtung und danach gelegentlich, ohne den Betrieb zu stören — in eine eigene
+Datenbank neben der echten:
+
+```bash
+docker compose exec backup sh -c '
+  createdb ggd_ki_probe &&
+  pg_restore --no-owner --dbname ggd_ki_probe "$(ls -1 /backups/ggd_ki-*.dump | tail -1)" &&
+  for db in ggd_ki ggd_ki_probe; do
+    echo "== $db: Konten, Chats, Bausteine"
+    psql -At -d "$db" -c "SELECT count(*) FROM pseudonym_audit" \
+         -c "SELECT count(*) FROM conversations" -c "SELECT count(*) FROM context_nodes"
+  done;
+  dropdb ggd_ki_probe'
+```
+
+Die Zahlen beider Zeilen sollten nahe beieinanderliegen (die echte Datenbank hat seit dem Auszug
+weitergearbeitet). Dauer und Größe notieren: Sie sagen, wie lange ein echtes Zurückspielen dauert.
 
 ---
 

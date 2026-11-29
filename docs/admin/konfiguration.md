@@ -240,6 +240,16 @@ beschränkt — siehe [Vor der Installation](vor-der-installation.md#modellwahl)
 | `DRUCK_TRIGGERS_PATH` | Pfad zur druck_triggers.yaml (Muster der Zug-Auslöser) | `config/druck_triggers.yaml` |
 | `DRUCK_KORPUS_PATH` | Pfad zur druck_korpus.yaml (Beispielsätze und Schwellen) | `config/druck_korpus.yaml` |
 
+### Datensicherung *(seit 0.73)*
+
+| Variable | Beschreibung | Beispiel |
+|----------|-------------|---------|
+| `BACKUP_TIME` | Uhrzeit des nächtlichen Auszugs (Dienst `backup`), vor den Aufräumläufen ab 02:00 | `01:30` |
+| `BACKUP_KEEP_DAYS` | Tage, die Auszüge in `./backups` bleiben; das Löschprotokoll hält einen Tag länger | `7` |
+| `LOESCHPROTOKOLL_DIR` | Ablage des Löschprotokolls; in Docker `/app/data/loeschprotokoll`, in `backend` und `cron` gleich | `data/loeschprotokoll` |
+
+Mehr dazu: [Datensicherung](updates-und-wartung.md#datensicherung-seit-073).
+
 ### Anmeldung, Schule, Darstellung
 
 | Variable | Beschreibung | Beispiel |

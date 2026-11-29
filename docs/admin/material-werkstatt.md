@@ -83,8 +83,9 @@ Warum überhaupt: [KI-Ergebnisse zitieren](../user/zitieren.md) und
 
 Die Referenzdokumente liegen unter `EXPORT_TEMPLATE_DIR` (Default `data/export_templates`; in
 Docker absolut auf `/app/data/export_templates` gesetzt → auf dem gemeinsamen `./data`-Volume,
-siehe [Artefaktbibliothek](artefaktbibliothek.md#ablage--volume)). In die Backup-Strategie
-einbeziehen; das CSS liegt in der Datenbank (`site_config`).
+siehe [Artefaktbibliothek](artefaktbibliothek.md#ablage--volume)) und damit in der
+[Sicherung des Servers](updates-und-wartung.md#datensicherung-seit-073); das CSS liegt in der Datenbank
+(`site_config`) und damit in den nächtlichen Auszügen.
 
 ## Datenschutz
 

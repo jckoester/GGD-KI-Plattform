@@ -41,6 +41,29 @@ Muster folgt, aber kein Pseudonym trägt, kommt in `KEIN_PSEUDONYM`. Ein Pseudon
 sieht der Test nicht; dafür gibt es keine allgemeine Prüfung (Beispiel:
 `curriculum_snapshots.payload`, Päckchen U).
 
+### Löschwege und das Löschprotokoll *(seit 0.73)*
+
+Was eine Person **auf Wunsch** löscht, ginge mit dem Zurückspielen einer Sicherung verloren — der
+Auszug kennt die Löschung nicht. Deshalb vermerkt jeder solche Weg sie vorher im Löschprotokoll
+(`app/datenschutz/loeschprotokoll.py`, eine JSONL-Datei je Tag unter `LOESCHPROTOKOLL_DIR`), und
+`scripts/loeschungen_nachholen.py` vollzieht sie nach dem Zurückspielen erneut
+(`app/datenschutz/nachholen.py`). Löschungen nach Frist gehören nicht hinein; die holen die
+Aufräumläufe von selbst nach.
+
+Ein neuer Löschweg auf Wunsch braucht drei Dinge:
+
+1. eine Art in `ARTEN` (Tabelle, Pflichtangaben) — oder, wenn er bewusst fehlt, die Tabelle mit
+   Grund in `AUSGENOMMEN`;
+2. den Aufruf `loeschprotokoll.vermerke(art, …)` **vor** der Löschung und erst **nach** den
+   Prüfungen (Eigentum, Status). Wer vorher vermerkt, lässt das Nachholen fremde Daten löschen;
+3. einen Weg zurück in `nachholen.WEGE`, der idempotent ist und selbst nicht vermerkt.
+
+`vermerke` wirft nie: Scheitert das Schreiben, läuft die Löschung weiter, der Fehler steht im
+Log. Die Wächter `tests/unit/test_loeschprotokoll.py` und `test_loeschungen_nachholen.py`
+verlangen eine Entscheidung für jede eigene Pseudonym-Spalte aus `SPALTEN`, einen Vermerk an den
+bekannten Löschwegen und an jedem Widerruf eines Zugangs, und einen Weg zurück je Art. Tests
+schreiben das Protokoll in ein Temp-Verzeichnis (autouse-Fixture in beiden `conftest.py`).
+
 ## Tests
 
 ### Struktur
