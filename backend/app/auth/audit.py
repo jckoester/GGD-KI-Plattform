@@ -74,6 +74,8 @@ async def upsert_pseudonym_audit(
     if revoked_all_before is not None:
         values["revoked_all_before"] = revoked_all_before
         set_["revoked_all_before"] = revoked_all_before
+        from app.datenschutz import loeschprotokoll
+        loeschprotokoll.vermerke("sitzungen", pseudonym=pseudonym, ab=revoked_all_before)  # 0.73, BQ
 
     stmt = pg_insert(PseudonymAudit).values(**values).on_conflict_do_update(
         index_elements=["pseudonym"],

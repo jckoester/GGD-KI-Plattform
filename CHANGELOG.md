@@ -10,7 +10,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Datensicherung: Dienst `backup` in der Compose sichert jede Nacht beide Datenbanken nach `./backups`
   und hält die Auszüge 7 Tage (`BACKUP_TIME`, `BACKUP_KEEP_DAYS`).
 - Löschprotokoll unter `data/loeschprotokoll` (`LOESCHPROTOKOLL_DIR`): hält Löschungen auf Wunsch fest (Chats,
-  Produkte, Rückmeldungen, Zugänge, „Alle meine Inhalte löschen“, Widerspruch), ohne Inhalte, 8 Tage lang.
+  Produkte, Rückmeldungen, Zugänge, „Alle meine Inhalte löschen“, Widerspruch) und beendete Sitzungen, ohne
+  Inhalte, 8 Tage lang.
 
 ### Geändert
 

@@ -59,6 +59,9 @@ def _quelle(modul: str, funktion: str) -> str:
     ("app.datenschutz.router", "post_inhalte_loeschen", 'vermerke("inhalte"', "await loesche_inhalte("),
     ("app.auth.router", "_widerspruch", 'vermerke("widerspruch"', "widerspruch_vollziehen("),
     ("app.auth.tokens", "widerrufe", "vermerke_widerruf(", "await db.commit()"),
+    ("app.auth.jwt", "JwtService", 'vermerke("sitzung"', "await db.commit()"),
+    ("app.api.admin.users", "revoke_sessions", 'vermerke("sitzungen"', "await db.commit()"),
+    ("app.auth.audit", "upsert_pseudonym_audit", 'vermerke("sitzungen"', "await db.commit()"),
 ])
 def test_loeschweg_vermerkt_vor_der_loeschung(modul, funktion, aufruf, loeschung):
     quelle = _quelle(modul, funktion)
@@ -154,3 +157,15 @@ def test_raeume_auf_nimmt_die_einstellung(ordner, monkeypatch):
     for tag in (25, 26, 27, 28, 29):
         loeschprotokoll.vermerke("chat", kennung="x", jetzt=datetime(2026, 11, tag, tzinfo=timezone.utc))
     assert loeschprotokoll.raeume_auf(heute=date(2026, 11, 29)) == ["2026-11-25.jsonl"]
+
+
+def test_sitzung_mit_ablauf_und_pseudonym(ordner):
+    zeit = datetime(2026, 11, 29, 9, tzinfo=timezone.utc)
+    bis = datetime(2026, 12, 29, 9, tzinfo=timezone.utc)
+    loeschprotokoll.vermerke("sitzung", kennung="jti-1", pseudonym="p", bis=bis, jetzt=zeit)
+    loeschprotokoll.vermerke("sitzungen", pseudonym="p", ab=zeit, jetzt=zeit)
+    loeschprotokoll.vermerke("sitzung", kennung="jti-2", pseudonym="p", jetzt=zeit)   # bis fehlt
+    assert loeschprotokoll.lies(date(2026, 11, 29)) == [
+        {"zeit": zeit.isoformat(), "art": "sitzung", "kennung": "jti-1", "pseudonym": "p", "bis": bis.isoformat()},
+        {"zeit": zeit.isoformat(), "art": "sitzungen", "pseudonym": "p", "ab": zeit.isoformat()},
+    ]

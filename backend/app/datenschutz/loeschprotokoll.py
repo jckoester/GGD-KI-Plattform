@@ -9,8 +9,12 @@ Wunsch einer Person nicht. Dieses Protokoll hält sie fest, damit
 nicht in der Datenbank: Es muss das Zurückspielen der Datenbank überstehen. Wird die ganze
 VM zurückgespielt, ist es so alt wie sie — ein in der DSFA benanntes Restrisiko.
 
-**Was.** Je Zeile Zeitpunkt, Art und *entweder* das Pseudonym (Löschungen der ganzen Person)
-*oder* die Kennung einer Zeile. **Kein Inhalt**, kein Titel.
+**Was.** Je Zeile Zeitpunkt, Art und die Angaben, die das Nachholen braucht (`Art.felder`): das
+Pseudonym bei Löschungen der ganzen Person, sonst die Kennung einer Zeile; bei beendeten Sitzungen
+zusätzlich Pseudonym und Ablauf. **Kein Inhalt**, kein Titel.
+
+**Auch Sitzungen.** Eine beendete Sitzung ist keine Löschung auf Wunsch, aber ihr Ende ginge mit
+dem Zurückspielen ebenso verloren — die Sitzung gälte wieder, bis sie abläuft (Jan, 29.11.2026).
 
 **Wie lange.** `BACKUP_KEEP_DAYS` + 1 Tag (`raeume_auf`). Danach gibt es keinen Auszug auf der
 Platte mehr, aus dem die Löschung zurückkehren könnte.
@@ -42,19 +46,23 @@ logger = logging.getLogger(__name__)
 
 @dataclass(frozen=True)
 class Art:
-    tabelle: str          # Pseudonym-Tabelle aus SPALTEN, die diese Löschung betrifft
-    nach: str             # "pseudonym" (die ganze Person) oder "kennung" (eine Zeile)
+    tabelle: str                 # Pseudonym-Tabelle aus SPALTEN, die diese Löschung betrifft
+    felder: tuple[str, ...]      # Pflichtangaben der Zeile
     beschreibung: str
 
 
-#: Was protokolliert wird (F4 a).
+#: Was protokolliert wird (F4 a, Sitzungen seit Jan 29.11.2026).
 ARTEN: dict[str, Art] = {
-    "inhalte": Art("pseudonym_audit", "pseudonym", "„Alle meine Inhalte löschen“"),
-    "widerspruch": Art("pseudonym_audit", "pseudonym", "Kontolöschung nach Widerspruch"),
-    "chat": Art("conversations", "kennung", "einzeln gelöschter Chat"),
-    "produkt": Art("artifacts", "kennung", "einzeln gelöschtes Produkt der Werkstatt"),
-    "rueckmeldung": Art("feedback", "kennung", "zurückgezogene Rückmeldung"),
-    "zugang": Art("personal_access_tokens", "kennung", "widerrufener Zugang für KI-Programme"),
+    "inhalte": Art("pseudonym_audit", ("pseudonym",), "„Alle meine Inhalte löschen“"),
+    "widerspruch": Art("pseudonym_audit", ("pseudonym",), "Kontolöschung nach Widerspruch"),
+    "chat": Art("conversations", ("kennung",), "einzeln gelöschter Chat"),
+    "produkt": Art("artifacts", ("kennung",), "einzeln gelöschtes Produkt der Werkstatt"),
+    "rueckmeldung": Art("feedback", ("kennung",), "zurückgezogene Rückmeldung"),
+    "zugang": Art("personal_access_tokens", ("kennung",), "widerrufener Zugang für KI-Programme"),
+    "sitzung": Art("jwt_revocations", ("kennung", "pseudonym", "bis"),
+                   "beendete Sitzung (Abmelden, Ende der Vorschau)"),
+    "sitzungen": Art("pseudonym_audit", ("pseudonym", "ab"),
+                     "alle Sitzungen beendet (durch Admin, nach entzogener Rolle)"),
 }
 
 #: Eigene Daten, deren einzelne Löschung bewusst **nicht** ins Protokoll geht (F4 a).
@@ -71,7 +79,6 @@ AUSGENOMMEN: dict[str, str] = {
     "teacher_group_exclusions": "Einstellung der Ansicht, kein Inhalt",
     "sso_group_offers": "Angebote aus dem Schulkonto, entstehen beim Login neu",
     "oauth_codes": "leben Minuten, der Cron räumt sie ab",
-    "jwt_revocations": "Sperrliste, wird nicht auf Wunsch gelöscht",
     "audit_log": "Protokoll mit eigener Frist, wird nicht auf Wunsch gelöscht",
     "assistants": "Arbeitsmaterial der Lehrkräfte (F4: nicht c); sonst über „inhalte“",
 }
@@ -83,18 +90,24 @@ def verzeichnis() -> Path:
     return aufloesen(settings.loeschprotokoll_dir)
 
 
+def _text(wert) -> str:
+    return wert.isoformat() if isinstance(wert, datetime) else str(wert)
+
+
 def vermerke(
     art: str, *, pseudonym: str | None = None, kennung: UUID | str | None = None,
-    jetzt: datetime | None = None,
+    bis: datetime | None = None, ab: datetime | None = None, jetzt: datetime | None = None,
 ) -> None:
     """Hängt eine Zeile an die Datei des Tages. Wirft nie (siehe Modul-Docstring)."""
     try:
         a = ARTEN[art]
-        wert = pseudonym if a.nach == "pseudonym" else kennung
-        if not wert:
-            raise ValueError(f"{art}: {a.nach} fehlt")
+        angaben = {"pseudonym": pseudonym, "kennung": kennung, "bis": bis, "ab": ab}
+        fehlt = [f for f in a.felder if not angaben[f]]
+        if fehlt:
+            raise ValueError(f"{art}: {', '.join(fehlt)} fehlt")
         zeit = jetzt or datetime.now(timezone.utc)
-        zeile = json.dumps({"zeit": zeit.isoformat(), "art": art, a.nach: str(wert)}) + "\n"
+        zeile = json.dumps({"zeit": zeit.isoformat(), "art": art,
+                            **{f: _text(angaben[f]) for f in a.felder}}) + "\n"
         ziel = verzeichnis()
         ziel.mkdir(mode=0o700, parents=True, exist_ok=True)
         datei = ziel / f"{zeit.date().isoformat()}.jsonl"

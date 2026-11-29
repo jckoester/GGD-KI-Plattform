@@ -92,6 +92,8 @@ async def revoke_sessions(
     )
     if result.rowcount == 0:
         raise HTTPException(status_code=404, detail="Nutzer nicht gefunden.")
+    from app.datenschutz import loeschprotokoll
+    loeschprotokoll.vermerke("sitzungen", pseudonym=pseudonym, ab=now)  # 0.73, BQ
     await audit(db, "admin", "user_sessions_revoked", akteur=current_user, ziel=("user", pseudonym))
     await db.commit()
     logger.info(

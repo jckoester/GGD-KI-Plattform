@@ -99,12 +99,16 @@ class JwtService:
         expires_at: datetime,
         reason: str | None = None,
     ) -> None:
+        from app.datenschutz import loeschprotokoll
+
         db.add(JwtRevocation(
             jti=jti,
             pseudonym=pseudonym,
             expires_at=expires_at,
             reason=reason,
         ))
+        # 0.73, BQ: Das Ende der Sitzung muss das Zurückspielen einer Sicherung überstehen.
+        loeschprotokoll.vermerke("sitzung", kennung=jti, pseudonym=pseudonym, bis=expires_at)
         await db.commit()
 
     async def is_revoked(self, db: AsyncSession, payload: JwtPayload) -> bool:

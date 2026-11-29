@@ -96,3 +96,18 @@ async def test_widerruf_nur_des_eigenen_zugangs_steht_im_protokoll(zugaenge):
     assert await token_dienst.widerrufe(db, ids[ICH], ICH)
     assert not await token_dienst.widerrufe(db, ids[ICH], ICH)     # schon widerrufen: kein zweiter
     assert [(e["art"], e["kennung"]) for e in _heute()] == [("zugang", str(ids[ICH]))]
+
+
+async def test_abmelden_steht_als_sitzung_im_protokoll(test_client, jwt_service, run_migrations, db_url):
+    token, _ = jwt_service.issue(ICH, ["student"], "8")
+    payload = jwt_service.verify(token)
+    antwort = await test_client.post("/auth/logout", headers={"Cookie": f"session={token}"})
+    assert antwort.status_code == 200, antwort.text
+    [eintrag] = _heute()
+    assert (eintrag["art"], eintrag["kennung"], eintrag["pseudonym"]) == ("sitzung", payload.jti, ICH)
+    assert datetime.fromisoformat(eintrag["bis"]) == datetime.fromtimestamp(payload.exp, timezone.utc)
+    conn = _verbinden(db_url)
+    with conn.cursor() as cur:
+        cur.execute("DELETE FROM jwt_revocations WHERE jti = %s", (payload.jti,))
+    conn.commit()
+    conn.close()
