@@ -53,7 +53,7 @@ def _quelle(modul: str, funktion: str) -> str:
 
 
 @pytest.mark.parametrize("modul, funktion, aufruf, loeschung", [
-    ("app.chat.router", "delete_conversation", 'vermerke("chat"', "await db.delete(conversation)"),
+    ("app.chat.router", "delete_conversation", 'vermerke("chat"', "chat_auf_wunsch_loeschen("),
     ("app.artifacts.router", "delete_artifact_endpoint", 'vermerke("produkt"', "store.delete_artifact("),
     ("app.feedback.service", "ziehe_zurueck", 'vermerke("rueckmeldung"', "await db.delete(eintrag)"),
     ("app.datenschutz.router", "post_inhalte_loeschen", 'vermerke("inhalte"', "await loesche_inhalte("),
@@ -70,16 +70,23 @@ def test_loeschweg_vermerkt_vor_der_loeschung(modul, funktion, aufruf, loeschung
 
 
 def test_chat_vermerk_auch_beim_ausblenden():
-    """Ein Chat mit Krisen-Hinweis wird nur ausgeblendet; zurückgespielt stünde er wieder im Verlauf."""
-    quelle = _quelle("app.chat.router", "delete_conversation")
-    assert quelle.index('vermerke("chat"') < quelle.index("hidden_by_user = True")
+    """Ein Chat mit Krisen-Hinweis wird nur ausgeblendet; zurückgespielt stünde er wieder im Verlauf.
+    Ausblenden und Löschen stecken beide in `chat_auf_wunsch_loeschen` — die Route vermerkt davor."""
+    assert "hidden_by_user = True" in _quelle("app.chat.loeschen", "chat_auf_wunsch_loeschen")
+    assert "hidden_by_user" not in _quelle("app.chat.router", "delete_conversation")
+
+
+#: Widerruft, ohne zu vermerken — mit Grund.
+OHNE_VERMERK = {
+    "datenschutz/nachholen.py": "holt Vermerke nach; ein neuer Vermerk verdoppelte die Zeile",
+}
 
 
 def test_jeder_widerruf_eines_zugangs_wird_vermerkt():
     funde = {}
     for datei in APP.rglob("*.py"):
         text = datei.read_text(encoding="utf-8")
-        if "PersonalAccessToken" not in text:
+        if "PersonalAccessToken" not in text or str(datei.relative_to(APP)) in OHNE_VERMERK:
             continue
         widerrufe = len(re.findall(r"\.values\(revoked_at=", text))
         vermerke = len(re.findall(r"vermerke_widerruf\(", text)) - text.count("def vermerke_widerruf(")

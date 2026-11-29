@@ -3476,31 +3476,9 @@ async def delete_conversation(
     from app.datenschutz import loeschprotokoll
     loeschprotokoll.vermerke("chat", kennung=conversation_id)
 
-    # ADR-008 Teil 7: Konversationen mit einem nicht verworfenen Flag werden nicht hart
-    # gelöscht, sondern nur für die Nutzerin ausgeblendet (sonst würde der Flag per
-    # Cascade mitgelöscht). Der Unterschied wird der Nutzerin bewusst nicht kommuniziert.
-    open_flag = await db.scalar(
-        select(ConversationFlag.id)
-        .where(
-            ConversationFlag.conversation_id == conversation_id,
-            ConversationFlag.status != "dismissed",
-        )
-        .limit(1)
-    )
-    if open_flag is not None:
-        conversation.hidden_by_user = True
-        await db.commit()
-        return None
-
-    # Generierte Bilder dieser Konversation vor dem Löschen aufsammeln (die DB-Zeilen
-    # gehen per FK-Cascade mit; die Dateien nach erfolgreichem Commit von Disk räumen).
-    image_paths = await collect_conversation_image_paths(db, [conversation_id])
-
-    # Löschen (cascading delete für Nachrichten + generated_images)
-    await db.delete(conversation)
-    await db.commit()
-    unlink_paths(image_paths)
-
+    # ADR-008 Teil 7 (ausblenden statt löschen bei offenem Krisen-Hinweis): app/chat/loeschen.py
+    from app.chat.loeschen import chat_auf_wunsch_loeschen
+    await chat_auf_wunsch_loeschen(db, conversation)
     return None
 
 

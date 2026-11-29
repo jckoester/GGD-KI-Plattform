@@ -12,6 +12,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Löschprotokoll unter `data/loeschprotokoll` (`LOESCHPROTOKOLL_DIR`): hält Löschungen auf Wunsch fest (Chats,
   Produkte, Rückmeldungen, Zugänge, „Alle meine Inhalte löschen“, Widerspruch) und beendete Sitzungen, ohne
   Inhalte, 8 Tage lang.
+- `scripts/loeschungen_nachholen.py --seit <Auszug> [--trocken]`: vollzieht nach dem Zurückspielen einer Sicherung
+  die Löschungen seit dem Auszug erneut und startet danach die Aufräumläufe.
 
 ### Geändert
 
