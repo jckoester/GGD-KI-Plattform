@@ -44,6 +44,8 @@ EREIGNISSE: dict[str, frozenset[str]] = {
         "login_failed",
         # Widerspruch (0.72, BP): Anmeldung abgewiesen, Bestand gelöscht — ohne Pseudonym.
         "account_objection",
+        # „Alle meine Inhalte löschen“ (0.72, BP): nur Zahlen je Art, keine Inhalte.
+        "own_content_deleted",
         "stepup_denied",
         "rate_limit_locked",
         # Abgewiesene Rückmeldung einer gesperrten Person (ADR-020 §3). Akteur ist die

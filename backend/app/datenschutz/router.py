@@ -9,7 +9,10 @@ Pseudonym-Spalte des Datenmodells einen Eintrag dort, also fehlt hier keine.
 aber ist das der Lehrkraft. Die Übersicht zeigte deren Daten unter falscher Rolle. Zugangstoken
 erreichen den Pfad nicht (`app/auth/scopes.py`, deny-by-default).
 """
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -76,3 +79,40 @@ async def get_meine_daten(
     if current_user.preview is not None:
         raise HTTPException(status_code=403, detail="In der Vorschau nicht verfügbar.")
     return await meine_daten(db, current_user.sub)
+
+
+#: Das Wort, das die Person eintippt (F8). Kein Klick ohne Absicht.
+BESTAETIGUNG = "löschen"
+
+
+class InhalteLoeschen(BaseModel):
+    bestaetigung: str
+
+
+@router.post("/inhalte-loeschen")
+async def post_inhalte_loeschen(
+    body: InhalteLoeschen,
+    db: AsyncSession = Depends(get_db),
+    current_user: JwtPayload = Depends(get_current_user),
+) -> dict:
+    """„Alle meine Inhalte löschen“ (F2 b): Konto und Budget bleiben, siehe `loesche_inhalte`.
+
+    In der Vorschau greift die Schreibsperre (`app.auth.vorschau`), Zugangstoken erreichen den
+    Pfad nicht.
+    """
+    from app.chat.image_store import unlink_paths
+    from app.core.audit import audit
+    from app.datenschutz.kontoloeschung import loesche_inhalte
+
+    if body.bestaetigung.strip().casefold() != BESTAETIGUNG:
+        raise HTTPException(status_code=422, detail=f"Zum Bestätigen „{BESTAETIGUNG}“ eintippen.")
+    ergebnis = await loesche_inhalte(db, current_user.sub, krisenschutz_zum=datetime.now(timezone.utc))
+    zahlen = {
+        "chats": ergebnis.chats, "chats_aufbewahrt": ergebnis.chats_aufbewahrt,
+        "werkstatt": ergebnis.werkstatt, "bausteine": ergebnis.bausteine,
+        "assistenten": ergebnis.assistenten, "zugaenge": ergebnis.zugaenge,
+    }
+    await audit(db, "auth", "own_content_deleted", akteur=current_user, daten=zahlen)
+    await db.commit()
+    unlink_paths(ergebnis.pfade)
+    return zahlen

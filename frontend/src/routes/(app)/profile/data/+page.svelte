@@ -7,7 +7,9 @@
     import PageBody from "$lib/components/PageBody.svelte";
     import LoadingBanner from "$lib/components/LoadingBanner.svelte";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
-    import { getMeineDaten } from "$lib/api.js";
+    import SuccessBanner from "$lib/components/SuccessBanner.svelte";
+    import Dialog from "$lib/components/Dialog.svelte";
+    import { getMeineDaten, loescheMeineInhalte } from "$lib/api.js";
 
     /** Wo man die Daten sieht oder selbst löscht. */
     const WO = {
@@ -20,6 +22,38 @@
 
     let daten = $state(null);
     let fehler = $state("");
+
+    // „Alle meine Inhalte löschen“ (F2 b, F8): Bestätigung mit dem eingetippten Wort.
+    const WORT = "löschen";
+    let dialogOffen = $state(false);
+    let eingabe = $state("");
+    let loeschtGerade = $state(false);
+    let loeschFehler = $state("");
+    const bestaetigt = $derived(eingabe.trim().toLocaleLowerCase("de-DE") === WORT);
+
+    // Die Meldung übersteht das Neuladen über die Adresse (`?geloescht=…`).
+    const erfolg = $derived.by(() => {
+        if (typeof window === "undefined") return "";
+        const p = new URLSearchParams(window.location.search);
+        if (!p.has("geloescht")) return "";
+        const aufbewahrt = Number(p.get("aufbewahrt") || 0);
+        return "Deine Inhalte wurden gelöscht." + (aufbewahrt
+            ? ` ${aufbewahrt === 1 ? "Ein Chat bleibt" : `${aufbewahrt} Chats bleiben`}, solange die Schule ihn aufbewahren muss.`
+            : "");
+    });
+
+    async function loeschen() {
+        loeschFehler = "";
+        loeschtGerade = true;
+        try {
+            const z = await loescheMeineInhalte(eingabe);
+            // Ganz neu laden: Seitenleiste, Verlauf und Werkstatt halten sonst alte Listen.
+            window.location.href = `/profile/data?geloescht=1&aufbewahrt=${z.chats_aufbewahrt}`;
+        } catch (e) {
+            loeschFehler = e.message;
+            loeschtGerade = false;
+        }
+    }
 
     onMount(async () => {
         try {
@@ -74,6 +108,10 @@
         </p>
     </div>
 
+    {#if erfolg}
+        <div class="mb-6"><SuccessBanner message={erfolg} /></div>
+    {/if}
+
     {#if fehler}
         <ErrorBanner message={fehler} />
     {:else if !daten}
@@ -119,5 +157,67 @@
                 und in der <a href="/info/datenschutz" class="text-light-bl dark:text-dark-bl underline">Datenschutzerklärung</a>.
             </p>
         </section>
+
+        <section class="mb-8">
+            <h2 class="text-lg font-semibold mb-1 text-light-tx dark:text-dark-tx">
+                Alle meine Inhalte löschen
+            </h2>
+            <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
+                Löscht deine Chats, deine Werkstatt, deine Einstellungen, private Bausteine und
+                Assistenten und deine Zugänge für KI-Programme. Dein Konto und dein Budget bleiben,
+                ebenso alles, was du mit anderen teilst. Die Einrichtung beginnt danach von vorn.
+                Das lässt sich nicht rückgängig machen.
+            </p>
+            <button
+                type="button"
+                onclick={() => { eingabe = ""; loeschFehler = ""; dialogOffen = true; }}
+                class="px-4 py-2 rounded-lg bg-light-re dark:bg-dark-re text-on-fill text-sm font-medium"
+            >
+                Inhalte löschen …
+            </button>
+        </section>
     {/if}
+
+    <Dialog open={dialogOffen} onClose={() => (dialogOffen = false)} titelId="inhalte-loeschen-titel">
+        <div class="p-6 space-y-4">
+            <h2 id="inhalte-loeschen-titel" class="text-lg font-semibold text-light-tx dark:text-dark-tx">
+                Alle deine Inhalte löschen?
+            </h2>
+            <p class="text-sm text-light-tx dark:text-dark-tx">
+                Chats, Werkstatt, Einstellungen, private Bausteine und Assistenten und Zugänge für
+                KI-Programme sind danach weg. Konto und Budget bleiben.
+            </p>
+            <label class="block text-sm text-light-tx dark:text-dark-tx">
+                Zum Bestätigen „{WORT}“ eintippen:
+                <input
+                    type="text"
+                    bind:value={eingabe}
+                    autocomplete="off"
+                    data-autofocus
+                    class="mt-1 w-full px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
+                           bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                />
+            </label>
+            {#if loeschFehler}<ErrorBanner message={loeschFehler} />{/if}
+            <div class="flex justify-end gap-2">
+                <button
+                    type="button"
+                    onclick={() => (dialogOffen = false)}
+                    class="px-4 py-2 rounded-lg text-sm text-light-tx dark:text-dark-tx
+                           border border-light-ui-3 dark:border-dark-ui-3"
+                >
+                    Abbrechen
+                </button>
+                <button
+                    type="button"
+                    disabled={!bestaetigt || loeschtGerade}
+                    onclick={loeschen}
+                    class="px-4 py-2 rounded-lg text-sm font-medium bg-light-re dark:bg-dark-re text-on-fill
+                           disabled:opacity-50"
+                >
+                    {loeschtGerade ? "Wird gelöscht …" : "Endgültig löschen"}
+                </button>
+            </div>
+        </div>
+    </Dialog>
 </PageBody>

@@ -384,3 +384,93 @@ async def loesche_konto_lokal(
             delete(PseudonymAudit).where(PseudonymAudit.pseudonym == pseudonym)
         )
     return [*image_paths, *artifact_paths]
+
+
+@dataclass
+class InhalteGeloescht:
+    """Was „Alle meine Inhalte löschen“ entfernt hat (Zeilen je Art), und die Dateien dazu."""
+
+    chats: int
+    chats_aufbewahrt: int
+    werkstatt: int
+    bausteine: int
+    assistenten: int
+    zugaenge: int
+    pfade: list
+
+
+async def loesche_inhalte(
+    db: AsyncSession, pseudonym: str, *, krisenschutz_zum: datetime,
+) -> InhalteGeloescht:
+    """„Alle meine Inhalte löschen“ (0.72, Päckchen BP, F2 b) — ohne Commit.
+
+    **Konto und Budget bleiben**, sonst entstünde beim nächsten Login ein neues Konto mit frischem
+    Budget. Ebenso Gruppenmitgliedschaften (kommen aus dem Schulkonto), Rückmeldungen (Befunde
+    über die Software), das Audit-Log und alle Spuren in Daten anderer.
+
+    Gelöscht werden: Chats (außer solchen mit noch schützendem Krisen-Flag), Werkstatt,
+    Einstellungen samt Stundenplan-Kürzel und Abgleichsstand, ausgeblendete Gruppen, der
+    persönliche Lernzustand, **private** Bausteine und Assistenten, Zugänge für KI-Programme.
+
+    **Nur Privates** bei Bausteinen und Assistenten: Geteiltes (auch die eigene Planung, die für
+    die Lehrkräfte der Gruppe freigegeben ist) bleibt mit der Person als Eigentümerin. Anders als
+    bei der Kontolöschung wird hier nichts anonymisiert, sonst verlöre sie die Bearbeitung ihrer
+    eigenen Planung. Einzeln löschen kann sie Geteiltes wie bisher.
+
+    Die Einstellungen gehen **ganz**, auch der Stand der Einrichtung (Jan, 29.11.2026): Das Löschen
+    ist eine (fast) vollständige Zurücksetzung, die Einrichtung beginnt danach von vorn.
+    """
+    from app.crons.cleanup_service import _crisis_protected_exists
+
+    alle = (await db.execute(
+        select(Conversation.id).where(Conversation.pseudonym == pseudonym)
+    )).scalars().all()
+    ohne_schutz = (await db.execute(
+        select(Conversation.id).where(
+            Conversation.pseudonym == pseudonym, ~_crisis_protected_exists(krisenschutz_zum)
+        )
+    )).scalars().all()
+    bilder = await collect_conversation_image_paths(db, list(ohne_schutz))
+    werkstatt_pfade = await collect_pseudonym_artifact_paths(db, pseudonym)
+
+    async with db.begin_nested():
+        await db.execute(delete(Conversation).where(Conversation.id.in_(ohne_schutz)))
+        werkstatt = (await db.execute(
+            delete(Artifact).where(Artifact.owner_pseudonym == pseudonym)
+        )).rowcount or 0
+
+        await db.execute(delete(UserPreference).where(UserPreference.pseudonym == pseudonym))
+        await db.execute(delete(CalendarSyncStatus).where(CalendarSyncStatus.pseudonym == pseudonym))
+        await db.execute(
+            delete(TeacherGroupExclusion).where(TeacherGroupExclusion.pseudonym == pseudonym)
+        )
+        await db.execute(delete(NodeEngagement).where(NodeEngagement.pseudonym == pseudonym))
+
+        bausteine = (await db.execute(
+            delete(ContextNode).where(
+                ContextNode.owner_pseudonym == pseudonym, ContextNode.read_scope == "private"
+            )
+        )).rowcount or 0
+        privat = (await db.execute(
+            select(Assistant.id).where(Assistant.created_by == pseudonym, Assistant.scope == "private")
+        )).scalars().all()
+        for assistant_id in privat:
+            # Aus den Rückfall-Listen der anderen nehmen, wie bei der Kontolöschung.
+            await db.execute(
+                update(Assistant)
+                .where(Assistant.fallbacks.any(assistant_id))
+                .values(fallbacks=func.array_remove(Assistant.fallbacks, assistant_id))
+            )
+        if privat:
+            await db.execute(delete(Assistant).where(Assistant.id.in_(privat)))
+
+        zugaenge = (await db.execute(
+            delete(PersonalAccessToken).where(PersonalAccessToken.pseudonym == pseudonym)
+        )).rowcount or 0
+        await db.execute(delete(OAuthCode).where(OAuthCode.pseudonym == pseudonym))
+
+    return InhalteGeloescht(
+        chats=len(ohne_schutz), chats_aufbewahrt=len(alle) - len(ohne_schutz),
+        werkstatt=werkstatt, bausteine=bausteine, assistenten=len(privat), zugaenge=zugaenge,
+        pfade=[*bilder, *werkstatt_pfade],
+    )

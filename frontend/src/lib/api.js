@@ -106,6 +106,21 @@ export async function getMeineDaten() {
   return res.json(); // { eigene: [...], spuren: [...], ausserhalb: [...] }
 }
 
+// „Alle meine Inhalte löschen“ (0.72, Päckchen BP): Konto und Budget bleiben.
+export async function loescheMeineInhalte(bestaetigung) {
+  const res = await fetch(`${BASE}/datenschutz/inhalte-loeschen`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ bestaetigung }),
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.detail ?? "Löschen fehlgeschlagen");
+  }
+  return res.json(); // { chats, chats_aufbewahrt, werkstatt, bausteine, assistenten, zugaenge }
+}
+
 export async function patchPreferences(updates) {
   const res = await fetch(`${BASE}/preferences`, {
     method: "PATCH",
