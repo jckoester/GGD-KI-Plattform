@@ -47,7 +47,7 @@ def _auth(**over):
         adapter="oauth",
         oauth={"jwks_url": "https://schule.example/idp/jwks"},
         group_role_map_dict={"admins": "admin", "kollegium": "teacher", "sozial": "review"},
-        sso=SimpleNamespace(widerspruch_gruppen=["keine_ki"]),
+        sso=SimpleNamespace(objection_groups=["keine_ki"]),
     )
     basis.update(over)
     return SimpleNamespace(**basis)
@@ -293,7 +293,40 @@ def test_leere_widerspruchsgruppen_sind_ein_hinweis():
     """0.72, Päckchen BP (F4): leer heißt aus — Hinweis, kein Fehler."""
     from app.core.production_check import _pruefe_auth
 
-    befunde = _pruefe_auth(_auth(sso=SimpleNamespace(widerspruch_gruppen=[])), True)
-    treffer = [b for b in befunde if "widerspruch_gruppen" in b.message]
+    befunde = _pruefe_auth(_auth(sso=SimpleNamespace(objection_groups=[])), True)
+    treffer = [b for b in befunde if "objection_groups" in b.message]
     assert len(treffer) == 1 and treffer[0].level == INFO
-    assert not [b for b in _pruefe_auth(_auth(), True) if "widerspruch_gruppen" in b.message]
+    assert not [b for b in _pruefe_auth(_auth(), True) if "objection_groups" in b.message]
+
+
+def _sso(roh: dict):
+    from app.auth.config import SsoConfig
+
+    return SsoConfig.model_validate(roh)
+
+
+def test_objection_groups_zu_tief_eingerueckt_ist_ein_fehler():
+    """Dev, 29.11.2026: Die Zeile stand unter `sso.groups` — die Liste war leer, ohne Meldung."""
+    from app.core.production_check import _pruefe_auth
+
+    sso = _sso({"groups": {"school_class": "^Klasse\\.(.+)$", "objection_groups": ["keine_ki"]}})
+    assert sso.objection_groups == []
+    befunde = _pruefe_auth(_auth(sso=sso), True)
+    assert any("objection_groups" in b.message and b.level == ERROR for b in befunde)
+
+
+def test_unbekannter_schluessel_ist_eine_warnung():
+    from app.core.production_check import _pruefe_auth
+
+    sso = _sso({"objection_group": ["keine_ki"], "groups": {"klasse": "x"}, "objection_groups": ["k"]})
+    texte = [b.message for b in _pruefe_auth(_auth(sso=sso), True) if b.level == WARNING]
+    assert any("`sso.objection_group`" in t for t in texte)
+    assert any("`sso.groups.klasse`" in t for t in texte)
+
+
+def test_saubere_sso_ohne_meldung_zu_schluesseln():
+    from app.core.production_check import _pruefe_auth
+
+    sso = _sso({"groups": {"school_class": "^Klasse\\.(.+)$"}, "objection_groups": ["keine_ki"]})
+    assert not [b for b in _pruefe_auth(_auth(sso=sso), True) if "Schlüssel" in b.message
+                or "objection_groups" in b.message]

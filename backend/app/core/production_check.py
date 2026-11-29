@@ -270,13 +270,50 @@ def _pruefe_auth(auth_config: Any, ist_produktion: bool) -> list[Befund]:
                 f"Keine Gruppe in `group_role_map` bildet auf die Rolle `{rolle}` ab. {satz}",
             ))
 
-    # Widerspruch (0.72, Päckchen BP, F4): ein Hinweis, kein Fehler — leer heißt aus.
     sso = getattr(auth_config, "sso", None)
-    if not (getattr(sso, "widerspruch_gruppen", None) or []):
+    befunde += _pruefe_sso_schluessel(sso)
+
+    # Widerspruch (0.72, Päckchen BP, F4): ein Hinweis, kein Fehler — leer heißt aus.
+    if not (getattr(sso, "objection_groups", None) or []):
         befunde.append(Befund(
             INFO,
-            "`sso.widerspruch_gruppen` ist leer — ein Widerspruch nach Art. 21 DSGVO lässt sich "
+            "`sso.objection_groups` ist leer — ein Widerspruch nach Art. 21 DSGVO lässt sich "
             "nicht über das Schulkonto umsetzen (Gruppe anlegen und hier eintragen).",
         ))
 
+    return befunde
+
+
+def _unbekannt(modell: Any) -> list[str]:
+    return sorted((getattr(modell, "model_extra", None) or {}).keys())
+
+
+def _pruefe_sso_schluessel(sso: Any) -> list[Befund]:
+    """Unbekannte Schlüssel unter `sso` und `sso.groups` (0.72).
+
+    Die Konfiguration verwirft sie nicht mehr still, sondern hebt sie auf (`extra="allow"`).
+    Ein unbekannter Schlüssel ist eine **Warnung**: Er wirkt nicht, schadet aber nicht.
+    `objection_groups` unter `sso.groups` ist ein **Fehler**: Die Schule hält den Widerspruch
+    für eingerichtet, und er greift nicht (so geschehen auf Dev am 29.11.2026, eine Ebene zu tief
+    eingerückt).
+    """
+    if sso is None:
+        return []
+    befunde: list[Befund] = []
+    gruppen = getattr(sso, "groups", None)
+    for ort, modell in (("sso", sso), ("sso.groups", gruppen)):
+        for schluessel in _unbekannt(modell):
+            if ort == "sso.groups" and schluessel == "objection_groups":
+                befunde.append(Befund(
+                    ERROR,
+                    "`objection_groups` steht in auth.yaml unter `sso.groups` und wirkt dort nicht "
+                    "— der Widerspruch ist aus. Die Zeile gehört eine Ebene höher, direkt unter "
+                    "`sso:` (zwei Leerzeichen Einrückung).",
+                ))
+            else:
+                befunde.append(Befund(
+                    WARNING,
+                    f"Unbekannter Schlüssel `{ort}.{schluessel}` in auth.yaml — er wirkt nicht. "
+                    "Tippfehler oder falsche Einrückung?",
+                ))
     return befunde

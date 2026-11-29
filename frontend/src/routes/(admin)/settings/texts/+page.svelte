@@ -25,7 +25,7 @@
         einrichtung_hinweis_schueler:
             "Derselbe Absatz in der Einrichtung neuer Schüler:innen — an sie schreibt die Schule eigens. Leer: kein Absatz.",
         zugang_abgeschaltet:
-            "Erscheint auf der Seite für Personen, die der Verarbeitung widersprochen haben (Gruppe in der auth.yaml unter sso.widerspruch_gruppen): wie sie wieder Zugang bekommen, etwa an wen sie sich wenden. Leer: „Wende dich an deine Schule.“",
+            "Erscheint auf der Seite für Personen, die der Verarbeitung widersprochen haben (Gruppe in der auth.yaml unter sso.objection_groups): wie sie wieder Zugang bekommen, etwa an wen sie sich wenden. Leer: „Wende dich an deine Schule.“",
     };
 
     // Initialer Tab aus URL-Parameter, Fallback auf 'impressum'

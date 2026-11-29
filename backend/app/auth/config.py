@@ -2,7 +2,7 @@ import re
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, computed_field, model_validator
+from pydantic import BaseModel, ConfigDict, computed_field, model_validator
 
 from app.core.paths import aufloesen
 
@@ -48,6 +48,10 @@ class SsoGroupPatterns(BaseModel):
     anschließend über ``subjects.slug`` **oder** ``subjects.sso_aliases`` aufgelöst.
     """
 
+    #: Unbekannte Schlüssel behalten statt still verwerfen (0.72): `check_production.py` meldet
+    #: sie. Ein Tippfehler oder eine falsche Einrückung startet das Backend weiter.
+    model_config = ConfigDict(extra="allow")
+
     subject_department: str | None = None  # z.B. "^FS\\.(.+)$"
     school_class: str | None = None  # z.B. "^Klasse\\.(.+)$"
     teaching_group: str | None = None  # z.B. "^unterricht\\.(.+)$"
@@ -69,13 +73,15 @@ class SsoGroupPatterns(BaseModel):
 
 
 class SsoConfig(BaseModel):
+    model_config = ConfigDict(extra="allow")  # wie bei `SsoGroupPatterns`, siehe dort
+
     groups: SsoGroupPatterns = SsoGroupPatterns()
     allow_manual_teaching_groups: bool = True
     #: Gruppen im Schulkonto für einen Widerspruch nach Art. 21 DSGVO (0.72, Päckchen BP, F4).
     #: Wer in einer davon ist, wird beim Login abgewiesen, und sein Bestand wird gelöscht
     #: (`app/datenschutz/widerspruch.py`). Abgleich exakt, ohne Groß- und Kleinschreibung,
     #: gegen dieselben Gruppennamen wie `group_role_map`. Leer = aus.
-    widerspruch_gruppen: list[str] = []
+    objection_groups: list[str] = []
 
 
 class AuthConfig(BaseModel):

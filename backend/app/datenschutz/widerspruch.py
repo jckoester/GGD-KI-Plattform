@@ -1,7 +1,7 @@
 """Widerspruch nach Art. 21 DSGVO: Sperre über eine Gruppe im Schulkonto (0.72, Päckchen BP).
 
 **Ablauf.** Der Widerspruch läuft über die Schule, nicht über die Plattform (F1): Die Verwaltung
-des Schulkontos nimmt die Person in eine der Gruppen aus `sso.widerspruch_gruppen` auf
+des Schulkontos nimmt die Person in eine der Gruppen aus `sso.objection_groups` auf
 (`config/auth.yaml`). Bei der nächsten Anmeldung erkennt die Plattform die Gruppe, **bevor** sie
 ein Konto anlegt oder aktualisiert, und
 
@@ -32,11 +32,11 @@ ZUGANG_ABGESCHALTET = "zugang_abgeschaltet"
 SEITE = "/access-disabled"
 
 
-def hat_widersprochen(sso_groups: list[str], widerspruch_gruppen: list[str]) -> bool:
+def hat_widersprochen(sso_groups: list[str], objection_groups: list[str]) -> bool:
     """Ist die Person in einer der Widerspruchsgruppen? Exakt, ohne Groß- und Kleinschreibung."""
-    if not widerspruch_gruppen:
+    if not objection_groups:
         return False
-    gesucht = {g.strip().casefold() for g in widerspruch_gruppen if g and g.strip()}
+    gesucht = {g.strip().casefold() for g in objection_groups if g and g.strip()}
     return any(g.casefold() in gesucht for g in sso_groups or [])
 
 

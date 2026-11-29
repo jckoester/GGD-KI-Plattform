@@ -123,7 +123,7 @@ sso:
   # ist, wird beim Login abgewiesen; sein Bestand auf der Plattform wird dabei gelöscht.
   # Den Widerspruch nimmt die Schule entgegen und trägt die Person in die Gruppe ein.
   # Abgleich exakt, ohne Groß- und Kleinschreibung (wie group_role_map). Leer = aus.
-  widerspruch_gruppen: []
+  objection_groups: []
   #   - keine_ki
   # Hinweis: Fach-Aliase (alternative SSO-Gruppennamen, z. B. fs.bildende.kunst → kunst)
   # werden pro Fach in config/subjects.yaml gepflegt (Feld sso_aliases) — nicht mehr hier.

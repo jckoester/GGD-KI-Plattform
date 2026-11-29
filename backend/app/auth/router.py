@@ -79,7 +79,7 @@ async def _widerspruch(db: AsyncSession, pseudonym: str, identity) -> bool:
     Scheitert die Löschung, bleibt die Anmeldung trotzdem abgewiesen; der Fehler steht im Log,
     und der nächste Versuch löscht erneut.
     """
-    gruppen = load_auth_config(settings.auth_config_path).sso.widerspruch_gruppen
+    gruppen = load_auth_config(settings.auth_config_path).sso.objection_groups
     if not widerspruch.hat_widersprochen(identity.sso_groups, gruppen):
         return False
     try:

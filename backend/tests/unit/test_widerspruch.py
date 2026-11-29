@@ -77,7 +77,7 @@ def umgebung():
         einstellungen.environment = "development"
         einstellungen.auth_config_path = "test/path"
         konto.return_value = ("student", "8")
-        konfig.return_value = MagicMock(sso=SsoConfig(groups=SsoGroupPatterns(), widerspruch_gruppen=["keine_ki"]))
+        konfig.return_value = MagicMock(sso=SsoConfig(groups=SsoGroupPatterns(), objection_groups=["keine_ki"]))
         yield {"konto": konto, "proxy": proxy, "vollziehen": vollziehen}
 
 
