@@ -160,6 +160,25 @@
 
         <section class="mb-8">
             <h2 class="text-lg font-semibold mb-1 text-light-tx dark:text-dark-tx">
+                Kopie herunterladen
+            </h2>
+            <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
+                Alle deine Daten von oben in einer Datei (JSON), mit deinen Chats und Nachrichten.
+                Dateien aus der Werkstatt und Bilder stehen nur mit ihren Angaben darin;
+                herunterladen kannst du sie in der Werkstatt. Bewahre die Datei sorgfältig auf:
+                Sie enthält alles, was du geschrieben hast.
+            </p>
+            <a
+                href="/api/datenschutz/meine-daten/export"
+                download
+                class="inline-block px-4 py-2 rounded-lg bg-primary dark:bg-primary-dark text-on-fill text-sm font-medium"
+            >
+                Kopie herunterladen
+            </a>
+        </section>
+
+        <section class="mb-8">
+            <h2 class="text-lg font-semibold mb-1 text-light-tx dark:text-dark-tx">
                 Alle meine Inhalte löschen
             </h2>
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">

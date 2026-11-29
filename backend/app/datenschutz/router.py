@@ -12,6 +12,7 @@ erreichen den Pfad nicht (`app/auth/scopes.py`, deny-by-default).
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -79,6 +80,24 @@ async def get_meine_daten(
     if current_user.preview is not None:
         raise HTTPException(status_code=403, detail="In der Vorschau nicht verfügbar.")
     return await meine_daten(db, current_user.sub)
+
+
+@router.get("/meine-daten/export")
+async def get_meine_daten_export(
+    db: AsyncSession = Depends(get_db),
+    current_user: JwtPayload = Depends(get_current_user),
+) -> Response:
+    """Kopie nach Art. 15 Abs. 3 als JSON-Datei (Schritt 6, E1 a). Gesperrt in der Vorschau."""
+    from app.datenschutz.export import als_json, exportiere
+
+    if current_user.preview is not None:
+        raise HTTPException(status_code=403, detail="In der Vorschau nicht verfügbar.")
+    jetzt = datetime.now(timezone.utc)
+    inhalt = als_json(await exportiere(db, current_user.sub, jetzt=jetzt))
+    return Response(
+        content=inhalt, media_type="application/json; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="meine-daten-{jetzt:%Y-%m-%d}.json"'},
+    )
 
 
 #: Das Wort, das die Person eintippt (F8). Kein Klick ohne Absicht.
