@@ -56,8 +56,8 @@ NICHT_IM_EXPORT: dict[str, str] = {
 HINWEIS = (
     "Kopie der Daten, die die Plattform zu deinem Pseudonym speichert. Dateien aus der Werkstatt "
     "und erzeugte Bilder stehen nur mit ihren Angaben darin; herunterladen kannst du sie in der "
-    "Werkstatt. Nicht enthalten sind Vermerke aus dem Schutzverfahren der Schule; Auskunft dazu "
-    "gibt die Schule."
+    "Werkstatt. Arten von Daten, zu denen nichts gespeichert ist, sind weggelassen. Nicht "
+    "enthalten sind Vermerke aus dem Schutzverfahren der Schule; Auskunft dazu gibt die Schule."
 )
 
 
@@ -120,8 +120,12 @@ async def exportiere(db: AsyncSession, pseudonym: str, *, jetzt: datetime | None
     return {
         "erstellt": (jetzt or datetime.now(timezone.utc)).isoformat(),
         "hinweis": HINWEIS,
-        "daten": aus,
-        "spuren_in_daten_anderer": spuren,
+        # Nur Arten mit Einträgen (Jan, 29.11.2026): Eine Schülerin liest sonst „Anträge auf
+        # Einsicht in einen Krisenfall, die du gestellt hast: 0“ — Arten, die sie gar nicht
+        # betreffen können. Nach der Anzahl gefiltert, nicht nach Rolle: Eine Rollenliste, die
+        # irrt, verschwiege echte Daten; eine leere Art zu verschweigen verschweigt nichts.
+        "daten": {name: teil for name, teil in aus.items() if teil["zeilen"]},
+        "spuren_in_daten_anderer": [s for s in spuren if s["anzahl"]],
         "ausserhalb": AUSSERHALB,
     }
 

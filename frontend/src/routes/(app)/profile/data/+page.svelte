@@ -1,7 +1,8 @@
 <script>
     // „Meine Daten“ (0.72, Päckchen BP, F6 a): was die Plattform zu dir speichert, aus derselben
     // Tabelle wie die Kontolöschung (`backend/app/datenschutz/pseudonymspalten.py`). Arten ohne
-    // Einträge werden nur gezählt, nicht einzeln gezeigt.
+    // Einträge erscheinen nicht, auch nicht als Zahl (Jan, 29.11.2026): Eine Schülerin läse sonst
+    // von Arten, die sie gar nicht betreffen können.
     import { onMount } from "svelte";
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
     import PageBody from "$lib/components/PageBody.svelte";
@@ -72,7 +73,6 @@
         return von === bis ? von : `${von} – ${bis}`;
     };
     const mit = (liste) => (liste ?? []).filter((e) => e.anzahl > 0);
-    const ohne = (liste) => (liste ?? []).filter((e) => e.anzahl === 0).length;
 </script>
 
 {#snippet tabelle(eintraege)}
@@ -120,11 +120,6 @@
         <section class="mb-8">
             <h2 class="text-lg font-semibold mb-3 text-light-tx dark:text-dark-tx">Deine Daten</h2>
             {@render tabelle(mit(daten.eigene))}
-            {#if ohne(daten.eigene)}
-                <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-2">
-                    {ohne(daten.eigene)} weitere Arten ohne Einträge.
-                </p>
-            {/if}
         </section>
 
         {#if mit(daten.spuren).length}

@@ -71,3 +71,12 @@ async def test_export_in_der_vorschau_gesperrt(test_client, jwt_service, bestand
     antwort = await test_client.get("/datenschutz/meine-daten/export",
                                     headers=_kopf(jwt_service, preview=vorschau))
     assert antwort.status_code == 403
+
+
+async def test_arten_ohne_eintraege_fehlen(test_client, jwt_service, bestand):
+    """Jan, 29.11.2026: Eine Schülerin sieht keine Arten, die sie nicht betreffen können."""
+    export = (await test_client.get("/datenschutz/meine-daten/export", headers=_kopf(jwt_service))).json()
+    assert all(s["anzahl"] > 0 for s in export["spuren_in_daten_anderer"])
+    assert all(teil["zeilen"] for teil in export["daten"].values())
+    texte = json.dumps(export, ensure_ascii=False)
+    assert "Krisenfall" not in texte and "Texte der Plattform" not in texte
