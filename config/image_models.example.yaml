@@ -50,7 +50,7 @@
 #                    wirklich beherrscht — sonst scheitert der Aufruf beim Anbieter.
 #   standardformat   Muss ein Schlüssel aus `formate` sein.
 #   response_format  '' = Parameter weglassen (für Modelle, die ihn ablehnen und ohnehin
-#                    Base64 liefern — gpt-image-1, FLUX.1-schnell).
+#                    Base64 liefern — gpt-image-1, FLUX.2-klein).
 #                    'b64_json' = Base64 erzwingen, für Modelle, die sonst eine URL
 #                    lieferten. 'url' ist NICHT zulässig: Es werden ausschließlich
 #                    Base64-Bilder verarbeitet, damit keine Bilder beim Anbieter liegen
@@ -65,8 +65,7 @@ bildarten:
   - id: standard
     label: "Standard (quadratisch)"
     beschreibung: >
-      Für alle üblichen Bilder. Schnell und speicherschonend; erzeugt ausschließlich
-      quadratische Bilder.
+      Für alle üblichen Bilder, quadratisch.
     modell: bild-standard
     formate:
       quadratisch: "1024x1024"

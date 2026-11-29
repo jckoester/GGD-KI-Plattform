@@ -92,7 +92,7 @@ def _dokumentierter_bildpreis(info: dict) -> float | None:
 
 
 def _anbieter_id(entry: dict) -> str:
-    """`litellm_params.model` eines Eintrags, z. B. ``openai/black-forest-labs/FLUX.1-schnell``."""
+    """`litellm_params.model` eines Eintrags, z. B. ``openai/black-forest-labs/FLUX.2-klein-4B``."""
     return str((entry or {}).get("litellm_params", {}).get("model", ""))
 
 
@@ -100,8 +100,8 @@ def _preis_aus_image_prices(entry: dict, image_prices: dict[str, Any]) -> float 
     """Der für dieses Bildmodell **wirksame** Preis aus ``IMAGE_PRICES``, oder None.
 
     Die Schlüssel dort sind Anbieter-IDs **ohne** Provider-Präfix
-    (``black-forest-labs/FLUX.1-schnell``), in der Config steht aber
-    ``openai/black-forest-labs/FLUX.1-schnell``. Statt eine Liste bekannter Provider zu
+    (``black-forest-labs/FLUX.2-klein-4B``), in der Config steht aber
+    ``openai/black-forest-labs/FLUX.2-klein-4B``. Statt eine Liste bekannter Provider zu
     pflegen, werden beide Schreibweisen probiert — die Anbieter-ID enthält selbst häufig
     einen Schrägstrich, eine Zerlegung nach dem ersten wäre also nicht eindeutig.
     """

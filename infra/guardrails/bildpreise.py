@@ -26,7 +26,7 @@ Aufhänger, über den LiteLLM das Modul überhaupt lädt.
 **Preise** kommen aus der Umgebung, nicht aus dem Code — sie ändern sich beim Anbieter,
 nicht bei uns:
 
-    IMAGE_PRICES={"black-forest-labs/FLUX.1-schnell": 0.032}
+    IMAGE_PRICES={"black-forest-labs/FLUX.2-klein-4B": 0.0152}
 
 Schlüssel ist die **Modell-ID beim Anbieter** ohne LiteLLM-Provider-Präfix, Wert der Preis
 je Bild in USD (LiteLLM rechnet in USD; die EUR-Budgets werden über den EZB-Kurs

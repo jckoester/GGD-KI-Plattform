@@ -73,7 +73,7 @@ class Bildart(BaseModel):
     formate: dict[str, str]         # Formatname → Pixelgröße, z. B. quer → 1344x768
     standardformat: str
     # Leer = Parameter weglassen (nötig für Modelle, die ihn ablehnen und ohnehin Base64
-    # liefern — gpt-image-1, FLUX.1-schnell). `b64_json` erzwingt Base64 bei Modellen, die
+    # liefern — gpt-image-1, FLUX.2-klein). `b64_json` erzwingt Base64 bei Modellen, die
     # sonst eine URL lieferten.
     response_format: str = ""
 

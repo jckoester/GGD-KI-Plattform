@@ -16,7 +16,7 @@ Bewährt hat sich diese Staffel:
 | `chat-standard` | Arbeitspferd: Erklärungen, Hausaufgabenhilfe, Feedback | alle |
 | `chat-code` | Programmieraufgaben | alle |
 | `chat-komplex` | Analyse, lange Texte, Unterrichtsplanung; Modell der mitgelieferten Schüler-Assistenten (seit 0.26). Deutlich teurer | Lehrkräfte; für Schüler:innen, sobald die Schüler-Assistenten genutzt werden, s. u. |
-| `system-titel` | Gesprächstitel — **muss in jeder Allowlist stehen**, s. u. | alle (ausgeblendet) |
+| `system-titel` | Gesprächstitel — braucht keine Team-Freigabe, s. u. | — (ausgeblendet) |
 | `system-moderation` | Jugendschutz-Klassifikator | — (ausgeblendet) |
 | `embedding-standard` | Kontextspeicher, semantische Suche | — (ausgeblendet) |
 | `bild-standard` | Bildgenerierung | nach Bedarf |
@@ -183,11 +183,13 @@ jedem freien Chat sehen.
 Die Empfehlung ist daher, solche Modelle in der LiteLLM-Config entsprechend zu benennen —
 etwa `system-titel` statt `gpt-4o-mini`.
 
-> **Der Filter ist rein kosmetisch.** Er ändert **keine** Freigabe. Das Titelmodell muss
-> weiterhin in **jeder** Team-Allowlist stehen: Die Titelgenerierung läuft über den
-> persönlichen Virtual Key der Nutzer:innen, nicht über den Master-Key — LiteLLM prüft
-> also deren Allowlist. Genau deshalb filtert die Freischaltungsmatrix oben **nicht**;
-> dort muss das Modell sichtbar bleiben, damit es sich überhaupt freischalten lässt.
+> **Der Filter ist rein kosmetisch.** Er ändert **keine** Freigabe. Eine Team-Freigabe
+> brauchen die `system-…`-Modelle aber auch nicht: Titel und Begriffsvorschläge laufen über
+> den persönlichen Virtual Key der Nutzer:innen, und dieser Schlüssel hängt an keinem Team.
+> Der Proxy prüft für ihn die Team-Allowlist nicht; welche Chat-Modelle jemand wählen darf,
+> setzt das Backend durch. Der Vorschlags-Klassifikator läuft über das Systemkonto.
+> (Bis 0.70 stand hier, das Titelmodell müsse in jeder Allowlist stehen; geprüft am
+> 29.11.2026, rund 9.000 Titel in 60 Tagen ohne Freigabe.)
 
 ## Bildgenerierung: Bild-Modelle & Bild-Assistenten
 
@@ -295,7 +297,7 @@ bleibt beim Proxy, und dessen Ablehnung erscheint als lesbarer Satz statt als Fe
 
 | Wert | Wann |
 |---|---|
-| *(leer)* | Modelle, die den Parameter ablehnen und ohnehin nur Base64 liefern — **gpt-image-1**, **FLUX.1-schnell**, **FLUX.2-klein** |
+| *(leer)* | Modelle, die den Parameter ablehnen und ohnehin nur Base64 liefern — **gpt-image-1**, **FLUX.2-klein** (ebenso das eingestellte FLUX.1-schnell) |
 | `b64_json` | Modelle, die sonst eine extern gehostete URL liefern würden |
 
 Der zweite Fall ist kein Feinschliff, sondern Voraussetzung: Liefert der Anbieter eine URL,

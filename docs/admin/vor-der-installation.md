@@ -70,10 +70,12 @@ werden — das Kursrisiko bleibt dann für diesen Anteil bestehen und ist beim K
 nachzuziehen. `python scripts/check_litellm_config.py` meldet Einträge, deren Preise nicht
 zur eingestellten Währung passen können.
 
-> **Woran der Check das erkennt:** Ein Deployment **ohne** eigene `api_base` spricht den
-> Endpunkt des Anbieters an — dafür bringt LiteLLM eigene Preise mit, und seine eingebaute
-> Tabelle ist durchgängig **USD** (bei Mistral nachgeprüft). Ein Eintrag **mit** `api_base`
-> (IONOS, OVH, lokale Server) ist immer selbst bepreist; dort gilt, was in der Config steht.
+> **Woran der Check das erkennt:** LiteLLMs Preisliste ist durchgängig **USD**. Sicher selbst
+> bepreist ist nur ein OpenAI-kompatibles Fremd-Backend (`openai/<id>` mit eigener `api_base`:
+> IONOS, OVH, lokale Server), denn dessen Modelle kennt die Liste nicht. Jeder andere Eintrag
+> kann seinen Preis aus der Liste beziehen, auch Mistral mit EU-Adresse. Diese Einträge meldet
+> der Check bei `LITELLM_PRICE_CURRENCY=EUR` (seit 0.71; vorher galt jede `api_base` als
+> selbst bepreist).
 
 ### IONOS AI Model Hub
 
@@ -164,12 +166,17 @@ trägt damit bis grob **150.000 Knoten**; ein vollständiger Bildungsplan liegt 
 
 | Modell | Preis | Formate | Dateigröße |
 |---|---|---|---|
-| **FLUX.1-schnell** | **0,0288 €/Bild**, unabhängig von der Größe | **nur 1024×1024** | ~150 KB |
-| FLUX.2-klein-4B | **Megapixel-Staffel:** 0,013 € erstes MP, 0,001 € je weiterem | alle | ~3–4,7 MB |
+| **FLUX.2-klein-4B** | **Megapixel-Staffel:** 0,013 € erstes MP, 0,001 € je weiterem | alle | ~3–4,7 MB |
+| ~~FLUX.1-schnell~~ | 0,0288 €/Bild | nur 1024×1024 | ~150 KB |
+
+> **IONOS stellt FLUX.1-schnell ein** (11/2026). Seit 0.71 zeigt `bild-standard` in den
+> Vorlagen auf FLUX.2-klein. Wer FLUX.1 noch eingetragen hat, stellt `bild-standard` um und
+> ergänzt `IMAGE_PRICES`, bevor IONOS es abschaltet.
 
 > **Was die Staffel praktisch bedeutet.** Die drei angebotenen Formate (1024², 768×1344,
-> 1344×768) liegen alle bei rund 1,03–1,05 MP und kosten damit **0,0130 €** — kaum mehr als
-> FLUX.1. Der Unterschied wächst erst mit der Größe: bei 1536² (2,36 MP) sind es 0,0144 €.
+> 1344×768) liegen alle bei rund 1,03–1,05 MP und kosten damit **0,0130 €**, weniger als die
+> Hälfte des früheren FLUX.1 (0,0288 €). Mit der Größe steigt der Preis kaum: bei 1536²
+> (2,36 MP) sind es 0,0144 €.
 > In `IMAGE_PRICES` steht deshalb ein Pauschalwert (0,0131 € — 0,4 % über dem tatsächlichen
 > Preis, also auf der sicheren Seite). **Wer größere Formate freigibt, muss ihn nachrechnen**;
 > `IMAGE_PRICES` kann auch je Größe geführt werden.
@@ -177,10 +184,9 @@ trägt damit bis grob **150.000 Knoten**; ein vollständiger Bildungsplan liegt 
 > Eingabebilder kosten zusätzlich 0,001 €/MP. Für die Plattform ohne Belang: Das Werkzeug
 > `generate_image` erzeugt Bilder aus Text, nicht aus Bildern.
 
-FLUX.1-schnell hat den einfacheren Preis und schlanke Dateien, kann aber ausschließlich
-quadratisch — hoch- und Querformat entfallen. FLUX.2-klein beherrscht alle Formate,
-liefert aber rund **vierzigmal** größere Dateien (1024²: 3,0 MB gegen 73 KB, gemessen
-28.08.2026), was bei vielen Nutzer:innen auf den Speicherplatz durchschlägt.
+FLUX.2-klein beherrscht alle Formate, liefert aber rund **vierzigmal** größere Dateien als
+FLUX.1 (1024²: 3,0 MB gegen 73 KB, gemessen 28.08.2026). Das schlägt bei vielen
+Nutzer:innen auf den Speicherplatz durch; beim Bemessen des Datenträgers einplanen.
 
 > ⚠️ **Bildpreise brauchen einen Extraschritt.** Für Chat und Embedding greift der Preis
 > aus der LiteLLM-Config; für **Bilder nicht** — LiteLLM 1.83.7 löst sie ausschließlich über
@@ -193,18 +199,45 @@ liefert aber rund **vierzigmal** größere Dateien (1024²: 3,0 MB gegen 73 KB, 
 ### Mistral (eigene API)
 
 EU-Anbieter (Frankreich). Der wichtigste Unterschied zu IONOS ist **keine Frage der
-Modelle, sondern der Anbindung**: Mistral ist ein eigener LiteLLM-Provider. Der Eintrag
-lautet `model: mistral/<id>` ohne `api_base` — und damit kommen **Preise, Kontextfenster,
-Function-Calling und Vision aus LiteLLMs eingebauter Tabelle**. Bei IONOS (`openai/<id>`
-plus eigener `api_base`) muss all das von Hand gepflegt werden; ein vergessener Preis
-bedeutet dort Spend 0 und wirkungslose Budgets. Dieser Aufwand entfällt hier vollständig.
+Modelle, sondern der Anbindung**: Mistral ist ein eigener LiteLLM-Provider
+(`model: mistral/<id>`). Kontextfenster, Function-Calling und Vision kommen aus LiteLLMs
+Liste. **Die Preise dagegen gehören in die Config**: Über die EU-Adresse
+(`api_base: https://api.eu.mistral.ai/v1`, siehe unten) verlangt Mistral den 1,1-fachen
+Listenpreis, auch für gelesene Cache-Tokens, und den Aufschlag kennt die Liste nicht.
 
-> **Die eingebauten Preise stimmten.** Am 28.08.2026 gegen
-> [mistral.ai/pricing/api](https://mistral.ai/pricing/api/) abgeglichen: Alle sieben dort
-> gelisteten Modelle deckten sich exakt mit LiteLLMs Tabelle. Trotzdem bleibt es eine
-> Kostenquelle, die man nicht selbst kontrolliert — sie wird mit der Bibliothek
-> ausgeliefert und kann bei einer Preisänderung des Anbieters altern. Beim Aufsetzen
-> einmal gegenprüfen.
+| Über die EU-Adresse, je Mio. Tokens (11/2026) | ein | aus | Cache |
+|---|---|---|---|
+| `mistral-small-2603` (Small 4) | 0,165 | 0,66 | 0,0165 |
+| `mistral-large-4-0` (Large 4) | 0,77 | 2,31 | 0,077 |
+| `codestral-2508` | 0,33 | 0,99 | 0,033 |
+| `mistral-embed` | 0,11 | — | — |
+
+Fertige Einträge: [Modell-Szenarien, Szenario B](modell-szenarien.md#szenario-b--mistral).
+
+#### Datenschutz bei Mistral
+
+- **Ort der Verarbeitung:** Nur über `https://api.eu.mistral.ai` sichert Mistral die
+  Verarbeitung in EU- und EFTA-Staaten zu. Die globale Adresse ist 10 % günstiger, gibt aber
+  keine Zusage zum Ort. Die Vorlagen nutzen die EU-Adresse.
+- **Grenze der Zusage:** Sie gilt der Verarbeitung der Anfragen. Konto, Schlüssel, Abrechnung
+  und Nutzungsstatistik können außerhalb der Region liegen. Für das Verarbeitungsverzeichnis
+  heißt das: Ort der Verarbeitung EU/EFTA, Konto- und Abrechnungsdaten beim Anbieter.
+- **Zero Data Retention (empfohlen):** Mistral speichert dann Anfragen und Antworten nicht.
+  Sie wird **beim Support beantragt**, Mistral prüft jeden
+  Antrag einzeln; danach ist sie in den Datenschutzeinstellungen des Kontos sichtbar. Sie gilt
+  für die zustandslosen Endpunkte, die die Plattform nutzt (`/v1/chat/completions`,
+  `/v1/embeddings`), nicht für Labs- und Preview-Modelle, und unabhängig von der Region.
+  Für die Installation, für die die Plattform entwickelt wurde, ist sie beantragt und aktiv
+  (Stand 11/2026).
+- **Pseudonymisierung** gilt wie bei jedem Anbieter: Es verlässt kein Klarname das Schulnetz.
+
+Quellen: [Regional inference](https://docs.mistral.ai/inference/regional-inference),
+[Zero data retention](https://docs.mistral.ai/admin/monitor-comply/zero-data-retention).
+
+#### Messung vom August 2026
+
+> **Damals stimmten die Preise der Liste mit Mistral überein** (Abgleich 28.08.2026 gegen
+> [mistral.ai/pricing/api](https://mistral.ai/pricing/api/), globale Adresse, ohne Aufschlag).
 >
 > ⚠️ **`mistral-medium` ist tatsächlich rund fünfmal teurer als `mistral-large`** (1,50/7,50
 > gegen 0,50/1,50 $/M) — das sieht nach einem Fehler aus, ist aber der reguläre Tarif:

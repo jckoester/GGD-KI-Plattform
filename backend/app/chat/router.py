@@ -1565,7 +1565,7 @@ async def _exec_generate_image(args: dict, ctx: ToolContext) -> dict:
             api_key=ctx.litellm_key,
             user=ctx.user.sub,
             size=size,
-            # Leer = Parameter weglassen (gpt-image-1 und FLUX.1-schnell lehnen ihn ab und
+            # Leer = Parameter weglassen (gpt-image-1 und FLUX.2-klein lehnen ihn ab und
             # liefern ohnehin Base64). `b64_json` erzwingt Base64 bei Modellen, die sonst
             # eine URL liefern — die verarbeitet der Client bewusst nicht.
             response_format=bildart.response_format or None,

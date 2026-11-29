@@ -53,7 +53,7 @@ Bild: FLUX.2-klein-4B
 
 ## In der Werkstatt
 
-Unter jedem Eintrag steht, womit er erzeugt wurde („Erzeugt mit `FLUX.1-schnell`"), und es
+Unter jedem Eintrag steht, womit er erzeugt wurde („Erzeugt mit `FLUX.2-klein-4B`"), und es
 gibt einen Knopf **„Zitieren"** mit demselben Textbaustein.
 
 Das ist der Ort, an dem du nachsiehst, wenn du ein Bild aus der Werkstatt in ein Dokument

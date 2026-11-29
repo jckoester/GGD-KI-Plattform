@@ -12,6 +12,9 @@ z. B. von `text-embedding-3-small` (OpenAI) auf BGE-M3 (IONOS) oder zurück.
 > LiteLLM-Config, die Bildart in `config/image_models.yaml` (Modellname **und** die Formate,
 > die das neue Modell wirklich beherrscht) und der Preis in `IMAGE_PRICES`. Danach
 > `cd backend && python scripts/check_litellm_config.py` — das prüft alle drei gegeneinander.
+>
+> Bei **Mistral-Chatmodellen** gehört zu jedem Eintrag die EU-Adresse und der Preis ×1,1
+> (Szenario B in `docs/admin/modell-szenarien.md`); der Check warnt, wenn die Adresse fehlt.
 
 ## Warum das nicht nur eine .env-Änderung ist
 
@@ -48,6 +51,10 @@ Sauberer Funktionsausfall also — aber einer, der terminiert werden muss.
 - LiteLLM-Proxy kennt das neue Modell unter dem Namen, den `EMBEDDING_MODEL` nennt
   (`model_list`-Eintrag mit `model_info.mode: embedding` und hinterlegten Preisen — sonst
   bleibt der Spend bei 0, siehe `docs/admin/konfiguration.md`).
+- **Wechsel auf `mistral-embed`:** `api_base: https://api.eu.mistral.ai/v1` **am Eintrag**
+  setzen. `MISTRAL_API_BASE` wirkt in LiteLLM 1.83.7 nicht für Embeddings; ohne eigene
+  `api_base` liefen alle Vektoren über die globale Adresse, ohne Zusage zum Ort. Preis ×1,1
+  eintragen (siehe `docs/admin/modell-szenarien.md`, Szenario B).
 - Wartungsfenster abgestimmt; Umfang vorher messen (Schritt 1).
 
 ---

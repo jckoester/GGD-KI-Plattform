@@ -16,7 +16,8 @@
 # STAND DER PREISE (29.08.2026, gegen die Preisliste abgeglichen):
 #   ✅ geprüft: Mistral-Small-24B (0,10/0,30) · gpt-oss-120b (0,15/0,65)
 #              Llama-3.3-70B (0,65/0,65) · Qwen3.5-397B-A17B (0,60/3,60)
-#      Qwen3-Coder-Next (0,15/0,80) · BAAI/bge-m3 (0,02) · FLUX.1-schnell (0,0288 €/Bild)
+#      Qwen3-Coder-Next (0,15/0,80) · BAAI/bge-m3 (0,02)
+#      (FLUX.1-schnell, 0,0288 €/Bild: stellt IONOS ein, seit 0.71 nicht mehr in der Vorlage)
 #      FLUX.2-klein: **Megapixel-Staffel**, kein Pauschalpreis —
 #          0,013 € für das erste Megapixel, 0,001 € je weiterem, 0,001 €/MP für Eingabebilder.
 #      Für die drei angebotenen Formate (1024², 768×1344, 1344×768 — je ~1,03–1,05 MP)
@@ -52,9 +53,9 @@
 #   Modells nebeneinander im Schüler-Dropdown.
 #
 # Das `system-`-Präfix blendet Modelle aus dem Chat-Modellwähler aus
-# (`MODEL_PICKER_HIDDEN_PREFIXES`). Rein kosmetisch: `system-titel` muss trotzdem in
-# JEDER Team-Allowlist stehen, weil die Titelgenerierung über den persönlichen Virtual
-# Key der Nutzer:innen läuft — nicht über den Master-Key.
+# (`MODEL_PICKER_HIDDEN_PREFIXES`). Eine Team-Freigabe brauchen die `system-…`-Modelle nicht:
+# Die Virtual Keys der Nutzer:innen hängen an keinem Team, der Proxy prüft für sie die
+# Team-Allowlist nicht (geprüft 29.11.2026; die Modellfreigabe setzt das Backend durch).
 # ─────────────────────────────────────────────────────────────────────────────────────
 #
 # PFLICHTFELDER unter `model_info` — ohne sie bricht Funktionalität STILL:
@@ -205,7 +206,7 @@ model_list:
   # Small 24B schwankt (4 bis 13 Wörter). gpt-oss-120b hielt sich in 4 von 4 Proben daran.
   # Der Aufpreis ist bei ~30 Ausgabe-Tokens je Titel bedeutungslos (0,000028 $ statt
   # 0,000007 $); ein unbrauchbarer Titel steht dagegen dauerhaft in der Historie.
-  # ⚠️ Muss in jeder Team-Allowlist stehen (Aufruf über den Virtual Key der Nutzer:innen).
+  # Läuft über den Virtual Key der Nutzer:innen; eine Team-Freigabe braucht es nicht (s. o.).
   - model_name: system-titel
     litellm_params:
       model: openai/openai/gpt-oss-120b
@@ -222,7 +223,7 @@ model_list:
   # Mistral Small 24B: im Vorlauf zu 0.18 die einzige getestete Variante, die die bekannten
   # Fälle bestand (mit 5 Kandidaten) — ohne Denkphase, ~0,02 ct je Aufruf. Ein eigener
   # Alias, obwohl dasselbe Modell wie `chat-schnell`: So lässt sich beides getrennt wechseln.
-  # ⚠️ Muss in der Allowlist der Lehrkräfte stehen (Aufruf über deren Virtual Key).
+  # Läuft über den Virtual Key der Lehrkräfte; eine Team-Freigabe braucht es nicht (s. o.).
   - model_name: system-begriffe
     litellm_params:
       model: openai/mistralai/Mistral-Small-24B-Instruct
@@ -300,26 +301,28 @@ model_list:
   # Welches Modell wofür genutzt wird, entscheidet die **Bildart**
   # (config/image_models.yaml). Ein Modell ohne Bildart lässt sich zwar freischalten, aber
   # kein Assistent kann es nutzen; `/settings/models` weist darauf hin.
-  - model_name: bild-standard
-    litellm_params:
-      model: openai/black-forest-labs/FLUX.1-schnell
-      api_base: os.environ/IONOS_API_BASE
-      api_key: os.environ/IONOS_API_KEY
-    model_info:
-      mode: image_generation
-      # Kann NUR 1024x1024. Jede andere Größe → HTTP 400 `invalid-image-size` (gemessen);
-      # es stutzt nicht still zurecht. Schlanke Dateien: ~70–165 KB.
-      input_cost_per_image: 0.0288           # 0,0288 €/Bild — fix, unabhängig von der Größe
-
-  # Optional, für Hoch- und Querformat. Beherrscht 512² bis 1536² pixelgenau, liefert aber
-  # **rund vierzigmal größere Dateien** als FLUX.1 (1024²: 3,0 MB statt 73 KB) — das
-  # schlägt bei vielen Nutzer:innen auf den Speicherplatz durch. Nicht als Standard-Bildart
-  # setzen.
+  #
+  # FLUX.2-klein beherrscht 512² bis 1536² pixelgenau, liefert aber **rund vierzigmal größere
+  # Dateien** als das frühere FLUX.1-schnell (1024²: 3,0 MB statt 73 KB). Das schlägt bei
+  # vielen Nutzer:innen auf den Speicherplatz durch. Bis 0.70 stand hier FLUX.1-schnell;
+  # IONOS stellt es ein.
   #
   # Der IONOS-Tarif ist megapixelbasiert (0,013 € erstes MP, 0,001 € je weiteres), in der
   # Wirkung aber fast flach: 0,0144 $ bei 0,26 MP gegen 0,0160 $ bei 2,36 MP. Ein fester
   # Preis je Bild trifft die ganze Spanne auf ±5 %; `input_cost_per_pixel` wird nicht
   # gebraucht (und von LiteLLM für Bilder ohnehin nicht aus dieser Config gelesen).
+  - model_name: bild-standard
+    litellm_params:
+      model: openai/black-forest-labs/FLUX.2-klein-4B
+      api_base: os.environ/IONOS_API_BASE
+      api_key: os.environ/IONOS_API_KEY
+    model_info:
+      mode: image_generation
+      input_cost_per_image: 0.0131          # s. Staffelrechnung oben
+
+  # Dasselbe Modell unter eigenem Namen, für eine zweite Bildart mit Hoch- und Querformat
+  # (`formatwahl` in config/image_models.example.yaml). Wer nur eine Bildart anbietet, lässt
+  # den Eintrag weg.
   - model_name: bild-flux2
     litellm_params:
       model: openai/black-forest-labs/FLUX.2-klein-4B
@@ -417,7 +420,7 @@ model_list:
 # ohne Sonderweg im Backend.
 #
 # Preise stehen in der Umgebung, nicht hier — Modell-ID (ohne Provider-Präfix) → $/Bild:
-#     IMAGE_PRICES='{"black-forest-labs/FLUX.1-schnell":0.032,"black-forest-labs/FLUX.2-klein-4B":0.0152}'
+#     IMAGE_PRICES='{"black-forest-labs/FLUX.2-klein-4B":0.0131}'
 # ⚠️ In einfachen Anführungszeichen! Das Startskript `source`t die .env, und die Shell
 # entfernt sonst die inneren Anführungszeichen — aus dem JSON würde Unsinn.
 litellm_settings:

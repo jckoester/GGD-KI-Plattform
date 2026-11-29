@@ -45,7 +45,7 @@ Modalität nicht durch Geld zu lösen ist.
 | Anbieter | Chat | Embedding | Bild | In LiteLLM |
 |---|---|---|---|---|
 | **IONOS** | ✅ | ✅ BGE-M3, **1024** | ✅ FLUX | `openai/<id>` + `api_base` — **Preise von Hand** |
-| **Mistral** | ✅ | ✅ `mistral-embed`, **1024** | ❌ **keines** | `mistral/<id>` — Preise eingebaut |
+| **Mistral** | ✅ | ✅ `mistral-embed`, **1024** | ❌ **keines** | `mistral/<id>` + EU-`api_base` — **Preise von Hand** (×1,1) |
 | **OpenAI** | ✅ | ✅ `text-embedding-3-*`, **1536** (kürzbar) | ✅ `gpt-image-1` | `<id>` — Preise eingebaut |
 | **Anthropic** | ✅ | ❌ **keines** | ❌ **keines** | `anthropic/<id>` — Preise eingebaut |
 
@@ -57,13 +57,15 @@ Daraus folgen zwei harte Aussagen:
 - **Mistral allein bedeutet keine Bildgenerierung.** Das ist tragbar — aber es ist eine
   Entscheidung, die vor dem Zuschnitt der Assistenten fallen muss, nicht danach.
 
-> **Zur Preisquelle.** Bei Mistral, OpenAI und Anthropic kennt LiteLLM die Preise aus seiner
-> eingebauten Tabelle; man muss nichts eintragen. Der Abgleich gegen
-> [mistral.ai/pricing/api](https://mistral.ai/pricing/api/) am 28.08.2026 ergab **exakte
-> Übereinstimmung** bei allen dort gelisteten Modellen. Es bleibt trotzdem eine Quelle, die
-> man nicht kontrolliert: Sie wird mit der Bibliothek ausgeliefert und altert, wenn der
-> Anbieter die Preise ändert. Beim Aufsetzen einmal gegenprüfen — danach ist es Routine
-> beim Bibliotheks-Update.
+> **Zur Preisquelle.** Bei OpenAI und Anthropic kennt LiteLLM die Preise aus seiner
+> Preisliste; man muss nichts eintragen. Der Proxy lädt diese Liste beim Start aus dem Netz
+> (ohne Netz: die mit der Bibliothek ausgelieferte Fassung). Es bleibt eine Quelle, die man
+> nicht kontrolliert: Ändert der Anbieter seine Preise, kann sich der Preis nach einem
+> Neustart ändern, oder er bleibt alt. Beim Aufsetzen einmal gegenprüfen.
+>
+> **Bei Mistral müssen die Preise in die Config** (seit 0.71). Über die EU-Adresse verlangt
+> Mistral den 1,1-fachen Listenpreis; LiteLLMs Liste führt den Listenpreis. Ohne eigene
+> Preise lägen Kosten und Budgets 10 % zu niedrig (siehe Szenario B).
 >
 > Bei IONOS stellt sich die Frage nicht: Dort **muss** jeder Preis in die Config, weil
 > LiteLLM `openai/<id>` mit eigener `api_base` nicht kennt. Fehlt er, meldet der SpendLog 0
@@ -104,19 +106,23 @@ model_list:
 
   - model_name: bild-standard
     litellm_params:
-      model: openai/black-forest-labs/FLUX.1-schnell
+      model: openai/black-forest-labs/FLUX.2-klein-4B
       api_base: os.environ/IONOS_API_BASE
       api_key: os.environ/IONOS_API_KEY
     model_info:
       mode: image_generation
-      input_cost_per_image: 0.032           # dokumentierend; wirksam ist IMAGE_PRICES
+      input_cost_per_image: 0.0152          # dokumentierend; wirksam ist IMAGE_PRICES
 ```
 
 ```bash
 EMBEDDING_DIMENSIONS=1024
 EMBEDDING_SEND_DIMENSIONS=false            # BGE-M3 lehnt den Parameter ab
-IMAGE_PRICES='{"black-forest-labs/FLUX.1-schnell":0.032}'
+IMAGE_PRICES='{"black-forest-labs/FLUX.2-klein-4B":0.0152}'
 ```
+
+> **FLUX.1-schnell stellt IONOS ein** (11/2026). Bis 0.70 stand es hier als `bild-standard`.
+> FLUX.2-klein kostet weniger und beherrscht alle Formate, liefert aber rund 40-mal größere
+> Dateien (siehe [Vor der Installation](vor-der-installation.md#bildgenerierung)).
 
 > ⚠️ **`chat-standard` braucht `reasoning_effort: high`.** Ob das Modell im Wissensspeicher
 > nachschlägt, entscheidet es beim Denken; mit `low` tat es das in 4 von 16 Läufen, mit `high`
@@ -131,71 +137,114 @@ IMAGE_PRICES='{"black-forest-labs/FLUX.1-schnell":0.032}'
 
 EU-Anbieter (Frankreich), eigener LiteLLM-Provider. **Kein Bildmodell.**
 
-Der Unterschied zu IONOS ist die Anbindung, nicht die Modellqualität: `mistral/<id>` ohne
-`api_base`.
+Der Unterschied zu IONOS ist die Anbindung, nicht die Modellqualität: `mistral/<id>`, dazu
+**je Eintrag** die EU-Adresse als `api_base`.
+
+### Verarbeitung in der EU
+
+Über `https://api.eu.mistral.ai/v1` sichert Mistral zu, dass Anfragen in EU- und
+EFTA-Staaten verarbeitet werden
+([Regional inference](https://docs.mistral.ai/inference/regional-inference)). Die globale
+Adresse `https://api.mistral.ai/v1` gibt keine Zusage zum Ort. Die Vorlagen nutzen deshalb
+die EU-Adresse.
+
+- **Preis:** der 1,1-fache Listenpreis, für Eingabe, Ausgabe und gelesene Cache-Tokens.
+  LiteLLMs Preisliste kennt den Aufschlag nicht; deshalb stehen unten **alle drei Preise**
+  ausdrücklich am Eintrag. Wer die globale Adresse wählt, trägt den Listenpreis ein.
+- **`api_base` an jedem Eintrag.** `MISTRAL_API_BASE` in der Umgebung wirkt in LiteLLM
+  1.83.7 nur für Chat, **nicht für Embeddings**. Ein `embedding-standard` ohne eigene
+  `api_base` liefe still über die globale Adresse.
+- **Schlüssel:** derselbe wie für die globale Adresse; eine Kontoeinstellung ist nicht nötig.
+- **Grenze der Zusage:** Sie gilt der **Verarbeitung**. Konto, Schlüssel, Abrechnung und
+  Nutzungsstatistik können außerhalb der Region liegen. Nicht regional sind außerdem
+  Agents, Batch, die Files-API und eingebaute Werkzeuge außer Funktionsaufrufen; die
+  Plattform nutzt nichts davon.
+- **Wartezeit:** gemessen rund 0,1 s mehr bis zum ersten Wort als über die globale Adresse
+  (Median, 10 Paare, 28.11.2026).
+- **Zero Data Retention** ist davon unabhängig, siehe
+  [Vor der Installation](vor-der-installation.md#datenschutz-bei-mistral).
+
+`check_litellm_config.py` warnt bei jedem Mistral-Eintrag ohne EU-Adresse. Zu jedem mit
+EU-Adresse zeigt es die wirksamen Preise je Mio. Tokens. Ob ein Preis aus der Config oder
+aus LiteLLMs Liste stammt, kann es nicht unterscheiden; den Vergleich mit der Preisliste
+×1,1 macht ein Mensch.
 
 > ⚠️ **Feste Kennungen und eigene Preise eintragen, nicht `-latest`** (seit 0.49). Ein `-latest`
-> wechselt still das Modell, und LiteLLMs eingebaute Preistabelle hinkt hinterher. Am 18.11.2026
+> wechselt still das Modell, und LiteLLMs Preisliste hinkt hinterher. Am 18.11.2026
 > war `mistral-medium-latest` schon Medium 3.5 (dreifacher Preis) und `mistral-large-latest`
 > Large 4, abgerechnet zum Preis von Large 3. Die Budgets rechneten damit falsch.
 > `check_litellm_config.py` warnt seither bei jeder `-latest`-Kennung. Die aktuellen Kennungen
-> nennt `GET https://api.mistral.ai/v1/models` (Feld `aliases`).
+> nennt `GET https://api.eu.mistral.ai/v1/models` (Feld `aliases`).
 >
-> Die Preise unten gelten für November 2026 und sind je Token angegeben. Mistral nennt sie in €
-> und $ gleich; eingetragen wird in der Währung von `LITELLM_PRICE_CURRENCY`.
+> Die Preise unten gelten für November 2026, mit EU-Aufschlag, und sind je Token angegeben.
+> Mistral nennt sie in € und $ gleich; eingetragen wird in der Währung von
+> `LITELLM_PRICE_CURRENCY`.
 
 ```yaml
+# Preise: Liste von Mistral ×1,1 (EU-Adresse), je Token. Stand November 2026.
 model_list:
   - model_name: chat-schnell
     litellm_params:
       model: mistral/mistral-small-2603     # Mistral Small 4
+      api_base: https://api.eu.mistral.ai/v1
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
       supports_function_calling: true
-      input_cost_per_token: 1.5e-07
-      output_cost_per_token: 6.0e-07
+      input_cost_per_token: 1.65e-07        # 0,15 $/M × 1,1
+      output_cost_per_token: 6.6e-07        # 0,60 $/M × 1,1
+      cache_read_input_token_cost: 1.65e-08 # 0,015 $/M × 1,1
 
   - model_name: chat-standard               # freier Chat; Planungsassistenten → PLANUNG_MODEL
     litellm_params:
       model: mistral/mistral-small-2603
+      api_base: https://api.eu.mistral.ai/v1
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
       supports_function_calling: true
-      input_cost_per_token: 1.5e-07
-      output_cost_per_token: 6.0e-07
+      input_cost_per_token: 1.65e-07
+      output_cost_per_token: 6.6e-07
+      cache_read_input_token_cost: 1.65e-08
 
   - model_name: chat-code
     litellm_params:
       model: mistral/codestral-2508
+      api_base: https://api.eu.mistral.ai/v1
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
       supports_function_calling: true
-      input_cost_per_token: 3.0e-07
-      output_cost_per_token: 9.0e-07
+      input_cost_per_token: 3.3e-07         # 0,30 $/M × 1,1
+      output_cost_per_token: 9.9e-07        # 0,90 $/M × 1,1
+      cache_read_input_token_cost: 3.3e-08  # 0,03 $/M × 1,1
 
   - model_name: chat-komplex                # auch PLANUNG_MODEL
     litellm_params:
       model: mistral/mistral-large-4-0      # Mistral Large 4
+      api_base: https://api.eu.mistral.ai/v1
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
       supports_function_calling: true
-      input_cost_per_token: 7.0e-07
-      output_cost_per_token: 2.1e-06
+      input_cost_per_token: 7.7e-07         # 0,70 $/M × 1,1
+      output_cost_per_token: 2.31e-06       # 2,10 $/M × 1,1
+      cache_read_input_token_cost: 7.7e-08 # 0,07 $/M × 1,1
 
   - model_name: system-titel
     litellm_params:
       model: mistral/mistral-small-2603     # NICHT ministral — siehe unten
+      api_base: https://api.eu.mistral.ai/v1
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
-      input_cost_per_token: 1.5e-07
-      output_cost_per_token: 6.0e-07
+      input_cost_per_token: 1.65e-07
+      output_cost_per_token: 6.6e-07
+      cache_read_input_token_cost: 1.65e-08
 
   - model_name: embedding-standard
     litellm_params:
       model: mistral/mistral-embed
+      api_base: https://api.eu.mistral.ai/v1   # PFLICHT — MISTRAL_API_BASE wirkt hier nicht
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
-      mode: embedding                        # einziges Pflichtfeld
+      mode: embedding
+      input_cost_per_token: 1.1e-07         # 0,10 $/M × 1,1
 ```
 
 ```bash
@@ -329,10 +378,13 @@ model_list:
   - model_name: chat-schnell              # EU, günstig, für alle
     litellm_params:
       model: mistral/mistral-small-2603
+      api_base: https://api.eu.mistral.ai/v1
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
-      input_cost_per_token: 1.5e-07
-      output_cost_per_token: 6.0e-07
+      supports_function_calling: true
+      input_cost_per_token: 1.65e-07      # Liste ×1,1 (EU), siehe Szenario B
+      output_cost_per_token: 6.6e-07
+      cache_read_input_token_cost: 1.65e-08
 
   - model_name: chat-komplex              # nur Lehrkräfte
     litellm_params:
@@ -342,18 +394,20 @@ model_list:
   - model_name: embedding-standard        # EU, 1024 Dimensionen
     litellm_params:
       model: mistral/mistral-embed
+      api_base: https://api.eu.mistral.ai/v1
       api_key: os.environ/MISTRAL_API_KEY
     model_info:
       mode: embedding
+      input_cost_per_token: 1.1e-07
 
   - model_name: bild-standard             # dort, wo es Bilder gibt
     litellm_params:
-      model: openai/black-forest-labs/FLUX.1-schnell
+      model: openai/black-forest-labs/FLUX.2-klein-4B
       api_base: os.environ/IONOS_API_BASE
       api_key: os.environ/IONOS_API_KEY
     model_info:
       mode: image_generation
-      input_cost_per_image: 0.032
+      input_cost_per_image: 0.0152
 ```
 
 Drei Fragen, die dabei zu beantworten sind:
@@ -443,7 +497,8 @@ dass sie **still** scheitern.
 | Guardrail-Modulpfade | alle | Proxy startet nicht oder Guardrail greift nicht | Werden **relativ zum Arbeitsverzeichnis** des Proxys aufgelöst — Proxy aus `infra/` starten |
 | Billiges Modell als Titelmodell | Mistral, IONOS | Titel zu lang, in der Historie abgeschnitten | Titeltreue messen, nicht raten (siehe Szenario B) |
 | *Identity-linked* API-Schlüssel ohne Workspace-Header | Anthropic | **Jeder** Aufruf endet mit HTTP 400 | `extra_headers: {"anthropic-workspace-id": "wrkspc_…"}` oder einen nicht identitätsgebundenen Schlüssel verwenden |
-| Eingebaute Preistabelle altert | Mistral, OpenAI, Anthropic | Kostenstatistik weicht von der Rechnung ab | Beim Aufsetzen und nach LiteLLM-Updates gegen die Preisliste prüfen (am 28.08.2026 stimmte sie) |
+| Eingebaute Preistabelle altert | OpenAI, Anthropic | Kostenstatistik weicht von der Rechnung ab | Beim Aufsetzen und nach LiteLLM-Updates gegen die Preisliste prüfen. Der Proxy lädt die Liste bei jedem Start neu |
+| Mistral ohne EU-Adresse oder ohne eigene Preise | Mistral | Verarbeitung ohne Ortszusage, oder Kosten 10 % zu niedrig | `api_base: https://api.eu.mistral.ai/v1` an **jedem** Eintrag (`MISTRAL_API_BASE` wirkt nicht für Embeddings), Preise ×1,1 samt Cache |
 | Modellname als Preishinweis gelesen | Mistral | Fünffache Kosten | `mistral-medium` ist teurer als `mistral-large` — Preisliste schlägt Intuition |
 | **Euro-Preise als Dollar eingetragen** | IONOS listet nur Euro. Umgerechnet eingetragen friert man den Tageskurs ein, während das Budget mit dem aktuellen rechnet — die Schule überschreitet ihr Budget dauerhaft um die Kursdifferenz. `LITELLM_PRICE_CURRENCY=EUR` setzen. |
 
@@ -459,8 +514,8 @@ cd backend && python scripts/check_litellm_config.py
 
 Das Skript gleicht `.env` und Proxy ab und meldet genau die Dinge aus der Tabelle oben, die
 ohne Live-Aufruf prüfbar sind: unbekannte Modellnamen, fehlende Preise, fehlendes
-`supports_function_calling`, falsche `mode`-Angaben, Bildarten ohne Modell und Bildmodelle
-ohne Preis.
+`supports_function_calling`, falsche `mode`-Angaben, Bildarten ohne Modell, Bildmodelle
+ohne Preis und Mistral-Einträge ohne EU-Adresse.
 
 Was es **nicht** prüfen kann, weil es einen echten Aufruf braucht:
 
