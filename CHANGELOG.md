@@ -5,14 +5,20 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.71.0] – 2026-11-29
+
 ### Geändert
-- `check_litellm_config.py`: Ein Mistral-Eintrag ohne EU-Adresse (`api.eu.mistral.ai`) bekommt eine Warnung. Zu jedem Mistral-Eintrag mit EU-Adresse zeigt die Prüfung die wirksamen Preise für Eingabe, Ausgabe und Cache.
-- Die Währungsprüfung erfasst jetzt auch Einträge eigener Anbieter mit eigener `api_base`, etwa Mistral mit EU-Adresse. Als selbst bepreist gelten nur noch OpenAI-kompatible Fremd-Backends.
-- Vorlagen und Doku für Mistral nutzen die EU-Adresse `https://api.eu.mistral.ai/v1` an jedem Eintrag, mit Preisen ×1,1 einschließlich Cache (Szenario B und E). Neu ist ein Abschnitt „Datenschutz bei Mistral“ in `vor-der-installation.md`: Zusage, Grenzen, Zero Data Retention.
-- `bild-standard` zeigt in den Vorlagen auf FLUX.2-klein-4B, weil IONOS FLUX.1-schnell einstellt. `IMAGE_PRICES` ist angepasst.
+
+- Vorlagen und Doku: Mistral läuft über die EU-Adresse `https://api.eu.mistral.ai/v1`, an jedem Eintrag, mit
+  Preisen ×1,1 einschließlich Cache. Neuer Abschnitt „Datenschutz bei Mistral“ (Zusage, Grenzen, Zero Data
+  Retention).
+- `check_litellm_config.py` warnt bei Mistral ohne EU-Adresse und zeigt die wirksamen Preise der EU-Einträge.
+  Die Währungsprüfung erfasst auch Mistral mit eigener `api_base`.
+- Vorlagen: `bild-standard` nutzt FLUX.2-klein-4B, weil IONOS FLUX.1-schnell einstellt.
 
 ### Behoben
-- In Doku und Vorlage stand, `system-titel` und `system-begriffe` müssten in den Team-Freigaben stehen. Das ist nicht nötig, weil die Virtual Keys an keinem Team hängen.
+
+- Doku: `system-titel` und `system-begriffe` brauchen keine Team-Freigabe.
 
 ## [0.70.0] – 2026-11-28
 
