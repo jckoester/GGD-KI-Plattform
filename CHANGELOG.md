@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Datensicherung: Dienst `backup` in der Compose sichert jede Nacht beide Datenbanken nach `./backups`
+  und hält die Auszüge 7 Tage (`BACKUP_TIME`, `BACKUP_KEEP_DAYS`).
+
 ### Geändert
 
 - Beispielkonfigurationen an den Stand angeglichen: Testnutzer mit `roles`, `display_name` und `sso_roles`;

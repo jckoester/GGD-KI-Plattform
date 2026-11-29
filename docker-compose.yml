@@ -291,6 +291,29 @@ services:
              cron -f"
     restart: unless-stopped
 
+  # Datensicherung (0.73, Päckchen BQ): jede Nacht je Datenbank ein Auszug nach ./backups.
+  # Auf dem Datenbank-Image, damit `pg_dump` die Version des Servers hat. Die VM-Sicherung
+  # nimmt ./backups mit; hier liegen die Auszüge nur BACKUP_KEEP_DAYS Tage (Vorgabe 7).
+  # Uhrzeit BACKUP_TIME (Vorgabe 01:30) liegt bewusst VOR den Aufräumläufen ab 02:00.
+  # Von Hand:  docker compose exec backup sh /backup.sh --jetzt
+  # Zurückspielen: docs/admin/updates-und-wartung.md, Abschnitt „Datensicherung“.
+  backup:
+    image: pgvector/pgvector:pg16
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
+      PGHOST: db
+      PGUSER: postgres
+      BACKUP_DIR: /backups
+    volumes:
+      - ./infra/backup/backup.sh:/backup.sh:ro
+      - ./backups:/backups
+    entrypoint: ["sh", "/backup.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   postgres_data:
     driver: local
