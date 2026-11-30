@@ -164,7 +164,7 @@ async def _curriculum_fuer_werkzeug(db: AsyncSession, user, curriculum_id: str):
 async def lies_curriculum(db: AsyncSession, user, curriculum_id: str) -> dict:
     from app.context.curriculum_assistent import entwurf_lesen
 
-    from app.context.querverweise import ik_ids_im_baum, querverweise, verweise_kompakt
+    from app.context.querverweise import ik_ids_im_baum, quellen_des_eintrags, querverweise, verweise_kompakt
     from app.context.service import load_curriculum_tree
 
     cur = await _curriculum_fuer_werkzeug(db, user, curriculum_id)
@@ -173,10 +173,10 @@ async def lies_curriculum(db: AsyncSession, user, curriculum_id: str) -> dict:
     # Querverweise des Bildungsplans in andere Fächer (AY Teil 1, F7) — nur hier, nicht im
     # Curriculum-Assistenten: Dort wären sie eine neue Bedingung für den gemessenen Prompt.
     tree = await load_curriculum_tree(db, cur.id)
-    nr_je_id = {str(ik["node_id"]): ik.get("nr")
+    nr_je_id = {kennung: nr
                 for kap in tree.get("kapitel") or [] for ls in kap.get("lernsequenzen") or []
-                for e in (ls.get("metadata") or {}).get("eintraege") or [] if isinstance(e, dict)
-                for ik in e.get("ik") or [] if isinstance(ik, dict) and ik.get("node_id")}
+                for e in (ls.get("metadata") or {}).get("eintraege") or []
+                for kennung, nr in quellen_des_eintrags(e)}      # mit ganzen Bereichen (0.74)
     qv = await querverweise(db, ik_ids_im_baum(tree), user)
     if qv:
         aus["querverweise"] = [{"ik": nr_je_id.get(kid), "verweise": verweise_kompakt(liste)}
@@ -266,7 +266,9 @@ YAML_FORMAT = (
     "anderen Fächern; art vorher = das Kapitel des anderen Fachs kommt zuerst, gleichzeitig, nachher, "
     "abgestimmt = inhaltlich ohne Zeit; vorher/gleichzeitig/nachher brauchen kapitel, abgestimmt braucht "
     "text; kapitel = Titel eines Kapitels im Curriculum des anderen Fachs). Lernsequenz: bp_titel, bp_leitidee, reihenfolge, std, eintraege. Eintrag: ik (Liste "
-    "von {nr, partiell}), pk (Liste von {id}), konkretisierung, hinweise, material, begriffe, fachmethoden. "
+    "von {nr, partiell}), pk (Liste von {id}), bereiche (ganze Kompetenzbereiche statt einzelner Kompetenzen: "
+    "Liste von {nr, art}, art ik = BP-Kapitel wie 3.2.1.1, pk = PK-Gruppe wie 2.1; nur wenn wirklich der ganze "
+    "Bereich gemeint ist), konkretisierung, hinweise, material, begriffe, fachmethoden. "
     "Verweise in hinweise: @[Text](lp:BNE), @[Text](lb:<Kürzel der Leitlinie>), @[Text](lba:<Kürzel des "
     "Aspekts>), #[Text](ik:<Fachkürzel>:<Nr>). Keine YAML-Anker (&, *)."
 )
@@ -402,7 +404,7 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
 
     @server.tool(annotations=LESEND, structured_output=False, description=(
         "Ein Curriculum mit Rahmenangaben, Kapiteln, Lernsequenzen und Einträgen: Kompetenzen als Nummern "
-        "(ik, ik_teilweise, pk), Begriffe, Hinweise mit Verweisen auf Leitperspektiven und Leitlinien als "
+        "(ik, ik_teilweise, pk), ganze Bereiche als bereiche, Begriffe, Hinweise mit Verweisen auf Leitperspektiven und Leitlinien als "
         "Kürzel. Die Texte der Kompetenzen liefert bildungsplan_kompetenzen. Unter querverweise: wo der "
         "Bildungsplan an den verknüpften Kompetenzen auf ein anderes Fach verweist (Kompetenz oder Bereich) "
         "und in welchem Curriculum dieses Fach die Stelle behandelt. Je Kapitel unter absprachen: was die "
@@ -415,7 +417,8 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
 
     @server.tool(annotations=LESEND, structured_output=False, description=(
         "Abdeckung eines Curriculums: wie viele inhaltsbezogene Kompetenzen des Bands verknüpft, nur "
-        "teilweise oder gar nicht sind (fehlende mit Hinweis auf andere Curricula), ungenutzte "
+        "teilweise oder gar nicht sind (fehlende mit Hinweis auf andere Curricula), welche nur über einen "
+        "ganzen Bereich genannt sind (nur_ueber_bereich, zählen nicht als verknüpft), ungenutzte "
         "prozessbezogene Kompetenzen und welche Aspekte der Leitlinien vorkommen."))
     async def curriculum_abdeckung(
         curriculum_id: Annotated[str, Field(description="Kennung aus curricula_finden.")],

@@ -687,7 +687,7 @@ async def kapitel_eines_fachs(db, user, fach: str, eigenes_subject_id: int | Non
 async def querverweise_je_kapitel(db, user, curriculum) -> dict:
     """Die Querverweise des Bildungsplans in andere Fächer je Kapitel dieses Curriculums, mit
     Fundstellen im anderen Fach (Curriculum, Kapitel mit Kennung) — Anlass für Absprachen (F4)."""
-    from app.context.querverweise import fach_kuerzel, querverweise
+    from app.context.querverweise import fach_kuerzel, quellen_des_eintrags, querverweise
     from app.context.service import load_curriculum_tree
 
     tree = await load_curriculum_tree(db, curriculum.id)
@@ -696,9 +696,8 @@ async def querverweise_je_kapitel(db, user, curriculum) -> dict:
         nr_je_id = {}
         for ls in kap.get("lernsequenzen") or []:
             for e in (ls.get("metadata") or {}).get("eintraege") or []:
-                for ik in (e.get("ik") if isinstance(e, dict) else None) or []:
-                    if isinstance(ik, dict) and ik.get("node_id"):
-                        nr_je_id.setdefault(str(ik["node_id"]), ik.get("nr"))
+                for kennung, nr in quellen_des_eintrags(e):      # mit ganzen Bereichen (0.74)
+                    nr_je_id.setdefault(kennung, nr)
         if not nr_je_id:
             continue
         try:

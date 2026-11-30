@@ -421,6 +421,8 @@ async def _build_pdf_kapitel(tree: dict, querverweise: dict[str, str] | None = N
                 # Ganze Bereiche (0.74, BR) in derselben Spalte, mit Marke „Bereich“.
                 for b in bereiche_des_eintrags(e, ls):
                     item = {"html": await render_markdown_inline_for_pdf(b["title"]), "bereich": True}
+                    if qv := (querverweise or {}).get(str(b.get("node_id"))):
+                        item["querverweise"] = qv
                     (ik_items if b["art"] == "ik" else pk_items).append(item)
 
                 eintraege_out.append({
@@ -529,7 +531,8 @@ def _ik_pk_texte(e: dict, ls: dict, querverweise: dict[str, str] | None = None) 
         if t:
             pks.append(t)
     for b in bereiche_des_eintrags(e, ls):      # 0.74 (BR): ganze Bereiche
-        (iks if b["art"] == "ik" else pks).append(f"{b['title']} (Bereich)")
+        qv = (querverweise or {}).get(str(b.get("node_id")))
+        (iks if b["art"] == "ik" else pks).append(f"{b['title']} (Bereich)" + (f" {qv}" if qv else ""))
     return iks, pks
 
 

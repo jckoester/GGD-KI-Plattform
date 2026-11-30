@@ -26,7 +26,7 @@ from sqlalchemy.orm.attributes import flag_modified
 
 from app.context.editions import aktive_bp_version
 from app.context.grades import parse_grade_band
-from app.context.service import load_curriculum_tree
+from app.context.service import bereich_nr, load_curriculum_tree
 from app.db.models import ContextNode, ContextEdge
 
 # Ab dieser normalisierten Textähnlichkeit gilt eine Kompetenz als „weitgehend
@@ -101,10 +101,39 @@ async def _same_subject_refs(
             for r in rows.mappings().all()
         ]
 
+    async def bereiche(relation: str, content_type: str) -> list[dict]:
+        """Ganze Bereiche (0.74, BR); Nummer aus `nr` oder dem Titelanfang (`bereich_nr`)."""
+        rows = await db.execute(
+            sa.select(ContextNode.id, ContextNode.title, ContextNode.metadata_)
+            .join(ContextEdge, ContextEdge.to_node_id == ContextNode.id)
+            .where(ContextEdge.from_node_id == ls_id, ContextEdge.relation == relation,
+                   ContextNode.content_type == content_type, ContextNode.subject_id == subject_id)
+        )
+        return [{"node_id": str(r.id), "nr": bereich_nr(r.metadata_, r.title), "title": r.title}
+                for r in rows.all()]
+
     return {
         "ik": await q("references", "ik_kompetenz"),
         "pk": await q("develops", "pk_kompetenz"),
+        "bereich_ik": await bereiche("references", "leitidee"),
+        "bereich_pk": await bereiche("develops", "pk_gruppe"),
     }
+
+
+#: Art der Referenz → (Knotentyp, Relation); Bereiche seit 0.74 (BR).
+ARTEN = {
+    "ik": ("ik_kompetenz", "references"),
+    "pk": ("pk_kompetenz", "develops"),
+    "bereich_ik": ("leitidee", "references"),
+    "bereich_pk": ("pk_gruppe", "develops"),
+}
+
+
+def _nummer(node: ContextNode) -> str:
+    meta = node.metadata_ or {}
+    if getattr(node, "content_type", None) in ("leitidee", "pk_gruppe"):
+        return bereich_nr(meta, node.title)
+    return str(meta.get("kompetenz_nr") or meta.get("pk_id") or "")
 
 
 async def _twin_map(
@@ -121,7 +150,7 @@ async def _twin_map(
     )
     out: dict[str, ContextNode] = {}
     for node in rows.scalars().all():
-        key = (node.metadata_ or {}).get(nr_field)
+        key = _nummer(node) if content_type in ("leitidee", "pk_gruppe") else (node.metadata_ or {}).get(nr_field)
         if key:
             out.setdefault(str(key), node)
     return out
@@ -145,8 +174,7 @@ def _decide(ref: dict, twin: ContextNode | None, nr: str) -> dict:
                 "reason": "bereits auf Ziel-Edition"}
     sim = _similarity(
         _normalize_competence_text(ref.get("title"), nr),
-        _normalize_competence_text(twin.title, (twin.metadata_ or {}).get("kompetenz_nr")
-                                   or (twin.metadata_ or {}).get("pk_id")),
+        _normalize_competence_text(twin.title, _nummer(twin) or None),
     )
     if sim >= SIMILARITY_THRESHOLD:
         return {**base, "decision": "relink", "new_node_id": str(twin.id),
@@ -182,20 +210,18 @@ async def plan_relink(db: AsyncSession, curriculum_id: UUID) -> dict | None:
     else:
         mode = "in_place"
 
-    ik_twins = await _twin_map(db, subject_id, "ik_kompetenz", "kompetenz_nr", target_bp)
-    pk_twins = await _twin_map(db, subject_id, "pk_kompetenz", "kompetenz_nr", target_bp)
+    twins = {art: await _twin_map(db, subject_id, typ, "kompetenz_nr", target_bp)
+             for art, (typ, _) in ARTEN.items()}
 
     items: list[dict] = []
     for kap in tree.get("kapitel", []):
         for ls in kap.get("lernsequenzen", []):
             ls_id = ls["id"]
             refs = await _same_subject_refs(db, ls_id, subject_id)
-            for ref in refs["ik"]:
-                d = _decide(ref, ik_twins.get(ref["nr"]), ref["nr"])
-                items.append({"kind": "ik", "ls_id": str(ls_id), **d})
-            for ref in refs["pk"]:
-                d = _decide(ref, pk_twins.get(ref["nr"]), ref["nr"])
-                items.append({"kind": "pk", "ls_id": str(ls_id), **d})
+            for art in ARTEN:
+                for ref in refs[art]:
+                    d = _decide(ref, twins[art].get(ref["nr"]), ref["nr"])
+                    items.append({"kind": art, "ls_id": str(ls_id), **d})
 
     summary = {
         "relink": sum(1 for i in items if i["decision"] == "relink"),
@@ -249,7 +275,7 @@ async def apply_relink(db: AsyncSession, curriculum_id: UUID, plan: dict) -> dic
     for i in plan["items"]:
         if i["decision"] != "relink":
             continue
-        relation = "references" if i["kind"] == "ik" else "develops"
+        relation = ARTEN[i["kind"]][1]
         await _repoint_edge(db, i["ls_id"], i["old_node_id"], i["new_node_id"], relation)
 
     affected_ls = {i["ls_id"] for i in plan["items"] if i["decision"] in ("relink", "outdated")}
@@ -260,7 +286,7 @@ async def apply_relink(db: AsyncSession, curriculum_id: UUID, plan: dict) -> dic
         meta = deepcopy(node.metadata_)
         changed = False
         for eintrag in meta.get("eintraege", []) or []:
-            for key in ("ik", "pk"):
+            for key in ("ik", "pk", "bereiche"):
                 for ref in eintrag.get(key, []) or []:
                     nid = ref.get("node_id")
                     if nid in relink_map:

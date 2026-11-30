@@ -40,6 +40,7 @@ ERLAUBT: dict[tuple[str, str], str] = {
     # AY Teil 1 (25.11.2026): Querverweise des Bildungsplans — nur SELECT
     ("app.context.querverweise", "querverweise"): "liest Kanten, Knoten, Fächer und Fundstellen",
     ("app.context.querverweise", "ik_ids_im_baum"): "rechnet nur",
+    ("app.context.querverweise", "quellen_des_eintrags"): "rechnet nur (0.74, BR)",
     ("app.context.querverweise", "verweise_kompakt"): "rechnet nur",
     ("app.context.curriculum_assistent", "kompetenzen_des_bands"): "liest die Kompetenzen eines Bands",
     ("app.ratelimit.drossel", "pruefe"): "Drossel, zählt im Speicher",

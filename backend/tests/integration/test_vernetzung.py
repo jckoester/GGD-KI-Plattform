@@ -322,3 +322,17 @@ async def test_matrix_endpunkt(db_session, w):
         assert (await c.get("/context/vernetzung/matrix")).status_code == 422
     async with _client(db_session, SCHUELER) as c:
         assert (await c.get("/context/vernetzung/matrix", params={"stufe": 8})).status_code == 403
+
+
+async def test_ganzer_bereich_im_curriculum(db_session, w):
+    """0.74 (BR): Ein Kapitel nennt nur einen ganzen Bereich. Es hängt über dessen Kompetenzen an —
+    ein Bezug der Art „bereich“, auch wenn beide Seiten Kompetenzen sind."""
+    bereich = await w.knoten("leitidee", "3.2.2 Bewegung", w.bio, stufen=(8, 8), bp_version="2016.V2",
+                             meta={"nr": "3.2.2"})
+    darin = await w.ik(w.bio, "3.2.2(1)", "2016.V2", 8, bereich=bereich)
+    await w.kante(darin, w.m7a, "related_to")
+    bewegung = await w.kapitel(w.c_bio8, "Bewegung", 2, [bereich])
+    r = await vernetzung(db_session, LEHRKRAFT, w.m)
+    [b] = _bezug(r, w.zuordnungen, bewegung)
+    assert b["typ"] == "bereich" and not b["eigenes_fach"]
+    assert b["beispiele"] in (["3.2.4(1) ↔ 3.2.2(1)"], ["3.2.2(1) ↔ 3.2.4(1)"])

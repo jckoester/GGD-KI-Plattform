@@ -105,6 +105,9 @@ def _eintrag_kompakt(e: dict, i: int, zustand: dict, kandidaten: dict | None = N
         aus["ik_teilweise"] = teil
     if pk := [n for r in (e.get("pk") or []) if (n := _nr(r, "pk_id"))]:
         aus["pk"] = pk
+    # Ganze Bereiche (0.74, BR): BP-Kapitel bzw. PK-Gruppe als Nummer, nicht aufgefächert.
+    if bereiche := [n for r in (e.get("bereiche") or []) if (n := _nr(r, "nr"))]:
+        aus["bereiche"] = bereiche
     for f in ("konkretisierung", "hinweise", "material"):
         if e.get(f):
             aus[f] = e[f]
@@ -435,6 +438,23 @@ class _Plan:
             e["ik"] = voll + teil
         if "pk" in op:
             e["pk"] = self._pks(op["pk"])
+        if "bereiche" in op:
+            # Ganze Bereiche (0.74, BR) kommen über den Import; hier nur behalten oder entfernen.
+            if not isinstance(op["bereiche"], list):
+                raise _Fehler("bereiche muss eine Liste von Nummern sein")
+            alt_b = {_normalize_ref(str(r.get("nr") or "")): r for r in e.get("bereiche") or [] if isinstance(r, dict)}
+            neu_b = []
+            for nr in op["bereiche"]:
+                r = alt_b.get(_normalize_ref(str(nr)))
+                if r is None:
+                    raise _Fehler(f"Bereich {nr} steht nicht im Eintrag — Bereiche legst du nicht neu an, "
+                                  f"nenne stattdessen die einzelnen Kompetenzen (ik)")
+                if r not in neu_b:
+                    neu_b.append(r)
+            if neu_b:
+                e["bereiche"] = neu_b
+            else:
+                e.pop("bereiche", None)
         for f in ("konkretisierung", "hinweise", "material"):
             if f in op:
                 if op[f] is not None and not isinstance(op[f], str):
@@ -613,8 +633,8 @@ _MATERIAL_TOKEN = re.compile(r"@\[[^\]]*\]\(node:([0-9a-f-]{36})\)")
 
 def _soll_kanten(eintraege: list[dict]) -> set[tuple[UUID, str, str]]:
     """(Ziel, Relation, partiell) aus den Einträgen — wie `deriveRefsFromEntries` im Editor:
-    IK → references (partiell; voll schlägt teilweise), PK → develops, Verweise in den Hinweisen
-    → references, Material → used_with."""
+    IK → references (partiell; voll schlägt teilweise), PK → develops, ganze Bereiche nach ihrer
+    Art, Verweise in den Hinweisen → references, Material → used_with."""
     ik: dict[str, bool] = {}
     andere: set[tuple[UUID, str, str]] = set()
     for e in eintraege:
@@ -624,6 +644,9 @@ def _soll_kanten(eintraege: list[dict]) -> set[tuple[UUID, str, str]]:
         for r in e.get("pk") or []:
             if isinstance(r, dict) and r.get("node_id"):
                 andere.add((UUID(r["node_id"]), "develops", ""))
+        for r in e.get("bereiche") or []:       # ganze Bereiche (0.74, BR)
+            if isinstance(r, dict) and r.get("node_id"):
+                andere.add((UUID(r["node_id"]), "develops" if r.get("art") == "pk" else "references", ""))
         for m in _HINWEIS_TOKEN.finditer(e.get("hinweise") or ""):
             andere.add((UUID(m.group(1)), "references", ""))
         for m in _MATERIAL_TOKEN.finditer(e.get("material") or ""):

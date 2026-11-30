@@ -424,8 +424,37 @@ async def _bezuege(db: AsyncSession, w: _Welt, status, *, fach_id: Optional[int]
         for i in iks:
             ik_kapitel[i].add(kid)
 
+    # Ganze Bereiche (0.74, BR): Ein Kapitel, das einen Bereich nennt, hängt am Bereich selbst und
+    # an allen Kompetenzen darunter — ein Bezug darüber ist von der Art „bereich“.
+    bereich_kapitel: dict = defaultdict(set)    # Bereich oder Kompetenz darin → Kapitel
+    bereich_info: dict = {}
+    if kapitel:
+        b_alias = aliased(ContextNode)
+        for kid, b_id, b_fach, b_meta, b_titel in (await db.execute(
+                sa.select(e_ls.to_node_id, b_alias.id, b_alias.subject_id, b_alias.metadata_, b_alias.title)
+                .select_from(e_ls)
+                .join(ls_alias, sa.and_(ls_alias.id == e_ls.from_node_id, ls_alias.content_type == "lernsequenz",
+                                        ls_alias.status.in_(status)))
+                .join(e_ref, sa.and_(e_ref.from_node_id == ls_alias.id, e_ref.relation == "references"))
+                .join(b_alias, sa.and_(b_alias.id == e_ref.to_node_id, b_alias.content_type == "leitidee"))
+                .where(e_ls.relation == "part_of", e_ls.to_node_id.in_([uuid.UUID(k) for k in kapitel])))).all():
+            if b_fach == kapitel[str(kid)]["fach_id"]:
+                bereich_kapitel[b_id].add(str(kid))
+                bereich_info[b_id] = {"nr": (b_meta or {}).get("nr") or kurztitel(b_titel)}
+        for b_id, iks in (await _bereich_kompetenzen(db, set(bereich_kapitel))).items():
+            for ik in iks:
+                bereich_kapitel[ik] |= bereich_kapitel[b_id]
+        if fehlend := [i for i in bereich_kapitel if i not in ik_info and i not in bereich_info]:
+            ik_info.update((await db.execute(sa.select(ContextNode.id, ContextNode.metadata_).where(
+                ContextNode.id.in_(fehlend)))).all())
+
+    def kapitel_von(knoten_id) -> list[tuple[str, bool]]:
+        """(Kapitel, direkt) — direkt = als einzelne Kompetenz genannt, sonst über einen Bereich."""
+        direkt = ik_kapitel.get(knoten_id, set())
+        return [(k, True) for k in direkt] + [(k, False) for k in bereich_kapitel.get(knoten_id, set()) - direkt]
+
     def nr(ik_id) -> Optional[str]:
-        m = ik_info.get(ik_id) or {}
+        m = ik_info.get(ik_id) or bereich_info.get(ik_id) or {}
         return m.get("kompetenz_nr") or m.get("nr")
 
     # ── Bezüge über den Bildungsplan ──────────────────────────────────────────
@@ -451,7 +480,7 @@ async def _bezuege(db: AsyncSession, w: _Welt, status, *, fach_id: Optional[int]
         if beispiel not in p["beispiele"] and len(p["beispiele"]) < BEISPIELE:
             p["beispiele"].append(beispiel)
 
-    quellen = set(ik_kapitel)
+    quellen = set(ik_kapitel) | set(bereich_kapitel)
     if quellen:
         kanten = (await db.execute(sa.select(ContextEdge.from_node_id, ContextEdge.to_node_id).where(
             ContextEdge.relation == "related_to",
@@ -470,14 +499,16 @@ async def _bezuege(db: AsyncSession, w: _Welt, status, *, fach_id: Optional[int]
             z = aufgeloest.get(zid)
             if z is None:
                 continue
-            for a in ik_kapitel[q]:
+            for a, a_direkt in kapitel_von(q):
                 if z.content_type == "ik_kompetenz":
-                    for b in ik_kapitel.get(z.id, ()):
-                        merke(a, b, "kompetenz", nr(q) or "?", nummer(z) or "?")
+                    for b, b_direkt in kapitel_von(z.id):
+                        merke(a, b, "kompetenz" if a_direkt and b_direkt else "bereich",
+                              nr(q) or "?", nummer(z) or "?")
                 else:
-                    for ik in bereiche.get(z.id, ()):
-                        for b in ik_kapitel.get(ik, ()):
-                            merke(a, b, "bereich", nr(q) or "?", nummer(z) or kurztitel(z.title))
+                    ziel_kapitel = {b for ik in bereiche.get(z.id, ()) for b, _ in kapitel_von(ik)}
+                    ziel_kapitel |= {b for b, _ in kapitel_von(z.id)}
+                    for b in ziel_kapitel:
+                        merke(a, b, "bereich", nr(q) or "?", nummer(z) or kurztitel(z.title))
     # Eigene Verweise in den Hinweisen (`#[…](ik:…)`): eine fremde Kompetenz an einer Lernsequenz
     for a, iks in verweis_ik.items():
         for ik in iks:

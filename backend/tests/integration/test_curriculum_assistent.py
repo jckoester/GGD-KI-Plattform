@@ -536,3 +536,42 @@ async def test_vorschlag_gilt_nur_fuer_sein_curriculum(db, welt):
     await db.flush()
     antwort = await _mit_konversation("apply_curriculum_operations", db, welt, k)
     assert antwort["ok"] is False and "Kein Vorschlag aus einer Vorschau" in antwort["fehler"][0]
+
+
+async def test_ganze_bereiche_sehen_behalten_entfernen(db, welt):
+    """0.74 (BR): Der Assistent sieht Bereiche, behält sie beim Ändern anderer Felder (auch die
+    Kante) und darf sie entfernen — aber keine neuen anlegen."""
+    bereich = ContextNode(category="knowledge", content_type="leitidee", title="3.2.1 Optik", status="active",
+                          read_scope="global", write_scope="global", owner_pseudonym="system",
+                          subject_id=welt["fach"].id, bp_version=BP, metadata_={"nr": "3.2.1"})
+    db.add(bereich)
+    await db.flush()
+    ls = welt["ls"]
+    ls.metadata_ = {**ls.metadata_, "eintraege": [{"ik": [], "pk": [], "konkretisierung": "Lichtquellen",
+                                                   "bereiche": [{"node_id": str(bereich.id), "nr": "3.2.1", "art": "ik"}]}]}
+    db.add(ContextEdge(from_node_id=ls.id, to_node_id=bereich.id, relation="references"))
+    await db.flush()
+
+    async def kante_da():
+        return (await db.execute(sa.select(sa.func.count()).select_from(ContextEdge).where(
+            ContextEdge.from_node_id == ls.id, ContextEdge.to_node_id == bereich.id))).scalar_one() == 1
+
+    (e,) = (await _ruf("get_curriculum_draft", db, welt))["kapitel"][0]["lernsequenzen"][0]["eintraege"]
+    assert e["bereiche"] == ["3.2.1"]
+
+    a = await _ruf("apply_curriculum_operations", db, welt, operations=[
+        {"op": "eintrag_aendern", "lernsequenz_id": str(ls.id), "eintrag": 1, "konkretisierung": "Licht"}])
+    assert a["ok"], a
+    assert await kante_da()
+
+    neu = await _ruf("apply_curriculum_operations", db, welt, operations=[
+        {"op": "eintrag_aendern", "lernsequenz_id": str(ls.id), "eintrag": 1, "bereiche": ["3.2.2"]}])
+    assert neu["ok"] is False and "legst du nicht neu an" in neu["fehler"][0]
+
+    a = await _ruf("apply_curriculum_operations", db, welt, operations=[
+        {"op": "eintrag_aendern", "lernsequenz_id": str(ls.id), "eintrag": 1, "bereiche": [],
+         "ik": ["3.2.1(1)", "3.2.1(2)"]}])
+    assert a["ok"], a
+    await db.refresh(ls)
+    assert "bereiche" not in ls.metadata_["eintraege"][0]
+    assert not await kante_da()

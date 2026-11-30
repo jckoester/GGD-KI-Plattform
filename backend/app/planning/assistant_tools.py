@@ -548,6 +548,10 @@ async def _kapitel(ctx: ToolContext, kapitel_id: UUID) -> dict | None:
     `load_curriculum_tree`: über die Kanten `references`, archivierte IK-Knoten
     eingeschlossen — ein Curriculum verweist teils auf Knoten eines älteren Imports.
 
+    Ganze Bereiche (0.74, BR) stehen gesondert unter `bereiche` (Nummer, Titel, Art), ohne
+    Kennung: Ein Bereich ist keine Kompetenz der Stunde und lässt sich nicht als `refs`
+    übernehmen.
+
     ⚠️ Bis 0.15 las `get_unit_detail` die Lernsequenzen aus `metadata.lernsequenzen` am
     Kapitel. Das Feld gibt es nicht — Lernsequenzen sind eigene Knoten —, geliefert wurde
     immer eine leere Liste.
@@ -609,6 +613,23 @@ async def _kapitel(ctx: ToolContext, kapitel_id: UUID) -> dict | None:
                 eintrag["partiell"] = True
             kompetenzen.setdefault(ls_id, []).append(eintrag)
 
+    bereiche: dict[UUID, list[dict]] = {}
+    if sequenzen:
+        from app.context.service import bereich_nr
+
+        for ls_id, titel, typ, meta in (await db.execute(
+            sa.select(ContextEdge.from_node_id, ContextNode.title, ContextNode.content_type, ContextNode.metadata_)
+            .join(ContextNode, ContextNode.id == ContextEdge.to_node_id)
+            .where(
+                ContextEdge.from_node_id.in_([s.id for s in sequenzen]),
+                sa.or_(sa.and_(ContextEdge.relation == "references", ContextNode.content_type == "leitidee"),
+                       sa.and_(ContextEdge.relation == "develops", ContextNode.content_type == "pk_gruppe")),
+            )
+            .order_by(ContextNode.title)
+        )).all():
+            bereiche.setdefault(ls_id, []).append(
+                {"art": "ik" if typ == "leitidee" else "pk", "code": bereich_nr(meta, titel), "titel": titel})
+
     # Begriffe der Einträge (0.44, AQ, E10): gefundene in der Form von `refs`, die übrigen als
     # Namen. Ein Abgleich für alle Lernsequenzen; ohne Begriffe bleibt die Lernsequenz, wie sie war.
     from app.context.curriculum_begriffe import begriffe_der_lernsequenzen
@@ -621,6 +642,7 @@ async def _kapitel(ctx: ToolContext, kapitel_id: UUID) -> dict | None:
             "titel": s.title,
             "std": als_stundenzahl((s.metadata_ or {}).get("std")),
             "kompetenzen": kompetenzen.get(s.id, []),
+            **({"bereiche": bereiche[s.id]} if bereiche.get(s.id) else {}),
         }
         if b := begriffe.get(s.id):
             if b["gefunden"]:

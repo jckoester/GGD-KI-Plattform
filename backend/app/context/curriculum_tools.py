@@ -65,7 +65,8 @@ async def _get_curriculum_draft(args: dict, ctx: ToolContext) -> dict:
 _registriere(
     "get_curriculum_draft", _get_curriculum_draft,
     "Das Curriculum mit Rahmenangaben, Kapiteln, Lernsequenzen und Einträgen. Kompetenzen als "
-    "Nummern (ik, ik_teilweise, pk); Begriffe mit zustand (gefunden, fehlt, mehrdeutig — dann "
+    "Nummern (ik, ik_teilweise, pk), ganze Bereiche als bereiche (zählen nicht als verknüpft); "
+    "Begriffe mit zustand (gefunden, fehlt, mehrdeutig — dann "
     "fassungen: die wählbaren; gewählt wird im Editor). "
     "Kennungen (id) und Eintragsnummern brauchst du für apply_curriculum_operations. "
     "status 'draft' = Entwurf; in andere schreibst du nicht. leitperspektiven und "
@@ -151,7 +152,7 @@ _registriere(
     "get_curriculum_coverage", _get_curriculum_coverage,
     "Abdeckung des Bands: wie viele IK verknüpft, nur teilweise oder gar nicht; welche fehlen "
     "(mit in_anderem_curriculum, wenn ein anderes Curriculum des Bands sie abdeckt); welche PK "
-    "ungenutzt sind; leitlinien: welche Aspekte der Leitlinien der Schule vorkommen. Nenne "
+    "ungenutzt sind; nur_ueber_bereich: nur über einen ganzen Bereich genannt, nicht einzeln verknüpft; leitlinien: welche Aspekte der Leitlinien der Schule vorkommen. Nenne "
     "Zahlen nur aus dieser Funktion.",
 )
 
@@ -194,7 +195,8 @@ OPERATIONEN = {
         "fachmethoden als Listen von Namen; leitperspektiven (BNE oder Aspekt BNE_03) und "
         "leitlinien als Listen von Kürzeln\n"
         "- eintrag_aendern{lernsequenz_id, eintrag, …}: eintrag = Nummer ab 1; genannte Felder "
-        "ersetzen die bisherigen, andere bleiben\n"
+        "ersetzen die bisherigen, andere bleiben; bereiche = die Bereiche, die bleiben (neue legst du "
+        "nicht an — will die Lehrkraft einen Bereich genauer, nenne die einzelnen Kompetenzen in ik)\n"
         "- eintrag_loeschen{lernsequenz_id, eintrag}\n"
         "- absprache_anlegen{kapitel_id, fach, art, ziel_kapitel_id?, text?}: Absprache dieses Kapitels mit "
         "einem anderen Fach; fach = Kürzel (fach_code), ziel_kapitel_id aus get_subject_chapters oder "

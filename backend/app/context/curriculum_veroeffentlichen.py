@@ -55,7 +55,7 @@ def _stunden(tree: dict) -> float:
 def _veraltet(tree: dict) -> int:
     return sum(1 for kap in tree.get("kapitel", []) for ls in kap.get("lernsequenzen", [])
                for e in ((ls.get("metadata") or {}).get("eintraege") or [])
-               for feld in ("ik", "pk") for ref in (e.get(feld) or [])
+               for feld in ("ik", "pk", "bereiche") for ref in (e.get(feld) or [])   # Bereiche seit 0.74
                if isinstance(ref, dict) and ref.get("veraltet"))
 
 

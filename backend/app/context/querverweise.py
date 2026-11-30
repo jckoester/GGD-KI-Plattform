@@ -240,18 +240,28 @@ def fach_kuerzel(e: dict) -> str:
     return e.get("fach_code") or (e.get("fach") or "?")[:3]
 
 
+def quellen_des_eintrags(e) -> list[tuple[str, str | None]]:
+    """(Kennung, Nummer) der IK eines Eintrags **und seiner ganzen IK-Bereiche** (0.74, BR) —
+    beide können Querverweise tragen (ein BP-Kapitel ist Quelle wie Ziel, F3 a)."""
+    if not isinstance(e, dict):
+        return []
+    refs = [*(e.get("ik") or []), *(b for b in e.get("bereiche") or []
+                                    if isinstance(b, dict) and (b.get("art") or "ik") == "ik")]
+    return [(str(r["node_id"]), r.get("nr")) for r in refs if isinstance(r, dict) and r.get("node_id")]
+
+
 def ik_ids_im_baum(tree: dict) -> list[UUID]:
-    """Die verknüpften Kompetenzen eines Curriculum-Baums (`load_curriculum_tree`)."""
+    """Die verknüpften Kompetenzen eines Curriculum-Baums (`load_curriculum_tree`), mit den
+    ganzen IK-Bereichen (0.74)."""
     ids: list[UUID] = []
     for kap in tree.get("kapitel") or []:
         for ls in kap.get("lernsequenzen") or []:
             for e in (ls.get("metadata") or {}).get("eintraege") or []:
-                for ik in (e.get("ik") if isinstance(e, dict) else None) or []:
-                    if isinstance(ik, dict) and ik.get("node_id"):
-                        try:
-                            ids.append(UUID(str(ik["node_id"])))
-                        except ValueError:
-                            continue
+                for kennung, _ in quellen_des_eintrags(e):
+                    try:
+                        ids.append(UUID(kennung))
+                    except ValueError:
+                        continue
     return list(dict.fromkeys(ids))
 
 

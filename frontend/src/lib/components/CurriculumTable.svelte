@@ -1158,7 +1158,8 @@
                                         }}
                                     />
                                     <BereichChips bereiche={bereicheVon(eintrag, ls, "ik")}
-                                        onremove={(id) => bereichWeg(eintrag, id)} />
+                                        onremove={(id) => bereichWeg(eintrag, id)} qv={qvVon}
+                                        onabsprache={(f, e) => absprachVorbelegen(kap.id, f, e)} />
                                     {#each normalizeIk(eintrag.ik).filter((ik) => qvVon(ik.node_id).length) as ik (ik.node_id)}
                                         <div class="mt-1 text-xs text-light-tx-2 dark:text-dark-tx-2">
                                             {ik.nr}
@@ -1192,7 +1193,7 @@
                                             >
                                         {/if}
                                     {/each}
-                                    <BereichChips bereiche={bereicheVon(eintrag, ls, "ik")} href={nodeLink} />
+                                    <BereichChips bereiche={bereicheVon(eintrag, ls, "ik")} href={nodeLink} qv={qvVon} />
                                 {/if}
                             </td>
 

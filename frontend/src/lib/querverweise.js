@@ -85,8 +85,10 @@ export function kompetenzIdsImCurriculum(curriculum) {
     for (const kap of curriculum?.kapitel || []) {
         for (const ls of kap.lernsequenzen || []) {
             for (const eintrag of ls.metadata?.eintraege || []) {
-                if (!Array.isArray(eintrag.ik)) continue
-                for (const ik of eintrag.ik) {
+                // IK und ganze IK-Bereiche (0.74, BR) — beide tragen Querverweise
+                const bereiche = (Array.isArray(eintrag.bereiche) ? eintrag.bereiche : [])
+                    .filter((b) => (b?.art || 'ik') === 'ik')
+                for (const ik of [...(Array.isArray(eintrag.ik) ? eintrag.ik : []), ...bereiche]) {
                     if (ik && typeof ik === 'object' && ik.node_id) ids.add(ik.node_id)
                 }
             }

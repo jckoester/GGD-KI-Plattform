@@ -97,7 +97,8 @@ export function toteVerweiseBeschriftungen(curr, ids) {
   for (const k of curr?.kapitel || []) {
     for (const ls of k.lernsequenzen || []) {
       for (const e of ls.metadata?.eintraege || []) {
-        for (const r of [...(e.ik || []), ...(e.pk || [])]) {
+        // ganze Bereiche (0.74, BR) mit ihrer Nummer
+        for (const r of [...(e.ik || []), ...(e.pk || []), ...(e.bereiche || [])]) {
           if (r?.node_id) spalten.set(r.node_id, r.nr || r.pk_id || r.node_id)
         }
       }

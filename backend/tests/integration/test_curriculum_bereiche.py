@@ -289,3 +289,71 @@ async def test_bereich_eines_fremden_fachs(db, welt, band):
     ls = (await load_curriculum_tree(db, cid))["kapitel"][0]["lernsequenzen"][0]
     assert ls["metadata"]["eintraege"][0]["bereiche"][0]["node_id"] == str(welt["bereich"].id)
     assert [r["node_id"] for r in ls["bereich_refs"]] == [str(welt["bereich"].id)]
+
+
+# ── Übrige Leser (Schritt 5, F6) ─────────────────────────────────────────────
+
+async def test_relink_haengt_bereich_um(db, welt):
+    """Neue Fassung: gleiche Nummer, gleicher Titel → umhängen (Eintrag und Kante)."""
+    from app.context import relink
+
+    cid, _ = await import_curriculum_from_draft(db, _entwurf(CurriculumDraftEntry(ik="3.2.1.1")), "lk-br")
+    ls = (await load_curriculum_tree(db, cid))["kapitel"][0]["lernsequenzen"][0]
+    refs = await relink._same_subject_refs(db, ls["id"], welt["subject_id"])
+    assert refs["bereich_ik"] == [{"node_id": str(welt["bereich"].id), "nr": "3.2.1.1",
+                                   "title": "3.2.1.1 Stoffe und ihre Eigenschaften"}]
+    zwillinge = await relink._twin_map(db, welt["subject_id"], "leitidee", "kompetenz_nr", V3)
+    d = relink._decide(refs["bereich_ik"][0], zwillinge.get("3.2.1.1"), "3.2.1.1")
+    assert (d["decision"], d["new_node_id"]) == ("relink", str(welt["bereich_v3"].id))
+    plan = {"items": [{"kind": "bereich_ik", "ls_id": str(ls["id"]), **d}], "target_bp_version": V3,
+            "summary": {}}
+    await relink.apply_relink(db, cid, plan)
+    ls = (await load_curriculum_tree(db, cid))["kapitel"][0]["lernsequenzen"][0]
+    assert ls["metadata"]["eintraege"][0]["bereiche"][0]["node_id"] == str(welt["bereich_v3"].id)
+    assert [r["node_id"] for r in ls["bereich_refs"]] == [str(welt["bereich_v3"].id)]
+
+
+async def test_querverweise_vom_bereich(db, welt):
+    from app.context.querverweise import ik_ids_im_baum, querverweise
+
+    ph = (await db.execute(sa.text(
+        "INSERT INTO subjects (slug, name, fach_code) VALUES ('physik', 'Physik', 'PH') "
+        "ON CONFLICT (slug) DO UPDATE SET fach_code = EXCLUDED.fach_code RETURNING id"))).fetchone()[0]
+    ziel = _knoten(ph, "ik_kompetenz", "PH 3.2.1(1) Dichte", {"kompetenz_nr": "3.2.1(1)", "bp_version": V2})
+    db.add(ziel)
+    await db.flush()
+    db.add(ContextEdge(from_node_id=welt["bereich"].id, to_node_id=ziel.id, relation="related_to"))
+    await db.flush()
+    cid, _ = await import_curriculum_from_draft(db, _entwurf(CurriculumDraftEntry(ik="3.2.1.1", pk=["2.1"])), "lk-br")
+    tree = await load_curriculum_tree(db, cid)
+    assert ik_ids_im_baum(tree) == [welt["bereich"].id]          # PK-Gruppe trägt keine Querverweise
+    qv = await querverweise(db, ik_ids_im_baum(tree))
+    assert [e["nr"] for e in qv[str(welt["bereich"].id)]] == ["3.2.1(1)"]
+
+
+async def test_planung_zeigt_bereiche_gesondert(db, welt):
+    """Im Kapitel für den Planungsassistenten: Bereiche ohne Kennung, nicht unter `kompetenzen`."""
+    from app.auth.jwt import JwtPayload
+    from app.chat.tools import ToolContext
+    from app.planning.assistant_tools import _kapitel
+
+    cid, _ = await import_curriculum_from_draft(db, _entwurf(CurriculumDraftEntry(ik="3.2.1.1(1), 3.2.1.1",
+                                                                                  pk=["2.1"])), "lk-br")
+    kap_id = (await load_curriculum_tree(db, cid))["kapitel"][0]["id"]
+    lk = JwtPayload(sub="lk-br", roles=["teacher"], grade=None, jti="j", iat=0, exp=9999999999)
+    ctx = ToolContext(db=db, user=lk, group_id=None, conversation_id=None)
+    (ls,) = (await _kapitel(ctx, kap_id))["lernsequenzen"]
+    assert [k["code"] for k in ls["kompetenzen"]] == ["3.2.1.1(1)"]
+    assert sorted((b["art"], b["code"]) for b in ls["bereiche"]) == [("ik", "3.2.1.1"), ("pk", "2.1")]
+    assert all("node_id" not in b for b in ls["bereiche"])
+
+
+async def test_mcp_curriculum_lesen_mit_bereichen(db, welt):
+    from app.auth.jwt import JwtPayload
+    from app.mcp.werkzeuge import lies_curriculum
+
+    cid, _ = await import_curriculum_from_draft(db, _entwurf(CurriculumDraftEntry(ik="3.2.1.1")), "lk-br")
+    lk = JwtPayload(sub="lk-br", roles=["teacher", "admin"], grade=None, jti="j", iat=0, exp=9999999999)
+    aus = await lies_curriculum(db, lk, str(cid))
+    (e,) = aus["kapitel"][0]["lernsequenzen"][0]["eintraege"]
+    assert e["bereiche"] == ["3.2.1.1"] and "ik" not in e

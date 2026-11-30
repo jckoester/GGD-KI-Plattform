@@ -13,6 +13,12 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Curriculum-Export: Bereiche stehen im YAML (`bereiche`) und in PDF, DOCX und ODT mit der Marke „(Bereich)“.
 - Abdeckung: Kompetenzen, die nur über einen ganzen Bereich genannt sind, stehen als „über den Bereich“ und zählen
   nicht als verknüpft — im Curriculum, im Band, bei den PK der Fassung, im PDF und beim Veröffentlichen.
+- Curriculum-Tabelle und Editor: Bereiche als eigener Chip mit der Marke „Bereich“ (Titel als Tooltip); im Editor
+  lassen sie sich entfernen, aber nicht hinzufügen. Der YAML-Import nennt erkannte Bereiche gesondert.
+- Bereiche auch beim Umstellen auf eine neue Fassung (umhängen oder veraltet), in der Vernetzung der Fächer (Bezug
+  „Bereich“), bei den Querverweisen des Bildungsplans und im Planungsassistenten (je Lernsequenz gesondert).
+- Curriculum-Assistent und MCP (`curriculum_lesen`, `curriculum_abdeckung`, YAML-Format) kennen Bereiche; der
+  Assistent behält sie und entfernt sie auf Wunsch, legt aber keine neuen an.
 
 ## [0.73.0] – 2026-11-29
 
