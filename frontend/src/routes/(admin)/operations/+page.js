@@ -10,6 +10,6 @@ export async function load() {
     title: "Betrieb",
     headerColor: "bg-light-re dark:bg-dark-re",
     headerTextColor: "text-dark-tx dark:text-light-tx-1",
-    sidebarSection: "settings",
+    sidebarSection: "operations",
   };
 }

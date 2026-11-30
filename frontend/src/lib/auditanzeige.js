@@ -1,5 +1,5 @@
 /**
- * Anzeige des Audit-Logs (0.28, `/settings/audit`).
+ * Anzeige des Audit-Logs (0.28, seit 0.76 `/operations/audit`).
  *
  * Die Nutzdaten sind kleine flache Objekte (`{ grund: "anmeldedaten" }`, `{ teams: [...] }`);
  * sie stehen als eine Zeile „Schlüssel: Wert · …“ in der Tabelle. Gebilde darin werden knapp

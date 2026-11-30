@@ -24,6 +24,7 @@
         BookOpen,
         ScrollText,
         Activity,
+        ServerCog,
     } from "@lucide/svelte";
     import SidebarBottom from "./SidebarBottom.svelte";
     import SidebarLink from "./SidebarLink.svelte";
@@ -39,6 +40,7 @@
         offeneFeedbackCount,
         refreshFeedbackAlerts,
     } from "$lib/stores/feedbackAlerts.js";
+    import { betriebProbleme, refreshBetriebAlerts } from "$lib/stores/betriebAlerts.js";
 
     // Der Ferienkalender erscheint nur, wenn eine Stundenplanquelle eingerichtet ist —
     // eine Schule ohne WebUntis soll den Menüpunkt gar nicht sehen (Plan §0).
@@ -47,6 +49,7 @@
     // Statuswechsel selbst nach. Eine Abfrageschleife wäre für Rückmeldungen,
     // die einzeln über den Tag eintreffen, verschwendete Last.
     onMount(refreshFeedbackAlerts);
+    onMount(refreshBetriebAlerts);
     onMount(refreshPendingCount);
 
     const canSeeSettings   = hasAnyRole(['admin']);
@@ -174,14 +177,6 @@
                     <ShieldCheck class="w-4 h-4" />
                     Guardrails
                 </SidebarLink>
-                <SidebarLink href="/settings/audit" aktiv={istPfad("/settings/audit")}>
-                    <ScrollText class="w-4 h-4" />
-                    Audit-Log
-                </SidebarLink>
-                <SidebarLink href="/settings/operations" aktiv={istPfad("/settings/operations")}>
-                    <Activity class="w-4 h-4" />
-                    Betrieb
-                </SidebarLink>
                 <SidebarLink href="/settings/fachbegriffe" aktiv={istPfad("/settings/fachbegriffe")}>
                     <BookOpen class="w-4 h-4" />
                     Fachbegriffe
@@ -213,6 +208,42 @@
                         {/each}
                     </div>
                 {/if}
+            </div>
+        {/if}
+        {/if}
+
+        <!-- Betrieb (0.76): Lesesichten, nichts einzustellen — deshalb nicht unter Einstellungen -->
+        {#if $canSeeSettings}
+        <div class="mt-2 border-t border-light-ui-3 dark:border-dark-ui-3 pt-3">
+            <SidebarBereich
+                href="/operations"
+                label="Betrieb"
+                offen={openSection === "operations"}
+                ontoggle={() => toggleOpenSection("operations")}
+                onnavigate={() => (openSection = "operations")}
+                aktiv={$page.url.pathname === "/operations"}
+            >
+                <ServerCog class="w-4 h-4 text-light-re dark:text-dark-re" />
+                Betrieb
+                {#if $betriebProbleme > 0}
+                    <span title="Probleme im Betrieb"
+                          class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
+                                 bg-light-ye/30 dark:bg-dark-ye/30 text-light-ye dark:text-dark-ye">
+                        {$betriebProbleme}
+                    </span>
+                {/if}
+            </SidebarBereich>
+        </div>
+        {#if openSection === "operations"}
+            <div class="mt-1 space-y-1 pl-5">
+                <SidebarLink href="/operations/status" aktiv={istPfad("/operations/status")}>
+                    <Activity class="w-4 h-4" />
+                    System-Status
+                </SidebarLink>
+                <SidebarLink href="/operations/audit" aktiv={istPfad("/operations/audit")}>
+                    <ScrollText class="w-4 h-4" />
+                    Audit-Log
+                </SidebarLink>
             </div>
         {/if}
         {/if}

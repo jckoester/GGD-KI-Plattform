@@ -1,6 +1,6 @@
 <script>
     /**
-     * Betrieb (0.76): automatische Läufe und Speicherplatz, nur lesend.
+     * System-Status (0.76, Bereich „Betrieb“): automatische Läufe und Speicherplatz, nur lesend.
      *
      * Jeder Lauf hinterlässt eine Statusdatei (`scripts/cron_lauf.py`, die Datensicherung
      * `backup.sh`); die Bewertung macht das Backend (`app/betrieb/zustand.py`).
@@ -16,6 +16,7 @@
     import { Activity, HardDrive } from "@lucide/svelte";
     import { getBetrieb } from "$lib/api.js";
     import { dauer, groesse, hinweis, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
+    import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
 
     let daten = $state(null);
     let laedt = $state(true);
@@ -24,6 +25,7 @@
     onMount(async () => {
         try {
             daten = await getBetrieb();
+            betriebProbleme.set(daten.probleme ?? 0);
         } catch (e) {
             fehler = e?.message ?? "Der Zustand des Betriebs konnte nicht geladen werden.";
         } finally {
@@ -35,10 +37,10 @@
 </script>
 
 <PageBody breit>
-<ZurueckLink href="/settings" label="Einstellungen" />
+<ZurueckLink href="/operations" label="Betrieb" />
 <div class="flex items-center gap-2 mb-6 text-light-tx dark:text-dark-tx">
     <Activity class="w-6 h-6" />
-    <h1 class="text-2xl font-semibold">Betrieb</h1>
+    <h1 class="text-2xl font-semibold">System-Status</h1>
 </div>
 
 {#if laedt}

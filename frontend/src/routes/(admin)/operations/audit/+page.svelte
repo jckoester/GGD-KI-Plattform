@@ -2,7 +2,7 @@
     import PageBody from "$lib/components/PageBody.svelte";
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
     /**
-     * Audit-Log lesen (0.28, Plan Schritt 6, F5 „einfach halten“).
+     * Audit-Log lesen (0.28, Plan Schritt 6, F5 „einfach halten“). Seit 0.76 im Bereich „Betrieb“.
      *
      * Nur lesend. Filter nach Kategorie, Ereignis, Akteur und Zeitraum; seitenweise, neueste
      * zuerst. Akteure stehen als Pseudonym da — wer dahintersteht, klärt diese Seite nicht;
@@ -102,7 +102,7 @@
         "bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3 rounded px-2 py-1 text-light-tx dark:text-dark-tx";
 </script>
 <PageBody breit>
-<ZurueckLink href="/settings" label="Einstellungen" />
+<ZurueckLink href="/operations" label="Betrieb" />
 
 <div class="space-y-5">
     <div class="flex items-center gap-2 text-light-tx dark:text-dark-tx">

@@ -122,8 +122,8 @@ Die vollständige Routen-Tabelle steht in `CLAUDE.md`.
 Ein Zurück ist **`ZurueckLink`**, ein Link mit festem Ziel (festgelegt 0.48, Päckchen N). Es gibt
 kein `history.back()` in Seiten; der Wächter dafür steht in `zurueck.test.js`. Dabei gilt:
 
-- **Seiten mit eigenem Eintrag in der Seitenleiste** (`/settings`, `/budget`, `/flags`,
-  `/statistics`, `/history`) haben **kein** Zurück. Navigiert wird über die Seitenleiste.
+- **Seiten mit eigenem Eintrag in der Seitenleiste** (`/settings`, `/operations`, `/budget`,
+  `/flags`, `/statistics`, `/history`) haben **kein** Zurück. Navigiert wird über die Seitenleiste.
 - **Seiten aus dem Nutzermenü** (`/profile`, `/teaching`) haben „Schließen“ (`schliessen`), das
   auf die Startseite führt.
 - **Unterseiten** führen auf ihre Oberseite und nennen sie (`label="Einstellungen"`); die Bereiche
@@ -141,7 +141,7 @@ Rollenprüfung. In der Adresse taucht sie nicht auf. Für die Pfade gilt (festge
 | Art der Seite | Pfad | Beispiele |
 |---|---|---|
 | Verwaltung einer Funktion, die alle nutzen | `/<funktion>/manage` | `/assistants/manage`, `/feedback/manage` |
-| Was nur Admins kennen | flach auf der Wurzel | `/budget`, `/flags`, `/statistics/…`, `/settings/…` |
+| Was nur Admins kennen | flach auf der Wurzel | `/budget`, `/flags`, `/statistics/…`, `/settings/…`, `/operations/…` |
 
 Ein eigener Bereich `/admin/…` ist bewusst verworfen. Er brächte Ordnung in der Adresse, aber keinen
 Nutzen auf der Seite, und verlangte bei jedem Umzug Links, Doku, Weiterleitungen und neue Lesezeichen.

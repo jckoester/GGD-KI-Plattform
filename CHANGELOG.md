@@ -9,9 +9,14 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Automatische Läufe hinterlassen Zeitpunkt, Ergebnis und die letzten Zeilen ihrer Ausgabe unter
   `data/cron_status/` (Wrapper `scripts/cron_lauf.py`), die Datensicherung ebenso.
-- Einstellungen → Betrieb (`/settings/operations`): letzter Lauf und Zustand jedes automatischen Laufs (ok, Fehler,
-  überfällig, noch nie) und der freie Speicherplatz. Ist etwas nicht in Ordnung, steht oben auf den Einstellungen
-  ein Hinweis. Grenzen in `.env`: `DISK_WARN_PERCENT` (10), `DISK_WARN_GB` (5).
+- Neuer Admin-Bereich **Betrieb** (`/operations`) mit System-Status und Audit-Log. Der System-Status zeigt letzten
+  Lauf und Zustand jedes automatischen Laufs (ok, Fehler, überfällig, noch nie) und den freien Speicherplatz. Die
+  Zahl der Probleme steht an „Betrieb“ in Seitenleiste und Nutzermenü. Grenzen in `.env`: `DISK_WARN_PERCENT`
+  (10), `DISK_WARN_GB` (5).
+
+### Geändert
+
+- Audit-Log von Einstellungen nach Betrieb (`/operations/audit`); `/settings/audit` leitet um.
 
 ## [0.75.0] – 2026-11-30
 

@@ -1,15 +1,9 @@
 import { redirect } from "@sveltejs/kit";
-import { nutzer } from "$lib/zugang.js";
 
-export async function load() {
-  const $user = await nutzer();
-  if (!$user?.roles.includes("admin")) {
-    redirect(302, "/");
-  }
-  return {
-    title: "Audit-Log",
-    headerColor: "bg-light-re dark:bg-dark-re",
-    headerTextColor: "text-dark-tx dark:text-light-tx-1",
-    sidebarSection: "settings",
-  };
+/**
+ * Seit 0.76 liegt das Audit-Log im Bereich „Betrieb“ (`/operations/audit`): Einzustellen gibt
+ * es dort nichts. Die Weiterleitung hält Lesezeichen und Links aus der Doku am Leben — samt Filter.
+ */
+export function load({ url }) {
+  throw redirect(301, `/operations/audit${url.search}`);
 }

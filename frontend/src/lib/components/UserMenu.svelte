@@ -14,12 +14,14 @@
         MessageSquareText,
         Inbox,
         BookOpen,
+        ServerCog,
     } from "@lucide/svelte";
     import { logout } from "$lib/api.js";
     import { oeffneFeedback } from "$lib/stores/feedbackDialog.js";
     import { oeffneVorschau } from "$lib/stores/vorschauDialog.js";
     import { kannVorschauBetreten } from "$lib/vorschau.js";
     import { offeneFeedbackCount } from "$lib/stores/feedbackAlerts.js";
+    import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
     import {
         openFlagCount,
         inReviewFlagCount,
@@ -68,6 +70,25 @@
         >
             <Settings class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Einstellungen
+        </a>
+    {/if}
+
+    <!-- Betrieb (0.76, nur bei admin-Rolle): Läufe, Speicherplatz, Audit-Log -->
+    {#if $user?.roles.includes("admin")}
+        <a
+            href="/operations"
+            onclick={onClose}
+            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+        >
+            <ServerCog class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
+            Betrieb
+            {#if $betriebProbleme > 0}
+                <span title="Probleme im Betrieb"
+                      class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
+                             bg-light-ye/30 dark:bg-dark-ye/30 text-light-ye dark:text-dark-ye">
+                    {$betriebProbleme}
+                </span>
+            {/if}
         </a>
     {/if}
 

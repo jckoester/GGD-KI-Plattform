@@ -2,7 +2,7 @@
 
 Seit 0.28 hält die Tabelle `audit_log` sicherheitsrelevante Ereignisse fest: gescheiterte
 Anmeldungen, Verwaltungsaktionen, Krisen-Flags, Ergebnisse der Löschläufe. Admins lesen sie
-unter `/settings/audit`. Entscheidungen und Fristen: ADR-010 Teil 2 mit Nachtrag §2.5.
+unter `/operations/audit` (Bereich „Betrieb“, bis 0.75 `/settings/audit`). Entscheidungen und Fristen: ADR-010 Teil 2 mit Nachtrag §2.5.
 
 ## Audit-Log oder Logger?
 

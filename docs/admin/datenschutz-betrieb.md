@@ -455,7 +455,7 @@ In Test- und Vorschau-Chats gibt es keine Bewertung.
 
 Die Tabelle `audit_log` hält sicherheitsrelevante Ereignisse fest, damit sich später
 nachvollziehen lässt, wer wann was geändert oder versucht hat. Admins lesen sie unter
-**Einstellungen → Audit-Log** (`/settings/audit`), filterbar nach Kategorie, Ereignis,
+**Betrieb → Audit-Log** (`/operations/audit`, bis 0.75 unter Einstellungen), filterbar nach Kategorie, Ereignis,
 Akteur und Zeitraum. Die Ansicht ist nur lesend; Einträge lassen sich weder in der
 Oberfläche noch von der Anwendung ändern oder löschen (ein Datenbank-Trigger weist das ab,
 ausgenommen der Aufräum-Lauf und die Kontolöschung).
