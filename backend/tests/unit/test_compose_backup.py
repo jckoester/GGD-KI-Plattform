@@ -38,7 +38,7 @@ def test_backup_haengt_skript_und_ziel_ein():
 
 def test_vorgabezeit_vor_dem_ersten_aufraeumlauf():
     befehl = shlex.split(COMPOSE["services"]["cron"]["command"])[2]
-    jobs = re.findall(r"echo '(\d+) (\d+) \* \* \* root python /app/scripts/(cleanup_\w+)\.py", befehl)
+    jobs = re.findall(r"echo '(\d+) (\d+) \* \* \* root python /app/scripts/cron_lauf\.py (cleanup_\w+)", befehl)
     assert jobs, "keine Aufräumläufe gefunden"
     erster = min(int(h) * 60 + int(m) for m, h, _ in jobs)
     h, m = _vorgabe("BACKUP_TIME").split(":")

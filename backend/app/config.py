@@ -380,6 +380,11 @@ class Settings(BaseSettings):
     # Löschprotokoll außerhalb der Datenbank (app/datenschutz/loeschprotokoll.py): übersteht
     # das Zurückspielen einer Sicherung. Muss in backend UND cron derselbe Ort sein.
     loeschprotokoll_dir: str = "data/loeschprotokoll"
+
+    # ── Betrieb überwachen (0.76) ────────────────────────────────────────────
+    # Statusdatei je automatischem Lauf (`scripts/cron_lauf.py`, `app/betrieb`). Schreiben cron
+    # und backup, lesen backend und `check_production.py` — überall derselbe Ort.
+    cron_status_dir: str = "data/cron_status"
     # Aufbewahrung der Auszüge auf der Platte (Dienst `backup`); das Protokoll hält 1 Tag länger.
     backup_keep_days: int = 7
     # Role-/jahrgangsbasierte Aufbewahrung + Quota (Struktur wie budget_tiers.yaml).

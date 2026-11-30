@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Automatische Läufe hinterlassen Zeitpunkt, Ergebnis und die letzten Zeilen ihrer Ausgabe unter
+  `data/cron_status/` (Wrapper `scripts/cron_lauf.py`).
+
 ## [0.75.0] – 2026-11-30
 
 ### Neu

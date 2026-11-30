@@ -129,6 +129,8 @@ services:
       ARTIFACT_STORAGE_DIR: /app/data/artifacts
       # Löschprotokoll (0.73): übersteht das Zurückspielen der Datenbank, siehe Dienst `backup`.
       LOESCHPROTOKOLL_DIR: /app/data/loeschprotokoll
+      # Statusdatei je automatischem Lauf (0.76): cron schreibt, backend liest.
+      CRON_STATUS_DIR: /app/data/cron_status
       EXPORT_TEMPLATE_DIR: /app/data/export_templates
     volumes:
       # Schreibbar, nicht `:ro`: `/budget` und der Ferienkalender schreiben
@@ -252,6 +254,8 @@ services:
       ARTIFACT_STORAGE_DIR: /app/data/artifacts
       # Löschprotokoll (0.73): übersteht das Zurückspielen der Datenbank, siehe Dienst `backup`.
       LOESCHPROTOKOLL_DIR: /app/data/loeschprotokoll
+      # Statusdatei je automatischem Lauf (0.76): cron schreibt, backend liest.
+      CRON_STATUS_DIR: /app/data/cron_status
       # Kein Cron-Skript exportiert heute. Trotzdem gesetzt, damit beide Dienste
       # **dieselbe** Pfadliste tragen: Die Alternative wäre eine Ausnahmeliste je Dienst,
       # und zwei Listen laufen auseinander — genau das war hier schon einmal der Fall.
@@ -268,29 +272,29 @@ services:
              # unter /usr/local/bin. Ohne diese Zeile scheiterte JEDER Lauf mit
              # `python: not found` (bis 0.39.1, auf Prod seit Mai 2026 unbemerkt).
              echo 'PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin' > /etc/cron.d/ggd-ki &&
-             echo '0 2 * * * root python /app/scripts/cleanup_inactive_accounts.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '30 2 * * * root python /app/scripts/cleanup_stale_conversations.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '50 2 * * * root python /app/scripts/cleanup_feedback.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '55 2 * * * root python /app/scripts/cleanup_audit_log.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '0 6 1 * * root python /app/scripts/refresh_ecb_rate.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '0 7 1 * * root python /app/scripts/monthly_team_reconcile.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '0 2 * * * root python /app/scripts/cron_lauf.py cleanup_inactive_accounts >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '30 2 * * * root python /app/scripts/cron_lauf.py cleanup_stale_conversations >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '50 2 * * * root python /app/scripts/cron_lauf.py cleanup_feedback >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '55 2 * * * root python /app/scripts/cron_lauf.py cleanup_audit_log >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '0 6 1 * * root python /app/scripts/cron_lauf.py refresh_ecb_rate >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '0 7 1 * * root python /app/scripts/cron_lauf.py monthly_team_reconcile >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
              # Budget-Zuteilung: montags früh, damit die Woche mit vollem Guthaben
              # beginnt. Idempotent — ein ausgefallener Lauf holt nach.
-             echo '0 5 * * 1 root python /app/scripts/weekly_budget_accrual.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '15 3 * * * root python /app/scripts/embedding_backfill.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '45 3 * * * root python /app/scripts/auto_confirm_reviews.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '0 6 * * * root python /app/scripts/crisis_reminders.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '0 4 * * * root python /app/scripts/cleanup_rendered_svg.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '20 4 * * * root python /app/scripts/cleanup_oauth.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '30 4 * * * root python /app/scripts/cleanup_generated_images.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
-             echo '45 4 * * * root python /app/scripts/cleanup_artifacts.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '0 5 * * 1 root python /app/scripts/cron_lauf.py weekly_budget_accrual >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '15 3 * * * root python /app/scripts/cron_lauf.py embedding_backfill >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '45 3 * * * root python /app/scripts/cron_lauf.py auto_confirm_reviews >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '0 6 * * * root python /app/scripts/cron_lauf.py crisis_reminders >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '0 4 * * * root python /app/scripts/cron_lauf.py cleanup_rendered_svg >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '20 4 * * * root python /app/scripts/cron_lauf.py cleanup_oauth >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '30 4 * * * root python /app/scripts/cron_lauf.py cleanup_generated_images >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '45 4 * * * root python /app/scripts/cron_lauf.py cleanup_artifacts >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
              # Knoten-Lebenszyklus (ADR-013): abgelaufene archivieren, lange archivierte
              # löschen. Nach den übrigen Aufräumläufen und VOR dem Embedding-Lauf des
              # Folgetages — was archiviert wird, braucht keinen frischen Vektor mehr.
-             echo '0 5 * * * root python /app/scripts/node_lifecycle.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '0 5 * * * root python /app/scripts/cron_lauf.py node_lifecycle >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
              # Stundenplan-Abgleich (UP-8): morgens vor Unterrichtsbeginn, damit
              # über Nacht eingetragene Vertretungen im Tagesplan stehen.
-             echo '30 5 * * 1-5 root python /app/scripts/sync_timetable.py >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             echo '30 5 * * 1-5 root python /app/scripts/cron_lauf.py sync_timetable >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
              chmod 0644 /etc/cron.d/ggd-ki &&
              cron -f"
     restart: unless-stopped

@@ -54,8 +54,9 @@ def test_jedes_backend_modul_steht_in_der_architektur():
 # ── 2. Nächtliche Läufe ──────────────────────────────────────────────────────
 
 def _cronjobs() -> set[str]:
-    """Die Skriptnamen aus den `cron.d`-Zeilen der Compose-Datei."""
-    return set(re.findall(r"/app/scripts/(\w+)\.py", COMPOSE))
+    """Die Skriptnamen aus den `cron.d`-Zeilen der Compose-Datei (seit 0.76 alle über den
+    Wrapper `cron_lauf.py <name>`, `test_betrieb_laeufe.py`)."""
+    return set(re.findall(r"/app/scripts/cron_lauf\.py (\w+)", COMPOSE))
 
 
 def test_jeder_cronjob_steht_in_der_betriebsdoku():
