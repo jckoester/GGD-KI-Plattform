@@ -86,6 +86,14 @@
             </ul>
         </details>
     {/if}
+    {#if d.hinweise?.length}
+        <details class="text-xs text-light-tx-2 dark:text-dark-tx-2">
+            <summary class="cursor-pointer">{d.hinweise.length} als ganzer Bereich verknüpft</summary>
+            <ul class="list-disc pl-4 mt-1">
+                {#each d.hinweise as h, i (i)}<li>{h}</li>{/each}
+            </ul>
+        </details>
+    {/if}
 {/snippet}
 
 <Dialog open onClose={schliessen} titelId="vorlagen-titel" breite="max-w-5xl max-h-[90vh] overflow-y-auto mx-4">

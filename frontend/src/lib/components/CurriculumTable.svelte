@@ -9,6 +9,8 @@
      * - onchange: Callback bei Änderungen im Edit-Mode
      */
     import HinweisChip from "./HinweisChip.svelte";
+    import BereichChips from "./BereichChips.svelte";
+    import { bereicheVon, bereichEntfernen } from "$lib/curriculum_bereiche.js";
     import IKSelector from "./IKSelector.svelte";
     import PKSelector from "./PKSelector.svelte";
     import HinweisEditor from "./HinweisEditor.svelte";
@@ -518,6 +520,13 @@
     // Link zu einem Wissensknoten (Read-only-Ansicht von PK/IK)
     function nodeLink(nodeId) {
         return bausteinPfad(nodeId, $page.url);
+    }
+
+    // Ganzer Bereich (0.74, BR): nur entfernen, nicht hinzufügen
+    function bereichWeg(eintrag, nodeId) {
+        bereichEntfernen(eintrag, nodeId);
+        curriculum.kapitel = [...curriculum.kapitel];
+        onchange();
     }
 
     // Volltext einer IK/PK aus den Refs der Lernsequenz (für title-Attribut)
@@ -1106,6 +1115,8 @@
                                                 onchange();
                                             }}
                                         />
+                                        <BereichChips bereiche={bereicheVon(eintrag, ls, "pk")}
+                                            onremove={(id) => bereichWeg(eintrag, id)} />
                                     {:else}
                                         {#each normalizePk(eintrag.pk) as pk}
                                             {#if pk.node_id}
@@ -1125,6 +1136,7 @@
                                                 >
                                             {/if}
                                         {/each}
+                                        <BereichChips bereiche={bereicheVon(eintrag, ls, "pk")} href={nodeLink} />
                                     {/if}
                                 </td>
                             {/if}
@@ -1145,6 +1157,8 @@
                                             onchange();
                                         }}
                                     />
+                                    <BereichChips bereiche={bereicheVon(eintrag, ls, "ik")}
+                                        onremove={(id) => bereichWeg(eintrag, id)} />
                                     {#each normalizeIk(eintrag.ik).filter((ik) => qvVon(ik.node_id).length) as ik (ik.node_id)}
                                         <div class="mt-1 text-xs text-light-tx-2 dark:text-dark-tx-2">
                                             {ik.nr}
@@ -1178,6 +1192,7 @@
                                             >
                                         {/if}
                                     {/each}
+                                    <BereichChips bereiche={bereicheVon(eintrag, ls, "ik")} href={nodeLink} />
                                 {/if}
                             </td>
 

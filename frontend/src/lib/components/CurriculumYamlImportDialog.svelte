@@ -186,6 +186,18 @@
                     </ul>
                 </details>
             {/if}
+            {#if vorschau.hinweise?.length}
+                <!-- 0.74 (BR): anders gelesen als geschrieben, ohne Verlust -->
+                <details class="text-sm" data-abschnitt="bereiche">
+                    <summary class="cursor-pointer text-light-tx-2 dark:text-dark-tx-2">
+                        {vorschau.hinweise.length} {vorschau.hinweise.length === 1 ? "Nummer ist ein ganzer Bereich" : "Nummern sind ganze Bereiche"}
+                        — sie werden als Bereich verknüpft
+                    </summary>
+                    <ul class="list-disc pl-6 mt-1 text-xs text-light-tx-2 dark:text-dark-tx-2 space-y-0.5">
+                        {#each vorschau.hinweise as h, i (i)}<li>{h}</li>{/each}
+                    </ul>
+                </details>
+            {/if}
         {/if}
 
         <div class="flex justify-end gap-2 pt-2">

@@ -15,7 +15,7 @@ export function uebersichtZeilen(u) {
       ? `, ${u.ik.fehlt} nicht verknüpft${u.ik.fehlt_anderswo ? ` (${u.ik.fehlt_anderswo} davon in anderen Curricula des Bands)` : ''}`
       : ''
     zeilen.push({
-      text: `${u.ik.verknuepft} von ${u.ik.gesamt} inhaltsbezogenen Kompetenzen verknüpft${u.ik.partiell ? `, ${u.ik.partiell} partiell` : ''}${fehlt}`,
+      text: `${u.ik.verknuepft} von ${u.ik.gesamt} inhaltsbezogenen Kompetenzen verknüpft${u.ik.partiell ? `, ${u.ik.partiell} partiell` : ''}${u.ik.ueber_bereich ? `, ${u.ik.ueber_bereich} nur über den Bereich` : ''}${fehlt}`,
       warnung: u.ik.fehlt - u.ik.fehlt_anderswo > 0,
     })
   }

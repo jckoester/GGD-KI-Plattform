@@ -75,8 +75,10 @@ export function abdeckungTexte(a) {
       teil: ik,
       gut: 'verknuepft',
       bilanz: `${ik.verknuepft} von ${ik.gesamt} IK verknüpft`
-        + (ik.partiell ? ` · ${ik.partiell} partiell` : '') + (ik.fehlt ? ` · ${ik.fehlt} fehlen` : ''),
-      traeger: (k) => k.curricula.map((c) => c.title + (c.partiell ? ' (partiell)' : '')).join(', '),
+        + (ik.partiell ? ` · ${ik.partiell} partiell` : '')
+        + (ik.ueber_bereich ? ` · ${ik.ueber_bereich} über den Bereich` : '') + (ik.fehlt ? ` · ${ik.fehlt} fehlen` : ''),
+      traeger: (k) => k.curricula.map((c) => c.title
+        + (c.ueber_bereich ? ' (über den Bereich)' : c.partiell ? ' (partiell)' : '')).join(', '),
       leer: ik.gesamt ? 'Alle Kompetenzen des Bands sind verknüpft.' : 'Für dieses Band sind keine Kompetenzen hinterlegt.',
     }
   }
@@ -85,8 +87,10 @@ export function abdeckungTexte(a) {
     titel: 'PK-Abdeckung der Fassung',
     teil: pk,
     gut: 'gefoerdert',
-    bilanz: `${pk.gefoerdert} von ${pk.gesamt} PK gefördert` + (pk.fehlt ? ` · ${pk.fehlt} ohne Lernsequenz` : ''),
-    traeger: (k) => k.curricula.map((c) => `${c.title} (${c.anzahl} ${c.anzahl === 1 ? 'Lernsequenz' : 'Lernsequenzen'})`).join(', '),
+    bilanz: `${pk.gefoerdert} von ${pk.gesamt} PK gefördert`
+      + (pk.ueber_bereich ? ` · ${pk.ueber_bereich} über den Bereich` : '') + (pk.fehlt ? ` · ${pk.fehlt} ohne Lernsequenz` : ''),
+    traeger: (k) => k.curricula.map((c) => `${c.title} (${c.anzahl} ${c.anzahl === 1 ? 'Lernsequenz' : 'Lernsequenzen'}`
+      + (c.ueber_bereich ? `, ${c.ueber_bereich} über den Bereich` : '') + ')').join(', '),
     leer: pk.gesamt ? 'Alle prozessbezogenen Kompetenzen werden gefördert.' : 'Für diese Fassung sind keine prozessbezogenen Kompetenzen hinterlegt.',
   }
 }

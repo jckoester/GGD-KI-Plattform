@@ -16,7 +16,7 @@
     } from "$lib/api.js";
     import { kannZuruecknehmen, rueckgaengigTitel, zurueckgenommenMeldung } from "$lib/curriculum_verlauf.js";
     import { kapitelStd, curriculumStd, ENTWURF_HINWEIS, toteVerweiseBeschriftungen, vorlageHinweis } from "$lib/curriculum.js";
-    import { extractNodeTargets } from "$lib/material.js";
+    import { deriveRefsFromEntries } from "$lib/curriculum_kanten.js";
     import CurriculumTable from "$lib/components/CurriculumTable.svelte";
     import CurriculumRahmen from "$lib/components/CurriculumRahmen.svelte";
     import CurriculumBandWahl from "$lib/components/CurriculumBandWahl.svelte";
@@ -323,76 +323,6 @@
                 );
             }
         }
-    }
-
-    // Leitet IK/PK/LP-Refs aus den Einträgen einer Lernsequenz ab.
-    // eintrag.ik: Array<{node_id, nr, partiell}> (neues Format nach E.1.b)
-    // eintrag.pk: Array<{node_id, pk_id}>
-    // eintrag.hinweise: Text mit @[Label](lp:uuid) und #[Label](ik:uuid) Tokens
-    function deriveRefsFromEntries(eintraege) {
-        const ikMap = new Map(); // node_id → {node_id, partiell}
-        const pkSet = new Set(); // node_id
-        const lpSet = new Set(); // node_id (Leitperspektive aus hinweise)
-        const crossIkSet = new Set(); // node_id (Cross-Fach-IK aus hinweise)
-        const usedWithSet = new Set(); // node_id (Knoten aus material)
-
-        for (const eintrag of eintraege || []) {
-            // IK-Array (neues Format: Array<{node_id, nr, partiell}>)
-            const ikArray = Array.isArray(eintrag.ik) ? eintrag.ik : [];
-            for (const ik of ikArray) {
-                if (!ik.node_id) continue;
-                const existing = ikMap.get(ik.node_id);
-                // "partiell=false" gewinnt über "partiell=true" (volle Referenz schlägt partielle)
-                if (!existing || (!ik.partiell && existing.partiell)) {
-                    ikMap.set(ik.node_id, {
-                        node_id: ik.node_id,
-                        partiell: !!ik.partiell,
-                    });
-                }
-            }
-
-            // PK-Array (neues Format: Array<{node_id, pk_id}>)
-            const pkArray = Array.isArray(eintrag.pk) ? eintrag.pk : [];
-            for (const pk of pkArray) {
-                if (pk.node_id) pkSet.add(pk.node_id);
-            }
-
-            // Hinweise: Token-Notation @[Label](lp:uuid), @[Label](lpa:uuid), #[Label](ik:uuid);
-            // Leitlinien der Schule (lb/lba, 0.50) werden wie Leitperspektiven `references`.
-            const hinweiseText = eintrag.hinweise || "";
-            for (const m of hinweiseText.matchAll(
-                /@\[[^\]]*\]\((?:lpa|lba|lb):([0-9a-f-]{36})\)/g,
-            )) {
-                lpSet.add(m[1]);
-            }
-            for (const m of hinweiseText.matchAll(
-                /@\[[^\]]*\]\(lp:([0-9a-f-]{36})\)/g,
-            )) {
-                lpSet.add(m[1]);
-            }
-            for (const m of hinweiseText.matchAll(
-                /#\[[^\]]*\]\(ik:([0-9a-f-]{36})\)/g,
-            )) {
-                crossIkSet.add(m[1]);
-            }
-
-            // Material: @[Label](node:uuid) → used_with-Kanten
-            for (const nodeId of extractNodeTargets(eintrag.material || "")) {
-                usedWithSet.add(nodeId);
-            }
-        }
-
-        return {
-            ik: Array.from(ikMap.values()),
-            pk: Array.from(pkSet).map((id) => ({ node_id: id })),
-            // LP und cross-IK landen beide als 'references'-Kanten
-            references: [
-                ...Array.from(lpSet).map((id) => ({ node_id: id })),
-                ...Array.from(crossIkSet).map((id) => ({ node_id: id })),
-            ],
-            // Material-Knoten → 'used_with'-Kanten mit via:'material'
-            usedWith: Array.from(usedWithSet).map((id) => ({ node_id: id })),
-        };
     }
 
     // Aktualisiert Kanten für eine Lernsequenz.

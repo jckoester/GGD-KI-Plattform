@@ -6,7 +6,7 @@
      */
     import { getCurriculumAbdeckung } from "$lib/api.js";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
-    import { abdeckungUeberschrift, gefilterteGruppen, ZUSTAND } from "$lib/curriculum_abdeckung.js";
+    import { abdeckungUeberschrift, gefilterteGruppen, pkAnzahlText, typText, ZUSTAND } from "$lib/curriculum_abdeckung.js";
     import { abdeckungsPfad } from "$lib/curriculum_baender.js";
 
     let { curriculumId = null, stand = null, editMode = false, fachId = null } = $props();
@@ -90,6 +90,11 @@
                                             — {k.lernsequenzen.join("; ")}
                                         </span>
                                     {/if}
+                                    {#if k.zustand === "ueber_bereich" && k.ueber_bereich?.length}
+                                        <span class="text-light-tx-2 dark:text-dark-tx-2">
+                                            — über den Bereich in {k.ueber_bereich.join("; ")}
+                                        </span>
+                                    {/if}
                                     {#if k.anderswo}
                                         <span class="text-light-tx-2 dark:text-dark-tx-2">
                                             — in {k.anderswo.join(", ")}
@@ -111,7 +116,7 @@
                     <ul class="mt-1 text-xs space-y-0.5">
                         {#each abdeckung.fremdes_fach as k (k.node_id)}
                             <li class="text-light-tx dark:text-dark-tx">
-                                {k.typ.toUpperCase()} <span class="font-medium">{k.nr}</span> {k.titel}
+                                {typText(k.typ)} <span class="font-medium">{k.nr}</span> {k.titel}
                                 <span class="text-light-tx-2 dark:text-dark-tx-2">
                                     — {k.fach}, BP {k.bp_version} — {k.lernsequenzen.join("; ")}
                                 </span>
@@ -128,7 +133,7 @@
                     <ul class="text-xs space-y-0.5">
                         {#each abdeckung.ausserhalb as k (k.node_id)}
                             <li class="text-light-tx-2 dark:text-dark-tx-2">
-                                {k.typ.toUpperCase()} <span class="font-medium">{k.nr}</span> {k.titel} (BP {k.bp_version})
+                                {typText(k.typ)} <span class="font-medium">{k.nr}</span> {k.titel} (BP {k.bp_version})
                             </li>
                         {/each}
                     </ul>
@@ -153,7 +158,7 @@
                         <ul class="text-xs space-y-0.5">
                             {#each g.kompetenzen as k (k.node_id)}
                                 <li class={k.anzahl ? "text-light-tx dark:text-dark-tx" : "text-light-tx-2 dark:text-dark-tx-2"}>
-                                    <span class="font-medium">{k.nr}</span> {k.titel} — {k.anzahl}×
+                                    <span class="font-medium">{k.nr}</span> {k.titel} — {pkAnzahlText(k)}
                                 </li>
                             {/each}
                         </ul>
