@@ -110,6 +110,9 @@ async def hinweise_uuid_to_code(text: str, db: AsyncSession) -> str:
             # nur `nr` gelesen, blieben Cross-Fach-Verweise als UUID im Export — und
             # tauchten beim Import als „Knoten gibt es nicht" wieder auf.
             nr = meta.get("nr") or meta.get("kompetenz_nr")
+            if not nr and node.content_type == "leitidee":     # ganzer Bereich (0.74.2)
+                from app.context.service import bereich_nr
+                nr = bereich_nr(meta, node.title)
             # fach_code aus subject_id ableiten
             if nr and node.subject_id:
                 subj_result = await db.execute(

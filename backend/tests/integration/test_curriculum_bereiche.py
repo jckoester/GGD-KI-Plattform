@@ -405,3 +405,40 @@ async def test_mcp_kompetenzen_einer_kommenden_fassung(db, welt):
 
     with pytest.raises(ToolError, match="kommend: 2016.V3"):
         await lies_kompetenzen(db, lk, "CH", "8", "2016.V9", None, "ik")
+
+
+# ── Bereiche anderer Fächer in den Hinweisen (0.74.2) ─────────────────────────
+
+async def test_hinweis_verweist_auf_bereich_eines_anderen_fachs(db, welt):
+    """`#[…](ik:BIO:3.2.3)` trifft einen ganzen Bereich der Biologie: Kante, Hin- und Rückweg;
+    kein Bereich der Lernsequenz, keine Abdeckung. Andere Fassung → nicht gefunden."""
+    import yaml
+
+    from app.context.curriculum_export import build_curriculum_export_dict
+    from app.context.curriculum_yaml import einlesen
+
+    bio = (await db.execute(sa.text(
+        "INSERT INTO subjects (slug, name, fach_code) VALUES ('biologie', 'Biologie', 'BIO') "
+        "ON CONFLICT (slug) DO UPDATE SET fach_code = EXCLUDED.fach_code RETURNING id"))).fetchone()[0]
+    bio_bereich = _knoten(bio, "leitidee", "3.2.3 Zelle", {"nr": "3.2.3", "bp_version": V2})
+    bio_ik = _knoten(bio, "ik_kompetenz", "BIO 3.2.3(1)", {"kompetenz_nr": "3.2.3(1)", "bp_version": V2})
+    db.add_all([bio_bereich, bio_ik])
+    await db.flush()
+
+    cid, stats = await import_curriculum_from_draft(db, _entwurf(CurriculumDraftEntry(
+        ik="3.2.1.1(1)", hinweise="Siehe #[Biologie 3.2.3](ik:BIO:3.2.3), #[Zellen](ik:BIO:3.2.3(1)) "
+                                  "und #[V3](ik:BIO:3.9.9)")), "lk-br")
+    assert [w for w in stats.warnings if "BIO:3.9.9" in w]
+    assert not [w for w in stats.warnings if "BIO:3.2.3" in w]
+    tree = await load_curriculum_tree(db, cid)
+    ls = tree["kapitel"][0]["lernsequenzen"][0]
+    assert f"(ik:{bio_bereich.id})" in ls["metadata"]["eintraege"][0]["hinweise"]
+    ziele = set((await db.execute(sa.select(ContextEdge.to_node_id).where(
+        ContextEdge.from_node_id == ls["id"], ContextEdge.relation == "references"))).scalars())
+    assert {bio_bereich.id, bio_ik.id} <= ziele
+    assert ls["bereich_refs"] == [] and "bereiche" not in ls["metadata"]["eintraege"][0]
+
+    daten = await build_curriculum_export_dict(db, tree)
+    hinweise = daten["kapitel"][0]["lernsequenzen"][0]["eintraege"][0]["hinweise"]
+    assert "#[Biologie 3.2.3](ik:BIO:3.2.3)" in hinweise and "#[Zellen](ik:BIO:3.2.3(1))" in hinweise
+    assert einlesen(yaml.safe_dump(daten, allow_unicode=True)).ok

@@ -343,6 +343,11 @@ Im Feld **Hinweise** schreibst du Freitext. Mit `@` verweist du zusätzlich auf
 **Leitperspektiven** und ihre Aspekte, mit `#` auf Kompetenzen **anderer Fächer** — das ist
 der Weg, fächerverbindende Bezüge sichtbar zu machen.
 
+Seit 0.74.2 kann ein solcher Verweis auch auf einen **ganzen Bereich** eines anderen Fachs
+zeigen, etwa „Biologie 3.2.3“. So schreiben es viele Beispielcurricula. Solche Verweise kommen
+über den [YAML-Import](#aus-einer-yaml-datei-importieren); in der
+[Vernetzung der Fächer](vernetzung.md) erscheinen sie als Bezug über einen Bereich.
+
 Hat die Schule eigene **Leitlinien** hinterlegt, etwa die Nachhaltigkeitsziele oder das
 Weltethos, stehen sie in derselben Auswahl nach `@`, unter den Leitperspektiven. Du verweist
 auf die Leitlinie als Ganzes oder auf einen ihrer Aspekte. Im Curriculum erscheinen sie in

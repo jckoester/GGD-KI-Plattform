@@ -428,6 +428,7 @@ async def _bezuege(db: AsyncSession, w: _Welt, status, *, fach_id: Optional[int]
     # an allen Kompetenzen darunter — ein Bezug darüber ist von der Art „bereich“.
     bereich_kapitel: dict = defaultdict(set)    # Bereich oder Kompetenz darin → Kapitel
     bereich_info: dict = {}
+    verweis_bereich: dict[str, set] = defaultdict(set)   # Kapitel → Bereiche anderer Fächer (Hinweise)
     if kapitel:
         b_alias = aliased(ContextNode)
         for kid, b_id, b_fach, b_meta, b_titel in (await db.execute(
@@ -438,9 +439,11 @@ async def _bezuege(db: AsyncSession, w: _Welt, status, *, fach_id: Optional[int]
                 .join(e_ref, sa.and_(e_ref.from_node_id == ls_alias.id, e_ref.relation == "references"))
                 .join(b_alias, sa.and_(b_alias.id == e_ref.to_node_id, b_alias.content_type == "leitidee"))
                 .where(e_ls.relation == "part_of", e_ls.to_node_id.in_([uuid.UUID(k) for k in kapitel])))).all():
+            bereich_info[b_id] = {"nr": (b_meta or {}).get("nr") or kurztitel(b_titel)}
             if b_fach == kapitel[str(kid)]["fach_id"]:
                 bereich_kapitel[b_id].add(str(kid))
-                bereich_info[b_id] = {"nr": (b_meta or {}).get("nr") or kurztitel(b_titel)}
+            else:      # Verweis in den Hinweisen auf einen Bereich eines anderen Fachs (0.74.2)
+                verweis_bereich[str(kid)].add(b_id)
         for b_id, iks in (await _bereich_kompetenzen(db, set(bereich_kapitel))).items():
             for ik in iks:
                 bereich_kapitel[ik] |= bereich_kapitel[b_id]
@@ -512,8 +515,18 @@ async def _bezuege(db: AsyncSession, w: _Welt, status, *, fach_id: Optional[int]
     # Eigene Verweise in den Hinweisen (`#[…](ik:…)`): eine fremde Kompetenz an einer Lernsequenz
     for a, iks in verweis_ik.items():
         for ik in iks:
-            for b in ik_kapitel.get(ik, ()):
-                merke(a, b, "kompetenz", "Verweis", nr(ik) or "?")
+            for b, direkt in kapitel_von(ik):
+                merke(a, b, "kompetenz" if direkt else "bereich", "Verweis", nr(ik) or "?")
+    # … oder ein ganzer Bereich eines anderen Fachs (0.74.2): trifft jedes Kapitel, das den Bereich
+    # oder eine Kompetenz darunter nennt
+    if verweis_bereich:
+        fremde = set().union(*verweis_bereich.values())
+        darunter = await _bereich_kompetenzen(db, fremde)
+        for a, bids in verweis_bereich.items():
+            for bid in bids:
+                ziele = {b for k in (bid, *darunter.get(bid, ())) for b, _ in kapitel_von(k)}
+                for b in ziele:
+                    merke(a, b, "bereich", "Verweis", nr(bid) or "?")
 
     # ── Absprachen ────────────────────────────────────────────────────────────
     codes = {s.id: s.fach_code for s in (await db.execute(sa.select(Subject).where(

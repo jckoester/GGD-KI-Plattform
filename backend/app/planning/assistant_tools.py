@@ -624,6 +624,8 @@ async def _kapitel(ctx: ToolContext, kapitel_id: UUID) -> dict | None:
                 ContextEdge.from_node_id.in_([s.id for s in sequenzen]),
                 sa.or_(sa.and_(ContextEdge.relation == "references", ContextNode.content_type == "leitidee"),
                        sa.and_(ContextEdge.relation == "develops", ContextNode.content_type == "pk_gruppe")),
+                # fremde Bereiche stammen aus Verweisen in den Hinweisen
+                sa.true() if kap.subject_id is None else ContextNode.subject_id == kap.subject_id,
             )
             .order_by(ContextNode.title)
         )).all():

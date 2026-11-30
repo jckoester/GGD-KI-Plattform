@@ -270,7 +270,9 @@ YAML_FORMAT = (
     "Liste von {nr, art}, art ik = BP-Kapitel wie 3.2.1.1, pk = PK-Gruppe wie 2.1, Nummer ohne Klammer, nicht "
     "auffächern; nur wenn wirklich der ganze Bereich gemeint ist; die Nummern nennt bildungsplan_kompetenzen), konkretisierung, hinweise, material, begriffe, fachmethoden. "
     "Verweise in hinweise: @[Text](lp:BNE), @[Text](lb:<Kürzel der Leitlinie>), @[Text](lba:<Kürzel des "
-    "Aspekts>), #[Text](ik:<Fachkürzel>:<Nr>). Keine YAML-Anker (&, *)."
+    "Aspekts>), #[Text](ik:<Fachkürzel>:<Nr>) für eine Kompetenz oder einen ganzen Bereich eines anderen "
+    "Fachs (Bereich ohne Klammer, etwa #[Biologie 3.2.3](ik:BIO:3.2.3)); bereiche am Eintrag gilt nur für das "
+    "eigene Fach. Keine YAML-Anker (&, *)."
 )
 
 

@@ -5,6 +5,15 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.74.2] – 2026-11-30
+
+### Behoben
+
+- Curriculum-Import: Verweise in den Hinweisen auf einen ganzen Bereich eines anderen Fachs
+  (`#[Biologie 3.2.3](ik:BIO:3.2.3)`) gingen als „nicht gefunden“ verloren. Sie werden jetzt verknüpft, im
+  Export zurückgeschrieben und in der Vernetzung der Fächer als Bezug über einen Bereich gezählt; die
+  Beschreibung für KI-Programme nennt die Schreibweise.
+
 ## [0.74.1] – 2026-11-30
 
 ### Behoben

@@ -51,7 +51,9 @@ ANLEITUNG = (
     "ganzen Kompetenzbereich (ein Kapitel des Bildungsplans wie 3.2.1.1 oder eine PK-Gruppe wie 2.1, ohne "
     "Klammer), schreibe ihn am Eintrag unter bereiche: [{nr: '3.2.1.1', art: ik}] bzw. [{nr: '2.1', art: pk}] — "
     "nicht unter ik oder pk und nicht in Einzelkompetenzen aufgefächert; die Nummern der Bereiche nennt "
-    "bildungsplan_kompetenzen."
+    "bildungsplan_kompetenzen. Das gilt nur für das eigene Fach. Auf Kompetenzen und Bereiche anderer "
+    "Fächer verweisen die hinweise: #[Biologie 3.2.3](ik:BIO:3.2.3) (Bereich, ohne Klammer) bzw. "
+    "#[Physik 3.2.4(2)](ik:PH:3.2.4(2)) (Kompetenz)."
 )
 
 

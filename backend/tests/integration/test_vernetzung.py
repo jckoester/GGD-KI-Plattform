@@ -336,3 +336,12 @@ async def test_ganzer_bereich_im_curriculum(db_session, w):
     [b] = _bezug(r, w.zuordnungen, bewegung)
     assert b["typ"] == "bereich" and not b["eigenes_fach"]
     assert b["beispiele"] in (["3.2.4(1) ↔ 3.2.2(1)"], ["3.2.2(1) ↔ 3.2.4(1)"])
+
+
+async def test_verweis_auf_bereich_eines_anderen_fachs(db_session, w):
+    """0.74.2: Ein Kapitel verweist in den Hinweisen auf einen ganzen Bereich der Physik. Das Physik-
+    Kapitel mit einer Kompetenz darunter hängt über einen Bezug der Art „bereich“ an."""
+    verweisend = await w.kapitel(w.c_m7, "Bewegungen", 3, [w.ph_bereich])     # Kante aus dem Hinweis
+    r = await vernetzung(db_session, LEHRKRAFT, w.m)
+    [b] = _bezug(r, verweisend, w.kraft)
+    assert b["typ"] == "bereich" and b["beispiele"] in (["Verweis ↔ 3.2.3"], ["3.2.3 ↔ Verweis"])

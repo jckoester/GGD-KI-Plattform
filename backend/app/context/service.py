@@ -1151,6 +1151,19 @@ async def resolve_ik_node_by_fach_code(
     return await resolve_ik_node(db, row[0], nr, bp_version)
 
 
+async def resolve_ik_oder_bereich_by_fach_code(
+    db: AsyncSession, fach_code: str, nr: str, bp_version: str | None = None
+) -> UUID | None:
+    """Verweis in den Hinweisen `ik:<Fach>:<Nr>` (0.74.2): eine Kompetenz des anderen Fachs, sonst —
+    bei einer Nummer ohne Klammer — ein ganzer Bereich (BP-Kapitel, `leitidee`). Beispielcurricula
+    verweisen auf andere Fächer meist mit Bereichen, selten mit einzelnen Kompetenzen."""
+    uid = await resolve_ik_node_by_fach_code(db, fach_code, nr, bp_version)
+    if uid is not None or "(" in nr or not fach_code:
+        return uid
+    subject_id = await get_subject_id_by_code(db, fach_code)
+    return await resolve_bereich_node(db, subject_id, nr, "ik", bp_version) if subject_id else None
+
+
 # ── Code-Token → UUID-Token Übersetzer (für Re-Import) ───────────────────────
 
 _LP_CODE_TOKEN  = re.compile(r'@\[([^\]]*)\]\(lp:([^)]+)\)')
@@ -1237,13 +1250,13 @@ async def hinweise_code_to_uuid(
         elif kind == "ik":
             fach_code = m.group(2)
             nr = m.group(3)
-            uid = await resolve_ik_node_by_fach_code(db, fach_code, nr, bp_version)
+            uid = await resolve_ik_oder_bereich_by_fach_code(db, fach_code, nr, bp_version)
             if uid:
                 parts.append(f"#[{label}](ik:{uid})")
             else:
                 fassung = f" in Fassung {bp_version}" if bp_version else ""
                 warnings.append(
-                    f"Cross-IK '{fach_code}:{nr}'{fassung} nicht gefunden"
+                    f"Kompetenz oder Bereich '{fach_code}:{nr}'{fassung} nicht gefunden"
                     f"{' in ' + context_label if context_label else ''}"
                 )
                 parts.append(m.group(0))
@@ -1581,6 +1594,9 @@ async def load_curriculum_tree(db: AsyncSession, curriculum_id: UUID) -> dict | 
                         sa.and_(ContextEdge.relation == "references", ContextNode.content_type == "leitidee"),
                         sa.and_(ContextEdge.relation == "develops", ContextNode.content_type == "pk_gruppe"),
                     ),
+                    # Bereiche anderer Fächer kommen aus Verweisen in den Hinweisen (0.74.2), nicht
+                    # aus der Spalte — die stehen im Text, nicht hier.
+                    sa.true() if ls_node.subject_id is None else ContextNode.subject_id == ls_node.subject_id,
                 )
             )
             bereich_refs = [
