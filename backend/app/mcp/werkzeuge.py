@@ -408,6 +408,22 @@ async def _querverweise_an_kompetenzen(db: AsyncSession, user, band, aus: dict) 
             k["querverweise"] = verweise_kompakt(liste)
 
 
+def wie_im_chat(funktion: str, feld: str) -> str:
+    """Beschreibung eines Felds aus dem Schema der Chat-Funktion (0.75, BC) — eine Quelle für beide
+    Wege; bei Listen von Objekten mit deren Aufbau. Auf Modulebene, weil die Annotationen der
+    Werkzeuge (`from __future__ import annotations`) in diesem Namensraum ausgewertet werden."""
+    import json
+
+    import app.planning.assistant_tools  # noqa: F401 — registriert die Chat-Funktionen
+    from app.chat.tools import TOOL_REGISTRY
+
+    p = TOOL_REGISTRY[funktion].definition["function"]["parameters"]["properties"][feld]
+    text = p.get("description") or ""
+    if p.get("type") == "array" and isinstance(p.get("items"), dict) and p["items"].get("properties"):
+        text += " Aufbau je Eintrag: " + json.dumps(p["items"]["properties"], ensure_ascii=False)
+    return text
+
+
 # ── Registrierung ─────────────────────────────────────────────────────────────
 
 
@@ -574,3 +590,124 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
         stunde_id: Annotated[str, Field(description="stunde_node_id aus einheit_lesen.")],
     ) -> dict:
         return await ausfuehren(planung.stunde_lesen, stunde_id)
+
+    @server.tool(annotations=LESEND, structured_output=False, description=(
+        "Unterrichtsplanung lesen: die Kapitel der Curricula, die zur Gruppe gehören (Kennung id), mit Stunden "
+        "und den Einheiten, die schon darauf verweisen — für einheit_anlegen."))
+    async def kapitel_lesen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+    ) -> dict:
+        return await ausfuehren(planung.kapitel_lesen, gruppe_id)
+
+    @server.tool(annotations=LESEND, structured_output=False, description=(
+        "Unterrichtsplanung lesen: Grundlage für plan_umbauen — betroffene Termine, freie Termine, Bilanz der "
+        "Einheiten, bei anlass='open_phases' die offenen Phasen."))
+    async def umplanung_lesen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        anlass: Annotated[str, Field(description="ausfall, drag_drop, open_phases, regeneration oder manual.")],
+        termin_ids: Annotated[list[str] | None, Field(description="Auslösende Termine (id aus planung_lesen), je nach Anlass.")] = None,
+    ) -> dict:
+        return await ausfuehren(planung.umplanung_lesen, gruppe_id, anlass, termin_ids)
+
+    # ── Eigene Unterrichtsplanung ändern (0.75, BC Stufe 2; Scope planning:write) ───────────
+    from app.mcp import planung_schreiben as ps
+
+    SCHREIBEND_ANNOTATION = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
+                                            open_world_hint=False)
+    VORSPANN = ("Unterrichtsplanung ändern (nur mit der Berechtigung „Unterrichtsplanung ändern“; nur eigene "
+                "Gruppen des laufenden Schuljahrs; vorher sichert die Plattform den Stand, die Lehrkraft sieht die "
+                "Änderung als „über KI-Programm“). ")
+
+    def _schreib(fn, beschreibung):
+        return server.tool(annotations=SCHREIBEND_ANNOTATION, structured_output=False,
+                           description=VORSPANN + beschreibung)(fn)
+
+    async def einheit_anlegen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        titel: Annotated[str, Field(description="Titel der Unterrichtseinheit.")],
+        kapitel_id: Annotated[str | None, Field(description="Kapitel des Curriculums (kapitel_lesen).")] = None,
+        farbe: Annotated[int | None, Field(description="Farbe 0–7 (optional).")] = None,
+    ) -> dict:
+        return await ausfuehren(ps.einheit_anlegen, gruppe_id, titel, kapitel_id, farbe)
+    _schreib(einheit_anlegen, "Legt eine Unterrichtseinheit an, optional verknüpft mit einem Kapitel des Curriculums.")
+
+    async def termine_zuordnen(
+        einheit_id: Annotated[str, Field(description="ue_node_id aus planung_lesen.")],
+        termin_ids: Annotated[list[str], Field(description="Kennungen (id) der Termine aus planung_lesen.")],
+    ) -> dict:
+        return await ausfuehren(ps.termine_zuordnen, einheit_id, termin_ids)
+    _schreib(termine_zuordnen, "Ordnet Termine einer Einheit zu.")
+
+    async def themen_setzen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        themen: Annotated[list[dict], Field(description=wie_im_chat("set_slot_topics", "items"))],
+    ) -> dict:
+        return await ausfuehren(ps.themen_setzen, gruppe_id, themen)
+    _schreib(themen_setzen, "Setzt das Thema einzelner Termine (slot_id = id aus planung_lesen).")
+
+    async def kategorie_setzen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        termin_id: Annotated[str, Field(description="Kennung (id) des Termins aus planung_lesen.")],
+        kategorie: Annotated[str, Field(description="unterricht, pruefung, puffer oder vertretung.")],
+    ) -> dict:
+        return await ausfuehren(ps.kategorie_setzen, gruppe_id, termin_id, kategorie)
+    _schreib(kategorie_setzen, "Setzt die Kategorie eines Termins. Für Ausfall und Verlegen: plan_umbauen.")
+
+    async def stunden_anlegen(
+        einheit_id: Annotated[str, Field(description="ue_node_id aus planung_lesen.")],
+        stunden: Annotated[list[dict], Field(description=wie_im_chat("create_lessons", "items"))],
+    ) -> dict:
+        return await ausfuehren(ps.stunden_anlegen, einheit_id, stunden)
+    _schreib(stunden_anlegen, "Legt Stundenentwürfe in einer Einheit an, optional je mit Termin (slot_id).")
+
+    async def stunde_schreiben(
+        stunde_id: Annotated[str, Field(description="stunde_node_id aus einheit_lesen.")],
+        phasen: Annotated[list[dict], Field(description=wie_im_chat("update_lesson_phases", "phasen"))],
+        stundenziel: Annotated[str | None, Field(description="Stundenziel (optional).")] = None,
+        refs: Annotated[list[dict] | None, Field(description=wie_im_chat("update_lesson_phases", "refs"))] = None,
+    ) -> dict:
+        return await ausfuehren(ps.stunde_schreiben, stunde_id, phasen, stundenziel, refs)
+    _schreib(stunde_schreiben, "Schreibt die Phasen eines Stundenentwurfs (ersetzt sie; bestehende Phasen mit ihrer "
+                               "id aus stunde_lesen übernehmen), dazu Stundenziel und Kompetenzen.")
+
+    async def plan_umbauen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        operationen: Annotated[list[dict], Field(description=wie_im_chat("apply_plan_operations", "operations"))],
+        zusammenfassung: Annotated[str, Field(description="Kurzlabel für den Verlauf im Planer.")],
+    ) -> dict:
+        return await ausfuehren(ps.plan_umbauen, gruppe_id, operationen, zusammenfassung)
+    _schreib(plan_umbauen, "Baut den Plan um: verlegen, tauschen, Ausfall mit Nachrücken, Phasen kürzen oder "
+                           "streichen. Alles oder nichts; die Grundlage liefert umplanung_lesen.")
+
+    async def einheiten_aus_verlaufsplan(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        auslassen: Annotated[list[int] | None, Field(description=wie_im_chat("verlaufsplan_einheiten_anlegen", "auslassen"))] = None,
+        umbenennen: Annotated[list[dict] | None, Field(description=wie_im_chat("verlaufsplan_einheiten_anlegen", "umbenennen"))] = None,
+    ) -> dict:
+        return await ausfuehren(ps.einheiten_aus_verlaufsplan, gruppe_id, auslassen, umbenennen)
+    _schreib(einheiten_aus_verlaufsplan, "Legt die Einheiten aus dem Jahresverlaufsplan der Fachschaft an und ordnet "
+                                         "ihnen Termine zu.")
+
+    async def verlaufsplan_anlegen_zuruecknehmen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        lauf_id: Annotated[str | None, Field(description="lauf_id aus einheiten_aus_verlaufsplan.")] = None,
+    ) -> dict:
+        return await ausfuehren(ps.verlaufsplan_anlegen_zuruecknehmen, gruppe_id, lauf_id)
+    _schreib(verlaufsplan_anlegen_zuruecknehmen, "Nimmt das Anlegen aus dem Jahresverlaufsplan zurück.")
+
+    async def rueckgaengig(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+    ) -> dict:
+        return await ausfuehren(ps.rueckgaengig, gruppe_id)
+    _schreib(rueckgaengig, "Nimmt die letzte Änderung zurück, beim nächsten Aufruf die davor — nur Änderungen über ein "
+                           "KI-Programm; Änderungen in der Plattform nimmt die Lehrkraft im Planer zurück.")
+
+    async def nachbereitung_eintragen(
+        termin_id: Annotated[str, Field(description="Kennung (id) des Termins aus planung_lesen.")],
+        phasen_status: Annotated[dict[str, str], Field(description="Phasen-id → erledigt, offen oder gestrichen.")],
+        reflexion: Annotated[str | None, Field(description="Reflexion der Lehrkraft, wie sie sie diktiert (optional).")] = None,
+        offene_kompetenzen: Annotated[list[str] | None, Field(description="Kennungen der Kompetenzen, die offen blieben.")] = None,
+    ) -> dict:
+        return await ausfuehren(ps.nachbereitung_eintragen, termin_id, phasen_status, reflexion, offene_kompetenzen)
+    _schreib(nachbereitung_eintragen, "Trägt die Nachbereitung einer gehaltenen Stunde ein (wie „Nachbereiten“ im "
+                                      "Planer). Lesen lässt sich die Nachbereitung über diese Schnittstelle nicht.")

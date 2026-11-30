@@ -1501,6 +1501,7 @@ async def get_lesson(
         begriffe_vorschlagen=bool(settings.begriffe_model) and lesson.subject_id is not None and darf_bearbeiten,
         kopie_von=meta.get("kopie_von"),
         notiz_aus_vorlage=meta.get("notiz_aus_vorlage") or None,
+        geaendert_ueber=meta.get("geaendert_ueber") or None,
         # Dieselbe Regel wie `DELETE /planning/lessons/{id}` (0.42.4): eigene, änderbare,
         # nicht nachbereitete Stunde.
         darf_loeschen=darf_bearbeiten and lesson.owner_pseudonym == user.sub
@@ -1594,6 +1595,8 @@ async def patch_lesson(
         )
 
     meta = dict(lesson.metadata_ or {})
+    # Speichert die Lehrkraft im Editor, hat sie die Änderung des KI-Programms gesehen (0.75, BC F3).
+    meta.pop("geaendert_ueber", None)
     if payload.stundenziel is not None:
         meta["stundenziel"] = payload.stundenziel
     if payload.phasen is not None:

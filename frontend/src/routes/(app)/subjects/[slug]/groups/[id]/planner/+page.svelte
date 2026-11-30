@@ -579,6 +579,7 @@
     manual: 'Manuell',
     assistant: 'Assistent',
     reflow: 'Umstrukturierung',
+    mcp: 'Über KI-Programm',   // 0.75 (BC): Änderung über die MCP-Schnittstelle, Label = Programm
   }
 </script>
 

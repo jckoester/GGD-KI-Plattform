@@ -30,6 +30,7 @@ _DEFAULTS: dict[str, tuple[int, float]] = {
     # Auftrag im KI-Programm löst mehrere Werkzeugaufrufe aus; 60 je Minute lassen das zu und
     # bremsen eine Schleife.
     "mcp": (60, 60.0),
+    "mcp_schreiben": (60, 3600.0),   # schreibende MCP-Aufrufe zur Planung, je Verbindung (0.75, BC)
     # OAuth-Endpunkte für KI-Abos (0.55, AX): `/register`, `/token`, `/revoke` je Client-IP.
     # Registrieren kann jede:r; ein Refresh je Verbindung und Stunde bleibt weit darunter, auch
     # wenn viele Lehrkräfte über dieselben Server des Anbieters kommen.

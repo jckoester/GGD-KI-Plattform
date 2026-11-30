@@ -82,7 +82,7 @@ async def test_mit_token_initialisieren_und_werkzeuge_auflisten(fabrik, person):
         assert r.status_code == 200, r.text
         ergebnis = r.json()["result"]
         assert ergebnis["serverInfo"]["name"] == "ggd-ki-plattform"
-        assert "Schreiben ist über diese Schnittstelle nicht möglich" in ergebnis["instructions"]
+        assert "Curricula schreibt die Schnittstelle nicht" in ergebnis["instructions"]   # 0.75: Planung ja
         r = await client.post("/mcp", headers={**kopf, "mcp-protocol-version": ergebnis["protocolVersion"]},
                               json={"jsonrpc": "2.0", "id": 2, "method": "tools/list"})
         assert r.status_code == 200, r.text

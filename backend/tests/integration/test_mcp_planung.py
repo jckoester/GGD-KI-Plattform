@@ -170,3 +170,92 @@ async def test_ohne_scope_keine_planung(db, welt):
                            ("stunde_lesen", {"stunde_id": str(welt["stunde"].id)})):
             text, fehler = await ruf(name, **args)
             assert fehler and "Unterrichtsplanung lesen" in text, (name, text)
+
+
+# ── Stufe 2: schreiben (0.75, BC) ──────────────────────────────────────────────────────
+
+SCHREIBEN = [SCOPE, "planning:read", "planning:write"]
+
+
+async def _snapshots(db, gid):
+    from sqlalchemy import select
+
+    from app.db.models import SlotPlanSnapshot
+    return (await db.execute(select(SlotPlanSnapshot).where(SlotPlanSnapshot.group_id == gid)
+                             .order_by(SlotPlanSnapshot.created_at))).scalars().all()
+
+
+async def test_stunde_schreiben_gekennzeichnet_und_zuruecknehmbar(db, welt, monkeypatch):
+    from app.context import search
+    from app.planning.snapshots import create_snapshot
+    monkeypatch.setattr(search, "vektor_oder_none", _ohne_vektor)
+    sid = str(welt["stunde"].id)
+    async with _verbunden(db, SCHREIBEN) as ruf:
+        aus, fehler = await ruf("stunde_schreiben", stunde_id=sid, stundenziel="Neu", phasen=[
+            {"id": "p1", "name": "Einstieg", "dauer_min": 10, "prio": "kern"},
+            {"name": "Erarbeitung", "dauer_min": 25, "prio": "kern"}])
+        assert not fehler, aus
+        stunde = await db.get(ContextNode, welt["stunde"].id)
+        await db.refresh(stunde)
+        assert [p["name"] for p in stunde.metadata_["phasen"]] == ["Einstieg", "Erarbeitung"]
+        assert stunde.metadata_["geaendert_ueber"]["programm"] == "Claude"
+        assert stunde.metadata_["reflexion"] == GEHEIM                     # unberührt
+        snap = (await _snapshots(db, welt["eigen"].id))[-1]
+        assert (snap.reason, snap.label) == ("mcp", "Claude")
+
+        aus, fehler = await ruf("rueckgaengig", gruppe_id=welt["eigen"].id)
+        assert not fehler, aus
+        await db.refresh(stunde)
+        assert [p["name"] for p in stunde.metadata_["phasen"]] == ["Einstieg"]
+
+        # Die letzte Änderung kam aus dem Browser: nicht über MCP zurücknehmen
+        await create_snapshot(db, welt["eigen"].id, reason="edit", created_by=LK)
+        await db.flush()
+        text, fehler = await ruf("rueckgaengig", gruppe_id=welt["eigen"].id)
+        assert fehler and "aus der Plattform" in text
+
+
+async def test_schreiben_braucht_scope_und_eigene_gruppe(db, welt):
+    async with _verbunden(db, [SCOPE, "planning:read"]) as ruf:
+        text, fehler = await ruf("themen_setzen", gruppe_id=welt["eigen"].id, themen=[])
+        assert fehler and "Unterrichtsplanung ändern" in text
+    async with _verbunden(db, SCHREIBEN) as ruf:
+        for gid in (welt["fremd"].id, welt["alt"].id):
+            text, fehler = await ruf("einheit_anlegen", gruppe_id=gid, titel="X")
+            assert fehler and "nicht gefunden" in text, text
+
+
+async def test_einheit_anlegen_und_drossel(db, welt, monkeypatch):
+    from sqlalchemy import select
+
+    from app.ratelimit import config, store
+    async with _verbunden(db, SCHREIBEN) as ruf:
+        aus, fehler = await ruf("einheit_anlegen", gruppe_id=welt["eigen"].id, titel=f"Mechanik {T}")
+        assert not fehler, aus
+        neu = (await db.execute(select(ContextNode).where(ContextNode.title == f"Mechanik {T}"))).scalar_one()
+        assert neu.metadata_["geaendert_ueber"]["programm"] == "Claude"
+        k, fehler = await ruf("kapitel_lesen", gruppe_id=welt["eigen"].id)
+        assert not fehler and "curricula" in k
+
+        monkeypatch.setattr(config, "resolve", lambda bucket, rollen: (1, 3600.0) if bucket == "mcp_schreiben"
+                            else (1000, 60.0))
+        store.reset() if hasattr(store, "reset") else None
+        await ruf("einheit_anlegen", gruppe_id=welt["eigen"].id, titel="eins")
+        text, fehler = await ruf("einheit_anlegen", gruppe_id=welt["eigen"].id, titel="zwei")
+        assert fehler and "Zu viele Änderungen" in text
+
+
+async def test_nachbereitung_nur_hinein(db, welt):
+    from sqlalchemy import select
+    slot = (await db.execute(select(LessonSlot).where(LessonSlot.group_id == welt["eigen"].id))).scalar_one()
+    notiz = f"Gut gelaufen {T}"
+    async with _verbunden(db, SCHREIBEN) as ruf:
+        aus, fehler = await ruf("nachbereitung_eintragen", termin_id=str(slot.id),
+                                phasen_status={"p1": "erledigt"}, reflexion=notiz)
+        assert not fehler, aus
+        assert notiz not in json.dumps(aus)
+        text, fehler = await ruf("nachbereitung_eintragen", termin_id=str(slot.id), phasen_status={})
+        assert fehler and "schon nachbereitet" in text
+    stunde = await db.get(ContextNode, welt["stunde"].id)
+    await db.refresh(stunde)
+    assert stunde.metadata_["reflexion"] == notiz

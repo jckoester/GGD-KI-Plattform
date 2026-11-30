@@ -354,6 +354,8 @@ class LessonRead(BaseModel):
     # `{text, kopie_von, datum}`. Keine Nachbereitung dieser Stunde.
     kopie_von: Optional[str] = None
     notiz_aus_vorlage: Optional[dict] = None
+    # Über ein KI-Programm geändert (0.75, BC F3): `{programm, am}`, bis die Lehrkraft speichert.
+    geaendert_ueber: Optional[dict] = None
     # Löschen (0.42.4): nur die Eigentümerin, nur änderbar, nicht nachbereitet.
     darf_loeschen: bool = False
 

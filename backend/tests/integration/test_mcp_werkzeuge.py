@@ -25,9 +25,15 @@ BP = "2016.V3"
 HOST = "ki.schule.test"
 KOPF = {"accept": "application/json, text/event-stream", "content-type": "application/json"}
 WERKZEUGE = {"leitlinien", "leitperspektiven", "leitlinie_uebersicht", "curricula_finden",
-             "gruppen_finden", "planung_lesen", "einheit_lesen", "stunde_lesen",
+             "gruppen_finden", "planung_lesen", "einheit_lesen", "stunde_lesen", "kapitel_lesen",
+             "umplanung_lesen",
              "curriculum_lesen", "curriculum_abdeckung", "bildungsplan_kompetenzen",
              "curriculum_yaml", "curriculum_yaml_pruefen", "verlaufsplaene_finden", "verlaufsplan_lesen"}
+#: Planung ändern (0.75, BC Stufe 2): sichtbar für jeden Zugang, wirksam nur mit `planning:write`.
+SCHREIBENDE = {"einheit_anlegen", "termine_zuordnen", "themen_setzen", "kategorie_setzen", "stunden_anlegen",
+               "stunde_schreiben", "plan_umbauen", "einheiten_aus_verlaufsplan", "verlaufsplan_anlegen_zuruecknehmen",
+               "rueckgaengig", "nachbereitung_eintragen"}
+WERKZEUGE |= SCHREIBENDE
 
 
 @pytest_asyncio.fixture
@@ -126,7 +132,7 @@ async def test_elf_werkzeuge_alle_lesend(db, welt):
         liste = (await rpc("tools/list"))["tools"]
     assert {w["name"] for w in liste} == WERKZEUGE
     for w in liste:
-        assert w["annotations"]["readOnlyHint"] is True, w["name"]
+        assert w["annotations"]["readOnlyHint"] is (w["name"] not in SCHREIBENDE), w["name"]
         assert w["annotations"]["destructiveHint"] is False, w["name"]
 
 

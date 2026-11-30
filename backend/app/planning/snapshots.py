@@ -8,6 +8,7 @@ Pruning: max. 50 Snapshots pro Gruppe.
 
 from __future__ import annotations
 
+from contextvars import ContextVar
 from uuid import UUID
 
 import sqlalchemy as sa
@@ -22,6 +23,13 @@ from app.planning.einordnung import ordne_entwurf_ein
 from app.planning.material_edges import synchronisiere_materialkanten
 
 SNAPSHOT_LIMIT = 50
+
+#: Herkunft der laufenden Änderung (0.75, BC, F3): Setzt der MCP-Server auf den Namen des
+#: KI-Programms, tragen alle Snapshots dieses Aufrufs den Grund `mcp` und den Namen im Label —
+#: gleich, welche Planungsfunktion sie anlegt. `restore` bleibt `restore`.
+#: Eine ContextVar statt eines Parameters: Die Funktionen der Assistenten legen Snapshots an
+#: sechs Stellen an, und keine soll wissen müssen, woher der Aufruf kommt.
+HERKUNFT_MCP: ContextVar[str | None] = ContextVar("snapshot_herkunft_mcp", default=None)
 
 
 async def create_snapshot(
@@ -81,6 +89,8 @@ async def create_snapshot(
         "stunden": stunden,
     }
 
+    if (programm := HERKUNFT_MCP.get()) and reason != "restore":
+        reason, label = "mcp", f"{label} · {programm}" if label else programm
     snapshot = SlotPlanSnapshot(
         group_id=group_id,
         reason=reason,

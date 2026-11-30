@@ -29,6 +29,8 @@
     nachbereitungsVorbelegung,
   } from '$lib/planner.js'
   import ErrorBanner from '$lib/components/ErrorBanner.svelte'
+  import InfoBanner from '$lib/components/InfoBanner.svelte'
+  import { geaendertText } from '$lib/geaendert_ueber.js'
   import WarningBanner from '$lib/components/WarningBanner.svelte'
   import { ersetztHinweis } from '$lib/curriculum.js'
   import LoadingBanner from '$lib/components/LoadingBanner.svelte'
@@ -161,6 +163,8 @@
         refs,
         refs_dismissed: verworfen,
       })
+      // Gespeichert: Die Marke „über KI-Programm geändert“ entfernt das Backend (0.75, BC).
+      if (lesson.geaendert_ueber) lesson = { ...lesson, geaendert_ueber: null }
     } catch (e) {
       saveError = e.message
     } finally {
@@ -664,6 +668,13 @@
           {onVorschlagen}
         />
       </section>
+
+      <!-- Über ein KI-Programm geändert (0.75, BC F3) -->
+      {#if lesson.geaendert_ueber}
+        <section data-abschnitt="geaendert-ueber">
+          <InfoBanner message={geaendertText(lesson.geaendert_ueber)} />
+        </section>
+      {/if}
 
       <!-- Notiz aus der Vorlage (0.42, S1) -->
       {#if lesson.notiz_aus_vorlage?.text}

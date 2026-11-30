@@ -60,6 +60,13 @@ ERLAUBT: dict[tuple[str, str], str] = {
     ("app.planning.assistant_tools", "_handle_get_plan_balance"): "Lesefunktion (get_plan_balance)",
     ("app.planning.assistant_tools", "_handle_get_unit_detail"): "Lesefunktion (get_unit_detail)",
     ("app.planning.assistant_tools", "_handle_get_lesson_detail"): "Lesefunktion (get_lesson_detail)",
+    ("app.planning.assistant_tools", "_handle_get_curriculum_chapters"): "Lesefunktion (get_curriculum_chapters)",
+    ("app.planning.assistant_tools", "_handle_get_reflow_context"): "Lesefunktion (get_reflow_context)",
+    # BC Stufe 2: Die Werkzeuge reichen nur an `planung_schreiben.py` weiter (eigene Liste unten);
+    # die Beschreibungen der Felder kommen aus den Schemas der Chat-Funktionen.
+    ("app.mcp", "planung_schreiben"): "eigenes Paket — die einzige schreibende Stelle für Planung",
+    ("app.chat.tools", "TOOL_REGISTRY"): "liest Schemas der Chat-Funktionen (Beschreibungen)",
+    ("app.planning.assistant_tools", "*"): "Import nur zum Registrieren der Chat-Funktionen",
     ("app.ratelimit.drossel", "pruefe"): "Drossel, zählt im Speicher",
     ("app.mcp", "werkzeuge"): "eigenes Paket",
     ("app.mcp.auth", "SCOPE"): "eigenes Paket",
@@ -112,7 +119,44 @@ _SCHREIBENDE_NAMEN = {"pruefe_entwurf_bearbeiten", "operationen_anwenden", "rahm
 
 
 #: Der Autorisierungsserver — schreibt, aber nur seine Tabellen (siehe unten).
-SCHREIBEND = {"oauth.py"}
+OAUTH = {"oauth.py"}
+#: Die Planung über MCP ändern (0.75, BC Stufe 2) — schreibt, aber nur über die Funktionen der
+#: Planungsassistenten aus `PLANUNG_ERLAUBT` (siehe unten), nichts Löschendes.
+PLANUNG_SCHREIBEND = {"planung_schreiben.py"}
+SCHREIBEND = OAUTH | PLANUNG_SCHREIBEND
+
+#: Was `planung_schreiben.py` aus `app.*` holen darf.
+PLANUNG_ERLAUBT = {
+    ("app.mcp.planung", "_gruppe"): "Zugang wie beim Lesen (Lehrkraft, laufendes Schuljahr)",
+    ("app.mcp.planung", "_id"): "Kennung prüfen",
+    ("app.mcp.planung", "_kontext"): "ToolContext bauen",
+    ("app.mcp.planung", "_knoten_der_gruppe"): "Einheit/Stunde mit Gruppe prüfen",
+    ("app.mcp.planung", "_ergebnis"): "Antwort ohne Nachbereitung",
+    ("app.db.models", "OAuthClient"): "liest den Namen des Programms",
+    ("app.db.models", "PersonalAccessToken"): "liest den Namen des Zugangstokens",
+    ("app.db.models", "ContextNode"): "Marke `geaendert_ueber` an Stunden und Einheiten",
+    ("app.db.models", "LessonSlot"): "Termin der Nachbereitung lesen",
+    ("app.db.models", "SlotPlanSnapshot"): "liest den jüngsten Snapshot (Rückgängig nur für eigene)",
+    ("app.planning.snapshots", "HERKUNFT_MCP"): "Kennzeichnung der Snapshots",
+    ("app.ratelimit.drossel", "pruefe"): "Drossel 60/h",
+    ("app.planning.review_service", "complete_review"): "Nachbereitung schreiben (F2, nur hinein)",
+    ("app.planning.assistant_tools", "ZURUECKGENOMMEN"): "Konstante",
+    ("app.planning.assistant_tools", "_handle_create_teaching_unit"): "Einheit anlegen",
+    ("app.planning.assistant_tools", "_handle_assign_slots_to_unit"): "Termine zuordnen",
+    ("app.planning.assistant_tools", "_handle_set_slot_topics"): "Themen setzen",
+    ("app.planning.assistant_tools", "_handle_set_slot_category"): "Kategorie setzen",
+    ("app.planning.assistant_tools", "_handle_create_lessons"): "Stunden anlegen",
+    ("app.planning.assistant_tools", "_handle_update_lesson_phases"): "Phasen schreiben",
+    ("app.planning.assistant_tools", "_handle_apply_plan_operations"): "verlegen/tauschen/Ausfall, nichts löschen",
+    ("app.planning.assistant_tools", "_handle_undo_last_change"): "Rückgängig (nur eigene Änderung)",
+    ("app.planning.assistant_tools", "_handle_verlaufsplan_einheiten_anlegen"): "Einheiten aus dem Verlaufsplan",
+    ("app.planning.assistant_tools", "_handle_verlaufsplan_anlegen_zuruecknehmen"): "dessen Rücknahme",
+}
+
+#: Die schreibenden Werkzeuge (Annotation read_only=False, destructive=False).
+SCHREIBENDE_WERKZEUGE = {"einheit_anlegen", "termine_zuordnen", "themen_setzen", "kategorie_setzen",
+                         "stunden_anlegen", "stunde_schreiben", "plan_umbauen", "einheiten_aus_verlaufsplan",
+                         "verlaufsplan_anlegen_zuruecknehmen", "rueckgaengig", "nachbereitung_eintragen"}
 
 #: Was `oauth.py` aus `app.*` holen darf.
 OAUTH_ERLAUBT = {
@@ -234,7 +278,7 @@ def _oauth_ziele(baeume):
 
 
 def test_oauth_schreibt_nur_eigene_tabellen():
-    baeume = _baeume(dateien=SCHREIBEND)
+    baeume = _baeume(dateien=OAUTH)
     assert _oauth_ziele(baeume) <= OAUTH_TABELLEN, _oauth_ziele(baeume) - OAUTH_TABELLEN
     fremd = sorted({f"{d}: from {m} import {n}" for d, m, n in _importe(baeume) if (m, n) not in OAUTH_ERLAUBT})
     assert not fremd, f"Neuer Import im Autorisierungsserver — prüfen und in OAUTH_ERLAUBT eintragen: {fremd}"
@@ -292,9 +336,46 @@ def test_jedes_werkzeug_lesend_gekennzeichnet():
     server = einhaengen(FastAPI(), aktiv=True, oeffentliche_url="https://x.test/api/mcp")
     werkzeuge = asyncio.run(server.list_tools())
     assert werkzeuge
+    assert SCHREIBENDE_WERKZEUGE <= {w.name for w in werkzeuge}
     for w in werkzeuge:
         a = w.annotations
-        assert a is not None and a.read_only_hint is True and a.destructive_hint is False, w.name
+        lesend = w.name not in SCHREIBENDE_WERKZEUGE
+        assert a is not None and a.read_only_hint is lesend and a.destructive_hint is False, w.name
+
+
+# ── Planung ändern (0.75, BC Stufe 2) ───────────────────────────────────────────────────
+
+_LOESCHEND = ("delete", "loesch", "lösch", "entfern", "undo_review")
+
+
+def test_planung_schreibt_nur_ueber_die_liste():
+    baeume = _baeume(dateien=PLANUNG_SCHREIBEND)
+    fremd = sorted({f"{d}: from {m} import {n}" for d, m, n in _importe(baeume) if (m, n) not in PLANUNG_ERLAUBT})
+    assert not fremd, f"Neuer Import in planung_schreiben.py — prüfen und in PLANUNG_ERLAUBT eintragen: {fremd}"
+    assert not {n for _, _, n in _importe(baeume) if any(w in n.lower() for w in _LOESCHEND)}
+    # Nichts Löschendes im Quelltext: keine sa.delete, kein db.delete
+    for _, baum in baeume:
+        for n in ast.walk(baum):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):
+                assert n.func.attr != "delete", "Löschen in planung_schreiben.py"
+
+
+def test_planung_liste_ohne_karteileichen():
+    benutzt = {(m, n) for _, m, n in _importe(_baeume(dateien=PLANUNG_SCHREIBEND))}
+    assert set(PLANUNG_ERLAUBT) - benutzt == set()
+
+
+@pytest.mark.parametrize("quelle", [
+    "from app.planning.router import delete_lesson",
+    "from app.planning.review_service import undo_review",
+    "async def f(db, n):\n    await db.delete(n)",
+])
+def test_gegenprobe_planung(quelle):
+    baeume = _baeume([quelle])
+    fremd = {(m, n) for _, m, n in _importe(baeume) if (m, n) not in PLANUNG_ERLAUBT}
+    loeschend = any(isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "delete"
+                    for _, b in baeume for n in ast.walk(b))
+    assert fremd or loeschend
 
 
 def _durchlauf_aufrufe(baeume):

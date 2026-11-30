@@ -143,3 +143,22 @@ async def stunde_lesen(db: AsyncSession, user, stunde_id: str) -> dict:
     s = await _knoten_der_gruppe(db, user, stunde_id, "unterrichtsstunde", "Stunde")
     return _ergebnis(await _handle_get_lesson_detail({"node_id": str(s.id)},
                                                      _kontext(db, user, s.write_scope_group_id)))
+
+
+async def kapitel_lesen(db: AsyncSession, user, gruppe_id: int) -> dict:
+    """Die Kapitel der Curricula, die zur Gruppe gehören — für `einheit_anlegen` (Stufe 2)."""
+    from app.planning.assistant_tools import _handle_get_curriculum_chapters
+
+    _scope(user)
+    await _gruppe(db, user, gruppe_id)
+    return _ergebnis(await _handle_get_curriculum_chapters({}, _kontext(db, user, gruppe_id)))
+
+
+async def umplanung_lesen(db: AsyncSession, user, gruppe_id: int, anlass: str, termin_ids: list[str] | None) -> dict:
+    """Grundlage für `plan_umbauen`: betroffene Termine, Vorrat, Bilanz, offene Phasen."""
+    from app.planning.assistant_tools import _handle_get_reflow_context
+
+    _scope(user)
+    await _gruppe(db, user, gruppe_id)
+    args = {"trigger": anlass, **({"slot_ids": termin_ids} if termin_ids else {})}
+    return _ergebnis(await _handle_get_reflow_context(args, _kontext(db, user, gruppe_id)))
