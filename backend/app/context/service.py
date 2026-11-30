@@ -633,6 +633,9 @@ class ImportStats:
     edge_count: int = 0
     archived_count: int = 0
     warnings: list[str] = field(default_factory=list)
+    #: Was der Import anders gelesen hat als geschrieben, ohne dass etwas verloren ging —
+    #: etwa eine IK-Nummer, die ein ganzer Bereich ist (0.74, BR).
+    hinweise: list[str] = field(default_factory=list)
 
 
 async def get_subject_id_by_code(db: AsyncSession, fach_code: str) -> int | None:
@@ -1037,6 +1040,50 @@ async def resolve_pk_node(
             if _normalize_ref(meta.get(feld, "")) == normalized_pk:
                 return node.id
 
+    return None
+
+
+#: Knotentyp eines ganzen Kompetenzbereichs je Art (0.74, Päckchen BR): inhaltsbezogen ein
+#: BP-Kapitel (`leitidee`, 3.2.1 oder 3.2.1.1), prozessbezogen eine `pk_gruppe` (2.1).
+BEREICH_TYPEN = {"ik": "leitidee", "pk": "pk_gruppe"}
+
+_BEREICH_NR = re.compile(r"^\s*(\d+(?:\.\d+)+)\b")
+
+
+def bereich_nr(meta: dict | None, titel: str | None) -> str:
+    """Nummer eines Bereichsknotens: `metadata.nr`, sonst der Anfang des Titels.
+
+    Die Bereiche aus dem PDF-Import (E1, F2 in V2) tragen kein `nr`, nur den Titel
+    „3.1.2 Interkulturelle kommunikative Kompetenz“.
+    """
+    if nr := (meta or {}).get("nr"):
+        return str(nr).strip()
+    m = _BEREICH_NR.match(titel or "")
+    return m.group(1) if m else ""
+
+
+async def resolve_bereich_node(
+    db: AsyncSession, subject_id: int, nr: str, art: str, bp_version: str | None = None
+) -> UUID | None:
+    """Ganzer Kompetenzbereich (0.74, BR) → node_id: `leitidee` für ``art="ik"``,
+    `pk_gruppe` für ``art="pk"``. Fach, Fassung und Status wie bei :func:`resolve_ik_node` —
+    ohne Rückfall auf eine andere Fassung.
+    """
+    typ = BEREICH_TYPEN[art]
+    gesucht = _normalize_ref(nr).rstrip(".")
+    if not gesucht:
+        return None
+    result = await db.execute(
+        sa.select(ContextNode).where(
+            ContextNode.content_type == typ,
+            ContextNode.subject_id == subject_id,
+            ContextNode.status.in_(BP_STATUS_CURRICULUM),
+            _editions_filter(bp_version),
+        ).order_by(ContextNode.status != "active")
+    )
+    for (node,) in result.fetchall():
+        if _normalize_ref(bereich_nr(node.metadata_, node.title)).rstrip(".") == gesucht:
+            return node.id
     return None
 
 
@@ -1773,6 +1820,20 @@ async def import_curriculum_from_draft(
                 # ── IK normalisieren ────────────────────────────────────────
                 ik_pairs = _normalize_ik_input(entry.ik, entry.ik_partiell)
                 editor_ik = []
+                editor_bereiche: list[dict] = []
+
+                async def bereich_dazu(nr: str, arten: tuple[str, ...]) -> bool:
+                    """Ganzer Kompetenzbereich (0.74, BR) — als Bereich, nicht aufgefächert."""
+                    for art in arten:
+                        bid = await resolve_bereich_node(db, subject_id, nr, art, payload.bp_version)
+                        if bid is None:
+                            continue
+                        if all(b["node_id"] != str(bid) for b in editor_bereiche):
+                            editor_bereiche.append({"node_id": str(bid), "nr": nr, "art": art})
+                            resolved_edges.append((None, bid, "references" if art == "ik" else "develops", {}))
+                        return True
+                    return False
+
                 for ik_nr, partiell in ik_pairs:
                     ik_node_id = await resolve_ik_node(
                         db, subject_id, ik_nr, payload.bp_version
@@ -1780,6 +1841,9 @@ async def import_curriculum_from_draft(
                     if ik_node_id:
                         editor_ik.append({"node_id": str(ik_node_id), "nr": ik_nr, "partiell": partiell})
                         resolved_edges.append((None, ik_node_id, "references", {"partiell": str(partiell).lower()}))
+                    elif "(" not in ik_nr and await bereich_dazu(ik_nr, ("ik",)):
+                        stats.hinweise.append(
+                            f"IK {ik_nr} ist ein ganzer Bereich und wird als Bereich verknüpft (LS {ls_label}).")
                     else:
                         w = f"IK {ik_nr} nicht gefunden für LS {ls_label} (Fassung {payload.bp_version})"
                         if w not in stats.warnings:
@@ -1798,11 +1862,25 @@ async def import_curriculum_from_draft(
                         if pk_node_id:
                             editor_pk.append({"node_id": str(pk_node_id), "pk_id": pk_id_str})
                             resolved_edges.append((None, pk_node_id, "develops", {}))
+                        elif await bereich_dazu(pk_id_str, ("pk",)):
+                            stats.hinweise.append(
+                                f"PK {pk_id_str} ist ein ganzer Bereich und wird als Bereich verknüpft "
+                                f"(LS {ls_label}).")
                         else:
                             w = f"PK {pk_id_str} nicht gefunden für LS {ls_label} (Fassung {payload.bp_version})"
                             if w not in stats.warnings:
                                 stats.warnings.append(w)
                             logger.warning(w)
+
+                # ── Ganze Bereiche, ausdrücklich (0.74, BR) ──────────────────
+                for b in entry.bereiche:
+                    nr = str(b.get("nr") or "").strip()
+                    art = b.get("art")
+                    if nr and not await bereich_dazu(nr, (art,) if art else ("ik", "pk")):
+                        w = f"Bereich {nr} nicht gefunden für LS {ls_label} (Fassung {payload.bp_version})"
+                        if w not in stats.warnings:
+                            stats.warnings.append(w)
+                        logger.warning(w)
 
                 # ── Hinweise: Code-Token → UUID-Token rewrite + Kanten ───────
                 hinweise_raw = entry.hinweise or ""
@@ -1861,6 +1939,7 @@ async def import_curriculum_from_draft(
                 eintraege_for_meta.append({
                     "ik": editor_ik,
                     "pk": editor_pk,
+                    **({"bereiche": editor_bereiche} if editor_bereiche else {}),
                     "konkretisierung": entry.konkretisierung or "",
                     "hinweise": hinweise_uuid,
                     "material": material_text,

@@ -164,6 +164,8 @@ async def main(args: argparse.Namespace) -> int:
                 for warnung in stats.warnings:
                     logger.warning(f"  ⚠ {warnung}")
                 offene_verweise += len(stats.warnings)
+                for hinweis in dict.fromkeys(stats.hinweise):
+                    logger.info(f"  ℹ {hinweis}")
 
                 # Je Datei festschreiben. Ohne dieses Commit schrieb das Skript nichts:
                 # `import_curriculum_from_draft` flusht nur, und die Session wird ohne

@@ -94,7 +94,7 @@ async def _lage(db, roh: str) -> _Lage | None:
 
 
 def _gescheitert(fehler: str) -> dict:
-    return {"ok": False, "fehler": [fehler], "warnungen": [], "curriculum": None, "kapitel": [],
+    return {"ok": False, "fehler": [fehler], "warnungen": [], "hinweise": [], "curriculum": None, "kapitel": [],
             "summen": None, "vorhanden": [], "ersetzen": None}
 
 

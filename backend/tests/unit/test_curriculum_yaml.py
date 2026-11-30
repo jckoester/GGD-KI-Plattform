@@ -160,3 +160,27 @@ def test_quelle_optional_und_kurz():
     p = einlesen(_yaml(quelle="x" * 301))
     assert not p.ok and p.fehler[0].startswith("quelle: zu lang (301 Zeichen, höchstens 300)")
     assert not einlesen(_yaml(quelle=["a"])).ok
+
+
+def _mit_eintrag(**felder):
+    import copy
+
+    daten = copy.deepcopy(GRUND)
+    daten["kapitel"][0]["lernsequenzen"][0]["eintraege"][0].update(felder)
+    return einlesen(_yaml(daten))
+
+
+def test_bereiche_ausdruecklich():
+    """0.74 (BR): ganze Kompetenzbereiche als eigenes Feld; Text oder {nr, art}."""
+    p = _mit_eintrag(bereiche=["3.2.1.1", {"nr": "2.1", "art": "pk"}])
+    assert p.ok, p.fehler
+    assert p.entwurf.kapitel[0].lernsequenzen[0].eintraege[0].bereiche == [
+        {"nr": "3.2.1.1"}, {"nr": "2.1", "art": "pk"}]
+    assert p.warnungen == []
+
+
+def test_bereiche_fehler_mit_stelle():
+    p = _mit_eintrag(bereiche=[{"nr": "3.2.1", "art": "kapitel"}, {"art": "ik"}])
+    assert not p.ok
+    assert any("Eintrag 1, bereiche 1: art" in f for f in p.fehler), p.fehler
+    assert any("Eintrag 1, bereiche 2: nr fehlt" in f for f in p.fehler), p.fehler

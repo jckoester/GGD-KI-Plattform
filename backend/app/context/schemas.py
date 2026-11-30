@@ -406,6 +406,9 @@ class CurriculumDraftEntry(BaseModel):
     ik: str | list | None = None
     ik_partiell: bool = False
     pk: list[str | dict] = Field(default_factory=list)
+    #: Ganze Kompetenzbereiche (0.74, BR): `{nr, art}` mit `art` "ik" (BP-Kapitel, `leitidee`)
+    #: oder "pk" (`pk_gruppe`); ohne `art` wird beides versucht.
+    bereiche: list[dict] = Field(default_factory=list)
     konkretisierung: str | None = None
     hinweise: str | None = None
     lp: list[str] = Field(default_factory=list)

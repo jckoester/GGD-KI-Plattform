@@ -295,7 +295,7 @@ async def lies_yaml_pruefung(db: AsyncSession, user, text: str, ersetzen: str | 
         aus = await durchlauf(db, text, user, ersetzen=ziel, speichern=False)
     except KeinRecht as e:
         aus = {"ok": False, "fehler": [str(e) + " Die Datei kann eine Lehrkraft dieser Fachschaft importieren."],
-               "warnungen": []}
+               "warnungen": [], "hinweise": []}
     aus["hinweis"] = ("Geprüft, nichts gespeichert. Ohne Fehler kann die Lehrkraft die Datei in der Plattform "
                       "importieren; es entsteht ein Entwurf.")
     return aus

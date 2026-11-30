@@ -65,8 +65,10 @@ FELDER_OBEN = frozenset(PFLICHT + ("fach", "fachplan_id", "bp_id", "vorwort", "q
 FELDER_KAPITEL = frozenset(("titel", "reihenfolge", "std", "hinweis", "konkretisierung", "lernsequenzen",
                             "absprachen"))
 FELDER_LS = frozenset(("bp_titel", "bp_leitidee", "reihenfolge", "std", "eintraege"))
-FELDER_EINTRAG = frozenset(("ik", "ik_partiell", "pk", "konkretisierung", "hinweise", "lp", "material",
-                            "begriffe", "fachmethoden"))
+FELDER_EINTRAG = frozenset(("ik", "ik_partiell", "pk", "bereiche", "konkretisierung", "hinweise", "lp",
+                            "material", "begriffe", "fachmethoden"))
+#: Arten eines ganzen Kompetenzbereichs (0.74, BR) — `service.BEREICH_TYPEN`.
+BEREICH_ARTEN = ("ik", "pk")
 
 #: Verweise im Text: `@[Text](art:ziel)` oder `#[Text](ik:…)`. Die Kompetenznummer darf eine
 #: Ebene Klammern enthalten (`3.4.3(2)`), wie im Import (`service._IK_CODE_TOKEN`).
@@ -303,9 +305,19 @@ def zu_entwurf(daten: dict, bp_version_override: str | None = None, *,
                 if not isinstance(partiell, bool):
                     p.fehler.append(f"{ewo}, ik_partiell: muss true oder false sein.")
                     partiell = False
+                bereiche = []
+                for bi, b in enumerate(verweise(e.get("bereiche"), f"{ewo}, bereiche", mit_objekt=("nr", "art")), 1):
+                    b = b if isinstance(b, dict) else {"nr": b}
+                    if not b.get("nr"):
+                        p.fehler.append(f"{ewo}, bereiche {bi}: nr fehlt.")
+                    elif b.get("art") not in (None, *BEREICH_ARTEN):
+                        p.fehler.append(f"{ewo}, bereiche {bi}: art ist „ik“ oder „pk“.")
+                    else:
+                        bereiche.append(b)
                 eintraege.append(CurriculumDraftEntry(
                     ik=ik, ik_partiell=partiell,
                     pk=verweise(e.get("pk"), f"{ewo}, pk", mit_objekt=("id",)),
+                    bereiche=bereiche,
                     konkretisierung=text(e.get("konkretisierung"), f"{ewo}, konkretisierung"),
                     hinweise=text(e.get("hinweise"), f"{ewo}, hinweise"),
                     lp=verweise(e.get("lp"), f"{ewo}, lp"),
@@ -448,7 +460,7 @@ async def durchlauf(db, roh: bytes | str, user, *, ersetzen=None, titel_zusatz: 
     Kompetenzen, dieselben Warnungen. Er läuft in einem Savepoint; ohne `speichern` wird der
     verworfen. Kein Commit — das macht der Aufrufer.
 
-    Antwort: `ok`, `fehler`, `warnungen`, `curriculum` (Fach, Jahrgang, Edition, Titel),
+    Antwort: `ok`, `fehler`, `warnungen`, `hinweise` (seit 0.74: anders gelesen, nichts verloren), `curriculum` (Fach, Jahrgang, Edition, Titel),
     `kapitel` (Titel, Stunden, Zahl der Lernsequenzen und Einträge, ob es ein Kapitel des
     Originals ersetzt), `summen`, `vorhanden` (veröffentlichte Curricula gleichen Fachs,
     Jahrgangs und Edition, je mit offenem Entwurf, F2), `ersetzen`; nach dem Speichern `id`.
@@ -469,7 +481,7 @@ async def durchlauf(db, roh: bytes | str, user, *, ersetzen=None, titel_zusatz: 
     from app.db.models import ContextNode
 
     p = einlesen(roh)
-    aus: dict = {"ok": False, "fehler": p.fehler, "warnungen": p.warnungen, "curriculum": None,
+    aus: dict = {"ok": False, "fehler": p.fehler, "warnungen": p.warnungen, "hinweise": [], "curriculum": None,
                  "kapitel": [], "summen": None, "vorhanden": [], "ersetzen": None}
     if not p.ok:
         return aus
@@ -522,6 +534,7 @@ async def durchlauf(db, roh: bytes | str, user, *, ersetzen=None, titel_zusatz: 
     for w in stats.warnings:
         if w not in p.warnungen:
             p.warnungen.append(w)
+    aus["hinweise"] = list(dict.fromkeys(stats.hinweise))
     tree = await load_curriculum_tree(db, cid)
     kapitel, summen = [], {"kapitel": 0, "lernsequenzen": 0, "eintraege": 0, "stunden": 0.0}
     for kap in tree.get("kapitel", []):
