@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.76.0] – 2026-11-30
+
 ### Neu
 
 - Automatische Läufe hinterlassen Zeitpunkt, Ergebnis und die letzten Zeilen ihrer Ausgabe unter
@@ -17,13 +19,23 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Mail an `OPS_NOTIFY_TO` (neu): sofort, wenn ein automatischer Lauf scheitert; täglich um 06:30 (neuer Lauf
   `betrieb_pruefen`) für überfällige Läufe, knappen Speicherplatz und einen veralteten oder gestörten
   Jugendschutz-Filter. Je Befund höchstens eine Mail in 24 Stunden.
-- `check_production.py` meldet gescheiterte und überfällige Läufe, knappen Speicherplatz (als Fehler) und eine
-  leere `OPS_NOTIFY_TO`.
+- `check_production.py` meldet gescheiterte und überfällige Läufe, einen veralteten oder gestörten
+  Jugendschutz-Filter, knappen Speicherplatz (als Fehler) und eine leere `OPS_NOTIFY_TO`.
 
 ### Geändert
 
 - Admin-Seitenleiste: „Krisen-Meldungen“ zeigt die Zahl offener und laufender Fälle wie das Nutzermenü.
 - Audit-Log von Einstellungen nach Betrieb (`/operations/audit`); `/settings/audit` leitet um.
+
+### Nach dem Update
+
+- Keine Migration. In `.env` `OPS_NOTIFY_TO=["…"]` setzen (Mail bei Problemen im Betrieb); `DISK_WARN_PERCENT`
+  und `DISK_WARN_GB` nur bei Bedarf.
+- `docker compose up -d` übernimmt die geänderten Dienste `cron` (alle Läufe über `cron_lauf.py`, neuer Lauf 06:30)
+  und `backup` (zusätzliches Volume `./data/cron_status`).
+- Prüfen: `docker compose exec cron python /app/scripts/cron_lauf.py cleanup_oauth` und
+  `docker compose exec backup sh /backup.sh --jetzt`, dann Betrieb → System-Status: beide „ok“. Am nächsten Morgen
+  dort erneut nachsehen.
 
 ## [0.75.0] – 2026-11-30
 
