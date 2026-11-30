@@ -311,7 +311,7 @@ async def lies_kompetenzen(db: AsyncSession, user, fach: str, jahrgangsstufe: st
     """IK/PK eines Fachs für ein Band — dieselbe Auswahl wie im Curriculum-Assistenten, nur ohne
     Curriculum: ein ungespeicherter Knoten trägt Fach, Fassung und Stufen."""
     from app.context.curriculum_assistent import kompetenzen_lesen as lesen
-    from app.context.editions import aktive_bp_version
+    from app.context.editions import BP_STATUS_CURRICULUM, KUENFTIG, aktive_bp_version, gilt_ab_schuljahr
     from app.context.grades import parse_grade_band
     from app.db.models import ContextNode, Subject
 
@@ -326,17 +326,29 @@ async def lies_kompetenzen(db: AsyncSession, user, fach: str, jahrgangsstufe: st
     lo, hi = parse_grade_band(jahrgangsstufe)
     if lo is None:
         raise ToolError(f"Unbekannte Jahrgangsstufe „{jahrgangsstufe}“ — etwa '7' oder '7/8'.")
-    fassungen = set((await db.execute(sa.select(ContextNode.bp_version).where(
+    # Geltende und kommende Fassungen (0.74.1): Eine Fassung, die erst im nächsten Schuljahr in Kraft
+    # tritt (`upcoming`), ist für die Planung schon nötig. Ohne Angabe gilt weiter die geltende.
+    zeilen = (await db.execute(sa.select(ContextNode.bp_version, ContextNode.status).where(
         ContextNode.subject_id == s.id, ContextNode.content_type == "ik_kompetenz",
-        ContextNode.status == "active", ContextNode.bp_version.isnot(None)).distinct())).scalars())
-    bp = (bp_version or "").strip() or aktive_bp_version(lo, fassungen)
+        ContextNode.status.in_(BP_STATUS_CURRICULUM), ContextNode.bp_version.isnot(None)).distinct())).all()
+    geltend = {v for v, st in zeilen if st == "active"}
+    kommend = {v for v, st in zeilen if st == KUENFTIG} - geltend
+    fassungen = geltend | kommend
+    bp = ((bp_version or "").strip() or aktive_bp_version(lo, geltend) or aktive_bp_version(lo, fassungen)
+          or (min(kommend) if kommend else None))
     if not bp or bp not in fassungen:
         raise ToolError(f"Keine Kompetenzen für {s.name} in der Fassung „{bp or '?'}“. "
-                        f"Vorhanden: {', '.join(sorted(fassungen)) or 'keine'}.")
+                        f"Vorhanden: {', '.join(sorted(geltend)) or 'keine'}"
+                        + (f"; kommend: {', '.join(sorted(kommend))}" if kommend else "") + ".")
     band = ContextNode(subject_id=s.id, min_grade=lo, max_grade=hi or lo, bp_version=bp,
                        metadata_={"fach": s.name, "bp_version": bp, "jahrgangsstufe": jahrgangsstufe.strip()})
     aus = await lesen(db, band, bereich, "pk" if typ == "pk" else "ik")
     aus["fassungen"] = sorted(fassungen)
+    if kommend:
+        aus["kommende_fassungen"] = sorted(kommend)
+    if bp in kommend:
+        ab = gilt_ab_schuljahr(bp, lo, hi or lo)
+        aus["fassung_gilt_ab"] = f"{ab}/{str(ab + 1)[-2:]}" if ab else "kommendes Schuljahr"
     await _bereichsnummern(db, band, aus)
     if typ != "pk" and aus.get("bereiche"):
         await _querverweise_an_kompetenzen(db, user, band, aus)
@@ -517,6 +529,6 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
         jahrgangsstufe: Annotated[str, Field(description="Stufe oder Band, etwa '7' oder '7/8'.")],
         bereich: Annotated[str | None, Field(description="Name eines Bereichs aus der Übersicht, ein Nummernpräfix wie '3.2.1' oder 'alle'.")] = None,
         typ: Annotated[str, Field(description="ik = inhaltsbezogen (Vorgabe), pk = prozessbezogen.")] = "ik",
-        bp_version: Annotated[str | None, Field(description="Fassung des Bildungsplans; leer = die für die Stufe geltende.")] = None,
+        bp_version: Annotated[str | None, Field(description="Fassung des Bildungsplans, auch eine kommende (siehe fassungen); leer = die für die Stufe geltende.")] = None,
     ) -> dict:
         return await ausfuehren(lies_kompetenzen, fach, jahrgangsstufe, bp_version, bereich, typ)

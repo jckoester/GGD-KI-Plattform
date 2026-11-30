@@ -12,6 +12,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - MCP: KI-Programme fanden das Format für ganze Kompetenzbereiche nicht. Die Anleitung des Servers und die Antwort
   von `curriculum_yaml` nennen jetzt `bereiche: [{nr, art}]`; `bildungsplan_kompetenzen` gibt je Bereich seine
   Nummer (`nr`) an.
+- MCP: `bildungsplan_kompetenzen` fand eine Fassung nicht, die erst im kommenden Schuljahr in Kraft tritt. Sie
+  lässt sich jetzt mit `bp_version` abrufen (`kommende_fassungen`, `fassung_gilt_ab`); ohne Angabe gilt weiter die
+  geltende Fassung.
 
 ## [0.74.0] – 2026-11-30
 

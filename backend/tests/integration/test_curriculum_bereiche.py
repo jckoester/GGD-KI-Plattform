@@ -374,3 +374,34 @@ async def test_mcp_kompetenzen_nennen_die_nummer_des_bereichs(db, welt, band):
     assert {b["bereich"]: b.get("nr") for b in aus["pk"]["bereiche"]} == {"Erkenntnisgewinnung": "2.1"}
     detail = await lies_kompetenzen(db, lk, "CH", "8", V2, "Stoffe", "ik")
     assert [b.get("nr") for b in detail["bereiche"]] == ["3.2.1.1"]
+
+
+async def test_mcp_kompetenzen_einer_kommenden_fassung(db, welt):
+    """0.74.1: Eine Fassung, die erst im kommenden Schuljahr gilt (`upcoming`), findet der MCP-Server
+    auf Nachfrage; ohne Angabe bleibt es bei der geltenden."""
+    import pytest
+
+    from app.auth.jwt import JwtPayload
+    from app.mcp.werkzeuge import ToolError, lies_kompetenzen
+
+    sid = welt["subject_id"]
+    db.add_all([
+        _knoten(sid, "ik_kompetenz", "CH IK 3.1.1(1)", {"kompetenz_nr": "3.1.1(1)", "bp_version": V3},
+                status="upcoming"),
+        _knoten(sid, "ik_kompetenz", "CH IK 3.1.9(1) Nur V2", {"kompetenz_nr": "3.1.9(1)", "bp_version": V2}),
+    ])
+    for k in (welt["bereich_v3"], welt["nur_v3"]):
+        k.status = "upcoming"
+    await db.flush()
+    lk = JwtPayload(sub="lk-br", roles=["teacher"], grade=None, jti="j", iat=0, exp=9999999999)
+
+    kommend = await lies_kompetenzen(db, lk, "CH", "8", V3, "alle", "ik")
+    assert [k["nr"] for b in kommend["bereiche"] for k in b["kompetenzen"]] == ["3.1.1(1)"]
+    assert kommend["kommende_fassungen"] == [V3] and "fassung_gilt_ab" in kommend
+    assert V3 in kommend["fassungen"]
+
+    ohne = await lies_kompetenzen(db, lk, "CH", "8", None, None, "ik")
+    assert ohne["bp_version"] == V2
+
+    with pytest.raises(ToolError, match="kommend: 2016.V3"):
+        await lies_kompetenzen(db, lk, "CH", "8", "2016.V9", None, "ik")
