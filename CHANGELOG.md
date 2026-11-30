@@ -9,6 +9,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Automatische Läufe hinterlassen Zeitpunkt, Ergebnis und die letzten Zeilen ihrer Ausgabe unter
   `data/cron_status/` (Wrapper `scripts/cron_lauf.py`), die Datensicherung ebenso.
+- Einstellungen → Betrieb (`/settings/operations`): letzter Lauf und Zustand jedes automatischen Laufs (ok, Fehler,
+  überfällig, noch nie) und der freie Speicherplatz. Ist etwas nicht in Ordnung, steht oben auf den Einstellungen
+  ein Hinweis. Grenzen in `.env`: `DISK_WARN_PERCENT` (10), `DISK_WARN_GB` (5).
 
 ## [0.75.0] – 2026-11-30
 

@@ -1,0 +1,59 @@
+/**
+ * Anzeige der Seite „Betrieb“ (0.76, `/settings/operations`): Zustände, Takte, Größen.
+ * Die Bewertung selbst macht das Backend (`app/betrieb/zustand.py`).
+ */
+
+/** Zustand → Marke. Status immer mit Wort, nie nur Farbe. */
+export const ZUSTAND = {
+  ok: { label: "ok", klasse: "bg-light-gr-bg dark:bg-dark-gr-bg text-light-tx dark:text-dark-tx border-light-gr dark:border-dark-gr" },
+  fehler: { label: "Fehler", klasse: "bg-light-re-bg dark:bg-dark-re-bg text-light-tx dark:text-dark-tx border-light-re dark:border-dark-re" },
+  ueberfaellig: { label: "überfällig", klasse: "bg-light-or-bg dark:bg-dark-or-bg text-light-tx dark:text-dark-tx border-light-or dark:border-dark-or" },
+  nie: { label: "noch nie gelaufen", klasse: "bg-light-ui-2 dark:bg-dark-ui-2 text-light-tx-2 dark:text-dark-tx-2 border-light-ui-3 dark:border-dark-ui-3" },
+};
+
+export const TAKT = {
+  taeglich: "täglich",
+  werktags: "werktags",
+  woechentlich: "wöchentlich",
+  monatlich: "monatlich",
+};
+
+/** Bytes → „123 GB“ (10^9, wie DISK_WARN_GB). */
+export function groesse(bytes) {
+  if (bytes == null) return "–";
+  const gb = bytes / 1e9;
+  if (gb >= 10) return `${Math.round(gb)} GB`;
+  if (gb >= 1) return `${gb.toFixed(1).replace(".", ",")} GB`;
+  return `${Math.round(bytes / 1e6)} MB`;
+}
+
+/** ISO-Zeitpunkt → „30.11.2026, 02:00“ in der Zeitzone des Browsers. */
+export function zeitpunkt(iso) {
+  if (!iso) return "–";
+  return new Date(iso).toLocaleString("de-DE", {
+    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit",
+  });
+}
+
+/** Dauer zwischen zwei ISO-Zeitpunkten → „3 s“, „4 min“, „1 h 5 min“. */
+export function dauer(beginn, ende) {
+  if (!beginn || !ende) return "–";
+  const s = Math.max(0, Math.round((new Date(ende) - new Date(beginn)) / 1000));
+  if (s < 60) return `${s} s`;
+  const min = Math.round(s / 60);
+  if (min < 60) return `${min} min`;
+  return `${Math.floor(min / 60)} h ${min % 60} min`;
+}
+
+/** Ein Satz für den Hinweis auf `/settings`; `null`, wenn alles in Ordnung ist. */
+export function hinweis(betrieb) {
+  if (!betrieb || betrieb.in_ordnung) return null;
+  const teile = [];
+  const laeufe = betrieb.laeufe.filter((l) => l.zustand === "fehler" || l.zustand === "ueberfaellig");
+  if (laeufe.length === 1) teile.push("ein automatischer Lauf ist gescheitert oder überfällig");
+  else if (laeufe.length > 1) teile.push(`${laeufe.length} automatische Läufe sind gescheitert oder überfällig`);
+  if (betrieb.speicher?.knapp) teile.push("der Speicherplatz auf dem Server wird knapp");
+  if (!teile.length) return null;
+  const satz = teile.join(", und ");
+  return `Betrieb: ${satz.charAt(0).toUpperCase()}${satz.slice(1)}.`;
+}

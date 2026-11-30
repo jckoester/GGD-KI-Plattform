@@ -1,0 +1,141 @@
+<script>
+    /**
+     * Betrieb (0.76): automatische Läufe und Speicherplatz, nur lesend.
+     *
+     * Jeder Lauf hinterlässt eine Statusdatei (`scripts/cron_lauf.py`, die Datensicherung
+     * `backup.sh`); die Bewertung macht das Backend (`app/betrieb/zustand.py`).
+     */
+    import PageBody from "$lib/components/PageBody.svelte";
+    import ZurueckLink from "$lib/components/ZurueckLink.svelte";
+    import ErrorBanner from "$lib/components/ErrorBanner.svelte";
+    import InfoBanner from "$lib/components/InfoBanner.svelte";
+    import LoadingBanner from "$lib/components/LoadingBanner.svelte";
+    import SuccessBanner from "$lib/components/SuccessBanner.svelte";
+    import WarningBanner from "$lib/components/WarningBanner.svelte";
+    import { onMount } from "svelte";
+    import { Activity, HardDrive } from "@lucide/svelte";
+    import { getBetrieb } from "$lib/api.js";
+    import { dauer, groesse, hinweis, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
+
+    let daten = $state(null);
+    let laedt = $state(true);
+    let fehler = $state(null);
+
+    onMount(async () => {
+        try {
+            daten = await getBetrieb();
+        } catch (e) {
+            fehler = e?.message ?? "Der Zustand des Betriebs konnte nicht geladen werden.";
+        } finally {
+            laedt = false;
+        }
+    });
+
+    const meldung = $derived(hinweis(daten));
+</script>
+
+<PageBody breit>
+<ZurueckLink href="/settings" label="Einstellungen" />
+<div class="flex items-center gap-2 mb-6 text-light-tx dark:text-dark-tx">
+    <Activity class="w-6 h-6" />
+    <h1 class="text-2xl font-semibold">Betrieb</h1>
+</div>
+
+{#if laedt}
+    <LoadingBanner />
+{:else if fehler}
+    <ErrorBanner message={fehler} />
+{:else if daten}
+    {#if meldung}
+        <WarningBanner message={meldung} />
+    {:else}
+        <SuccessBanner message="Alle automatischen Läufe sind in Ordnung, der Speicherplatz reicht." />
+    {/if}
+    {#if daten.verzeichnis_fehlt}
+        <InfoBanner
+            message="Noch keine Statusdateien — entweder ist noch kein Lauf dran gewesen, oder das Verzeichnis ist nicht eingehängt (CRON_STATUS_DIR)."
+        />
+    {/if}
+
+    {#if daten.speicher}
+        {@const s = daten.speicher}
+        <section class="mb-8">
+            <h2 class="flex items-center gap-2 text-lg font-semibold mb-2 text-light-tx dark:text-dark-tx">
+                <HardDrive class="w-5 h-5" /> Speicherplatz
+            </h2>
+            <p class="text-sm text-light-tx dark:text-dark-tx">
+                {groesse(s.frei)} von {groesse(s.gesamt)} frei
+                ({s.frei_prozent.toFixed(0)} %){#if s.knapp}<strong> — knapp</strong>{/if}.
+            </p>
+            <div
+                class="mt-2 h-2 w-full max-w-md rounded bg-light-ui-2 dark:bg-dark-ui-2 overflow-hidden"
+                role="img"
+                aria-label="{s.frei_prozent.toFixed(0)} Prozent frei"
+            >
+                <div
+                    class="h-full {s.knapp ? 'bg-light-re dark:bg-dark-re' : 'bg-light-tx-3 dark:bg-dark-tx-3'}"
+                    style="width: {Math.min(100, 100 - s.frei_prozent)}%"
+                ></div>
+            </div>
+            <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-2">
+                Gemessen unter <code>{s.pfad}</code>. Warnung unter {s.warn_prozent} % oder
+                {s.warn_gb} GB frei (DISK_WARN_PERCENT, DISK_WARN_GB). Die Datenbank liegt in
+                einem Docker-Volume, meist auf derselben Platte.
+            </p>
+        </section>
+    {/if}
+
+    <section>
+        <h2 class="flex items-center gap-2 text-lg font-semibold mb-2 text-light-tx dark:text-dark-tx">
+            <Activity class="w-5 h-5" /> Automatische Läufe
+        </h2>
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-light-tx dark:text-dark-tx">
+                <thead>
+                    <tr class="text-left border-b border-light-ui-3 dark:border-dark-ui-3">
+                        <th class="py-2 pr-4 font-medium">Lauf</th>
+                        <th class="py-2 pr-4 font-medium">Takt</th>
+                        <th class="py-2 pr-4 font-medium">Letzter Lauf</th>
+                        <th class="py-2 pr-4 font-medium">Dauer</th>
+                        <th class="py-2 font-medium">Zustand</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {#each daten.laeufe as lauf (lauf.name)}
+                        <tr class="border-b border-light-ui-2 dark:border-dark-ui-2 align-top">
+                            <td class="py-2 pr-4">
+                                <div><code>{lauf.name}</code></div>
+                                <div class="text-xs text-light-tx-2 dark:text-dark-tx-2">{lauf.was}</div>
+                                {#if lauf.ausgabe.length && lauf.zustand !== "ok"}
+                                    <details class="mt-1">
+                                        <summary class="text-xs cursor-pointer text-light-bl dark:text-dark-bl">
+                                            Letzte Zeilen der Ausgabe{#if lauf.exit_code != null} (Exit-Code {lauf.exit_code}){/if}
+                                        </summary>
+                                        <pre
+                                            class="mt-1 p-2 text-xs whitespace-pre-wrap rounded bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3">{lauf.ausgabe.join("\n")}</pre>
+                                    </details>
+                                {/if}
+                            </td>
+                            <td class="py-2 pr-4 whitespace-nowrap">{TAKT[lauf.takt] ?? lauf.takt}</td>
+                            <td class="py-2 pr-4 whitespace-nowrap">{zeitpunkt(lauf.beginn)}</td>
+                            <td class="py-2 pr-4 whitespace-nowrap">{dauer(lauf.beginn, lauf.ende)}</td>
+                            <td class="py-2">
+                                <span
+                                    class="inline-block px-2 py-0.5 text-xs rounded border whitespace-nowrap {ZUSTAND[lauf.zustand]?.klasse ?? ''}"
+                                >
+                                    {ZUSTAND[lauf.zustand]?.label ?? lauf.zustand}
+                                </span>
+                            </td>
+                        </tr>
+                    {/each}
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-3">
+            Überfällig heißt: Der letzte Lauf ist älter als das Doppelte seines Takts (werktags:
+            vier Tage). Ein Lauf ohne Statusdatei wird überfällig, sobald andere Läufe schon so
+            lange Statusdateien schreiben.
+        </p>
+    </section>
+{/if}
+</PageBody>

@@ -888,6 +888,18 @@ export async function getGuardrailHealth() {
   return res.json();
 }
 
+// Admin: Betrieb (0.76) — automatische Läufe und Speicherplatz
+export async function getBetrieb() {
+  const res = await fetch(`${BASE}/admin/betrieb`, {
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.detail);
+  }
+  return res.json();
+}
+
 // Admin: Krisen-/Moderations-Flags (pseudonymisiert, ohne Chat-Inhalte)
 export async function getFlags({
   status = null,

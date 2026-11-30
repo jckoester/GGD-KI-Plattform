@@ -49,6 +49,7 @@ describe('Zurück', () => {
 
     it.each([
         ['routes/(admin)/settings/audit/+page.svelte', '/settings'],
+        ['routes/(admin)/settings/operations/+page.svelte', '/settings'],
         ['routes/(admin)/settings/texts/+page.svelte', '/settings'],
         ['routes/(admin)/statistics/costs/+page.svelte', '/statistics'],
         ['routes/(app)/knowledge/curricula/+page.svelte', '/knowledge'],

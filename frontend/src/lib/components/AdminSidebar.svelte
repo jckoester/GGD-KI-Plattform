@@ -23,6 +23,7 @@
         Inbox,
         BookOpen,
         ScrollText,
+        Activity,
     } from "@lucide/svelte";
     import SidebarBottom from "./SidebarBottom.svelte";
     import SidebarLink from "./SidebarLink.svelte";
@@ -176,6 +177,10 @@
                 <SidebarLink href="/settings/audit" aktiv={istPfad("/settings/audit")}>
                     <ScrollText class="w-4 h-4" />
                     Audit-Log
+                </SidebarLink>
+                <SidebarLink href="/settings/operations" aktiv={istPfad("/settings/operations")}>
+                    <Activity class="w-4 h-4" />
+                    Betrieb
                 </SidebarLink>
                 <SidebarLink href="/settings/fachbegriffe" aktiv={istPfad("/settings/fachbegriffe")}>
                     <BookOpen class="w-4 h-4" />
