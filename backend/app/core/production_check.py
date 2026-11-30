@@ -230,6 +230,50 @@ def pruefe_produktion(
             "erlaubt, aber das Vier-Augen-Prinzip lebt von der Trennung.",
         ))
 
+    # ── Betrieb (0.76): Mail bei gescheiterten Läufen und knappem Speicher ───
+    if smtp_host and smtp_from and not (getattr(settings, "ops_notify_to", []) or []):
+        befunde.append(Befund(
+            WARNING,
+            "OPS_NOTIFY_TO ist leer. Gescheiterte oder überfällige automatische Läufe und "
+            "knapper Speicherplatz stehen dann nur unter Betrieb → System-Status — eine Mail "
+            "geht nicht hinaus.",
+        ))
+
+    return befunde
+
+
+def pruefe_betrieb(zustand: Any) -> list[Befund]:
+    """Befunde aus dem Zustand des Betriebs (`app.betrieb.zustand.aktuell`), 0.76.
+
+    Liest nur Dateien und das Dateisystem — passt damit zu dieser Prüfung. ``None`` heißt: Der
+    Zustand ließ sich nicht ermitteln; das ist selbst ein Befund.
+    """
+    if zustand is None:
+        return [Befund(WARNING, "Zustand der automatischen Läufe nicht ermittelbar (CRON_STATUS_DIR).")]
+    befunde: list[Befund] = []
+    s = zustand.speicher
+    if s is not None and s.knapp:
+        befunde.append(Befund(
+            ERROR,
+            f"Speicherplatz knapp: {s.frei / 10**9:.1f}".replace(".", ",") + f" GB von {s.gesamt / 10**9:.0f} GB frei "
+            f"({s.frei_prozent:.0f} %) unter {s.pfad}. Läuft die Platte voll, startet die "
+            "Datenbank nicht mehr. Alte Images entfernen: `docker image prune`.",
+        ))
+    if zustand.verzeichnis_fehlt:
+        befunde.append(Befund(
+            INFO,
+            "Noch keine Statusdateien der automatischen Läufe — vor dem ersten nächtlichen "
+            "Lauf normal. Bleibt es so, ist ./data/cron_status nicht eingehängt.",
+        ))
+        return befunde
+    for lauf in zustand.probleme:
+        if lauf.zustand == "ueberfaellig":
+            wann = f"zuletzt {lauf.beginn:%d.%m.%Y %H:%M} UTC" if lauf.beginn else "noch nie gelaufen"
+            text = f"Lauf `{lauf.name}` ist überfällig ({wann})."
+        else:
+            letzte = f" Letzte Zeile: {lauf.ausgabe[-1]}" if lauf.ausgabe else ""
+            text = f"Lauf `{lauf.name}` ist gescheitert (Exit-Code {lauf.exit_code}).{letzte}"
+        befunde.append(Befund(WARNING, text + " Details unter Betrieb → System-Status."))
     return befunde
 
 

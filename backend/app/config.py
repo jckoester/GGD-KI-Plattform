@@ -251,6 +251,11 @@ class Settings(BaseSettings):
     # Zweite ab. Leer heißt: keine Mail, der Eingang wird nur in der Oberfläche
     # sichtbar — das ist ein zulässiger Betriebszustand, keine Fehlkonfiguration.
     feedback_notify_to: list[str] = []
+    # Wer über Probleme im Betrieb informiert wird (0.76): gescheiterte oder überfällige Läufe,
+    # knapper Speicherplatz. Getrennt von den übrigen Listen und ohne Rückfall darauf, wie dort.
+    # Leer heißt: keine Mail, der Bereich „Betrieb“ zeigt es trotzdem; `check_production.py`
+    # warnt, wenn SMTP eingerichtet ist und die Liste leer.
+    ops_notify_to: list[str] = []
     # ── Fristen des Krisenprozesses (ADR-008 Teil 7) ──────────────────────────
     # Ab wann an einen unerledigten Fall erinnert wird — und danach höchstens
     # wöchentlich erneut.

@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.core.production_check import ERROR, INFO, WARNING, pruefe_produktion
+from app.core.production_check import ERROR, INFO, WARNING, pruefe_betrieb, pruefe_produktion
 
 
 def _settings(**over):
@@ -37,6 +37,8 @@ def _settings(**over):
         # Getrennt von der Liste darüber — beantragen und zweitfreigeben sind
         # verschiedene Personen (ADR-008 Teil 6).
         crisis_review_notify_to=["sozialarbeit@beispielschule.de"],
+        # Betrieb (0.76): Mail bei gescheiterten Läufen und knappem Speicher.
+        ops_notify_to=["it@beispielschule.de"],
     )
     basis.update(over)
     return SimpleNamespace(**basis)
@@ -330,3 +332,59 @@ def test_saubere_sso_ohne_meldung_zu_schluesseln():
     sso = _sso({"groups": {"school_class": "^Klasse\\.(.+)$"}, "objection_groups": ["keine_ki"]})
     assert not [b for b in _pruefe_auth(_auth(sso=sso), True) if "Schlüssel" in b.message
                 or "objection_groups" in b.message]
+
+
+# ── Betrieb (0.76) ───────────────────────────────────────────────────────────
+
+def test_ops_notify_to_leer_ist_eine_warnung():
+    befunde = pruefe_produktion(_settings(ops_notify_to=[]))
+    assert any(b.level == WARNING and "OPS_NOTIFY_TO" in b.message for b in befunde)
+
+
+def test_ops_notify_to_ohne_smtp_kein_eigener_befund():
+    befunde = pruefe_produktion(_settings(ops_notify_to=[], smtp_host=""))
+    assert not any("OPS_NOTIFY_TO" in b.message for b in befunde)
+
+
+def _betrieb(tmp_path, frei_gb=500, **laeufe):
+    from collections import namedtuple
+    from datetime import datetime, timedelta, timezone
+
+    from app.betrieb.laeufe import schreibe_status
+    from app.betrieb.zustand import GB, ermittle
+
+    jetzt = datetime(2026, 12, 2, 7, 0, tzinfo=timezone.utc)
+    for name, (vor_h, code) in laeufe.items():
+        schreibe_status(tmp_path, name, beginn=jetzt - timedelta(hours=vor_h), ende=jetzt,
+                        exit_code=code, ausgabe=["erste", "Boom"])
+    n = namedtuple("N", "total used free")
+    return ermittle(tmp_path, jetzt, warn_prozent=10, warn_gb=5,
+                    disk_usage=lambda _p: n(1000 * GB, 0, int(frei_gb * GB)))
+
+
+def test_betrieb_in_ordnung_ohne_befunde(tmp_path):
+    assert pruefe_betrieb(_betrieb(tmp_path, cleanup_oauth=(2, 0))) == []
+
+
+def test_betrieb_gescheitert_und_ueberfaellig_sind_warnungen(tmp_path):
+    befunde = pruefe_betrieb(_betrieb(tmp_path, cleanup_oauth=(2, 1), cleanup_feedback=(60, 0)))
+    texte = {b.message for b in befunde if b.level == WARNING}
+    assert any("`cleanup_oauth` ist gescheitert (Exit-Code 1). Letzte Zeile: Boom" in t for t in texte)
+    assert any("`cleanup_feedback` ist überfällig (zuletzt 29.11.2026 19:00 UTC)" in t for t in texte)
+    assert any("noch nie gelaufen" in t for t in texte)     # Referenz 60 h alt → tägliche ohne Datei
+    assert not any(b.level == ERROR for b in befunde)
+
+
+def test_knapper_speicher_ist_ein_fehler(tmp_path):
+    befunde = pruefe_betrieb(_betrieb(tmp_path, frei_gb=3, cleanup_oauth=(2, 0)))
+    assert [b.level for b in befunde] == [ERROR]
+    assert "3,0 GB von 1000 GB frei" in befunde[0].message
+
+
+def test_ohne_statusdateien_nur_info(tmp_path):
+    befunde = pruefe_betrieb(_betrieb(tmp_path / "fehlt"))
+    assert [b.level for b in befunde] == [INFO]
+
+
+def test_zustand_nicht_ermittelbar(tmp_path):
+    assert [b.level for b in pruefe_betrieb(None)] == [WARNING]

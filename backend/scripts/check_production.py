@@ -31,6 +31,7 @@ from app.core.production_check import (
     INFO,
     NICHT_PRUEFBAR,
     WARNING,
+    pruefe_betrieb,
     pruefe_produktion,
 )
 
@@ -61,10 +62,21 @@ def _schuljahr():
         return None
 
 
+def _betrieb():
+    """Läufe und Speicherplatz (0.76) — nur Dateien, keine Datenbank."""
+    try:
+        from app.betrieb.zustand import aktuell
+
+        return aktuell()
+    except Exception as exc:  # noqa: BLE001
+        logger.info("WARNUNG  Zustand der Läufe nicht lesbar (%s).", exc)
+        return None
+
+
 def main() -> None:
     logger.info("Betriebsprüfung — ENVIRONMENT=%s\n", settings.environment)
 
-    befunde = pruefe_produktion(settings, _auth_config(), _schuljahr())
+    befunde = pruefe_produktion(settings, _auth_config(), _schuljahr()) + pruefe_betrieb(_betrieb())
 
     for level in (ERROR, WARNING, INFO):
         for befund in [b for b in befunde if b.level == level]:
