@@ -25,6 +25,7 @@ BP = "2016.V3"
 HOST = "ki.schule.test"
 KOPF = {"accept": "application/json, text/event-stream", "content-type": "application/json"}
 WERKZEUGE = {"leitlinien", "leitperspektiven", "leitlinie_uebersicht", "curricula_finden",
+             "gruppen_finden", "planung_lesen", "einheit_lesen", "stunde_lesen",
              "curriculum_lesen", "curriculum_abdeckung", "bildungsplan_kompetenzen",
              "curriculum_yaml", "curriculum_yaml_pruefen", "verlaufsplaene_finden", "verlaufsplan_lesen"}
 

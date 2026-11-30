@@ -1,0 +1,172 @@
+"""Eigene Unterrichtsplanung über MCP lesen (0.75, Päckchen BC, Stufe 1). Erfordert TEST_DATABASE_URL.
+
+Über die ASGI-App mit echtem Token wie `test_mcp_werkzeuge.py`. Geprüft werden Zugang (Scope,
+eigene Gruppe, laufendes Schuljahr), der Weg Gruppe → Plan → Einheit → Stunde und dass keine
+Nachbereitung hinausgeht (Gegenprobe: sie steht in der Datenbank).
+"""
+import json
+import uuid
+from contextlib import asynccontextmanager
+from datetime import date, datetime, timedelta, timezone
+
+import httpx
+import pytest
+import pytest_asyncio
+from fastapi import FastAPI
+
+from app.auth import tokens
+from app.db.models import ContextEdge, ContextNode, Group, GroupMembership, GroupSourceClass, LessonSlot, \
+    PseudonymAudit, Subject
+from app.mcp.auth import SCOPE
+from app.mcp.planung import NACHBEREITUNG
+from app.mcp.server import einhaengen, lebenszyklus
+from app.planning.calendar import load_school_year
+
+pytestmark = pytest.mark.asyncio
+
+T = uuid.uuid4().hex[:6]
+LK = f"mcpp-{T}"
+FREMD = f"mcpf-{T}"
+HOST = "ki.schule.test"
+KOPF = {"accept": "application/json, text/event-stream", "content-type": "application/json"}
+GEHEIM = f"Geheime Reflexion {T}"
+
+
+@pytest_asyncio.fixture
+async def db(db_session, monkeypatch):
+    async def _flush():
+        await db_session.flush()
+
+    monkeypatch.setattr(db_session, "commit", _flush)
+    return db_session
+
+
+@pytest_asyncio.fixture
+async def welt(db):
+    cfg = load_school_year()
+    fach = Subject(slug=f"mp-{T}", name=f"Physik {T}", fach_code=f"Q{T[:4]}".upper())
+    db.add_all([fach, PseudonymAudit(pseudonym=LK, role="teacher", roles=["teacher"], grade=None)])
+    await db.flush()
+
+    def gruppe(name, **kw):
+        return Group(name=name, slug=f"{name}-{T}".lower().replace(" ", "-"), type="teaching_group",
+                     subject_id=fach.id, jahrgang=8, **kw)
+
+    eigen = gruppe(f"8a Physik {T}", sso_group_id=f"sso-{T}")
+    fremd = gruppe(f"8b Physik {T}", sso_group_id=f"sso2-{T}")
+    klasse = Group(name=f"8c {T}", slug=f"8c-{T}", type="school_class")
+    alt = gruppe(f"8c Physik alt {T}", created_at=datetime.combine(cfg.beginn - timedelta(days=400),
+                                                                     datetime.min.time(), timezone.utc))
+    db.add_all([eigen, fremd, klasse, alt])
+    await db.flush()
+    db.add_all([GroupSourceClass(group_id=alt.id, class_group_id=klasse.id),
+                GroupMembership(group_id=eigen.id, pseudonym=LK, role_in_group="teacher"),
+                GroupMembership(group_id=alt.id, pseudonym=LK, role_in_group="teacher"),
+                GroupMembership(group_id=fremd.id, pseudonym=FREMD, role_in_group="teacher")])
+
+    def knoten(typ, titel, g, meta):
+        return ContextNode(category="artifact", content_type=typ, title=titel, status="active",
+                           owner_pseudonym=LK, read_scope="group_teachers", write_scope="group_teachers",
+                           read_scope_group_id=g.id, write_scope_group_id=g.id, subject_id=fach.id,
+                           metadata_=meta)
+
+    einheit = knoten("unterrichtseinheit", "Optik", eigen, {"schuljahr": cfg.schuljahr})
+    stunde = knoten("unterrichtsstunde", "Licht und Schatten", eigen, {
+        "stundenziel": "Schatten erklären", "reflexion": GEHEIM,
+        "notiz_aus_vorlage": {"text": GEHEIM}, "refs_offen": ["x"],
+        "phasen": [{"id": "p1", "name": "Einstieg", "dauer_min": 10, "prio": "kern", "status": "erledigt"}]})
+    fremde_stunde = knoten("unterrichtsstunde", "Fremd", fremd, {})
+    alte_stunde = knoten("unterrichtsstunde", "Alt", alt, {})
+    db.add_all([einheit, stunde, fremde_stunde, alte_stunde])
+    await db.flush()
+    db.add(ContextEdge(from_node_id=stunde.id, to_node_id=einheit.id, relation="part_of"))
+    tag = max(cfg.beginn, date.today())
+    db.add(LessonSlot(group_id=eigen.id, date=tag, start_period=1, periods=1, halbjahr=1,
+                      ue_node_id=einheit.id, stunde_node_id=stunde.id, thema="Schatten", note=GEHEIM))
+    await db.flush()
+    return {"eigen": eigen, "fremd": fremd, "alt": alt, "einheit": einheit, "stunde": stunde,
+            "fremde_stunde": fremde_stunde, "alte_stunde": alte_stunde}
+
+
+@asynccontextmanager
+async def _verbunden(db, scopes):
+    @asynccontextmanager
+    async def dieselbe():
+        yield db
+
+    app = FastAPI()
+    server = einhaengen(app, aktiv=True, oeffentliche_url=f"https://{HOST}/api/mcp", sitzung=dieselbe)
+    klartext, _ = await tokens.erzeuge(db, pseudonym=LK, name="Claude", scopes=scopes,
+                                       gueltig_bis=datetime.now(timezone.utc) + timedelta(days=1),
+                                       rollen=["teacher"])
+    kopf = {**KOPF, "authorization": f"Bearer {klartext}"}
+    async with lebenszyklus(server):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=f"https://{HOST}") as c:
+            r = await c.post("/mcp", headers=kopf, json={"jsonrpc": "2.0", "id": 0, "method": "initialize", "params": {
+                "protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "0"}}})
+            kopf["mcp-protocol-version"] = r.json()["result"]["protocolVersion"]
+
+            async def ruf(name, **argumente):
+                r = await c.post("/mcp", headers=kopf, json={"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                                                            "params": {"name": name, "arguments": argumente}})
+                assert r.status_code == 200, r.text
+                erg = r.json()["result"]
+                text = erg["content"][0]["text"]
+                assert GEHEIM not in text, f"Nachbereitung in der Antwort von {name}"
+                assert LK not in text, f"Pseudonym in der Antwort von {name}"
+                return (text if erg.get("isError") else json.loads(text)), bool(erg.get("isError"))
+
+            yield ruf
+
+
+async def test_weg_von_der_gruppe_zur_stunde(db, welt, monkeypatch):
+    from app.context import search
+    monkeypatch.setattr(search, "vektor_oder_none", _ohne_vektor)       # kein Aufruf nach außen
+
+    async with _verbunden(db, [SCOPE, "planning:read"]) as ruf:
+        g, fehler = await ruf("gruppen_finden")
+        assert not fehler
+        assert [x["gruppe_id"] for x in g["gruppen"]] == [welt["eigen"].id]     # nicht fremd, nicht alt
+
+        plan, fehler = await ruf("planung_lesen", gruppe_id=welt["eigen"].id)
+        assert not fehler, plan
+        assert [t["thema"] for t in plan["termine"]] == ["Schatten"]
+        assert str(welt["einheit"].id) in json.dumps(plan["bilanz"])
+
+        e, fehler = await ruf("einheit_lesen", einheit_id=str(welt["einheit"].id))
+        assert not fehler, e
+        assert str(welt["stunde"].id) in json.dumps(e)
+
+        s, fehler = await ruf("stunde_lesen", stunde_id=str(welt["stunde"].id))
+        assert not fehler, s
+        assert s["stundenziel"] == "Schatten erklären"
+        assert s["phasen"][0]["status"] == "erledigt"          # Status darf hinaus (Jan, 30.11.)
+        assert not any(f'"{f}"' in json.dumps(s) for f in NACHBEREITUNG)
+
+    # Gegenprobe: Die Nachbereitung steht wirklich in der Datenbank.
+    assert (await db.get(ContextNode, welt["stunde"].id)).metadata_["reflexion"] == GEHEIM
+
+
+async def _ohne_vektor(*_a, **_k):
+    return None
+
+
+async def test_fremde_und_alte_gruppe_wie_nicht_gefunden(db, welt):
+    async with _verbunden(db, [SCOPE, "planning:read"]) as ruf:
+        for name, args in (("planung_lesen", {"gruppe_id": welt["fremd"].id}),
+                           ("planung_lesen", {"gruppe_id": welt["alt"].id}),
+                           ("stunde_lesen", {"stunde_id": str(welt["fremde_stunde"].id)}),
+                           ("stunde_lesen", {"stunde_id": str(welt["alte_stunde"].id)}),
+                           ("stunde_lesen", {"stunde_id": str(uuid.uuid4())}),
+                           ("einheit_lesen", {"einheit_id": "kaputt"})):
+            text, fehler = await ruf(name, **args)
+            assert fehler and ("nicht gefunden" in text or "Ungültige" in text), (name, args, text)
+            assert "Fremd" not in text and "Alt" not in text
+
+
+async def test_ohne_scope_keine_planung(db, welt):
+    async with _verbunden(db, [SCOPE]) as ruf:
+        for name, args in (("gruppen_finden", {}), ("planung_lesen", {"gruppe_id": welt["eigen"].id}),
+                           ("stunde_lesen", {"stunde_id": str(welt["stunde"].id)})):
+            text, fehler = await ruf(name, **args)
+            assert fehler and "Unterrichtsplanung lesen" in text, (name, text)

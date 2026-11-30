@@ -534,3 +534,43 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
         bp_version: Annotated[str | None, Field(description="Fassung des Bildungsplans, auch eine kommende (siehe fassungen); leer = die für die Stufe geltende.")] = None,
     ) -> dict:
         return await ausfuehren(lies_kompetenzen, fach, jahrgangsstufe, bp_version, bereich, typ)
+
+    # ── Eigene Unterrichtsplanung lesen (0.75, BC Stufe 1; Scope planning:read) ────────────
+    from app.mcp import planung
+
+    @server.tool(annotations=LESEND, structured_output=False, description=(
+        "Unterrichtsplanung (nur mit der Berechtigung „Unterrichtsplanung lesen“): die eigenen "
+        "Unterrichtsgruppen des laufenden Schuljahrs mit gruppe_id, Fach und Jahrgang. Einstieg für "
+        "planung_lesen."))
+    async def gruppen_finden() -> dict:
+        return await ausfuehren(planung.gruppen_finden)
+
+    @server.tool(annotations=LESEND, structured_output=False, description=(
+        "Der Plan einer eigenen Unterrichtsgruppe: termine (Datum, KW, Stunden, Kategorie, Einheit, Thema) "
+        "und bilanz (Soll und Ist je Einheit mit ue_node_id, dazu der Jahresverlaufsplan der Fachschaft). "
+        "Eine Einheit liest einheit_lesen. Keine Nachbereitung."))
+    async def planung_lesen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        halbjahr: Annotated[int | None, Field(description="1 oder 2; leer = beide.")] = None,
+        von: Annotated[str | None, Field(description="Erstes Datum, ISO 8601 (optional).")] = None,
+        bis: Annotated[str | None, Field(description="Letztes Datum, ISO 8601 (optional).")] = None,
+    ) -> dict:
+        return await ausfuehren(planung.planung_lesen, gruppe_id, halbjahr, von, bis)
+
+    @server.tool(annotations=LESEND, structured_output=False, description=(
+        "Eine Unterrichtseinheit einer eigenen Gruppe: Kapitel des Curriculums mit Lernsequenzen und "
+        "Kompetenzen, die Termine der Einheit und ihre Stunden (stunde_node_id für stunde_lesen). Keine "
+        "Nachbereitung."))
+    async def einheit_lesen(
+        einheit_id: Annotated[str, Field(description="ue_node_id aus planung_lesen (bilanz).")],
+    ) -> dict:
+        return await ausfuehren(planung.einheit_lesen, einheit_id)
+
+    @server.tool(annotations=LESEND, structured_output=False, description=(
+        "Ein Stundenentwurf einer eigenen Gruppe: Titel, Stundenziel, Phasen (mit Dauer, Sozialform, Methode, "
+        "Material und dem Stand erledigt/offen/gestrichen), Kompetenzen und Begriffe, Termin und Zusammenhang "
+        "in der Einheit. Keine Nachbereitung (Reflexion und Notizen bleiben in der Plattform)."))
+    async def stunde_lesen(
+        stunde_id: Annotated[str, Field(description="stunde_node_id aus einheit_lesen.")],
+    ) -> dict:
+        return await ausfuehren(planung.stunde_lesen, stunde_id)
