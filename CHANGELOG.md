@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.75.0] – 2026-11-30
+
 ### Neu
 
 - MCP-Server: eigene Unterrichtsplanung lesen (Berechtigung `planning:read`) — `gruppen_finden`, `planung_lesen`,
