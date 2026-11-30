@@ -48,6 +48,8 @@ class TokenRead(BaseModel):
     # Gesetzt: Verbindung eines KI-Programms per OAuth (0.55, AX) — das Profil zeigt sie unter
     # „Verbundene Programme“, nicht als Zugangstoken.
     oauth_client_id: str | None = None
+    # Bestätigte Nutzungsvereinbarung bei Freigabe der Unterrichtsplanung (0.75, BC, F4).
+    nutzungsvereinbarung_am: datetime | None = None
 
     class Config:
         from_attributes = True

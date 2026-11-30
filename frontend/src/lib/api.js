@@ -3793,16 +3793,17 @@ export async function getOAuthAnfrage(anfrage) {
     const data = await res.json().catch(() => ({}));
     throw new ApiError(res.status, data.detail ?? "Die Anfrage ließ sich nicht laden");
   }
-  return res.json(); // { programm, ruecksprung, scope, berechtigung, tage }
+  return res.json(); // { programm, ruecksprung, scope, berechtigung, tage, berechtigungen, nutzungsvereinbarung }
 }
 
 // … und die Entscheidung. Antwort `weiter`: die Rücksprungadresse des Programms.
-export async function sendOAuthEntscheidung(anfrage, zulassen) {
+// Seit 0.75 (BC): `scopes` aus den Kästchen und die Fassung der bestätigten Nutzungsvereinbarung.
+export async function sendOAuthEntscheidung(anfrage, zulassen, scopes = [], nutzungsvereinbarung = null) {
   const res = await fetch(`${BASE}/oauth/entscheidung`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ anfrage, zulassen }),
+    body: JSON.stringify({ anfrage, zulassen, scopes, nutzungsvereinbarung }),
   });
   if (!res.ok) {
     const data = await res.json().catch(() => ({}));

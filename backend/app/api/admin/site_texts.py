@@ -16,8 +16,10 @@ router = APIRouter(prefix="/site-texts", tags=["admin-site-texts"])
 # `einrichtung_hinweis`: freier Absatz der Schule auf „Gut zu wissen“ der Einrichtung (0.43, F9 b);
 # `einrichtung_hinweis_schueler`: dasselbe für Schüler:innen (0.47, F7 a).
 # `zugang_abgeschaltet`: wie man nach einem Widerspruch wieder Zugang bekommt (0.72, BP F5).
+# `nutzungsvereinbarung_mcp`: Vereinbarung für die Unterrichtsplanung über ein KI-Programm (0.75, BC F4).
 VALID_KEYS = {"impressum", "datenschutz", "hilfe", "regeln", "einrichtung_hinweis",
-              "einrichtung_hinweis_schueler", "zugang_abgeschaltet"}
+              "einrichtung_hinweis_schueler", "zugang_abgeschaltet",
+              "nutzungsvereinbarung_mcp"}
 
 
 class SiteTextUpdate(BaseModel):

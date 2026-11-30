@@ -137,3 +137,14 @@ async def test_aus_404_und_kaputte_anfrage_400(fabrik, person):
     async with _app(fabrik, _user(person, "teacher")) as c:
         r = await c.get("/oauth/anfrage", params={"anfrage": "kein.jwt"})
         assert r.status_code == 400 and "neu verbinden" in r.json()["detail"]
+
+
+async def test_planung_ohne_vereinbarung_400(fabrik, person):
+    """0.75 (BC, F4): Die Kästchen kommen über die Entscheidung; ohne Vereinbarung keine Planung."""
+    async with _app(fabrik, _user(person, "teacher")) as c:
+        anfrage = await _anfrage(c, person)
+        info = (await c.get("/oauth/anfrage", params={"anfrage": anfrage})).json()
+        assert [b["scope"] for b in info["berechtigungen"]] == ["curriculum:read", "planning:read", "planning:write"]
+        r = await c.post("/oauth/entscheidung", json={"anfrage": anfrage, "zulassen": True,
+                                                      "scopes": ["planning:read"]})
+        assert r.status_code == 400 and "Nutzungsvereinbarung" in r.json()["detail"]

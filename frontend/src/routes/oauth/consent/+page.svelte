@@ -5,7 +5,11 @@
     import { onMount } from "svelte";
     import { ShieldCheck } from "@lucide/svelte";
     import { getOAuthAnfrage, sendOAuthEntscheidung } from "$lib/api.js";
-    import { anfrageAusUrl, anmeldeZiel, fehlerText } from "$lib/oauth_zustimmung.js";
+    import {
+        anfrageAusUrl, anmeldeZiel, brauchtVereinbarung, fehlerText, PLANUNG_AENDERN, PLANUNG_LESEN,
+        startWahl, umschalten, zulassenMoeglich,
+    } from "$lib/oauth_zustimmung.js";
+    import { renderMarkdown } from "$lib/markdown.js";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
     import LoadingBanner from "$lib/components/LoadingBanner.svelte";
 
@@ -13,6 +17,13 @@
     let info = $state(null);
     let fehler = $state("");
     let sendet = $state(false);
+    // Kästchen je Berechtigung und die Nutzungsvereinbarung (0.75, BC, F4 a)
+    let wahl = $state(new Set());
+    let bestaetigt = $state(false);
+    const ERKLAERUNG = {
+        [PLANUNG_LESEN]: "Namen und Termine deiner Unterrichtsgruppen des laufenden Schuljahrs (auch mit Kürzeln im Namen), Einheiten, Themen, Stundenentwürfe mit Phasen. Keine Nachbereitung, keine Notizen.",
+        [PLANUNG_AENDERN]: "Einheiten und Stunden anlegen, Themen und Phasen schreiben, Stunden verlegen und tauschen, die Nachbereitung eintragen. Vorher sichert die Plattform den Stand; gelöscht wird nichts.",
+    };
 
     onMount(async () => {
         anfrage = anfrageAusUrl(window.location.search);
@@ -22,6 +33,7 @@
         }
         try {
             info = await getOAuthAnfrage(anfrage);
+            wahl = startWahl(info.berechtigungen);
         } catch (e) {
             if (e.status === 401) {
                 window.location.href = anmeldeZiel(anfrage);
@@ -35,7 +47,10 @@
         sendet = true;
         fehler = "";
         try {
-            const { weiter } = await sendOAuthEntscheidung(anfrage, zulassen);
+            const { weiter } = await sendOAuthEntscheidung(
+                anfrage, zulassen, [...wahl],
+                brauchtVereinbarung(wahl) ? info.nutzungsvereinbarung?.fassung : null,
+            );
             window.location.href = weiter;
         } catch (e) {
             fehler = fehlerText(e.status, e.message);
@@ -65,8 +80,29 @@
             </p>
             <dl class="text-sm space-y-2">
                 <div>
-                    <dt class="text-light-tx-2 dark:text-dark-tx-2">Berechtigung</dt>
-                    <dd class="text-light-tx dark:text-dark-tx">{info.berechtigung} — nur lesen, nichts ändern</dd>
+                    <dt class="text-light-tx-2 dark:text-dark-tx-2">Berechtigungen</dt>
+                    <dd class="text-light-tx dark:text-dark-tx space-y-2 mt-1">
+                        {#each info.berechtigungen ?? [] as b (b.scope)}
+                            <label class="flex items-start gap-2 {b.verfuegbar ? '' : 'opacity-60'}">
+                                <input
+                                    type="checkbox"
+                                    class="mt-1"
+                                    checked={wahl.has(b.scope)}
+                                    disabled={b.pflicht || !b.verfuegbar || sendet}
+                                    onchange={() => (wahl = umschalten(wahl, b.scope, info.berechtigungen))}
+                                />
+                                <span>
+                                    {b.beschriftung}{#if b.pflicht} — immer, nur lesen{/if}
+                                    {#if ERKLAERUNG[b.scope]}
+                                        <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">{ERKLAERUNG[b.scope]}</span>
+                                    {/if}
+                                    {#if !b.verfuegbar}
+                                        <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">Erst möglich, wenn die Schule eine Nutzungsvereinbarung hinterlegt hat.</span>
+                                    {/if}
+                                </span>
+                            </label>
+                        {/each}
+                    </dd>
                 </div>
                 <div>
                     <dt class="text-light-tx-2 dark:text-dark-tx-2">Zurück an</dt>
@@ -79,6 +115,19 @@
                     </dd>
                 </div>
             </dl>
+            {#if brauchtVereinbarung(wahl) && info.nutzungsvereinbarung}
+                <div class="rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-3 space-y-2" data-abschnitt="nutzungsvereinbarung">
+                    <p class="text-sm font-medium text-light-tx dark:text-dark-tx">Nutzungsvereinbarung</p>
+                    <div class="prose prose-sm dark:prose-invert max-h-48 overflow-y-auto text-light-tx dark:text-dark-tx">
+                        <!-- eslint-disable-next-line svelte/no-at-html-tags -- Site-Text der Schule, bereinigt -->
+                        {@html renderMarkdown(info.nutzungsvereinbarung.text)}
+                    </div>
+                    <label class="flex items-start gap-2 text-sm text-light-tx dark:text-dark-tx">
+                        <input type="checkbox" class="mt-1" bind:checked={bestaetigt} disabled={sendet} />
+                        Ich habe die Nutzungsvereinbarung gelesen und halte mich daran.
+                    </label>
+                </div>
+            {/if}
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">
                 Was das Programm liest, geht an seinen Anbieter. Lass nur zu, wenn du die Verbindung
                 gerade selbst angestoßen hast und den Rücksprung-Host kennst.
@@ -94,7 +143,7 @@
                 >Ablehnen</button>
                 <button
                     type="button"
-                    disabled={sendet}
+                    disabled={sendet || !zulassenMoeglich(wahl, bestaetigt)}
                     onclick={() => entscheiden(true)}
                     class="px-4 py-2 rounded-lg bg-primary dark:bg-primary-dark text-on-fill
                            hover:opacity-90 disabled:opacity-50"

@@ -37,6 +37,10 @@ def _provider(request: Request):
 class Entscheidung(BaseModel):
     anfrage: str
     zulassen: bool
+    # Kästchen der Zustimmungsseite (0.75, BC, F4 a); ohne Angabe nur `curriculum:read`.
+    scopes: list[str] = []
+    # Fassung der bestätigten Nutzungsvereinbarung — nötig, sobald die Planung freigegeben wird.
+    nutzungsvereinbarung: str | None = None
 
 
 @router.get("/anfrage")
@@ -67,6 +71,7 @@ async def entscheiden(eingabe: Entscheidung, request: Request,
             return {"weiter": provider.ablehnen(eingabe.anfrage)}
         # Kein Eintrag im Audit-Log, wie beim Anlegen eines Zugangstokens: Die Verbindung steht
         # im Profil, mit Datum, und lässt sich dort beenden.
-        return {"weiter": await provider.code_ausstellen(eingabe.anfrage, user)}
+        return {"weiter": await provider.code_ausstellen(eingabe.anfrage, user, eingabe.scopes,
+                                                          eingabe.nutzungsvereinbarung)}
     except OAuthFehler as e:
         raise HTTPException(status_code=400, detail=str(e)) from None

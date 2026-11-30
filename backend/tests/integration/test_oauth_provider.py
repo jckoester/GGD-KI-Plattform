@@ -107,7 +107,8 @@ async def test_anfrage_zustimmung_und_code(welt):
     assert ziel.startswith("https://ki.schule.test/oauth/consent?anfrage=")
     assert q["state"] == ["xyz"] and len(q["code"][0]) >= 40
     anfrage = parse_qs(urlsplit(ziel).query)["anfrage"][0]
-    assert await p.anfrage_anzeigen(anfrage) == {
+    anzeige = await p.anfrage_anzeigen(anfrage)
+    assert {k: anzeige[k] for k in ("programm", "ruecksprung", "scope", "berechtigung", "tage")} == {
         "programm": "Claude", "ruecksprung": "claude.ai", "scope": SCOPE,
         "berechtigung": tokens.SCOPE_BESCHRIFTUNG[SCOPE], "tage": 90}
     assert parse_qs(urlsplit(p.ablehnen(anfrage)).query)["error"] == ["access_denied"]
@@ -263,3 +264,75 @@ async def test_aufraeumen(welt, fabrik):
             OAuthToken.verbindung_id.in_(sa.select(PersonalAccessToken.id).where(
                 PersonalAccessToken.pseudonym == welt["pseudo"]))))
         assert offen == 1
+
+
+# ── Kästchen je Berechtigung und Nutzungsvereinbarung (0.75, BC, F4) ──────────────────
+
+@pytest_asyncio.fixture
+async def vereinbarung(fabrik):
+    """Site-Text der Schule; danach wieder leer."""
+    from app.db.models import SiteConfig
+
+    async with fabrik() as db:
+        await db.execute(sa.update(SiteConfig).where(SiteConfig.key == "nutzungsvereinbarung_mcp")
+                         .values(value="Ich gebe keine Daten über Schüler:innen ein.",
+                                 updated_at=datetime.now(timezone.utc)))
+        await db.commit()
+    yield
+    async with fabrik() as db:
+        await db.execute(sa.update(SiteConfig).where(SiteConfig.key == "nutzungsvereinbarung_mcp").values(value=None))
+        await db.commit()
+
+
+async def _anfrage(w, scopes=(SCOPE,)):
+    p = w["provider"]
+    client = await p.get_client(w["cid"])
+    _, challenge = _pkce()
+    ziel = await p.authorize(client, AuthorizationParams(
+        state="s", scopes=list(scopes), code_challenge=challenge, redirect_uri=RUECK,
+        redirect_uri_provided_explicitly=True, resource=URL))
+    return client, parse_qs(urlsplit(ziel).query)["anfrage"][0]
+
+
+async def test_planung_ohne_vereinbarung_nicht_freigebbar(welt):
+    p = welt["provider"]
+    _, anfrage = await _anfrage(welt, ("curriculum:read", "planning:read"))
+    anzeige = await p.anfrage_anzeigen(anfrage)
+    assert anzeige["nutzungsvereinbarung"] is None
+    assert {b["scope"]: (b["pflicht"], b["angefragt"], b["verfuegbar"]) for b in anzeige["berechtigungen"]} == {
+        "curriculum:read": (True, True, True), "planning:read": (False, True, False),
+        "planning:write": (False, False, False)}
+    with pytest.raises(OAuthFehler, match="keine Nutzungsvereinbarung"):
+        await p.code_ausstellen(anfrage, _user(welt["pseudo"], "teacher"), ["planning:read"], None)
+    # Ohne Planung geht es wie bisher
+    assert "code=" in await p.code_ausstellen(anfrage, _user(welt["pseudo"], "teacher"), [], None)
+
+
+async def test_planung_mit_bestaetigter_vereinbarung(welt, vereinbarung, fabrik):
+    p = welt["provider"]
+    client, anfrage = await _anfrage(welt)
+    fassung = (await p.anfrage_anzeigen(anfrage))["nutzungsvereinbarung"]["fassung"]
+    user = _user(welt["pseudo"], "teacher")
+    with pytest.raises(OAuthFehler, match="bestätige"):
+        await p.code_ausstellen(anfrage, user, ["planning:write"], None)
+    with pytest.raises(OAuthFehler, match="bestätige"):
+        await p.code_ausstellen(anfrage, user, ["planning:write"], "2020-01-01T00:00:00+00:00")
+    with pytest.raises(OAuthFehler, match="Unbekannte"):
+        await p.code_ausstellen(anfrage, user, ["context:write"], fassung)
+
+    rueck = await p.code_ausstellen(anfrage, user, ["planning:write"], fassung)   # Ändern schließt Lesen ein
+    code = await p.load_authorization_code(client, parse_qs(urlsplit(rueck).query)["code"][0])
+    assert code.scopes == ["curriculum:read", "planning:read", "planning:write"]
+    antwort = await p.exchange_authorization_code(client, code)
+    assert antwort.scope == "curriculum:read planning:read planning:write"
+    async with fabrik() as db:
+        v = (await db.execute(sa.select(PersonalAccessToken).where(
+            PersonalAccessToken.pseudonym == welt["pseudo"], PersonalAccessToken.revoked_at.is_(None)))).scalar_one()
+    assert v.nutzungsvereinbarung_fassung == fassung and v.nutzungsvereinbarung_am is not None
+
+    # Erneuern: nicht mehr, als die Verbindung hat
+    refresh = await p.load_refresh_token(client, antwort.refresh_token)
+    neu = await p.exchange_refresh_token(client, refresh, ["planning:read", "context:write"])
+    assert neu.scope == "planning:read"
+    zugriff = await p.load_access_token(neu.access_token)
+    assert set(zugriff.scopes) == {"curriculum:read", "planning:read", "planning:write"}   # die Verbindung zählt

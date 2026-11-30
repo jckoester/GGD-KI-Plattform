@@ -34,7 +34,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.routing import Route
 
-from app.mcp.auth import SCOPE
+from app.mcp.auth import MCP_SCOPES, SCOPE
 
 logger = logging.getLogger(__name__)
 
@@ -100,7 +100,7 @@ def baue_server(sitzung: Callable[[], AsyncSession] | None = None, *, oeffentlic
             # Offene Registrierung (F12): Claude braucht sie. Schutz: Redirect-Regel im Provider,
             # Drossel je IP, Zustimmung der Lehrkraft, Aufräumen nach 30 Tagen.
             client_registration_options=ClientRegistrationOptions(
-                enabled=True, valid_scopes=[SCOPE], default_scopes=[SCOPE]),
+                enabled=True, valid_scopes=list(MCP_SCOPES), default_scopes=[SCOPE]),
             revocation_options=RevocationOptions(enabled=True),
         ),
     )

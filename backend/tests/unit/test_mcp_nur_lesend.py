@@ -63,6 +63,7 @@ ERLAUBT: dict[tuple[str, str], str] = {
     ("app.ratelimit.drossel", "pruefe"): "Drossel, zählt im Speicher",
     ("app.mcp", "werkzeuge"): "eigenes Paket",
     ("app.mcp.auth", "SCOPE"): "eigenes Paket",
+    ("app.mcp.auth", "MCP_SCOPES"): "eigenes Paket (Registrierung, 0.75)",
     ("app.config", "settings"): "Einstellungen lesen (Proxys, JWT-Geheimnis für die OAuth-Anfrage)",
     ("app.core.client_ip", "client_ip"): "Drossel der OAuth-Endpunkte je IP",
     ("app.mcp.oauth", "Provider"): "Autorisierungsserver (AX) — schreibt nur seine Tabellen, eigene Prüfung unten",
@@ -122,6 +123,10 @@ OAUTH_ERLAUBT = {
     ("app.db.models", "PersonalAccessToken"): "Verbindungen (F7)",
     ("app.mcp.auth", "SCOPE"): "eigenes Paket",
     ("app.mcp.auth", "ZugangstokenPruefer"): "Zugangstoken aus AW weiter annehmen",
+    ("app.mcp.auth", "MCP_SCOPES"): "eigenes Paket (0.75, BC: Kästchen je Berechtigung)",
+    ("app.mcp.auth", "PLANUNG_LESEN"): "eigenes Paket",
+    ("app.mcp.auth", "PLANUNG_AENDERN"): "eigenes Paket",
+    ("app.db.models", "SiteConfig"): "liest die Nutzungsvereinbarung (Site-Text), schreibt sie nicht",
     ("app.db.session", "AsyncSessionLocal"): "Sitzungsfabrik",
 }
 

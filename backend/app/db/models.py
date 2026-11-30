@@ -1874,7 +1874,7 @@ class SlotPlanSnapshot(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "reason IN ('manual','edit','swap','regeneration','restore','assistant','reflow')",
+            "reason IN ('manual','edit','swap','regeneration','restore','assistant','reflow','mcp')",
             name="check_sps_reason",
         ),
         Index("idx_slot_snapshots_group", "group_id", "created_at"),
@@ -2061,6 +2061,10 @@ class PersonalAccessToken(Base):
     revoked_at: Mapped[Optional[datetime]] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )
+    # Bestätigte Nutzungsvereinbarung bei Freigabe der Unterrichtsplanung (0.75, BC, F4; 0117):
+    # Fassung = Stand des Site-Texts `nutzungsvereinbarung_mcp`.
+    nutzungsvereinbarung_fassung: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    nutzungsvereinbarung_am: Mapped[Optional[datetime]] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
 
     # Namen wie in Migration 0061 (seit 0.34 im Modell): `index=True`/`unique=True` an der
     # Spalte erzeugten `ix_…` bzw. eine Unique-Constraint — `alembic check` meldete beides
@@ -2113,6 +2117,9 @@ class OAuthCode(Base):
     redirect_uri_explizit: Mapped[bool] = mapped_column(Boolean, nullable=False)
     resource: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     expires_at: Mapped[datetime] = mapped_column(TIMESTAMP(timezone=True), nullable=False)
+    # Bis zur Verbindung mitgetragen (0117): bestätigte Nutzungsvereinbarung.
+    nutzungsvereinbarung_fassung: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    nutzungsvereinbarung_am: Mapped[Optional[datetime]] = mapped_column(TIMESTAMP(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
     )

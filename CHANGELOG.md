@@ -9,6 +9,15 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - MCP-Server: eigene Unterrichtsplanung lesen (Berechtigung `planning:read`) — `gruppen_finden`, `planung_lesen`,
   `einheit_lesen`, `stunde_lesen`; nur eigene Gruppen des laufenden Schuljahrs, ohne Nachbereitung.
+- KI-Programm verbinden: Die Zustimmungsseite hat ein Kästchen je Berechtigung (Curricula lesen; Unterrichtsplanung
+  lesen; Unterrichtsplanung ändern). Für die Planung bestätigt die Lehrkraft die Nutzungsvereinbarung der Schule
+  (neuer Site-Text unter Einstellungen → Texte); Fassung und Datum stehen an der Verbindung. Das Profil zeigt die
+  Berechtigungen jeder Verbindung.
+
+### Nach dem Update
+
+- Migration `0117`. Unter Einstellungen → Texte die „Nutzungsvereinbarung KI-Programme“ hinterlegen — ohne sie lässt
+  sich die Unterrichtsplanung keinem KI-Programm freigeben.
 
 ## [0.74.2] – 2026-11-30
 

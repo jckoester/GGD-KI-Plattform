@@ -19,6 +19,9 @@ from app.auth import tokens
 from app.auth.jwt import JwtPayload
 
 SCOPE = "curriculum:read"
+#: Zusätzlich freigebbar (0.75, BC, F4): die eigene Unterrichtsplanung. Nie ohne `SCOPE`.
+PLANUNG_LESEN, PLANUNG_AENDERN = "planning:read", "planning:write"
+MCP_SCOPES = (SCOPE, PLANUNG_LESEN, PLANUNG_AENDERN)
 
 
 class ZugangstokenPruefer:

@@ -8,7 +8,7 @@
     import { renderMarkdown } from "$lib/markdown.js";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
 
-    const VALID_KEYS = ["impressum", "datenschutz", "regeln", "einrichtung_hinweis", "einrichtung_hinweis_schueler", "zugang_abgeschaltet"];
+    const VALID_KEYS = ["impressum", "datenschutz", "regeln", "einrichtung_hinweis", "einrichtung_hinweis_schueler", "zugang_abgeschaltet", "nutzungsvereinbarung_mcp"];
     const LABELS = {
         impressum: "Impressum",
         datenschutz: "Datenschutzerklärung",
@@ -17,6 +17,7 @@
         einrichtung_hinweis: "Hinweis in der Einrichtung",
         einrichtung_hinweis_schueler: "Hinweis in der Einrichtung (Schüler:innen)",
         zugang_abgeschaltet: "Zugang nach Widerspruch",
+        nutzungsvereinbarung_mcp: "Nutzungsvereinbarung KI-Programme",
     };
     // Wo ein Text erscheint, wenn es nicht aus dem Namen hervorgeht.
     const ERKLAERUNG = {
@@ -26,6 +27,8 @@
             "Derselbe Absatz in der Einrichtung neuer Schüler:innen — an sie schreibt die Schule eigens. Leer: kein Absatz.",
         zugang_abgeschaltet:
             "Erscheint auf der Seite für Personen, die der Verarbeitung widersprochen haben (Gruppe in der auth.yaml unter sso.objection_groups): wie sie wieder Zugang bekommen, etwa an wen sie sich wenden. Leer: „Wende dich an deine Schule.“",
+        nutzungsvereinbarung_mcp:
+            "Erscheint, wenn eine Lehrkraft einem KI-Programm ihre Unterrichtsplanung freigibt; sie bestätigt den Text, gespeichert werden Datum und Stand. Jede Änderung des Textes ist eine neue Fassung — neue Freigaben bestätigen dann diese. Leer: Die Unterrichtsplanung lässt sich keinem KI-Programm freigeben.",
     };
 
     // Initialer Tab aus URL-Parameter, Fallback auf 'impressum'

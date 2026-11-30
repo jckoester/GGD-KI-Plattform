@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { anfrageAusUrl, anmeldeZiel, fehlerText } from "./oauth_zustimmung.js";
+import {
+  anfrageAusUrl, anmeldeZiel, brauchtVereinbarung, fehlerText, startWahl, umschalten, zulassenMoeglich,
+} from "./oauth_zustimmung.js";
 import { lokalesZiel } from "./stepup_rueckkehr.js";
 
 describe("Zustimmung zu einem KI-Programm", () => {
@@ -23,5 +25,35 @@ describe("Zustimmung zu einem KI-Programm", () => {
     expect(fehlerText(403)).toMatch(/Lehrkräfte/);
     expect(fehlerText(404)).toMatch(/nicht eingeschaltet/);
     expect(fehlerText(400, "abgelaufen")).toBe("abgelaufen");
+  });
+});
+
+// ── Kästchen je Berechtigung (0.75, BC, F4 a) ──
+
+describe("Berechtigungen auf der Zustimmungsseite", () => {
+  const B = [
+    { scope: "curriculum:read", pflicht: true, angefragt: true, verfuegbar: true },
+    { scope: "planning:read", pflicht: false, angefragt: true, verfuegbar: true },
+    { scope: "planning:write", pflicht: false, angefragt: false, verfuegbar: true },
+  ];
+
+  it("Vorauswahl: Pflicht und Angefragtes", () => {
+    expect([...startWahl(B)]).toEqual(["curriculum:read", "planning:read"]);
+    expect([...startWahl(B.map((b) => ({ ...b, verfuegbar: b.pflicht })))]).toEqual(["curriculum:read"]);
+  });
+
+  it("Ändern schließt Lesen ein, Pflicht bleibt", () => {
+    let w = umschalten(new Set(["curriculum:read"]), "planning:write", B);
+    expect([...w].sort()).toEqual(["curriculum:read", "planning:read", "planning:write"]);
+    w = umschalten(w, "planning:read", B);
+    expect([...w]).toEqual(["curriculum:read"]);
+    expect([...umschalten(w, "curriculum:read", B)]).toEqual(["curriculum:read"]);
+  });
+
+  it("Zulassen mit Planung nur nach Bestätigung", () => {
+    expect(brauchtVereinbarung(new Set(["curriculum:read"]))).toBe(false);
+    expect(zulassenMoeglich(new Set(["curriculum:read"]), false)).toBe(true);
+    expect(zulassenMoeglich(new Set(["curriculum:read", "planning:read"]), false)).toBe(false);
+    expect(zulassenMoeglich(new Set(["curriculum:read", "planning:read"]), true)).toBe(true);
   });
 });

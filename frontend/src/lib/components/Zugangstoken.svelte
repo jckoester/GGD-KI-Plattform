@@ -211,6 +211,13 @@
                             verbunden seit {datum(eintrag.created_at)} · zuletzt benutzt: {datum(eintrag.last_used_at)}
                             · gültig bis {ablaufdatum(eintrag.expires_at)}
                         </p>
+                        <!-- Berechtigungen der Verbindung (0.75, BC, F4) -->
+                        <p class="text-xs text-light-tx-2 dark:text-dark-tx-2" data-feld="berechtigungen">
+                            {eintrag.scopes.map((k) => scopes.find((s) => s.key === k)?.label ?? k).join(" · ")}
+                            {#if eintrag.nutzungsvereinbarung_am}
+                                · Nutzungsvereinbarung bestätigt am {datum(eintrag.nutzungsvereinbarung_am)}
+                            {/if}
+                        </p>
                     </div>
                     <button
                         class="shrink-0 rounded p-1 text-light-re dark:text-dark-re"

@@ -48,7 +48,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import tokens
 from app.db.models import OAuthClient, OAuthCode, OAuthToken as OAuthTokenZeile, PersonalAccessToken
-from app.mcp.auth import SCOPE, ZugangstokenPruefer
+from app.mcp.auth import MCP_SCOPES, PLANUNG_AENDERN, PLANUNG_LESEN, SCOPE, ZugangstokenPruefer
 
 ZUGRIFF = timedelta(hours=1)
 VERBINDUNG = timedelta(days=90)
@@ -75,6 +75,31 @@ def redirect_erlaubt(uri: str) -> bool:
 
 class OAuthFehler(Exception):
     """Abgelehnte Zustimmung oder ungültige Anfrage — die Meldung ist für die Lehrkraft."""
+
+
+#: Site-Text mit der Nutzungsvereinbarung für die Planung (0.75, BC, F4; Migration 0117).
+NUTZUNGSVEREINBARUNG = "nutzungsvereinbarung_mcp"
+
+
+def gewaehlte_scopes(wahl: list[str] | None) -> list[str]:
+    """Was die Lehrkraft auf der Zustimmungsseite freigibt (F4 a): `curriculum:read` immer, dazu
+    die Planung — Ändern schließt Lesen ein. Unbekanntes ist ein Fehler, kein stilles Weglassen."""
+    wahl = set(wahl or [])
+    if fremd := wahl - set(MCP_SCOPES):
+        raise OAuthFehler(f"Unbekannte Berechtigung: {', '.join(sorted(fremd))}.")
+    if PLANUNG_AENDERN in wahl:
+        wahl.add(PLANUNG_LESEN)
+    return [s for s in MCP_SCOPES if s in wahl or s == SCOPE]
+
+
+async def nutzungsvereinbarung(db: AsyncSession) -> dict | None:
+    """Text und Fassung (Stand des Site-Texts) — `None`, wenn die Schule keinen hinterlegt hat."""
+    from app.db.models import SiteConfig
+
+    zeile = await db.get(SiteConfig, NUTZUNGSVEREINBARUNG)
+    if zeile is None or not (zeile.value or "").strip():
+        return None
+    return {"text": zeile.value, "fassung": zeile.updated_at.isoformat() if zeile.updated_at else "ohne Datum"}
 
 
 class Provider:
@@ -119,13 +144,13 @@ class Provider:
 
     async def authorize(self, client: OAuthClientInformationFull, params: AuthorizationParams) -> str:
         """Die Anfrage reist signiert zur Zustimmungsseite — gebunden an den Client, 10 Minuten."""
-        if params.scopes and set(params.scopes) - {SCOPE}:
-            raise AuthorizeError("invalid_scope", f"Nur {SCOPE} ist möglich.")
+        if params.scopes and set(params.scopes) - set(MCP_SCOPES):
+            raise AuthorizeError("invalid_scope", f"Möglich sind: {', '.join(MCP_SCOPES)}.")
         jetzt = datetime.now(timezone.utc)
         anfrage = jwt.encode({
             "typ": _ANFRAGE_TYP, "client_id": client.client_id, "redirect_uri": str(params.redirect_uri),
             "explizit": params.redirect_uri_provided_explicitly, "challenge": params.code_challenge,
-            "state": params.state, "resource": params.resource,
+            "state": params.state, "resource": params.resource, "scopes": list(params.scopes or []),
             "iat": int(jetzt.timestamp()), "exp": int((jetzt + ANFRAGE).timestamp()),
         }, self._geheimnis, algorithm="HS256")
         return construct_redirect_uri(self._zustimmungsseite, anfrage=anfrage)
@@ -146,11 +171,22 @@ class Provider:
         client = await self.get_client(daten["client_id"])
         if client is None:
             raise OAuthFehler("Dieses Programm ist nicht mehr registriert. Bitte im Programm neu verbinden.")
+        async with self._sitzung() as db:
+            vereinbarung = await nutzungsvereinbarung(db)
+        angefragt = set(daten.get("scopes") or [])
         return {"programm": client.client_name or "Unbenanntes Programm",
                 "ruecksprung": urlsplit(daten["redirect_uri"]).netloc, "scope": SCOPE,
-                "berechtigung": tokens.SCOPE_BESCHRIFTUNG[SCOPE], "tage": VERBINDUNG.days}
+                "berechtigung": tokens.SCOPE_BESCHRIFTUNG[SCOPE], "tage": VERBINDUNG.days,
+                # Kästchen je Berechtigung (0.75, BC, F4 a); die Planung nur mit Vereinbarung.
+                "berechtigungen": [
+                    {"scope": s, "beschriftung": tokens.SCOPE_BESCHRIFTUNG[s], "pflicht": s == SCOPE,
+                     "angefragt": s in angefragt or s == SCOPE,
+                     "verfuegbar": s == SCOPE or vereinbarung is not None}
+                    for s in MCP_SCOPES],
+                "nutzungsvereinbarung": vereinbarung}
 
-    async def code_ausstellen(self, anfrage: str, user) -> str:
+    async def code_ausstellen(self, anfrage: str, user, scopes: list[str] | None = None,
+                              vereinbarung_fassung: str | None = None) -> str:
         """Nach der Zustimmung: Code speichern, Rücksprung-URL mit Code und State zurückgeben.
 
         Nur Lehrkräfte und Admins, nicht in der Vorschau (F9) — die Rollen prüft der Aufrufer
@@ -159,12 +195,26 @@ class Provider:
         daten = self.anfrage_lesen(anfrage)
         if user.preview is not None or not tokens.ERLAUBTE_ROLLEN & set(user.roles or []):
             raise OAuthFehler("KI-Programme verbinden können nur Lehrkräfte und Admins.")
+        gewaehlt = gewaehlte_scopes(scopes)
         code = secrets.token_urlsafe(32)
         async with self._sitzung() as db:
             if await db.get(OAuthClient, daten["client_id"]) is None:
                 raise OAuthFehler("Dieses Programm ist nicht mehr registriert.")
+            bestaetigt = None
+            if set(gewaehlt) - {SCOPE}:
+                # Planung nur mit bestätigter Vereinbarung in ihrer **jetzigen** Fassung (F4).
+                vereinbarung = await nutzungsvereinbarung(db)
+                if vereinbarung is None:
+                    raise OAuthFehler("Die Schule hat noch keine Nutzungsvereinbarung hinterlegt; die "
+                                      "Unterrichtsplanung lässt sich deshalb nicht freigeben.")
+                if vereinbarung_fassung != vereinbarung["fassung"]:
+                    raise OAuthFehler("Bitte bestätige die Nutzungsvereinbarung. Hat sie sich eben geändert, "
+                                      "lade die Seite neu.")
+                bestaetigt = vereinbarung["fassung"]
             db.add(OAuthCode(
-                code_hash=_hash(code), client_id=daten["client_id"], pseudonym=user.sub, scopes=[SCOPE],
+                code_hash=_hash(code), client_id=daten["client_id"], pseudonym=user.sub, scopes=gewaehlt,
+                nutzungsvereinbarung_fassung=bestaetigt,
+                nutzungsvereinbarung_am=datetime.now(timezone.utc) if bestaetigt else None,
                 code_challenge=daten["challenge"], redirect_uri=daten["redirect_uri"],
                 redirect_uri_explizit=bool(daten["explizit"]), resource=daten.get("resource"),
                 expires_at=datetime.now(timezone.utc) + CODE))
@@ -195,10 +245,12 @@ class Provider:
         async with self._sitzung() as db:
             # Einmalig: Wer zuerst löscht, bekommt die Token — ein zweites Einlösen findet nichts.
             geloescht = await db.execute(sa.delete(OAuthCode).where(
-                OAuthCode.code_hash == _hash(authorization_code.code)).returning(OAuthCode.pseudonym))
-            pseudonym = geloescht.scalar_one_or_none()
-            if pseudonym is None:
+                OAuthCode.code_hash == _hash(authorization_code.code)).returning(
+                OAuthCode.pseudonym, OAuthCode.nutzungsvereinbarung_fassung, OAuthCode.nutzungsvereinbarung_am))
+            zeile = geloescht.one_or_none()
+            if zeile is None:
                 raise TokenError("invalid_grant", "Code bereits eingelöst")
+            pseudonym, fassung, bestaetigt_am = zeile
             jetzt = datetime.now(timezone.utc)
             # Eine Verbindung je Person und Programm: Ein neues Verbinden ersetzt die alte.
             ersetzt = await db.execute(sa.update(PersonalAccessToken).where(
@@ -209,7 +261,8 @@ class Provider:
             verbindung = PersonalAccessToken(
                 pseudonym=pseudonym, name=client.client_name or "KI-Programm", token_hash=None,
                 scopes=list(authorization_code.scopes), expires_at=jetzt + VERBINDUNG,
-                oauth_client_id=client.client_id)
+                oauth_client_id=client.client_id,
+                nutzungsvereinbarung_fassung=fassung, nutzungsvereinbarung_am=bestaetigt_am)
             db.add(verbindung)
             await db.execute(sa.update(OAuthClient).where(OAuthClient.client_id == client.client_id)
                              .values(last_used_at=jetzt))
@@ -271,7 +324,9 @@ class Provider:
                 .values(rotiert_at=datetime.now(timezone.utc)))
             if rotiert.rowcount != 1:  # gleichzeitig zweimal eingelöst
                 raise TokenError("invalid_grant", "Refresh-Token ungültig")
-            antwort = self._token_paar(db, verbindung, scopes or list(verbindung.scopes))
+            # Nie mehr, als die Verbindung hat (0.75): Ein Programm kann beim Erneuern nicht nachfordern.
+            erlaubt = list(verbindung.scopes)
+            antwort = self._token_paar(db, verbindung, [s for s in erlaubt if not scopes or s in scopes])
             await db.commit()
         return antwort
 
