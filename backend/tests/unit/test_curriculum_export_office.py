@@ -179,3 +179,13 @@ async def test_absprachen_unter_dem_kapitel(monkeypatch):
     text = _klartext(await _docx(baum))
     assert "Absprache: Physik · Dichte — kommt vorher: Bruchrechnung zuerst" in text
     assert text.index("Rationale Zahlen") < text.index("Absprache:") < text.index("Brüche vergleichen")
+
+
+def test_bereiche_in_derselben_spalte():
+    """0.74 (BR): ganze Bereiche mit Titel und Marke „(Bereich)“, IK- bzw. PK-Spalte."""
+    from app.context.curriculum_export import _ik_pk_texte
+
+    e = {"ik": [], "pk": [], "bereiche": [{"node_id": "b1", "nr": "3.2.1.1", "art": "ik"},
+                                          {"node_id": "b2", "nr": "2.1", "art": "pk"}]}
+    ls = {"bereich_refs": [{"node_id": "b1", "title": "3.2.1.1 Stoffe", "nr": "3.2.1.1", "art": "ik"}]}
+    assert _ik_pk_texte(e, ls) == (["3.2.1.1 Stoffe (Bereich)"], ["2.1 (Bereich)"])

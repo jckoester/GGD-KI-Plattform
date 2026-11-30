@@ -499,6 +499,7 @@ class LernsequenzRead(BaseModel):
     )
     ik_refs: list[dict]  # [{node_id, title, partiell}, ...]
     pk_refs: list[dict]  # [{node_id, title}, ...]
+    bereich_refs: list[dict] = Field(default_factory=list)  # 0.74 (BR): [{node_id, title, nr, art}, ...]
     leitperspektive_refs: list[dict]  # [{node_id, title, lp_code}, ...]
 
 

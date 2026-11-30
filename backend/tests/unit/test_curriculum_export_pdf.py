@@ -204,3 +204,16 @@ class TestAQ:
         assert "<strong>Begriffe:</strong> A&lt;b" in html
         assert "<strong>Fachmethoden:</strong> M" in html
         assert '<svg class="mathjax">' in html and "$x$" not in html
+
+
+@pytest.mark.asyncio
+async def test_bereiche_im_pdf():
+    """0.74 (BR): Bereiche als eigene Zeile mit Marke, nach den Kompetenzen."""
+    tree = _tree_with_entry(entry={"ik": [{"node_id": "ik1", "nr": "3.2.1.1(1)"}], "pk": [],
+                                   "bereiche": [{"node_id": "b1", "nr": "3.2.1.1", "art": "ik"},
+                                                {"node_id": "b2", "nr": "2.1", "art": "pk"}]})
+    tree["kapitel"][0]["lernsequenzen"][0]["bereich_refs"] = [
+        {"node_id": "b1", "title": "3.2.1.1 Stoffe", "nr": "3.2.1.1", "art": "ik"}]
+    e = (await _build_pdf_kapitel(tree))[0]["lernsequenzen"][0]["eintraege"][0]
+    assert e["ik_items"][1] == {"html": "3.2.1.1 Stoffe", "bereich": True}
+    assert e["pk_items"] == [{"html": "2.1", "bereich": True}]

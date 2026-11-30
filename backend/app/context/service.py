@@ -1570,12 +1570,32 @@ async def load_curriculum_tree(db: AsyncSession, curriculum_id: UUID) -> dict | 
                 for row in result.mappings().all()
             ]
 
+            # Ganze Kompetenzbereiche (0.74, BR): BP-Kapitel und PK-Gruppen.
+            # Status bewusst NICHT gefiltert (siehe IK-Query oben).
+            result = await db.execute(
+                sa.select(ContextNode.id, ContextNode.title, ContextNode.content_type, ContextNode.metadata_)
+                .join(ContextEdge, ContextEdge.to_node_id == ContextNode.id)
+                .where(
+                    ContextEdge.from_node_id == ls_node.id,
+                    sa.or_(
+                        sa.and_(ContextEdge.relation == "references", ContextNode.content_type == "leitidee"),
+                        sa.and_(ContextEdge.relation == "develops", ContextNode.content_type == "pk_gruppe"),
+                    ),
+                )
+            )
+            bereich_refs = [
+                {"node_id": str(row.id), "title": row.title, "nr": bereich_nr(row.metadata_, row.title),
+                 "art": "ik" if row.content_type == "leitidee" else "pk"}
+                for row in result.all()
+            ]
+
             lernsequenzen_list.append({
                 "id": ls_node.id,
                 "title": ls_node.title,
                 "metadata": ls_node.metadata_ or {},
                 "ik_refs": ik_refs,
                 "pk_refs": pk_refs,
+                "bereich_refs": bereich_refs,
                 "leitperspektive_refs": leitperspektive_refs,
             })
 

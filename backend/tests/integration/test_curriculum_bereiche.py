@@ -157,3 +157,31 @@ async def test_vorschau_meldet_hinweis_nicht_warnung(db, welt):
     aus = await durchlauf(db, roh, admin)
     assert aus["ok"], aus["fehler"]
     assert len(aus["hinweise"]) == 2 and not any("nicht gefunden" in w for w in aus["warnungen"])
+
+
+async def test_hin_und_zurueck(db, welt):
+    """Export → YAML → Import ergibt dieselben Bereiche; der Export schreibt `bereiche`."""
+    import yaml
+
+    from app.context.curriculum_export import build_curriculum_export_dict
+    from app.context.curriculum_yaml import einlesen
+
+    cid, _ = await import_curriculum_from_draft(db, _entwurf(CurriculumDraftEntry(
+        ik="3.2.1.1(1), 3.2.1.1", pk=["2.1"])), "lk-br")
+    tree = await load_curriculum_tree(db, cid)
+    ls = tree["kapitel"][0]["lernsequenzen"][0]
+    assert {(r["nr"], r["art"], r["title"]) for r in ls["bereich_refs"]} == {
+        ("3.2.1.1", "ik", "3.2.1.1 Stoffe und ihre Eigenschaften"), ("2.1", "pk", "2.1 Erkenntnisgewinnung")}
+
+    daten = await build_curriculum_export_dict(db, tree)
+    e = daten["kapitel"][0]["lernsequenzen"][0]["eintraege"][0]
+    assert e["bereiche"] == [{"nr": "3.2.1.1", "art": "ik"}, {"nr": "2.1", "art": "pk"}]
+    assert [i["nr"] for i in e["ik"]] == ["3.2.1.1(1)"] and e["pk"] == []
+
+    p = einlesen(yaml.safe_dump(daten, allow_unicode=True, sort_keys=False))
+    assert p.ok, p.fehler
+    p.entwurf.schule = "Zweite Schule"           # anderer Import-Schlüssel, neues Curriculum
+    cid2, stats = await import_curriculum_from_draft(db, p.entwurf, "lk-br")
+    ls2 = (await load_curriculum_tree(db, cid2))["kapitel"][0]["lernsequenzen"][0]
+    assert ls2["metadata"]["eintraege"][0]["bereiche"] == ls["metadata"]["eintraege"][0]["bereiche"]
+    assert stats.hinweise == [] and not stats.warnings

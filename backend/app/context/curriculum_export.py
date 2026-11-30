@@ -150,6 +150,22 @@ async def hinweise_uuid_to_code(text: str, db: AsyncSession) -> str:
     return "".join(result_parts)
 
 
+def bereiche_des_eintrags(e: dict, ls: dict) -> list[dict]:
+    """Ganze Kompetenzbereiche eines Eintrags (0.74, BR) mit Titel und Nummer aus dem Knoten
+    (`ls["bereich_refs"]` aus `load_curriculum_tree`), sonst aus dem Eintrag."""
+    refs = {r["node_id"]: r for r in ls.get("bereich_refs", [])}
+    aus = []
+    for b in e.get("bereiche") or []:
+        if not isinstance(b, dict):
+            continue
+        ref = refs.get(b.get("node_id"), {})
+        nr = ref.get("nr") or b.get("nr")
+        if nr:
+            aus.append({"node_id": b.get("node_id"), "nr": nr, "art": ref.get("art") or b.get("art") or "ik",
+                        "title": ref.get("title") or nr})
+    return aus
+
+
 async def build_curriculum_export_dict(db: AsyncSession, tree: dict) -> dict:
     """Baut das code-basierte Export-Dict für YAML-Serialisierung.
 
@@ -212,6 +228,8 @@ async def build_curriculum_export_dict(db: AsyncSession, tree: dict) -> dict:
                 eintrag_out = {
                     "ik": ik_list_out,
                     "pk": pk_list_out,
+                    **({"bereiche": [{"nr": b["nr"], "art": b["art"]} for b in bereiche]}
+                       if (bereiche := bereiche_des_eintrags(e, ls)) else {}),
                     "konkretisierung": e.get("konkretisierung") or "",
                     "hinweise": hinweise_coded,
                     "material": e.get("material") or "",
@@ -400,6 +418,11 @@ async def _build_pdf_kapitel(tree: dict, querverweise: dict[str, str] | None = N
                     elif isinstance(pk, str) and pk:
                         pk_items.append({"html": await render_markdown_inline_for_pdf(pk)})
 
+                # Ganze Bereiche (0.74, BR) in derselben Spalte, mit Marke „Bereich“.
+                for b in bereiche_des_eintrags(e, ls):
+                    item = {"html": await render_markdown_inline_for_pdf(b["title"]), "bereich": True}
+                    (ik_items if b["art"] == "ik" else pk_items).append(item)
+
                 eintraege_out.append({
                     "ik_items": ik_items,
                     "pk_items": pk_items,
@@ -505,6 +528,8 @@ def _ik_pk_texte(e: dict, ls: dict, querverweise: dict[str, str] | None = None) 
         t = (pk_titel.get(pk.get("node_id")) or pk.get("pk_id") or "") if isinstance(pk, dict) else pk
         if t:
             pks.append(t)
+    for b in bereiche_des_eintrags(e, ls):      # 0.74 (BR): ganze Bereiche
+        (iks if b["art"] == "ik" else pks).append(f"{b['title']} (Bereich)")
     return iks, pks
 
 

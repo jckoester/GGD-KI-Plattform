@@ -113,6 +113,7 @@
   ul.komp-list { margin: 0; padding-left: 4mm; }
   ul.komp-list li { margin-bottom: 1mm; }
   li.ik-partiell::after { content: " (T)"; font-size: 7pt; color: #888; }
+  li.bereich::after { content: " (Bereich)"; font-size: 7pt; color: #888; }
   .ik-qv { font-size: 7pt; color: #666; white-space: nowrap; }
   /* Absprachen mit anderen Fächern unter dem Kapitel (0.63, AY Teil 2) */
   .kapitel-absprachen { margin: 0 0 2mm 0; padding: 0; list-style: none; font-size: 8pt; color: #444; }
@@ -214,7 +215,7 @@
     <td>
       {% if e.pk_items %}
       <ul class="komp-list">
-        {% for pk in e.pk_items %}<li>{{ pk.html | safe }}</li>{% endfor %}
+        {% for pk in e.pk_items %}<li class="{{ 'bereich' if pk.bereich else '' }}">{{ pk.html | safe }}</li>{% endfor %}
       </ul>
       {% endif %}
     </td>
@@ -224,7 +225,7 @@
       {% if e.ik_items %}
       <ul class="komp-list">
         {% for ik in e.ik_items %}
-        <li class="{{ 'ik-partiell' if ik.partiell else '' }}">{{ ik.html | safe }}{% if ik.querverweise %} <span class="ik-qv">{{ ik.querverweise }}</span>{% endif %}</li>
+        <li class="{{ 'ik-partiell' if ik.partiell else '' }}{{ 'bereich' if ik.bereich else '' }}">{{ ik.html | safe }}{% if ik.querverweise %} <span class="ik-qv">{{ ik.querverweise }}</span>{% endif %}</li>
         {% endfor %}
       </ul>
       {% endif %}

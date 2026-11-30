@@ -10,6 +10,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Curriculum-Import: Verweise auf ganze Kompetenzbereiche (BP-Kapitel wie „3.2.1.1“, PK-Bereiche wie „2.1“)
   werden als Bereich verknüpft statt verworfen; ausdrücklich über das neue Feld `bereiche` am Eintrag. Die
   Vorschau meldet erkannte Bereiche als Hinweis.
+- Curriculum-Export: Bereiche stehen im YAML (`bereiche`) und in PDF, DOCX und ODT mit der Marke „(Bereich)“.
 
 ## [0.73.0] – 2026-11-29
 
