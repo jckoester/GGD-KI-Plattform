@@ -104,6 +104,7 @@ kennen oder mit Grund ausgenommen sein):
 | Querverweise | IK-Bereiche sind Quelle (`querverweise.quellen_des_eintrags`) |
 | Planung (`_kapitel`) | je Lernsequenz `bereiche` ohne Kennung — keine Kompetenz der Stunde |
 | Curriculum-Assistent, MCP | sieht `bereiche`; der Assistent behält oder entfernt sie, legt keine an |
+| MCP-Anleitung, `curriculum_yaml`, `YAML_FORMAT` (0.74.1) | nennen `bereiche: [{nr, art}]`; `bildungsplan_kompetenzen` gibt je Bereich `nr` (Elternknoten der Kompetenzen über `part_of`) — nur im MCP, nicht im gemessenen Curriculum-Assistenten |
 
 ## Bereinigung
 

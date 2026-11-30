@@ -357,3 +357,20 @@ async def test_mcp_curriculum_lesen_mit_bereichen(db, welt):
     aus = await lies_curriculum(db, lk, str(cid))
     (e,) = aus["kapitel"][0]["lernsequenzen"][0]["eintraege"]
     assert e["bereiche"] == ["3.2.1.1"] and "ik" not in e
+
+
+async def test_mcp_kompetenzen_nennen_die_nummer_des_bereichs(db, welt, band):
+    """0.74.1: Die Übersicht in `bildungsplan_kompetenzen` nennt je Bereich seine eigene Nummer."""
+    from app.auth.jwt import JwtPayload
+    from app.mcp.werkzeuge import lies_kompetenzen
+
+    for k, gruppe in ((welt["ik"], "Stoffe"), (band["ik2"], "Stoffe"), (band["ik3"], "Teilchen"),
+                      (welt["pk"], "Erkenntnisgewinnung"), (band["pk2"], "Erkenntnisgewinnung")):
+        k.metadata_ = {**k.metadata_, "thematische_gruppe": gruppe}
+    await db.flush()
+    lk = JwtPayload(sub="lk-br", roles=["teacher"], grade=None, jti="j", iat=0, exp=9999999999)
+    aus = await lies_kompetenzen(db, lk, "CH", "8", V2, None, "ik")
+    assert {b["bereich"]: b.get("nr") for b in aus["ik"]["bereiche"]} == {"Stoffe": "3.2.1.1", "Teilchen": "3.2.1.2"}
+    assert {b["bereich"]: b.get("nr") for b in aus["pk"]["bereiche"]} == {"Erkenntnisgewinnung": "2.1"}
+    detail = await lies_kompetenzen(db, lk, "CH", "8", V2, "Stoffe", "ik")
+    assert [b.get("nr") for b in detail["bereiche"]] == ["3.2.1.1"]

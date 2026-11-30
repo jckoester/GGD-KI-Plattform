@@ -267,8 +267,8 @@ YAML_FORMAT = (
     "abgestimmt = inhaltlich ohne Zeit; vorher/gleichzeitig/nachher brauchen kapitel, abgestimmt braucht "
     "text; kapitel = Titel eines Kapitels im Curriculum des anderen Fachs). Lernsequenz: bp_titel, bp_leitidee, reihenfolge, std, eintraege. Eintrag: ik (Liste "
     "von {nr, partiell}), pk (Liste von {id}), bereiche (ganze Kompetenzbereiche statt einzelner Kompetenzen: "
-    "Liste von {nr, art}, art ik = BP-Kapitel wie 3.2.1.1, pk = PK-Gruppe wie 2.1; nur wenn wirklich der ganze "
-    "Bereich gemeint ist), konkretisierung, hinweise, material, begriffe, fachmethoden. "
+    "Liste von {nr, art}, art ik = BP-Kapitel wie 3.2.1.1, pk = PK-Gruppe wie 2.1, Nummer ohne Klammer, nicht "
+    "auffächern; nur wenn wirklich der ganze Bereich gemeint ist; die Nummern nennt bildungsplan_kompetenzen), konkretisierung, hinweise, material, begriffe, fachmethoden. "
     "Verweise in hinweise: @[Text](lp:BNE), @[Text](lb:<Kürzel der Leitlinie>), @[Text](lba:<Kürzel des "
     "Aspekts>), #[Text](ik:<Fachkürzel>:<Nr>). Keine YAML-Anker (&, *)."
 )
@@ -285,7 +285,10 @@ async def lies_curriculum_yaml(db: AsyncSession, user, curriculum_id: str) -> di
     return {"yaml": yaml.safe_dump(daten, allow_unicode=True, sort_keys=False),
             "hinweis": "Vorlage für einen Entwurf. Geändertes YAML mit curriculum_yaml_pruefen prüfen; "
                        "importieren kann es die Lehrkraft in der Plattform (Curricula des Fachs → "
-                       "„Aus YAML importieren“). Es entsteht immer ein Entwurf."}
+                       "„Aus YAML importieren“). Es entsteht immer ein Entwurf. Ein ganzer "
+                       "Kompetenzbereich statt einzelner Kompetenzen gehört an den Eintrag unter "
+                       "bereiche: [{nr: '3.2.1.1', art: ik}] (BP-Kapitel) bzw. [{nr: '2.1', art: pk}] "
+                       "(PK-Gruppe), auch wenn die Vorlage das Feld noch nicht zeigt."}
 
 
 async def lies_yaml_pruefung(db: AsyncSession, user, text: str, ersetzen: str | None) -> dict:
@@ -334,9 +337,47 @@ async def lies_kompetenzen(db: AsyncSession, user, fach: str, jahrgangsstufe: st
                        metadata_={"fach": s.name, "bp_version": bp, "jahrgangsstufe": jahrgangsstufe.strip()})
     aus = await lesen(db, band, bereich, "pk" if typ == "pk" else "ik")
     aus["fassungen"] = sorted(fassungen)
+    await _bereichsnummern(db, band, aus)
     if typ != "pk" and aus.get("bereiche"):
         await _querverweise_an_kompetenzen(db, user, band, aus)
     return aus
+
+
+async def _bereichsnummern(db: AsyncSession, band, aus: dict) -> None:
+    """An jeden Bereich der Antwort seine Nummer (`nr`, 0.74.1) — für `bereiche: [{nr, art}]` im YAML.
+
+    Der Bereich ist der Knoten, unter dem die Kompetenzen hängen (`part_of` zu `leitidee` bzw.
+    `pk_gruppe`). Nur hier im MCP-Server, nicht im Curriculum-Assistenten (gemessener Prompt).
+    """
+    from app.context.curriculum_assistent import _gruppen, kompetenzen_des_bands
+    from app.context.service import bereich_nr
+    from app.db.models import ContextEdge, ContextNode
+
+    iks, pks = await kompetenzen_des_bands(db, band)
+    eltern = dict((await db.execute(
+        sa.select(ContextEdge.from_node_id, ContextNode.id)
+        .join(ContextNode, ContextNode.id == ContextEdge.to_node_id)
+        .where(ContextEdge.relation == "part_of", ContextEdge.from_node_id.in_([k.id for k in iks + pks]),
+               ContextNode.content_type.in_(("leitidee", "pk_gruppe"))))).all())
+    knoten = {n.id: n for n in (await db.execute(sa.select(ContextNode).where(
+        ContextNode.id.in_(set(eltern.values()))))).scalars()} if eltern else {}
+
+    def nummer(ks) -> str | None:
+        nrs = {bereich_nr(knoten[eltern[k.id]].metadata_, knoten[eltern[k.id]].title)
+               for k in ks if k.id in eltern and eltern[k.id] in knoten}
+        nrs.discard("")
+        return nrs.pop() if len(nrs) == 1 else None
+
+    je_name = {**{("pk", g): nummer(ks) for g, ks in _gruppen(pks).items()},
+               **{("ik", g): nummer(ks) for g, ks in _gruppen(iks).items()}}
+    for art in ("ik", "pk"):
+        for b in (aus.get(art) or {}).get("bereiche") or []:
+            if nr := je_name.get((art, b.get("bereich"))):
+                b["nr"] = nr
+    art = aus.get("typ", "ik")
+    for b in aus.get("bereiche") or []:
+        if nr := je_name.get((art, b.get("bereich"))):
+            b["nr"] = nr
 
 
 async def _querverweise_an_kompetenzen(db: AsyncSession, user, band, aus: dict) -> None:
@@ -468,7 +509,8 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
 
     @server.tool(annotations=LESEND, structured_output=False, description=(
         "Kompetenzen des Bildungsplans für ein Fach und eine Jahrgangsstufe. Ohne bereich: Übersicht der "
-        "Bereiche mit Anzahl und Nummern. Mit bereich: die Kompetenzen mit Nummer und Text, dazu "
+        "Bereiche mit Anzahl und Nummern; nr ist die Nummer des Bereichs selbst, für bereiche: [{nr, art}] im "
+        "YAML. Mit bereich: die Kompetenzen mit Nummer und Text, dazu "
         "querverweise, wo der Bildungsplan auf ein anderes Fach verweist."))
     async def bildungsplan_kompetenzen(
         fach: Annotated[str, Field(description="Fachname oder Kürzel, etwa 'Mathematik' oder 'M'.")],

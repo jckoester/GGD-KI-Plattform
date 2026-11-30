@@ -47,7 +47,11 @@ ANLEITUNG = (
     "Für einen neuen oder geänderten Curriculum-Entwurf: Vorlage mit curriculum_yaml holen, YAML "
     "schreiben, mit curriculum_yaml_pruefen prüfen, bis es fehlerfrei ist, und es der Lehrkraft geben — "
     "sie importiert es in der Plattform als Entwurf. Beruht der Entwurf auf einer Vorlage (etwa einem "
-    "Beispielcurriculum), nenne sie im Feld quelle."
+    "Beispielcurriculum), nenne sie im Feld quelle. Nennt die Vorlage statt einzelner Kompetenzen einen "
+    "ganzen Kompetenzbereich (ein Kapitel des Bildungsplans wie 3.2.1.1 oder eine PK-Gruppe wie 2.1, ohne "
+    "Klammer), schreibe ihn am Eintrag unter bereiche: [{nr: '3.2.1.1', art: ik}] bzw. [{nr: '2.1', art: pk}] — "
+    "nicht unter ik oder pk und nicht in Einzelkompetenzen aufgefächert; die Nummern der Bereiche nennt "
+    "bildungsplan_kompetenzen."
 )
 
 

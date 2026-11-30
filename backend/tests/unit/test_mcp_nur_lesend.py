@@ -43,6 +43,10 @@ ERLAUBT: dict[tuple[str, str], str] = {
     ("app.context.querverweise", "quellen_des_eintrags"): "rechnet nur (0.74, BR)",
     ("app.context.querverweise", "verweise_kompakt"): "rechnet nur",
     ("app.context.curriculum_assistent", "kompetenzen_des_bands"): "liest die Kompetenzen eines Bands",
+    # 0.74.1: Nummer je Bereich in bildungsplan_kompetenzen — nur SELECT und reine Funktionen
+    ("app.context.curriculum_assistent", "_gruppen"): "reine Funktion (Gruppen eines Bands)",
+    ("app.context.service", "bereich_nr"): "reine Funktion",
+    ("app.db.models", "ContextEdge"): "Abfragen (part_of zum Bereich)",
     ("app.ratelimit.drossel", "pruefe"): "Drossel, zählt im Speicher",
     ("app.mcp", "werkzeuge"): "eigenes Paket",
     ("app.mcp.auth", "SCOPE"): "eigenes Paket",
