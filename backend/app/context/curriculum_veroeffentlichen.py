@@ -194,7 +194,7 @@ async def uebersicht(db: AsyncSession, tree: dict, user, ersetzen: UUID | None =
     begriffe = fehlende_begriffe(tree, await begriffe_aufloesen(db, tree, user))
     aus = {
         "stunden": _stunden(tree),
-        "ik": {k: a["ik"][k] for k in ("gesamt", "verknuepft", "partiell", "fehlt", "fehlt_anderswo")},
+        "ik": {k: a["ik"][k] for k in ("gesamt", "verknuepft", "partiell", "ueber_bereich", "fehlt", "fehlt_anderswo")},
         "fremdes_fach": len(a["fremdes_fach"]),
         "veraltet": _veraltet(tree),
         "begriffe_fehlend": len(begriffe["fehlend"]),

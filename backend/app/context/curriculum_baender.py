@@ -22,8 +22,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.context.bp_baender import Band, band_schluessel, band_zuordnen, baender_aus
 from app.context.curriculum_abdeckung import (
-    FEHLT, PARTIELL, VERKNUEPFT, _sortschluessel, _text, bereich_von, kompetenzen_der_fassung,
-    verknuepfungen,
+    FEHLT, PARTIELL, UEBER_BEREICH, VERKNUEPFT, _sortschluessel, _text, bereich_von, kompetenzen_der_fassung,
+    ueber_bereiche, verknuepfungen,
 )
 from app.context.editions import KUENFTIG
 from app.db.models import ContextNode
@@ -140,14 +140,20 @@ async def band_abdeckung(db: AsyncSession, subject_id: int, bp: str, schluessel:
         for k_id in set(voll) | set(teil):
             traeger.setdefault(k_id, []).append(
                 {"id": str(c.id), "title": c.title, "partiell": k_id not in voll})
+        # 0.74 (BR): nur über einen ganzen Bereich genannt
+        for k_id in set(await ueber_bereiche(db, tree)) - set(voll) - set(teil):
+            traeger.setdefault(k_id, []).append(
+                {"id": str(c.id), "title": c.title, "partiell": False, "ueber_bereich": True})
 
-    zaehler = {VERKNUEPFT: 0, PARTIELL: 0, FEHLT: 0}
+    zaehler = {VERKNUEPFT: 0, PARTIELL: 0, UEBER_BEREICH: 0, FEHLT: 0}
     gruppen: dict[str, list[dict]] = {}
     for k in sorted(iks, key=lambda k: _sortschluessel((k.metadata_ or {}).get("kompetenz_nr"))):
         meta = k.metadata_ or {}
         nr = meta.get("kompetenz_nr")
         t = traeger.get(k.id, [])
-        zustand = (VERKNUEPFT if any(not x["partiell"] for x in t) else PARTIELL if t else FEHLT)
+        einzeln = [x for x in t if not x.get("ueber_bereich")]
+        zustand = (VERKNUEPFT if any(not x["partiell"] for x in einzeln) else PARTIELL if einzeln
+                   else UEBER_BEREICH if t else FEHLT)
         zaehler[zustand] += 1
         gruppen.setdefault(bereich_von(meta), []).append(
             {"node_id": str(k.id), "nr": nr, "titel": _text(k.title, nr), "zustand": zustand,
@@ -180,29 +186,35 @@ async def pk_abdeckung(db: AsyncSession, subject_id: int, bp: str, curricula: li
         if not tree:
             continue
         _, _, gefoerdert = verknuepfungen(tree)
-        for k_id, lss in gefoerdert.items():
-            traeger.setdefault(k_id, []).append({"id": str(c.id), "title": c.title, "anzahl": len(lss)})
+        ueber = await ueber_bereiche(db, tree)
+        for k_id in set(gefoerdert) | set(ueber):
+            lss = gefoerdert.get(k_id, set())
+            traeger.setdefault(k_id, []).append({"id": str(c.id), "title": c.title, "anzahl": len(lss),
+                                                 "ueber_bereich": len(ueber.get(k_id, set()) - lss)})
 
     gruppen: dict[str, list[dict]] = {}
     for k in sorted(pks, key=lambda k: _sortschluessel((k.metadata_ or {}).get("kompetenz_nr"))):
         meta = k.metadata_ or {}
         nr = meta.get("kompetenz_nr")
         t = traeger.get(k.id, [])
+        anzahl = sum(x["anzahl"] for x in t)
         gruppen.setdefault(bereich_von(meta), []).append(
             {"node_id": str(k.id), "nr": nr, "titel": _text(k.title, nr),
-             "zustand": GEFOERDERT if t else FEHLT, "anzahl": sum(x["anzahl"] for x in t), "curricula": t})
+             "zustand": GEFOERDERT if anzahl else UEBER_BEREICH if t else FEHLT, "anzahl": anzahl,
+             "ueber_bereich": sum(x["ueber_bereich"] for x in t), "curricula": t})
 
     return {
         "bp_version": bp, "mit_entwuerfen": mit_entwuerfen,
         "curricula": [_kurz(c, titel_je_id) for c in beteiligt],
-        "pk": {"gesamt": len(pks), GEFOERDERT: sum(1 for k in pks if traeger.get(k.id)),
-               FEHLT: sum(1 for k in pks if not traeger.get(k.id)),
+        "pk": {"gesamt": len(pks), **{z: sum(1 for g in gruppen.values() for k in g if k["zustand"] == z)
+                                      for z in (GEFOERDERT, UEBER_BEREICH, FEHLT)},
                "gruppen": [{"titel": t, "kompetenzen": ks} for t, ks in gruppen.items()]},
     }
 
 
 GEFOERDERT = "gefoerdert"
-ZUSTAENDE = {VERKNUEPFT: "verknüpft", PARTIELL: "partiell", FEHLT: "fehlt", GEFOERDERT: "gefördert"}
+ZUSTAENDE = {VERKNUEPFT: "verknüpft", PARTIELL: "partiell", UEBER_BEREICH: "über den Bereich", FEHLT: "fehlt",
+             GEFOERDERT: "gefördert"}
 
 
 def abdeckung_pdf(a: dict, fach: str, nur_luecken: bool = False) -> bytes:
@@ -221,8 +233,11 @@ def abdeckung_pdf(a: dict, fach: str, nur_luecken: bool = False) -> bytes:
 
     def traeger(k: dict) -> str:
         if ik:
-            return ", ".join(c["title"] + (" (partiell)" if c["partiell"] else "") for c in k["curricula"])
-        return ", ".join(f"{c['title']} ({c['anzahl']} LS)" for c in k["curricula"])
+            return ", ".join(c["title"] + (" (über den Bereich)" if c.get("ueber_bereich")
+                                           else " (partiell)" if c["partiell"] else "") for c in k["curricula"])
+        return ", ".join(f"{c['title']} ({c['anzahl']} LS" + (f", {c['ueber_bereich']} über den Bereich"
+                                                              if c.get("ueber_bereich") else "") + ")"
+                         for c in k["curricula"])
 
     gut = VERKNUEPFT if ik else GEFOERDERT
     gruppen = []
@@ -236,11 +251,13 @@ def abdeckung_pdf(a: dict, fach: str, nur_luecken: bool = False) -> bytes:
         ort = f"BP {a['bp_version']} · {a['band']['schluessel']}"
         bilanz = f"{teil['verknuepft']} von {teil['gesamt']} IK verknüpft" + (
             f" · {teil['partiell']} partiell" if teil["partiell"] else "") + (
+            f" · {teil[UEBER_BEREICH]} über den Bereich" if teil.get(UEBER_BEREICH) else "") + (
             f" · {teil['fehlt']} fehlen" if teil["fehlt"] else "")
     else:
         titel = "PK-Abdeckung der Fassung"
         ort = f"BP {a['bp_version']}"
         bilanz = f"{teil[GEFOERDERT]} von {teil['gesamt']} PK gefördert" + (
+            f" · {teil[UEBER_BEREICH]} über den Bereich" if teil.get(UEBER_BEREICH) else "") + (
             f" · {teil['fehlt']} ohne Lernsequenz" if teil["fehlt"] else "")
     zusatz = (" · mit Entwürfen" if a["mit_entwuerfen"] else "") + (" · nur Lücken" if nur_luecken else "")
 

@@ -11,6 +11,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   werden als Bereich verknüpft statt verworfen; ausdrücklich über das neue Feld `bereiche` am Eintrag. Die
   Vorschau meldet erkannte Bereiche als Hinweis.
 - Curriculum-Export: Bereiche stehen im YAML (`bereiche`) und in PDF, DOCX und ODT mit der Marke „(Bereich)“.
+- Abdeckung: Kompetenzen, die nur über einen ganzen Bereich genannt sind, stehen als „über den Bereich“ und zählen
+  nicht als verknüpft — im Curriculum, im Band, bei den PK der Fassung, im PDF und beim Veröffentlichen.
 
 ## [0.73.0] – 2026-11-29
 

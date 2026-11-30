@@ -42,7 +42,7 @@ async def run(*, anwenden: bool, curriculum_id: UUID | None) -> int:
             curriculum = f.curriculum
             print(f"\n{curriculum}")
         ziel = f"→ {f.neu_id}" if f.neu_id else f"NICHT repariert: {f.grund}"
-        print(f"  {f.lernsequenz}: {f.typ.upper()} {f.nr} (bisher {f.alt_fach}) {ziel}")
+        print(f"  {f.lernsequenz}: {'Bereich' if f.typ.startswith('bereich') else f.typ.upper()} {f.nr} (bisher {f.alt_fach}) {ziel}")
 
     repariert = sum(1 for f in funde if f.neu_id)
     offen = len(funde) - repariert

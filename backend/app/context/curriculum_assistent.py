@@ -30,7 +30,7 @@ from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.context.curriculum_abdeckung import (
-    FEHLT, PARTIELL, _sortschluessel, _text, abdeckung, bereich_von, kompetenzen_des_bands,
+    FEHLT, PARTIELL, UEBER_BEREICH, _sortschluessel, _text, abdeckung, bereich_von, kompetenzen_des_bands,
 )
 from app.context.leitlinien import (
     Verweisziele,
@@ -270,9 +270,14 @@ async def abdeckung_kompakt(db: AsyncSession, cur: ContextNode) -> dict:
                "fehlt": ik[FEHLT],
                "fehlende": [{"nr": k["nr"], **({"in_anderem_curriculum": k["anderswo"]} if k.get("anderswo") else {})}
                             for k in ks if k["zustand"] == FEHLT],
-               "nur_teilweise": [k["nr"] for k in ks if k["zustand"] == PARTIELL]},
+               "nur_teilweise": [k["nr"] for k in ks if k["zustand"] == PARTIELL],
+               # 0.74 (BR): nur über einen ganzen Bereich genannt — zählt nicht als verknüpft
+               **({"nur_ueber_bereich": [k["nr"] for k in ks if k["zustand"] == UEBER_BEREICH]}
+                  if ik[UEBER_BEREICH] else {})},
         "pk": {"gesamt": a["pk"]["gesamt"], "genutzt": a["pk"]["genutzt"],
-               "ungenutzt": [k["nr"] for k in pks if not k["anzahl"]]},
+               "ungenutzt": [k["nr"] for k in pks if not k["anzahl"] and not k.get("ueber_bereich")],
+               **({"nur_ueber_bereich": [k["nr"] for k in pks if not k["anzahl"] and k.get("ueber_bereich")]}
+                  if a["pk"][UEBER_BEREICH] else {})},
         **({"ausserhalb_des_bands": [k["nr"] for k in a["ausserhalb"]]} if a["ausserhalb"] else {}),
         **({"fremdes_fach": len(a["fremdes_fach"])} if a["fremdes_fach"] else {}),
         **({"hinweis": a["hinweis"]} if a["hinweis"] else {}),

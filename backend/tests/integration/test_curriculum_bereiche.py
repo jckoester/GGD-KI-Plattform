@@ -36,7 +36,7 @@ def _knoten(subject_id, typ, titel, meta, status="active"):
     return ContextNode(
         id=uuid.uuid4(), category="knowledge", content_type=typ, title=titel, status=status,
         owner_pseudonym="system", read_scope="global", write_scope="school", subject_id=subject_id,
-        metadata_=meta,
+        metadata_=meta, bp_version=meta.get("bp_version", ""),
     )
 
 
@@ -185,3 +185,107 @@ async def test_hin_und_zurueck(db, welt):
     ls2 = (await load_curriculum_tree(db, cid2))["kapitel"][0]["lernsequenzen"][0]
     assert ls2["metadata"]["eintraege"][0]["bereiche"] == ls["metadata"]["eintraege"][0]["bereiche"]
     assert stats.hinweise == [] and not stats.warnings
+
+
+# ── Abdeckung (Schritt 3, F4) ────────────────────────────────────────────────
+
+@pytest_asyncio.fixture
+async def band(db, welt):
+    """Weitere IK und PK, alle mit `part_of` unter ihren Bereich."""
+    from app.db.models import ContextEdge as Kante
+
+    sid = welt["subject_id"]
+    k = {
+        "ik2": _knoten(sid, "ik_kompetenz", "CH IK 3.2.1.1(2)", {"kompetenz_nr": "3.2.1.1(2)", "bp_version": V2}),
+        "ik3": _knoten(sid, "ik_kompetenz", "CH IK 3.2.1.2(1)", {"kompetenz_nr": "3.2.1.2(1)", "bp_version": V2}),
+        "bereich2": _knoten(sid, "leitidee", "3.2.1.2 Teilchen", {"nr": "3.2.1.2", "bp_version": V2}),
+        "pk2": _knoten(sid, "pk_kompetenz", "CH PK 2.1.2", {"kompetenz_nr": "2.1.2", "bp_version": V2}),
+    }
+    db.add_all(k.values())
+    await db.flush()
+    for kind, eltern in ((welt["ik"], welt["bereich"]), (k["ik2"], welt["bereich"]), (k["ik3"], k["bereich2"]),
+                         (welt["bereich"], welt["kapitel"]), (k["bereich2"], welt["kapitel"]),
+                         (welt["pk"], welt["pk_gruppe"]), (k["pk2"], welt["pk_gruppe"])):
+        db.add(Kante(from_node_id=kind.id, to_node_id=eltern.id, relation="part_of"))
+    await db.flush()
+    return k
+
+
+async def _abdeckung(db, *eintraege):
+    from app.context.curriculum_abdeckung import abdeckung
+
+    cid, _ = await import_curriculum_from_draft(db, _entwurf(*eintraege), "lk-br")
+    return cid, await abdeckung(db, await load_curriculum_tree(db, cid))
+
+
+def _zustaende(a, teil="ik"):
+    return {k["nr"]: k for g in a[teil]["gruppen"] for k in g["kompetenzen"]}
+
+
+async def test_abdeckung_ueber_den_bereich_zaehlt_nicht_als_verknuepft(db, welt, band):
+    _, a = await _abdeckung(db, CurriculumDraftEntry(ik="3.2.1.1(1), 3.2.1.1", pk=["2.1", "2.1.1"]))
+    ik = _zustaende(a)
+    assert ik["3.2.1.1(1)"]["zustand"] == "verknuepft"            # einzeln verknüpft bleibt
+    assert ik["3.2.1.1(2)"]["zustand"] == "ueber_bereich"
+    assert ik["3.2.1.1(2)"]["ueber_bereich"] == ["Eigenschaften"]
+    assert ik["3.2.1.2(1)"]["zustand"] == "fehlt"
+    assert (a["ik"]["verknuepft"], a["ik"]["ueber_bereich"], a["ik"]["fehlt"]) == (1, 1, 1)
+    pk = _zustaende(a, "pk")
+    assert (pk["2.1.1"]["anzahl"], pk["2.1.1"]["ueber_bereich"]) == (1, 0)
+    assert (pk["2.1.2"]["anzahl"], pk["2.1.2"]["ueber_bereich"]) == (0, 1)
+    assert (a["pk"]["genutzt"], a["pk"]["ueber_bereich"]) == (1, 1)
+    assert a["ausserhalb"] == [] and a["fremdes_fach"] == []
+
+
+async def test_abdeckung_bp_kapitel_ueber_unterbereiche(db, welt, band):
+    _, a = await _abdeckung(db, CurriculumDraftEntry(ik="3.2.1"))
+    assert {nr: k["zustand"] for nr, k in _zustaende(a).items()} == {
+        "3.2.1.1(1)": "ueber_bereich", "3.2.1.1(2)": "ueber_bereich", "3.2.1.2(1)": "ueber_bereich"}
+    assert a["ik"]["verknuepft"] == 0
+
+
+async def test_abdeckung_kompakt_und_pk_der_fassung(db, welt, band):
+    from app.context.curriculum_assistent import abdeckung_kompakt
+    from app.context.curriculum_baender import UEBER_BEREICH, pk_abdeckung
+
+    cid, _ = await _abdeckung(db, CurriculumDraftEntry(ik="3.2.1.1", pk=["2.1"]))
+    cur = await db.get(ContextNode, cid)
+    k = await abdeckung_kompakt(db, cur)
+    assert sorted(k["ik"]["nur_ueber_bereich"]) == ["3.2.1.1(1)", "3.2.1.1(2)"]
+    assert k["ik"]["verknuepft"] == 0
+    assert sorted(k["pk"]["nur_ueber_bereich"]) == ["2.1.1", "2.1.2"] and k["pk"]["ungenutzt"] == []
+
+    p = await pk_abdeckung(db, welt["subject_id"], V2, [cur], mit_entwuerfen=False)
+    assert (p["pk"]["gefoerdert"], p["pk"][UEBER_BEREICH], p["pk"]["fehlt"]) == (0, 2, 0)
+
+
+async def test_bereich_eines_fremden_fachs(db, welt, band):
+    """Bereich aus einem anderen Fach: in `fremdes_fach`, und die Reparatur hängt ihn um."""
+    from app.context.kompetenz_reparatur import kompetenzen_reparieren
+
+    ph = (await db.execute(sa.text(
+        "INSERT INTO subjects (slug, name, fach_code) VALUES ('physik', 'Physik', 'PH') "
+        "ON CONFLICT (slug) DO UPDATE SET fach_code = EXCLUDED.fach_code RETURNING id"))).fetchone()[0]
+    fremd = _knoten(ph, "leitidee", "3.2.1.1 Fremd", {"nr": "3.2.1.1", "bp_version": V2})
+    db.add(fremd)
+    await db.flush()
+    cid, _ = await import_curriculum_from_draft(db, _entwurf(CurriculumDraftEntry(ik="3.2.1.1")), "lk-br")
+    ls = (await load_curriculum_tree(db, cid))["kapitel"][0]["lernsequenzen"][0]
+    knoten = await db.get(ContextNode, ls["id"])
+    eintraege = knoten.metadata_["eintraege"]
+    eintraege[0]["bereiche"][0]["node_id"] = str(fremd.id)          # wie ein alter Fehlgriff
+    knoten.metadata_ = {**knoten.metadata_, "eintraege": eintraege}
+    kante = (await db.execute(sa.select(ContextEdge).where(
+        ContextEdge.from_node_id == ls["id"], ContextEdge.to_node_id == welt["bereich"].id))).scalar_one()
+    kante.to_node_id = fremd.id
+    await db.flush()
+
+    from app.context.curriculum_abdeckung import abdeckung
+    a = await abdeckung(db, await load_curriculum_tree(db, cid))
+    assert [(f["typ"], f["nr"], f["fach"]) for f in a["fremdes_fach"]] == [("bereich", "3.2.1.1", "Physik")]
+
+    funde = await kompetenzen_reparieren(db, curriculum_id=cid, anwenden=True)
+    assert [(f.typ, f.neu_id) for f in funde] == [("bereich_ik", welt["bereich"].id)]
+    ls = (await load_curriculum_tree(db, cid))["kapitel"][0]["lernsequenzen"][0]
+    assert ls["metadata"]["eintraege"][0]["bereiche"][0]["node_id"] == str(welt["bereich"].id)
+    assert [r["node_id"] for r in ls["bereich_refs"]] == [str(welt["bereich"].id)]

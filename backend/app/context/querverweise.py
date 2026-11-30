@@ -163,7 +163,11 @@ async def querverweise(db: AsyncSession, kompetenz_ids: list[UUID], user=None, *
 
 
 async def _bereich_kompetenzen(db: AsyncSession, bereich_ids: set[UUID]) -> dict[UUID, set[UUID]]:
-    """Je Bereich die Kompetenzen darunter, auch über Unterbereiche (`part_of`)."""
+    """Je Bereich die Kompetenzen darunter, auch über Unterbereiche (`part_of`).
+
+    Seit 0.74 (BR) auch für PK-Gruppen (`pk_gruppe` → `pk_kompetenz`): Unter einem
+    BP-Kapitel stehen nur IK, unter einer PK-Gruppe nur PK.
+    """
     unter: dict[UUID, set[UUID]] = {b: {b} for b in bereich_ids}   # Bereich → Teilbäume
     offen = set(bereich_ids)
     for _ in range(4):   # Bildungspläne gliedern höchstens drei Ebenen unter dem Fach
@@ -183,13 +187,16 @@ async def _bereich_kompetenzen(db: AsyncSession, bereich_ids: set[UUID]) -> dict
     zeilen = (await db.execute(sa.select(ContextEdge.from_node_id, ContextEdge.to_node_id)
               .join(ContextNode, ContextNode.id == ContextEdge.from_node_id).where(
         ContextEdge.relation == "part_of", ContextEdge.to_node_id.in_(alle),
-        ContextNode.content_type == "ik_kompetenz"))).all()
+        ContextNode.content_type.in_(("ik_kompetenz", "pk_kompetenz"))))).all()
     aus: dict[UUID, set[UUID]] = {b: set() for b in bereich_ids}
     for ik, eltern in zeilen:
         for b, menge in unter.items():
             if eltern in menge:
                 aus[b].add(ik)
     return aus
+
+
+bereich_kompetenzen = _bereich_kompetenzen
 
 
 async def _fundstellen_anhaengen(db: AsyncSession, aus: dict[str, list[dict]], user,

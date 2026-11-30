@@ -23,6 +23,12 @@ oder anderer Fassung (etwa nach einem Fassungswechsel). `fremdes_fach`: Kompeten
 Import PK-Nummern ohne Fach auf (`resolve_pk_node`), ein Mathematik-Curriculum hing danach an
 den PK von Kunst, Geographie, Chemie … Reparatur: `scripts/curriculum_kompetenzen_reparieren.py`.
 
+**Ganze Bereiche** (0.74, Päckchen BR): Ein Eintrag kann statt einzelner Kompetenzen einen
+ganzen Bereich nennen (`eintraege[].bereiche`, ein BP-Kapitel oder eine PK-Gruppe). Jede
+Kompetenz darunter, die nicht einzeln verknüpft ist, steht dann „über den Bereich“
+(`ueber_bereich`) — eigens gezählt, **nicht** als verknüpft: Die Fachschaft sieht, dass der
+Bereich angesprochen ist, aber nicht, welche Kompetenz genau.
+
 **Leitlinien der Schule** (0.50, Päckchen AT): je Leitlinie, welche ihrer Aspekte in welchen
 Lernsequenzen vorkommen — aus den Verweisen `lb:`/`lba:` **in den Hinweisen**. Nur zur
 Information, ohne Pflicht (Plan F5): Eine Leitlinie muss nicht in jedem Curriculum stehen.
@@ -42,6 +48,7 @@ from app.context.editions import BP_STATUS_CURRICULUM
 from app.db.models import ContextEdge, ContextNode, Subject
 
 VERKNUEPFT, PARTIELL, FEHLT = "verknuepft", "partiell", "fehlt"
+UEBER_BEREICH = "ueber_bereich"      # 0.74 (BR): nur über einen ganzen Bereich genannt
 _NR_PRAEFIX = re.compile(r"^\s*\d+(?:\.\d+)*\s*(?:\(\d+\))?\s*")
 
 
@@ -173,6 +180,31 @@ def verknuepfungen(tree: dict) -> tuple[dict[UUID, set[str]], dict[UUID, set[str
     return voll, teil, gefoerdert
 
 
+def bereiche_der_eintraege(tree: dict) -> dict[UUID, set[str]]:
+    """Ganze Bereiche der Einträge (0.74, BR): je Bereichsknoten die Lernsequenzen."""
+    aus: dict[UUID, set[str]] = {}
+    for ls_id, eintraege in _eintraege(tree):
+        for e in eintraege:
+            for ref in e.get("bereiche") or []:
+                if b_id := _uuid(ref):
+                    aus.setdefault(b_id, set()).add(ls_id)
+    return aus
+
+
+async def ueber_bereiche(db: AsyncSession, tree: dict) -> dict[UUID, set[str]]:
+    """Je Kompetenz (IK oder PK) die Lernsequenzen, die sie über einen ganzen Bereich nennen."""
+    from app.context.querverweise import bereich_kompetenzen
+
+    je_bereich = bereiche_der_eintraege(tree)
+    if not je_bereich:
+        return {}
+    aus: dict[UUID, set[str]] = {}
+    for b_id, kompetenzen in (await bereich_kompetenzen(db, set(je_bereich))).items():
+        for k_id in kompetenzen:
+            aus.setdefault(k_id, set()).update(je_bereich[b_id])
+    return aus
+
+
 _LB_VERWEIS = re.compile(r"@\[[^\]]*\]\((lba|lb):([0-9a-f-]{36})\)")
 
 
@@ -214,8 +246,9 @@ async def abdeckung(db: AsyncSession, tree: dict) -> dict:
     ls_titel = _lernsequenzen(tree)
     leer = {"leitlinien": await leitlinien_abdeckung(db, tree),
             "bp_version": bp, "min_grade": cur.min_grade, "max_grade": cur.max_grade,
-            "ik": {"gesamt": 0, VERKNUEPFT: 0, PARTIELL: 0, FEHLT: 0, "fehlt_anderswo": 0, "gruppen": []},
-            "pk": {"gesamt": 0, "genutzt": 0, "gruppen": []}, "ausserhalb": [], "fremdes_fach": [],
+            "ik": {"gesamt": 0, VERKNUEPFT: 0, PARTIELL: 0, UEBER_BEREICH: 0, FEHLT: 0, "fehlt_anderswo": 0,
+                   "gruppen": []},
+            "pk": {"gesamt": 0, "genutzt": 0, UEBER_BEREICH: 0, "gruppen": []}, "ausserhalb": [], "fremdes_fach": [],
             "band": None, "baender_zur_wahl": [], "hinweis": None}
     if cur.subject_id is None or not bp:
         return {**leer, "hinweis": "Fach oder Bildungsplan-Fassung des Curriculums fehlen."}
@@ -225,18 +258,22 @@ async def abdeckung(db: AsyncSession, tree: dict) -> dict:
     zur_wahl = [b.als_dict() for b in bd.kandidaten] if len(bd.kandidaten) > 1 else []
 
     voll, teil, gefoerdert = verknuepfungen(tree)
+    ueber = await ueber_bereiche(db, tree)
 
     anderswo = await _anderswo(db, cur, bp, [k.id for k in iks])
 
     gruppen: dict[str, list[dict]] = {}
-    zaehler = {VERKNUEPFT: 0, PARTIELL: 0, FEHLT: 0, "fehlt_anderswo": 0}
+    zaehler = {VERKNUEPFT: 0, PARTIELL: 0, UEBER_BEREICH: 0, FEHLT: 0, "fehlt_anderswo": 0}
     for k in sorted(iks, key=lambda k: _sortschluessel((k.metadata_ or {}).get("kompetenz_nr"))):
         meta = k.metadata_ or {}
         nr = meta.get("kompetenz_nr")
-        zustand = VERKNUEPFT if k.id in voll else PARTIELL if k.id in teil else FEHLT
+        zustand = (VERKNUEPFT if k.id in voll else PARTIELL if k.id in teil
+                   else UEBER_BEREICH if k.id in ueber else FEHLT)
         zaehler[zustand] += 1
         eintrag = {"node_id": str(k.id), "nr": nr, "titel": _text(k.title, nr), "zustand": zustand,
                    "lernsequenzen": sorted(ls_titel[i] for i in voll.get(k.id, set()) | teil.get(k.id, set()))}
+        if k.id in ueber:
+            eintrag["ueber_bereich"] = sorted(ls_titel[i] for i in ueber[k.id])
         if zustand != VERKNUEPFT and (andere := anderswo.get(k.id)):
             eintrag["anderswo"] = andere
             if zustand == FEHLT:
@@ -249,7 +286,9 @@ async def abdeckung(db: AsyncSession, tree: dict) -> dict:
         nr = meta.get("kompetenz_nr")
         pk_gruppen.setdefault(bereich_von(meta), []).append(
             {"node_id": str(k.id), "nr": nr, "titel": _text(k.title, nr),
-             "anzahl": len(gefoerdert.get(k.id, ()))})
+             "anzahl": len(gefoerdert.get(k.id, ())),
+             # 0.74 (BR): Lernsequenzen, die die PK nur über ihre Gruppe nennen
+             "ueber_bereich": len(ueber.get(k.id, set()) - gefoerdert.get(k.id, set()))})
 
     # Verknüpft, aber nicht unter den Kompetenzen des Bands: anderes Band, andere Fassung oder
     # ein anderes Fach.
@@ -268,6 +307,22 @@ async def abdeckung(db: AsyncSession, tree: dict) -> dict:
                 fremdes_fach.append({**zeile, "fach": faecher.get(k.subject_id, "ohne Fach")})
             else:
                 ausserhalb.append(zeile)
+    # Ganze Bereiche (0.74, BR) aus einem anderen Fach, oder ohne eine Kompetenz des Bands.
+    if je_bereich := bereiche_der_eintraege(tree):
+        from app.context.querverweise import bereich_kompetenzen
+        from app.context.service import bereich_nr
+
+        faecher = dict((await db.execute(sa.select(Subject.id, Subject.name))).all())
+        kinder = await bereich_kompetenzen(db, set(je_bereich))
+        for b in (await db.execute(sa.select(ContextNode).where(ContextNode.id.in_(list(je_bereich))))).scalars():
+            nr = bereich_nr(b.metadata_, b.title)
+            zeile = {"node_id": str(b.id), "typ": "bereich", "nr": nr, "titel": _text(b.title, nr),
+                     "bp_version": b.bp_version, "lernsequenzen": sorted(ls_titel[i] for i in je_bereich[b.id])}
+            if b.subject_id != cur.subject_id:
+                fremdes_fach.append({**zeile, "fach": faecher.get(b.subject_id, "ohne Fach")})
+            elif not (kinder.get(b.id, set()) & bekannt):
+                ausserhalb.append(zeile)
+    if ausserhalb or fremdes_fach:
         ausserhalb.sort(key=lambda e: (e["typ"], _sortschluessel(e["nr"])))
         fremdes_fach.sort(key=lambda e: (e["fach"], e["typ"], _sortschluessel(e["nr"])))
 
@@ -276,6 +331,7 @@ async def abdeckung(db: AsyncSession, tree: dict) -> dict:
         "ik": {"gesamt": len(iks), **zaehler,
                "gruppen": [{"titel": t, "kompetenzen": ks} for t, ks in gruppen.items()]},
         "pk": {"gesamt": len(pks), "genutzt": sum(1 for k in pks if gefoerdert.get(k.id)),
+               UEBER_BEREICH: sum(1 for k in pks if not gefoerdert.get(k.id) and k.id in ueber),
                "gruppen": [{"titel": t, "kompetenzen": ks} for t, ks in pk_gruppen.items()]},
         "ausserhalb": ausserhalb,
         "fremdes_fach": fremdes_fach,
