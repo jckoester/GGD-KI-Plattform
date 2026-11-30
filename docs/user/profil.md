@@ -196,7 +196,9 @@ Das geht nur, wenn die Schule es eingeschaltet hat. Die Adresse, die du im Progr
 
 **Was das Programm sieht:** alle Curricula, die du auch im Browser lesen kannst, auch Entwürfe, und die Jahresverlaufspläne der Fachschaften samt Notizen, auch Entwürfe und frühere Schuljahre (seit 0.60, ohne neue Zustimmung für bestehende Verbindungen). Dazu die Bildungspläne mit Kompetenzen und Leitperspektiven, die Leitlinien der Schule und die Übersicht, wo eine Leitperspektive im Unterricht vorkommt.
 
-**Was es nicht sieht und nicht kann:** keine Chats, nicht die Planung deiner Gruppen (Jahresplanung, Stunden), keine Namen von Personen. Schreiben kann es nichts.
+**Deine Unterrichtsplanung** (seit 0.75) sieht es nur, wenn du sie beim Verbinden freigibst — siehe [Unterrichtsplanung freigeben](#unterrichtsplanung-freigeben).
+
+**Was es nicht sieht und nicht kann:** keine Chats, keine Namen von Personen, keine Nachbereitung. Curricula schreiben kann es nicht.
 
 **Ein Curriculum entwerfen lassen:** Das Programm kann ein Curriculum als YAML schreiben — es holt sich dafür ein vorhandenes als Vorlage und prüft seinen Entwurf mit derselben Prüfung wie die Plattform, ohne zu speichern. Die fertige Datei importierst du selbst: in der Liste der Curricula des Fachs unter **Aus YAML importieren** (siehe [Schulcurriculum](curriculum.md#aus-einer-yaml-datei-importieren)). Du siehst vorher eine Vorschau, und es entsteht ein Entwurf, den deine Fachschaft veröffentlicht. Zum Beispiel: „Entwirf ein Curriculum Chemie Klasse 9 nach dem Muster von Klasse 8 und prüfe es.“
 
@@ -223,14 +225,27 @@ Im Chat schaltest du den Konnektor über *+* → *Connectors* für das Gespräch
 Beim Verbinden öffnet sich eine Seite der Plattform:
 
 1. Bist du nicht angemeldet, meldest du dich zuerst an, wie sonst auch.
-2. Die Seite zeigt, **welches Programm** zugreifen will, **welche Berechtigung** es bekommt (nur lesen), **wohin** es zurückspringt und **wie lange** die Verbindung gilt (90 Tage).
-3. *Zulassen* — und du bist zurück im Programm.
+2. Die Seite zeigt, **welches Programm** zugreifen will, **wohin** es zurückspringt und **wie lange** die Verbindung gilt (90 Tage).
+3. Du wählst, **was es darf**: Curricula lesen ist immer dabei; die Unterrichtsplanung lesen oder ändern kreuzt du an, wenn du willst. Dann bestätigst du die Nutzungsvereinbarung der Schule.
+4. *Zulassen* — und du bist zurück im Programm.
 
 Lass nur zu, wenn du die Verbindung gerade selbst angestoßen hast. Kommt die Seite unerwartet, etwa über einen Link in einer Mail, dann *Ablehnen*.
 
 Andere Programme, die das Verbinden auf diese Weise beherrschen (etwa ChatGPT oder Microsoft 365 Copilot), nutzen dieselbe Adresse. Wie man sie dort einträgt, hängt vom Programm und vom Abo ab.
 
-**Verbundene Programme** stehen im Profil unter „Zugangstoken“, mit dem Datum der Verbindung und wann sie zuletzt benutzt wurden. Dort beendest du eine Verbindung; das wirkt sofort. Nach 90 Tagen endet sie von selbst, dann verbindest du neu.
+**Verbundene Programme** stehen im Profil unter „Zugangstoken“, mit dem Datum der Verbindung, ihren Berechtigungen, dem Datum, an dem du die Nutzungsvereinbarung bestätigt hast, und wann sie zuletzt benutzt wurden. Dort beendest du eine Verbindung; das wirkt sofort. Nach 90 Tagen endet sie von selbst, dann verbindest du neu.
+
+### Unterrichtsplanung freigeben
+
+*(seit 0.75)* Beim Verbinden kannst du dem Programm deine eigene Planung freigeben. Dann geht zum Beispiel: „Plane die Einheit Optik in der 8a auf die nächsten sechs Stunden auf“, „Schreib die Phasen für die Stunde am Dienstag, Gruppenarbeit in der Erarbeitung“ oder „Die Stunde am Freitag fällt aus, schieb alles eins nach hinten.“
+
+- **Lesen:** deine Unterrichtsgruppen des laufenden Schuljahrs mit ihren Namen, Termine, Einheiten, Themen und Stundenentwürfe mit Phasen und Kompetenzen. Nicht das Archiv, keine fremden Gruppen.
+- **Ändern:** Einheiten und Stunden anlegen, eine Stunde ohne Termin einplanen, Themen und Kategorien setzen, Phasen schreiben, den Plan umbauen (verlegen, Ausfall, Nachrücken), Einheiten aus dem Jahresverlaufsplan anlegen, eine Nachbereitung eintragen. Löschen kann das Programm nichts — eine Stunde löschst du im Planer.
+- **Nachbereitung bleibt hier:** Reflexion, Notizen und offene Kompetenzen bekommt das Programm nie zu sehen, auch wenn es die Nachbereitung für dich eingetragen hat. Ob eine Phase erledigt, offen oder gestrichen ist, sieht es.
+
+**Du siehst, was das Programm geändert hat.** Im Verlauf des Planers steht jede Änderung als „Über KI-Programm“ mit dem Namen des Programms; dort nimmst du sie zurück wie jede andere. Ein Stundenentwurf, den das Programm geändert hat, zeigt einen Hinweis, bis du ihn im Editor speicherst. Das Programm selbst kann nur seine eigene letzte Änderung zurücknehmen, keine, die du in der Plattform gemacht hast. Mehr als 60 Änderungen in der Stunde nimmt die Plattform nicht an.
+
+Die Planung lässt sich nur freigeben, wenn die Schule eine Nutzungsvereinbarung hinterlegt hat. Hast du ein Programm schon vor 0.75 verbunden, darf es nur Curricula lesen; für die Planung verbindest du es neu.
 
 ### Mit Claude Code verbinden
 

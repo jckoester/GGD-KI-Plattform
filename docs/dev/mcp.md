@@ -126,6 +126,48 @@ Zugriff, nicht nur für Aufrufe (seit 0.60).
 mit `annotations=LESEND`, Beschreibung für das Modell (was es liefert, nicht wie). Jeder neue
 Import aus `app.*` muss in `ERLAUBT` des Wächters, mit Grund.
 
+## Unterrichtsplanung (seit 0.75, Päckchen BC)
+
+Zwei Module neben `werkzeuge.py`, beide **Hüllen um die Handler der Planungsassistenten**
+(`app.planning.assistant_tools`) — eine Logik für Chat und Schnittstelle:
+
+| Werkzeug | Scope | Handler |
+|---|---|---|
+| `gruppen_finden` | `planning:read` | eigene Abfrage (`mitglied`, `gruppe_ist_aktuell`) |
+| `planung_lesen` | `planning:read` | `get_lesson_slots` + `get_plan_balance` |
+| `einheit_lesen` / `stunde_lesen` | `planning:read` | `get_unit_detail` / `get_lesson_detail` (mit `vokabular`) |
+| `kapitel_lesen` / `umplanung_lesen` | `planning:read` | `get_curriculum_chapters` / `get_reflow_context` |
+| `einheit_anlegen`, `termine_zuordnen`, `themen_setzen`, `kategorie_setzen` | `planning:write` | `create_teaching_unit`, `assign_slots_to_unit`, `set_slot_topics`, `set_slot_category` |
+| `stunden_anlegen`, `stunde_einplanen`, `stunde_schreiben` | `planning:write` | `create_lessons`, `stunde_einplanen` (`service.stunde_einplanen`, Regeln wie „Einplanen“), `update_lesson_phases` |
+| `plan_umbauen` | `planning:write` | `apply_plan_operations` |
+| `einheiten_aus_verlaufsplan`, `verlaufsplan_anlegen_zuruecknehmen`, `rueckgaengig` | `planning:write` | `verlaufsplan_einheiten_anlegen`, `verlaufsplan_anlegen_zuruecknehmen`, `undo_last_change` |
+| `nachbereitung_eintragen` | `planning:write` | `review_service.complete_review` (wie im Planer) |
+
+- **Lesen** (`planung.py`): Scope, dann `require_group_teacher` + `gruppe_ist_aktuell` (bei
+  Einheit/Stunde für deren Gruppe); kein Zugang = „nicht gefunden“. `ohne_nachbereitung` entfernt
+  `NACHBEREITUNG` (reflexion, notiz_aus_vorlage, note, refs_offen) rekursiv aus jeder Antwort.
+- **Schreiben** (`planung_schreiben.py`, `_ausfuehren`): Scope und Drossel (`mcp_schreiben`,
+  60/h je `jti`), Gruppe wie beim Lesen, Handler unter `snapshots.HERKUNFT_MCP` (ContextVar:
+  jeder Snapshot heißt `mcp`, Programm im Label, Migration 0117), bei Fehler `rollback`, sonst
+  `commit` und `_markieren` (`metadata.geaendert_ueber` an Stunden und Einheiten, die seit dem
+  Aufruf geändert wurden; `PATCH /lessons` entfernt die Marke). `rueckgaengig` nur, wenn der
+  jüngste nicht zurückgenommene Snapshot `mcp` ist.
+- **Beschreibungen „wie im Chat“:** `wie_im_chat(funktion, feld)` übernimmt Feldbeschreibungen,
+  `regeln_wie_im_chat(funktion)` die Beschreibung der Funktion selbst (dort stehen Regeln wie
+  Sozialform/Methode aus dem Vokabular); `CHAT_ZU_MCP` setzt die Werkzeugnamen ein. Wer die
+  Chat-Funktion ändert, ändert die Schnittstelle mit.
+- **Zustimmung:** `oauth.gewaehlte_scopes` (Ändern schließt Lesen ein), Planung nur mit
+  bestätigter `nutzungsvereinbarung` (Site-Text `nutzungsvereinbarung_mcp`, Fassung =
+  `updated_at`); Fassung und Datum an `oauth_codes` und `personal_access_tokens`. Refresh vergibt
+  nie mehr Scopes als die Verbindung.
+- Die Werkzeugliste ist für alle Verbindungen gleich (das SDK filtert nicht je Person); ohne Scope
+  antwortet ein Werkzeug mit einem Hinweis.
+
+**Eine neue schreibende Funktion:** erst als Chat-Funktion (mit Statustext in
+`app/chat/phase.py`), dann die Hülle in `planung_schreiben.py` über `_ausfuehren`, Registrierung
+mit `_schreib(…)`, Eintrag in `PLANUNG_ERLAUBT` und `SCHREIBENDE_WERKZEUGE` des Wächters. Ein
+Werkzeug zum Löschen gibt es bewusst nicht.
+
 ## Wächter
 
 - `tests/unit/test_mcp_nur_lesend.py`: Importe nur aus `ERLAUBT` (deny-by-default), keine
@@ -136,6 +178,10 @@ Import aus `app.*` muss in `ERLAUBT` des Wächters, mit Grund.
   importiert weder `oauth` noch `server`. **Begründete Ausnahme (0.56):** `durchlauf` schreibt
   im Savepoint und verwirft; `test_durchlauf_nur_ohne_speichern` verlangt bei jedem Aufruf aus
   dem Paket ausdrücklich `speichern=False`. Embeddings löst der Entwurfsmodus nicht aus.
+- Seit 0.75: `planung_schreiben.py` ist die einzige Ausnahme für Planungsdaten — Importe nur aus
+  `PLANUNG_ERLAUBT`, kein löschender Aufruf; nur die Werkzeuge in `SCHREIBENDE_WERKZEUGE` tragen
+  `read_only_hint=False`. `tests/unit/test_mcp_planung_waechter.py`: jede Lesefunktion filtert
+  die Nachbereitung, Gegenprobe mit den Feldern im Schema.
 - `tests/unit/test_entwurf_leserecht_waechter.py`: die Lesefunktionen stehen als lesend.
 - `tests/unit/test_mcp_aus.py`: ab Werk aus.
 
@@ -144,6 +190,10 @@ Import aus `app.*` muss in `ERLAUBT` des Wächters, mit Grund.
 - `tests/integration/test_mcp_zugang.py` — Token-Prüfung gegen die echte Datenbank.
 - `tests/integration/test_mcp_server.py` — ASGI-App: 401, `initialize`/`tools/list`, Host,
   Drossel, aus.
+- `tests/integration/test_mcp_planung.py` — Planung lesen und schreiben: Weg Gruppe → Stunde,
+  fremde und alte Gruppe, Scope, Kennzeichnung und Rückgängig, Drossel, Nachbereitung nur hinein,
+  Einplanen. Die Fixture `db` macht `commit` und `rollback` zum Flush und setzt beide von Hand
+  zurück (nicht über `monkeypatch` — dessen Abbau käme nach dem von `db_session`).
 - `tests/integration/test_mcp_werkzeuge.py` — alle Werkzeuge über die App mit echtem Token in der
   Test-Transaktion (`einhaengen(…, sitzung=…)`); jede Antwort ohne Pseudonym.
 - `tests/integration/test_oauth_modell.py`, `test_oauth_provider.py`, `test_oauth_http.py`,

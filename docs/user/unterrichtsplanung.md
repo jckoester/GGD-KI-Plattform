@@ -263,6 +263,9 @@ oder mit anderen Titeln („ohne Ähnlichkeit, und nenn die Einheit zum Pythagor
 Anwendungen‘“). Andere Wochen oder eine andere Reihenfolge ordnet er danach. „Mach das
 rückgängig“ nimmt das Anlegen wieder zurück, auch wenn ihr danach noch anderes geändert habt.
 
+Eine Stunde ohne Termin plant er ein wie der Knopf [Einplanen](#eine-stunde-einplanen) („Häng
+die Stunde Spiegelgesetz an Dienstag“), mit denselben Regeln (seit 0.75).
+
 Was der Assistent ändert, siehst du im Planer, wenn du zu ihm zurückkehrst. Jede Änderung steht
 im **Verlauf**.
 
@@ -563,6 +566,12 @@ Die Stunden bekommen dabei ihre vorherige Kategorie zurück: Aus einer Klassenar
 wieder eine Klassenarbeit, nicht bloß „Unterricht".
 
 ---
+
+## Mit einem KI-Programm planen
+
+*(seit 0.75)* Hast du ein KI-Programm wie Claude mit der Plattform verbunden und ihm deine Planung freigegeben, kann es deine Planung lesen und ändern — wie der Jahresplan- und der Stundenassistent hier im Chat. Wie du es verbindest und was es darf: [Profil → Unterrichtsplanung freigeben](profil.md#unterrichtsplanung-freigeben).
+
+Was das Programm ändert, steht im **Verlauf** des Planers als „Über KI-Programm“ und lässt sich dort zurücknehmen. Ein Stundenentwurf, den es geändert hat, zeigt oben einen Hinweis; speicherst du ihn im Editor, verschwindet der Hinweis. Deine Nachbereitung sieht das Programm nicht.
 
 ## Archiv und Kopieren
 

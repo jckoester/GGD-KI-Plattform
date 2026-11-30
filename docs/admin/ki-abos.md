@@ -10,12 +10,16 @@ verbinden sich Claude im Browser, in der Desktop-App und auf dem Handy, ChatGPT 
 365 Copilot: Sie melden Personen nur per OAuth an. Claude Code geht zusätzlich mit einem
 Zugangstoken.
 
+Seit 0.75 kann eine Lehrkraft dem Programm auch ihre **eigene Unterrichtsplanung** freigeben:
+lesen, und wenn sie will, ändern. Dafür bestätigt sie die Nutzungsvereinbarung der Schule
+(siehe [Unterrichtsplanung](#unterrichtsplanung-seit-075)).
+
 Ab Werk ist die Schnittstelle **aus**. Sie einzuschalten ist eine Entscheidung der Schule:
 Was das Programm liest, geht an dessen Anbieter.
 
 ## Was die Schnittstelle kann
 
-- **Nur lesen.** Elf Werkzeuge: Leitlinien, Leitperspektiven, die Übersicht einer Leitlinie
+- **Curricula nur lesen.** Elf Werkzeuge: Leitlinien, Leitperspektiven, die Übersicht einer Leitlinie
   oder Leitperspektive, Curricula finden, ein Curriculum lesen, seine Abdeckung, die
   Kompetenzen des Bildungsplans; seit 0.56 ein Curriculum als YAML und die Prüfung eines
   YAML-Entwurfs. Seit 0.58 tragen ein Curriculum und die Kompetenzen des Bildungsplans die
@@ -23,7 +27,7 @@ Was das Programm liest, geht an dessen Anbieter.
   Stelle behandelt; seit 0.63 auch die Absprachen der Fachschaften mit anderen Fächern, in beide
   Richtungen und mit dem Leserecht der Person (Entwürfe nur für Lehrkräfte), seit 0.64 mit dem
 Ergebnis der Prüfung gegen die Jahresverlaufspläne. Das YAML-Format
-  kennt Absprachen am Kapitel; die Formatbeschreibung nennt sie dem Programm. Schreiben ist nicht möglich; ein Test im Code hält das so.
+  kennt Absprachen am Kapitel; die Formatbeschreibung nennt sie dem Programm. Curricula schreiben kann die Schnittstelle nicht; ein Test im Code hält das so.
 - **Entwürfe nur über die Lehrkraft.** Ein Programm kann ein Curriculum als YAML entwerfen und
   prüfen — die Prüfung ist der echte Import, der danach verworfen wird. Anlegen kann es nichts:
   Die Lehrkraft lädt die Datei in der Plattform hoch (**Aus YAML importieren**), sieht eine
@@ -32,8 +36,8 @@ Ergebnis der Prüfung gegen die Jahresverlaufspläne. Das YAML-Format
   das Format kennt dafür seit 0.62 das Feld `quelle`, das die Schnittstelle dem Programm nennt.
 - **Mit den Rechten der Lehrkraft.** Gelesen wird, was die Person auch im Browser sieht —
   veröffentlichte Curricula und Entwürfe, eigene private, keine fremden privaten.
-- **Ohne Personen.** Die Antworten enthalten keine Pseudonyme und keine Namen. Chats,
-  Unterrichtsplanung, Budgets und Verwaltung sind nicht erreichbar.
+- **Ohne Personen.** Die Antworten enthalten keine Pseudonyme und keine Namen. Chats, Budgets
+  und Verwaltung sind nicht erreichbar, die Unterrichtsplanung nur mit eigener Freigabe (unten).
 - **Nur für Lehrkräfte und Admins**, nicht in der Vorschau. Angemeldet per OAuth (Zustimmung
   auf einer Seite der Plattform) oder mit einem persönlichen Zugangstoken mit der Berechtigung
   `curriculum:read`. Diese Berechtigung öffnet sonst keinen Weg in die Plattform.
@@ -165,6 +169,43 @@ Die Lehrkräfte finden den Konnektor dann in Claude unter *Customize → Connect
 Etikett „Custom“) und klicken *Connect*. Die Bezeichnungen der Oberfläche sind die von Claude,
 Stand 11/2026; sie können sich ändern.
 
+## Unterrichtsplanung (seit 0.75)
+
+Beim Verbinden wählt die Lehrkraft auf der Zustimmungsseite, was das Programm darf. Jede
+Berechtigung ist ein eigenes Kästchen:
+
+| Berechtigung | Scope | Was |
+|---|---|---|
+| Curricula lesen | `curriculum:read` | wie bisher; immer dabei |
+| Unterrichtsplanung lesen | `planning:read` | eigene Unterrichtsgruppen des laufenden Schuljahrs: Namen, Termine, Einheiten, Themen, Stundenentwürfe mit Phasen |
+| Unterrichtsplanung ändern | `planning:write` | Einheiten und Stunden anlegen, Stunden einplanen, Themen und Kategorien setzen, Phasen schreiben, den Plan umbauen, Nachbereitung eintragen; schließt Lesen ein |
+
+**Nutzungsvereinbarung.** Die Planung lässt sich erst freigeben, wenn unter **Einstellungen →
+Texte** die „Nutzungsvereinbarung KI-Programme“ (`nutzungsvereinbarung_mcp`) hinterlegt ist.
+Ohne Text bietet die Zustimmungsseite nur „Curricula lesen“ an. Die Lehrkraft liest den Text auf
+der Zustimmungsseite und bestätigt ihn; Fassung (der Stand des Texts) und Datum stehen an der
+Verbindung, das Profil zeigt das Datum. Ändern Sie den Text, gilt das für neue Verbindungen;
+bestehende bleiben bei der Fassung, der die Lehrkraft zugestimmt hat. Ein Muster für den Text
+liefert die Plattform nicht — er gehört zu den Datenschutzunterlagen der Schule.
+
+**Grenzen:**
+
+- Nur **eigene** Gruppen des **laufenden** Schuljahrs. Das Archiv und fremde Gruppen sind nicht
+  erreichbar.
+- **Nachbereitung geht nie hinaus:** Reflexion, Notizen an Termin und Stunde und offene
+  Kompetenzen fehlen in jeder Antwort. Eintragen kann ein Programm die Nachbereitung, lesen nicht.
+  Der Stand der Phasen (erledigt, offen, gestrichen) geht hinaus.
+- **Gelöscht wird nichts.** Stunden und Einheiten löscht nur die Lehrkraft in der Plattform.
+- **Jede Änderung ist gesichert und gekennzeichnet.** Vorher legt die Plattform einen
+  Wiederherstellungspunkt an. Im Verlauf des Planers steht er als „Über KI-Programm“ mit dem
+  Namen des Programms; ein geänderter Stundenentwurf zeigt einen Hinweis, bis die Lehrkraft ihn
+  im Editor speichert. Das Programm kann nur eine Änderung zurücknehmen, die selbst über ein
+  Programm kam.
+- Höchstens **60 Änderungen je Verbindung und Stunde** (Eimer `mcp_schreiben`).
+
+Bestehende Verbindungen behalten nach dem Update nur „Curricula lesen“. Für die Planung
+verbindet die Lehrkraft neu.
+
 ## Verbindungen einsehen
 
 Jede Lehrkraft sieht und beendet ihre Verbindungen im Profil. Wie viele es schulweit gibt:
@@ -181,7 +222,8 @@ ein schon eingelöster Refresh-Token noch einmal, endet die Verbindung — er gi
 
 ## Drossel und Aufräumen
 
-- `/api/mcp`: je Token höchstens 60 Nachrichten in der Minute (Eimer `mcp`).
+- `/api/mcp`: je Token höchstens 60 Nachrichten in der Minute (Eimer `mcp`), davon höchstens
+  60 ändernde je Verbindung und Stunde (Eimer `mcp_schreiben`, seit 0.75).
 - `/api/register`, `/api/token`, `/api/revoke`: je IP höchstens 30 in der Minute (Eimer
   `oauth`). Registrieren kann jedes Programm, ohne Anmeldung — das ist Standard und Claude
   braucht es. Einen Zugang bekommt ein Programm erst mit Zustimmung einer Lehrkraft.
@@ -193,12 +235,20 @@ ein schon eingelöster Refresh-Token noch einmal, endet die Verbindung — er gi
 
 Die Schnittstelle liefert Curricula, Jahresverlaufspläne (seit 0.60, mit demselben Scope —
 bestehende Verbindungen lesen sie ohne neue Zustimmung), Bildungspläne und Leitlinien, keine
-personenbezogenen Daten aus der Plattform. In den Freitexten eines Curriculums oder den Notizen
+personenbezogenen Daten aus der Plattform.
+
+Die Unterrichtsplanung (seit 0.75) ist die eigene Arbeit der Lehrkraft. Hinaus gehen auch die
+Namen ihrer Unterrichtsgruppen — sie können Kürzel von Lehrkräften enthalten; die
+Zustimmungsseite sagt das. Daten über Schüler:innen enthält die Planung nicht, die Nachbereitung
+bleibt in der Plattform (siehe oben). Beschreiben Sie in DSFA und Verarbeitungsverzeichnis, ob
+Lehrkräfte dafür nur das Abo der Schule oder auch ein eigenes nutzen dürfen; die
+Nutzungsvereinbarung ist der Ort, das den Lehrkräften zu sagen. In den Freitexten eines Curriculums oder den Notizen
 eines Plans kann trotzdem etwas stehen, das nicht hinausgehen soll. Ob und mit welchem Anbieter die Schule das nutzt, entscheidet sie;
 dazu gehört ein Vertrag zur Auftragsverarbeitung mit dem Anbieter des Abos und ein Eintrag im
 Verarbeitungsverzeichnis.
 
-Gespeichert werden je Verbindung Programm, Pseudonym, Zeitpunkte und die Token als Hash. Mit
+Gespeichert werden je Verbindung Programm, Pseudonym, Berechtigungen, Zeitpunkte, die Fassung
+der bestätigten Nutzungsvereinbarung und die Token als Hash. Mit
 dem Konto (90 Tage ohne Anmeldung) gehen auch seine Verbindungen und offenen Codes.
 
 ## Abschalten
