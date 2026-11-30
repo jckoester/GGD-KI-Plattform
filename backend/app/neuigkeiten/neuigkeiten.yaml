@@ -753,3 +753,16 @@
     Unter Profil → Meine Daten steht alles, was die Plattform zu dir speichert, und wann es gelöscht
     wird. Du kannst eine Kopie herunterladen oder alle deine Inhalte auf einmal löschen.
   link: /help/datenschutz#deine-daten-ansehen-herunterladen-löschen
+
+- id: "0.74-ganze-bereiche"
+  version: "0.74.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-11-30
+  rollen: [teacher]
+  eintrag: curricula
+  titel: "Curricula mit ganzen Kompetenzbereichen"
+  text: >-
+    Viele Beispielcurricula ordnen eine Lernsequenz einem ganzen Bereich des Bildungsplans zu, etwa
+    „3.2.1.1“ oder „2.1“. Der YAML-Import übernimmt solche Verweise jetzt als Bereich. In der
+    Abdeckung zählen sie nicht als verknüpft, sondern stehen als „über den Bereich“.
+  link: /help/curriculum#ganze-bereiche

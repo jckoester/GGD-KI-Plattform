@@ -5,20 +5,22 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.74.0] – 2026-11-30
+
 ### Neu
 
-- Curriculum-Import: Verweise auf ganze Kompetenzbereiche (BP-Kapitel wie „3.2.1.1“, PK-Bereiche wie „2.1“)
-  werden als Bereich verknüpft statt verworfen; ausdrücklich über das neue Feld `bereiche` am Eintrag. Die
-  Vorschau meldet erkannte Bereiche als Hinweis.
-- Curriculum-Export: Bereiche stehen im YAML (`bereiche`) und in PDF, DOCX und ODT mit der Marke „(Bereich)“.
+- Curricula mit ganzen Kompetenzbereichen (BP-Kapitel wie „3.2.1.1“, PK-Bereiche wie „2.1“): Der YAML-Import
+  verknüpft sie als Bereich statt sie zu verwerfen (neues Feld `bereiche` am Eintrag, Hinweis in der Vorschau);
+  Export, Tabelle und Editor (entfernen ja, hinzufügen nein) zeigen sie mit der Marke „Bereich“.
 - Abdeckung: Kompetenzen, die nur über einen ganzen Bereich genannt sind, stehen als „über den Bereich“ und zählen
-  nicht als verknüpft — im Curriculum, im Band, bei den PK der Fassung, im PDF und beim Veröffentlichen.
-- Curriculum-Tabelle und Editor: Bereiche als eigener Chip mit der Marke „Bereich“ (Titel als Tooltip); im Editor
-  lassen sie sich entfernen, aber nicht hinzufügen. Der YAML-Import nennt erkannte Bereiche gesondert.
-- Bereiche auch beim Umstellen auf eine neue Fassung (umhängen oder veraltet), in der Vernetzung der Fächer (Bezug
-  „Bereich“), bei den Querverweisen des Bildungsplans und im Planungsassistenten (je Lernsequenz gesondert).
-- Curriculum-Assistent und MCP (`curriculum_lesen`, `curriculum_abdeckung`, YAML-Format) kennen Bereiche; der
-  Assistent behält sie und entfernt sie auf Wunsch, legt aber keine neuen an.
+  nicht als verknüpft.
+- Bereiche auch beim Wechsel der Bildungsplan-Fassung, in der Vernetzung der Fächer, bei den Querverweisen, im
+  Planungs- und Curriculum-Assistenten und im MCP-Server.
+
+### Nach dem Update
+
+- Keine Migration. Ein Curriculum, das vor 0.74 aus einer Vorlage mit Bereichsverweisen importiert wurde, hat
+  diese verloren; bei Bedarf die Vorlage erneut einspielen und den alten Entwurf löschen.
 
 ## [0.73.0] – 2026-11-29
 
