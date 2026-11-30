@@ -385,6 +385,11 @@ class Settings(BaseSettings):
     # Statusdatei je automatischem Lauf (`scripts/cron_lauf.py`, `app/betrieb`). Schreiben cron
     # und backup, lesen backend und `check_production.py` — überall derselbe Ort.
     cron_status_dir: str = "data/cron_status"
+    # Warnung bei knappem Speicherplatz auf dem Dateisystem von `cron_status_dir` (also ./data):
+    # unter so viel Prozent frei ODER unter so vielen GB (10^9 Byte) frei — was zuerst greift.
+    # Bei kleinen Platten sind 10 % zu wenig, bei großen 5 GB.
+    disk_warn_percent: float = 10.0
+    disk_warn_gb: float = 5.0
     # Aufbewahrung der Auszüge auf der Platte (Dienst `backup`); das Protokoll hält 1 Tag länger.
     backup_keep_days: int = 7
     # Role-/jahrgangsbasierte Aufbewahrung + Quota (Struktur wie budget_tiers.yaml).
