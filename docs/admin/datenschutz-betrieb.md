@@ -159,6 +159,10 @@ dazukommt. Jetzt prüft ein Test sie gegen die `docker-compose.yml`
 | `refresh_ecb_rate` | monatlich, 1. um 06:00 Uhr | — | EZB-Wechselkurs EUR→USD holen |
 | `monthly_team_reconcile` | monatlich, 1. um 07:00 Uhr | — | LiteLLM-Teams und Budgets abgleichen |
 
+Ob die Läufe tatsächlich gelaufen sind, zeigt seit 0.76 **Betrieb → System-Status**; scheitert
+ein Lauf, geht eine Mail an `OPS_NOTIFY_TO` (siehe
+[Betrieb überwachen](updates-und-wartung.md#betrieb-überwachen-seit-076)).
+
 Die Löschung ist unwiederbringlich. Es gibt keine Wiederherstellungsfunktion — nur die
 [Datensicherung](#datensicherung-seit-073), in der Gelöschtes noch eine begrenzte Zeit liegt.
 
@@ -302,7 +306,13 @@ SMTP_STARTTLS=true
 CRISIS_NOTIFY_TO=["krisenteam@schule.de","schulleitung@schule.de"]
 CRISIS_REVIEW_NOTIFY_TO=["schulsozialarbeit@schule.de"]
 FEEDBACK_NOTIFY_TO=["ki-admin@schule.de"]
+OPS_NOTIFY_TO=["it@schule.de"]
 ```
+
+> `OPS_NOTIFY_TO` (seit 0.76) bekommt Meldungen über gescheiterte oder überfällige
+> automatische Läufe und knappen Speicherplatz — Lauf, Zeitpunkt, Exit-Code, die letzten
+> Zeilen der Ausgabe. Getrennt von den übrigen Listen, ohne Rückfall darauf; leer heißt keine
+> Mail. Siehe [Betrieb überwachen](updates-und-wartung.md#betrieb-überwachen-seit-076).
 
 > `FEEDBACK_NOTIFY_TO` gehört **nicht** zu den Krisenadressen (ADR-020): Eine
 > Rückmeldung ist eine Fehlermeldung, kein Hinweis auf eine Notlage. Leer ist hier —

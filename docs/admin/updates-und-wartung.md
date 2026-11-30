@@ -95,6 +95,67 @@ docker compose up -d
 > Vor dem Zurückgehen einen Auszug der Datenbank anlegen. Ohne Migration im Spiel ist der
 > Rückweg dagegen harmlos: Code tauschen, bauen, starten.
 
+## Betrieb überwachen *(seit 0.76)*
+
+Die nächtlichen Läufe schrieben bis 0.76 nur ins Container-Log, und das verschwindet mit jedem
+Update. So lief von Mai bis November 2026 kein einziger Lauf, ohne dass es jemand bemerkte; im
+Oktober 2026 war die Platte voll, und sichtbar war nur ein „Internal Server Error“ beim Login.
+Seit 0.76 hinterlässt jeder Lauf eine Spur, und Probleme melden sich.
+
+**Wo Sie es sehen.** Im Admin-Bereich **Betrieb** (`/operations`):
+
+- **System-Status** (`/operations/status`): je Lauf der letzte Zeitpunkt, die Dauer und ein
+  Zustand — *ok*, *Fehler* (Exit-Code ≠ 0, die letzten Zeilen der Ausgabe lassen sich aufklappen),
+  *überfällig* oder *noch nie gelaufen*. Darüber der freie Speicherplatz.
+- **Audit-Log** (`/operations/audit`, bis 0.75 unter Einstellungen).
+- Gibt es Probleme, steht ihre Zahl gelb an „Betrieb“ in der Seitenleiste und im Nutzermenü.
+
+**Wann ein Lauf überfällig ist.** Wenn sein letzter Lauf älter ist als das Doppelte seines Takts:
+täglich 48 Stunden, werktags 4 Tage (damit das Wochenende nicht auslöst), wöchentlich 14 Tage,
+monatlich 62 Tage. Ein Lauf ohne jede Statusdatei gilt nach einem Update zunächst als „noch nie
+gelaufen“; überfällig wird er, sobald andere Läufe schon länger als seine Grenze Statusdateien
+schreiben. Läuft etwa die Datensicherung seit Tagen, der Dienst `cron` aber nicht, fällt das so auf.
+
+**Wann der Speicherplatz knapp ist.** Unter `DISK_WARN_PERCENT` Prozent (Vorgabe 10) **oder** unter
+`DISK_WARN_GB` GB frei (Vorgabe 5), je nachdem, was zuerst greift. Gemessen wird das Dateisystem
+von `./data`. Die Datenbank liegt im Docker-Volume `postgres_data` unter `/var/lib/docker` — meist
+auf derselben Platte, aber nicht zwingend. Liegt `/var/lib/docker` auf einer eigenen Partition,
+prüfen Sie diese zusätzlich von Hand (`df -h /var/lib/docker`). Freigeben:
+[Speicherplatz freigeben](#speicherplatz-freigeben).
+
+**Mail.** An die Adressen in `OPS_NOTIFY_TO` (Versand wie bei den Krisenmeldungen über `SMTP_*`,
+siehe [Benachrichtigung per E-Mail](datenschutz-betrieb.md#benachrichtigung-per-e-mail)):
+
+```
+OPS_NOTIFY_TO=["it@schule.de"]
+```
+
+- **sofort**, wenn ein Lauf scheitert: Lauf, Zeitpunkt, Exit-Code, die letzten 20 Zeilen;
+- **täglich um 06:30** (Lauf `betrieb_pruefen`) für überfällige Läufe und knappen Speicherplatz;
+- je Befund **höchstens einmal in 24 Stunden** (vermerkt in `data/cron_status/_gemeldet.json`).
+  Ein Lauf, der jede Nacht scheitert, meldet sich also jeden Morgen.
+
+Die Ausgabe der Skripte nennt Zählungen, keine Inhalte. Eine Fehlermeldung kann ein Pseudonym
+enthalten, nie einen Klarnamen. Bleibt die Liste leer, geht keine Mail hinaus;
+`check_production.py` warnt dann.
+
+> **Die eine Lücke:** Steht der ganze Dienst `cron` still, läuft auch der tägliche Prüflauf nicht,
+> und es kommt keine Mail. Das zeigen dann nur der System-Status und `check_production.py`
+> („überfällig“). Nach einem Update deshalb am nächsten Morgen einmal in den System-Status sehen.
+
+**Auf der Konsole.** `docker compose exec backend python scripts/check_production.py` meldet
+gescheiterte und überfällige Läufe als Warnung und knappen Speicherplatz als Fehler.
+
+**Wo die Daten liegen.** Je Lauf eine Datei `data/cron_status/<lauf>.json` mit Beginn, Ende,
+Exit-Code und den letzten Zeilen der Ausgabe. Geschrieben werden sie vom Wrapper
+`scripts/cron_lauf.py` (Dienst `cron`) und von `backup.sh` (Dienst `backup`, der dafür nur
+`./data/cron_status` eingehängt bekommt). Einen Lauf von Hand starten und dabei festhalten:
+
+```bash
+docker compose exec cron python /app/scripts/cron_lauf.py cleanup_oauth
+docker compose exec backup sh /backup.sh --jetzt
+```
+
 ## Speicherplatz freigeben
 
 Jedes `docker compose build --no-cache` schreibt vollständig neue Image-Schichten. Das

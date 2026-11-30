@@ -76,6 +76,7 @@ cd frontend && npm install && npm run dev
 - [Artefaktbibliothek](artefaktbibliothek.md) — `artifacts`-Modell, Promotion/Idempotenz, ggb-Export
 - [Werkstatt: Dokumente](material-werkstatt.md) — Dokument-Editor, Export-Pfade (weasyprint/Pandoc), Dialekt-Parität
 - [Schüler-Assistenten messen und ausliefern](assistenten-messen.md) — Szenarien, Messskript, Seed, Auslöser-Beispiele, Vorschlagsmessung
+- [Betrieb überwachen](betrieb.md) — Statusdateien der automatischen Läufe, Bewertung, Mail, einen neuen Lauf einführen (seit 0.76)
 - [Hinweise auf Neuerungen](neuigkeiten.md) — Hinweise auf der Startseite schreiben, wer sie sieht
 - [Einrichtung beim ersten Login](einrichtung.md) — wann der Dialog aufgeht, was er speichert, wie eine Seite dazukommt; seit 0.47 auch für Schüler:innen (Stichtag je Rolle, Vorschau)
 - [Lokales Dev-Setup](dev-setup.md) — Entwicklungsumgebung ohne Docker
