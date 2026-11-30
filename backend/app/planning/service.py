@@ -331,6 +331,61 @@ async def set_slot_category(
     await db.refresh(slot)
     return slot
 
+async def stunde_einplanen(
+    db: AsyncSession,
+    group_id: int,
+    user: JwtPayload,
+    stunde_id: UUID,
+    slot_id: UUID,
+    heute=None,
+) -> LessonSlot:
+    """Hängt einen Entwurf ohne Termin an einen Termin — dieselben Regeln wie „Einplanen“ im
+    Planer (`frontend/src/lib/einplanen.js`, PATCH /planning/slots): Unterrichtstermin ab heute
+    ohne Entwurf, keiner einer anderen Einheit; ohne Einheit am Termin bekommt er die der Stunde,
+    ohne Thema den Stundentitel. Ein Snapshot davor. Für die Chat-Funktion und MCP (0.75, BC)."""
+    from datetime import date
+
+    stunde = await db.get(ContextNode, stunde_id)
+    if (stunde is None or stunde.content_type != "unterrichtsstunde"
+            or stunde.write_scope_group_id != group_id):
+        raise ValueError("Stunde nicht gefunden — nur Entwürfe dieser Gruppe.")
+    slot = await db.get(LessonSlot, slot_id)
+    if slot is None or slot.group_id != group_id:
+        raise ValueError("Termin nicht gefunden — nur Termine dieser Gruppe.")
+    if slot.stunde_node_id is not None:
+        if slot.stunde_node_id == stunde.id:
+            raise ValueError("Die Stunde hängt schon an diesem Termin.")
+        raise ValueError("Der Termin hat schon einen Stundenentwurf. Einen anderen Termin wählen oder "
+                         "die Stunde mit plan_umbauen verlegen.")
+    if slot.kategorie != "unterricht":
+        raise ValueError(f"Der Termin ist kein Unterricht (Kategorie {slot.kategorie}).")
+    if slot.date < (heute or date.today()):
+        raise ValueError("Der Termin liegt in der Vergangenheit; eingeplant wird ab heute.")
+    belegt = (await db.execute(sa.select(LessonSlot).where(
+        LessonSlot.stunde_node_id == stunde.id))).scalars().first()
+    if belegt is not None:
+        raise ValueError(f"Die Stunde hängt schon am {belegt.date:%d.%m.%Y}; verlegen geht mit plan_umbauen.")
+    einheit = (await db.execute(
+        sa.select(ContextEdge.to_node_id)
+        .join(ContextNode, ContextNode.id == ContextEdge.to_node_id)
+        .where(ContextEdge.from_node_id == stunde.id, ContextEdge.relation == "part_of",
+               ContextNode.content_type == "unterrichtseinheit"))).scalars().first()
+    if slot.ue_node_id is not None and einheit is not None and slot.ue_node_id != einheit:
+        raise ValueError("Der Termin gehört zu einer anderen Unterrichtseinheit.")
+
+    await create_snapshot(db, group_id, reason="assistant", created_by=user.sub)
+    slot.stunde_node_id = stunde.id
+    if slot.ue_node_id is None and einheit is not None:
+        slot.ue_node_id = einheit
+    if not (slot.thema or "").strip():
+        slot.thema = stunde.title
+    await ordne_entwurf_ein(db, slot)
+    slot.updated_at = datetime.now(timezone.utc)
+    await db.commit()
+    await db.refresh(slot)
+    return slot
+
+
 async def entwurf_am_termin(
     db: AsyncSession, slot: LessonSlot, user: JwtPayload
 ) -> tuple[ContextNode, bool]:

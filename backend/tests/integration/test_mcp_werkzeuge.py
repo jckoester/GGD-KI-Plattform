@@ -32,7 +32,7 @@ WERKZEUGE = {"leitlinien", "leitperspektiven", "leitlinie_uebersicht", "curricul
 #: Planung ändern (0.75, BC Stufe 2): sichtbar für jeden Zugang, wirksam nur mit `planning:write`.
 SCHREIBENDE = {"einheit_anlegen", "termine_zuordnen", "themen_setzen", "kategorie_setzen", "stunden_anlegen",
                "stunde_schreiben", "plan_umbauen", "einheiten_aus_verlaufsplan", "verlaufsplan_anlegen_zuruecknehmen",
-               "rueckgaengig", "nachbereitung_eintragen"}
+               "rueckgaengig", "nachbereitung_eintragen", "stunde_einplanen"}
 WERKZEUGE |= SCHREIBENDE
 
 
@@ -134,6 +134,18 @@ async def test_elf_werkzeuge_alle_lesend(db, welt):
     for w in liste:
         assert w["annotations"]["readOnlyHint"] is (w["name"] not in SCHREIBENDE), w["name"]
         assert w["annotations"]["destructiveHint"] is False, w["name"]
+
+
+async def test_schreibende_werkzeuge_tragen_die_regeln_des_chats(db, welt):
+    """Probe 30.11.: Ohne die Regel (3) aus `update_lesson_phases` schrieb Claude die Sozialform in die
+    Beschreibung. Die Regeln der Chat-Funktion stehen im Werkzeug, mit den Namen dieser Schnittstelle."""
+    async with _verbunden(db) as rpc:
+        liste = {w["name"]: w for w in (await rpc("tools/list"))["tools"]}
+    stunde = liste["stunde_schreiben"]["description"]
+    assert "vokabular" in stunde and "{typ:'node',node_id,titel}" in stunde
+    assert "stunde_lesen" in stunde and "get_lesson_detail" not in stunde
+    assert "move_content" in liste["plan_umbauen"]["description"]
+    assert "vokabular" in liste["stunde_lesen"]["description"]
 
 
 async def test_curricula_finden_wie_im_browser(db, welt):

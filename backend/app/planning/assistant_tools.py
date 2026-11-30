@@ -937,6 +937,58 @@ register_tool(ChatTool(
 ))
 
 
+# ── stunde_einplanen (0.75, BC) ──────────────────────────────────────────────
+
+
+async def _handle_stunde_einplanen(args: dict, ctx: ToolContext) -> dict:
+    if ctx.group_id is None:
+        return {"error": "Kein Gruppenkontext"}
+    try:
+        stunde_id, slot_id = UUID(str(args.get("node_id"))), UUID(str(args.get("slot_id")))
+    except ValueError:
+        return {"error": "node_id und slot_id müssen UUIDs sein"}
+
+    from app.planning.service import stunde_einplanen
+
+    try:
+        slot = await stunde_einplanen(ctx.db, ctx.group_id, ctx.user, stunde_id, slot_id)
+    except ValueError as e:
+        return {"error": str(e)}
+    return {"ok": True, "slot_id": str(slot.id), "datum": slot.date.isoformat(),
+            "stunde_node_id": str(slot.stunde_node_id), "thema": slot.thema,
+            "ue_node_id": str(slot.ue_node_id) if slot.ue_node_id else None}
+
+
+register_tool(ChatTool(
+    name="stunde_einplanen",
+    groups=frozenset({"planning"}),
+    writes=True,
+    definition={
+        "type": "function",
+        "function": {
+            "name": "stunde_einplanen",
+            "description": (
+                "Hängt einen Stundenentwurf, der noch keinen Termin hat, an einen Termin — wie "
+                "„Einplanen“ im Planer. Nur Unterrichtstermine ab heute ohne eigenen Entwurf, keine "
+                "Termine einer anderen Unterrichtseinheit. Hat der Termin keine Einheit, bekommt er "
+                "die der Stunde; hat er kein Thema, wird der Stundentitel zum Thema. Eine Stunde, "
+                "die schon einen Termin hat, verlegt apply_plan_operations mit move_content. "
+                "Löst einen Snapshot aus. Löschen kann die Lehrkraft einen Entwurf nur im Planer."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "node_id": {"type": "string", "description": "UUID des Stundenentwurfs (ohne Termin)"},
+                    "slot_id": {"type": "string", "description": "UUID des Termins aus get_lesson_slots"},
+                },
+                "required": ["node_id", "slot_id"],
+            },
+        },
+    },
+    handler=_handle_stunde_einplanen,
+))
+
+
 # ── get_lesson_detail ─────────────────────────────────────────────────────────
 
 

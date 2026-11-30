@@ -408,6 +408,23 @@ async def _querverweise_an_kompetenzen(db: AsyncSession, user, band, aus: dict) 
             k["querverweise"] = verweise_kompakt(liste)
 
 
+#: Chat-Funktion → Werkzeug dieser Schnittstelle, für Regeln, die eine andere Funktion nennen.
+CHAT_ZU_MCP = {"get_lesson_detail": "stunde_lesen", "apply_plan_operations": "plan_umbauen",
+               "update_lesson_phases": "stunde_schreiben", "get_lesson_slots": "planung_lesen"}
+
+
+def regeln_wie_im_chat(funktion: str) -> str:
+    """Die Beschreibung der Chat-Funktion selbst — dort stehen Regeln, die nicht an einem Feld hängen
+    (etwa Sozialform und Methode aus dem Vokabular). Namen der Chat-Funktionen werden zu Werkzeugen."""
+    import app.planning.assistant_tools  # noqa: F401 — registriert die Chat-Funktionen
+    from app.chat.tools import TOOL_REGISTRY
+
+    text = TOOL_REGISTRY[funktion].definition["function"]["description"]
+    for chat, mcp in CHAT_ZU_MCP.items():
+        text = text.replace(chat, mcp)
+    return text
+
+
 def wie_im_chat(funktion: str, feld: str) -> str:
     """Beschreibung eines Felds aus dem Schema der Chat-Funktion (0.75, BC) — eine Quelle für beide
     Wege; bei Listen von Objekten mit deren Aufbau. Auf Modulebene, weil die Annotationen der
@@ -585,7 +602,7 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
     @server.tool(annotations=LESEND, structured_output=False, description=(
         "Ein Stundenentwurf einer eigenen Gruppe: Titel, Stundenziel, Phasen (mit Dauer, Sozialform, Methode, "
         "Material und dem Stand erledigt/offen/gestrichen), Kompetenzen und Begriffe, Termin und Zusammenhang "
-        "in der Einheit. Keine Nachbereitung (Reflexion und Notizen bleiben in der Plattform)."))
+        "in der Einheit, dazu das vokabular der Sozialformen und Methoden für stunde_schreiben. Keine Nachbereitung (Reflexion und Notizen bleiben in der Plattform)."))
     async def stunde_lesen(
         stunde_id: Annotated[str, Field(description="stunde_node_id aus einheit_lesen.")],
     ) -> dict:
@@ -660,6 +677,13 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
         return await ausfuehren(ps.stunden_anlegen, einheit_id, stunden)
     _schreib(stunden_anlegen, "Legt Stundenentwürfe in einer Einheit an, optional je mit Termin (slot_id).")
 
+    async def stunde_einplanen(
+        stunde_id: Annotated[str, Field(description="stunde_node_id aus einheit_lesen (eine Stunde ohne Termin).")],
+        termin_id: Annotated[str, Field(description="Kennung (id) des Termins aus planung_lesen.")],
+    ) -> dict:
+        return await ausfuehren(ps.stunde_einplanen, stunde_id, termin_id)
+    _schreib(stunde_einplanen, regeln_wie_im_chat("stunde_einplanen"))
+
     async def stunde_schreiben(
         stunde_id: Annotated[str, Field(description="stunde_node_id aus einheit_lesen.")],
         phasen: Annotated[list[dict], Field(description=wie_im_chat("update_lesson_phases", "phasen"))],
@@ -667,8 +691,8 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
         refs: Annotated[list[dict] | None, Field(description=wie_im_chat("update_lesson_phases", "refs"))] = None,
     ) -> dict:
         return await ausfuehren(ps.stunde_schreiben, stunde_id, phasen, stundenziel, refs)
-    _schreib(stunde_schreiben, "Schreibt die Phasen eines Stundenentwurfs (ersetzt sie; bestehende Phasen mit ihrer "
-                               "id aus stunde_lesen übernehmen), dazu Stundenziel und Kompetenzen.")
+    _schreib(stunde_schreiben, "Schreibt die Phasen eines Stundenentwurfs, dazu Stundenziel und Kompetenzen. "
+                               + regeln_wie_im_chat("update_lesson_phases"))
 
     async def plan_umbauen(
         gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
@@ -677,7 +701,7 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
     ) -> dict:
         return await ausfuehren(ps.plan_umbauen, gruppe_id, operationen, zusammenfassung)
     _schreib(plan_umbauen, "Baut den Plan um: verlegen, tauschen, Ausfall mit Nachrücken, Phasen kürzen oder "
-                           "streichen. Alles oder nichts; die Grundlage liefert umplanung_lesen.")
+                           "streichen. Die Grundlage liefert umplanung_lesen. " + regeln_wie_im_chat("apply_plan_operations"))
 
     async def einheiten_aus_verlaufsplan(
         gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],

@@ -46,7 +46,7 @@ ANLEITUNG = (
     "und die Leitlinien der Schule. Hat die Lehrkraft die Unterrichtsplanung freigegeben, auch ihre eigene "
     "Planung des laufenden Schuljahrs: gruppen_finden → planung_lesen → einheit_lesen → stunde_lesen (ohne "
     "Nachbereitung). Mit der Berechtigung „Unterrichtsplanung ändern“ auch schreiben: einheit_anlegen, "
-    "stunden_anlegen, stunde_schreiben, plan_umbauen und weitere — jede Änderung sichert vorher den Stand und "
+    "stunden_anlegen, stunde_einplanen, stunde_schreiben, plan_umbauen und weitere — jede Änderung sichert vorher den Stand und "
     "ist für die Lehrkraft als „über KI-Programm“ erkennbar; rueckgaengig nimmt die eigene letzte Änderung "
     "zurück; die Nachbereitung lässt sich eintragen, aber nicht lesen. Curricula schreibt die Schnittstelle "
     "nicht. "

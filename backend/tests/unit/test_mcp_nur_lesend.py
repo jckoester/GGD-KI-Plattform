@@ -145,6 +145,7 @@ PLANUNG_ERLAUBT = {
     ("app.planning.assistant_tools", "_handle_assign_slots_to_unit"): "Termine zuordnen",
     ("app.planning.assistant_tools", "_handle_set_slot_topics"): "Themen setzen",
     ("app.planning.assistant_tools", "_handle_set_slot_category"): "Kategorie setzen",
+    ("app.planning.assistant_tools", "_handle_stunde_einplanen"): "Entwurf an einen Termin hängen (wie „Einplanen“)",
     ("app.planning.assistant_tools", "_handle_create_lessons"): "Stunden anlegen",
     ("app.planning.assistant_tools", "_handle_update_lesson_phases"): "Phasen schreiben",
     ("app.planning.assistant_tools", "_handle_apply_plan_operations"): "verlegen/tauschen/Ausfall, nichts löschen",
@@ -156,7 +157,7 @@ PLANUNG_ERLAUBT = {
 #: Die schreibenden Werkzeuge (Annotation read_only=False, destructive=False).
 SCHREIBENDE_WERKZEUGE = {"einheit_anlegen", "termine_zuordnen", "themen_setzen", "kategorie_setzen",
                          "stunden_anlegen", "stunde_schreiben", "plan_umbauen", "einheiten_aus_verlaufsplan",
-                         "verlaufsplan_anlegen_zuruecknehmen", "rueckgaengig", "nachbereitung_eintragen"}
+                         "verlaufsplan_anlegen_zuruecknehmen", "rueckgaengig", "nachbereitung_eintragen", "stunde_einplanen"}
 
 #: Was `oauth.py` aus `app.*` holen darf.
 OAUTH_ERLAUBT = {

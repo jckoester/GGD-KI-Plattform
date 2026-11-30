@@ -57,6 +57,7 @@ WERKZEUG_TEXTE: dict[str, str] = {
     "create_teaching_unit": "Legt eine Unterrichtseinheit an",
     "assign_slots_to_unit": "Verteilt Stunden auf die Einheit",
     "create_lessons": "Legt Stunden an",
+    "stunde_einplanen": "Plant eine Stunde ein",
     "set_slot_topics": "Trägt Themen in den Jahresplan ein",
     "set_slot_category": "Ändert eine Stunde im Jahresplan",
     "apply_plan_operations": "Ändert den Jahresplan",

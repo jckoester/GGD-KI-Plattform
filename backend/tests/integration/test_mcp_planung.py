@@ -33,12 +33,17 @@ GEHEIM = f"Geheime Reflexion {T}"
 
 
 @pytest_asyncio.fixture
-async def db(db_session, monkeypatch):
+async def db(db_session):
     async def _flush():
         await db_session.flush()
 
-    monkeypatch.setattr(db_session, "commit", _flush)
-    return db_session
+    # Commit bleibt ein Flush, damit der Test zurückgerollt wird. Ein abgewiesener Schreibaufruf
+    # rollt zurück — hier hieße das: die Welt des Tests weg; die Prüfungen laufen vor jedem
+    # Schreiben. ⚠️ Von Hand zurücksetzen, nicht über `monkeypatch`: Dessen Abbau läuft erst nach
+    # dem von `db_session` — dessen `rollback()` wäre dann ein Flush und der Test bliebe stehen.
+    db_session.commit = db_session.rollback = _flush
+    yield db_session
+    del db_session.commit, db_session.rollback
 
 
 @pytest_asyncio.fixture
@@ -259,3 +264,58 @@ async def test_nachbereitung_nur_hinein(db, welt):
     stunde = await db.get(ContextNode, welt["stunde"].id)
     await db.refresh(stunde)
     assert stunde.metadata_["reflexion"] == notiz
+
+
+async def test_stunde_einplanen_wie_im_planer(db, welt):
+    """Probe 30.11.: Ein Entwurf ohne Termin ließ sich nicht an den heutigen Termin hängen."""
+    from app.db.models import SlotPlanSnapshot  # noqa: F401
+    from app.planning.calendar import load_school_year
+    cfg = load_school_year()
+    g, einheit = welt["eigen"], welt["einheit"]
+    tag = max(cfg.beginn, date.today()) + timedelta(days=1)
+
+    def knoten(titel):
+        return ContextNode(category="artifact", content_type="unterrichtsstunde", title=titel, status="active",
+                           owner_pseudonym=LK, read_scope="group_teachers", write_scope="group_teachers",
+                           read_scope_group_id=g.id, write_scope_group_id=g.id, subject_id=g.subject_id,
+                           metadata_={"phasen": []})
+
+    ohne = knoten(f"Spiegel {T}")
+    andere_einheit = ContextNode(category="artifact", content_type="unterrichtseinheit", title="Akustik",
+                                 status="active", owner_pseudonym=LK, read_scope="group_teachers",
+                                 write_scope="group_teachers", read_scope_group_id=g.id,
+                                 write_scope_group_id=g.id, subject_id=g.subject_id, metadata_={})
+    db.add_all([ohne, andere_einheit])
+    await db.flush()
+    db.add(ContextEdge(from_node_id=ohne.id, to_node_id=einheit.id, relation="part_of"))
+
+    def termin(**kw):
+        return LessonSlot(group_id=g.id, start_period=2, periods=1, halbjahr=1, **kw)
+
+    frei = termin(date=tag)
+    vorbei = termin(date=date.today() - timedelta(days=3))
+    fremd = termin(date=tag + timedelta(days=1), ue_node_id=andere_einheit.id)
+    db.add_all([frei, vorbei, fremd])
+    await db.flush()
+    belegt = (await db.execute(__import__("sqlalchemy").select(LessonSlot).where(
+        LessonSlot.stunde_node_id == welt["stunde"].id))).scalar_one()
+
+    async with _verbunden(db, SCHREIBEN) as ruf:
+        for slot, meldung in ((vorbei, "Vergangenheit"), (fremd, "anderen Unterrichtseinheit"),
+                              (belegt, "schon einen Stundenentwurf")):
+            text, fehler = await ruf("stunde_einplanen", stunde_id=str(ohne.id), termin_id=str(slot.id))
+            assert fehler and meldung in text, text
+
+        aus, fehler = await ruf("stunde_einplanen", stunde_id=str(ohne.id), termin_id=str(frei.id))
+        assert not fehler, aus
+        await db.refresh(frei)
+        assert (frei.stunde_node_id, frei.ue_node_id, frei.thema) == (ohne.id, einheit.id, f"Spiegel {T}")
+        await db.refresh(ohne)
+        assert ohne.metadata_["geaendert_ueber"]["programm"] == "Claude"
+        assert (await _snapshots(db, g.id))[-1].reason == "mcp"
+
+        text, fehler = await ruf("stunde_einplanen", stunde_id=str(ohne.id), termin_id=str(fremd.id))
+        assert fehler and "hängt schon" in text, text
+
+        text, fehler = await ruf("stunde_einplanen", stunde_id=str(welt["fremde_stunde"].id), termin_id=str(frei.id))
+        assert fehler and "nicht gefunden" in text

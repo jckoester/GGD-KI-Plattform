@@ -134,6 +134,12 @@ async def termine_zuordnen(db, user, einheit_id: str, termin_ids: list[str]):
                              {"unit_node_id": str(e.id), "slot_ids": termin_ids})
 
 
+async def stunde_einplanen(db, user, stunde_id: str, termin_id: str):
+    from app.planning.assistant_tools import _handle_stunde_einplanen as h
+    s = await _knoten_der_gruppe(db, user, stunde_id, "unterrichtsstunde", "Stunde")
+    return await _ausfuehren(db, user, s.write_scope_group_id, h, {"node_id": str(s.id), "slot_id": termin_id})
+
+
 async def themen_setzen(db, user, gruppe_id: int, themen: list[dict]):
     from app.planning.assistant_tools import _handle_set_slot_topics as h
     return await _ausfuehren(db, user, gruppe_id, h, {"items": themen})
