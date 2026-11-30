@@ -20,6 +20,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Geändert
 
+- Admin-Seitenleiste: „Krisen-Meldungen“ zeigt die Zahl offener und laufender Fälle wie das Nutzermenü.
 - Audit-Log von Einstellungen nach Betrieb (`/operations/audit`); `/settings/audit` leitet um.
 
 ## [0.75.0] – 2026-11-30
