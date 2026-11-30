@@ -481,6 +481,8 @@ Curriculums und hängt Eintrag und Verknüpfung dorthin um. Findet es keinen ode
 Treffer, ändert es nichts und nennt den Fall — diese ersetzt die Fachschaft im Editor.
 Verweise in Hinweisen und Material bleiben unberührt; dort sind Kompetenzen anderer Fächer
 gewollt. Ein zweiter Lauf findet nichts mehr. Mit `--curriculum <id>` nur ein Curriculum.
+Seit 0.74 prüft es auch ganze Bereiche (BP-Kapitel und PK-Gruppen), auf die ein Curriculum verweisen
+kann; in der Ausgabe stehen sie als „Bereich“.
 
 ## PII-NER-Modell aktualisieren
 

@@ -102,6 +102,10 @@ Admins (in jedem Fach, dazu oben auf der Seite der Curricula; das Fach steht in 
    - **Hinweise** (gelb): Kompetenznummern oder Verweise, die es in dieser Plattform nicht
      gibt, unbekannte Felder. Der Import geht trotzdem; was nicht aufgelöst wird, bleibt ohne
      Verknüpfung.
+   - **Ganze Bereiche** (seit 0.74): Nennt die Datei statt einer Kompetenz einen ganzen
+     Bereich — ein Kapitel des Bildungsplans wie „3.2.1.1“ oder eine Gruppe prozessbezogener
+     Kompetenzen wie „2.1“ —, wird er als Bereich verknüpft. Die Vorschau zählt diese Fälle
+     gesondert auf; verloren geht dabei nichts. Siehe [Ganze Bereiche](#ganze-bereiche).
 3. Gibt es zu Fach, Klasse und Fassung schon ein veröffentlichtes Curriculum, wählst du:
    **ersetzt beim Veröffentlichen** dieses Curriculum (vorausgewählt) oder **neuer Entwurf,
    der nichts ersetzt**. Beim Ersetzen wandern die Unterrichtseinheiten an Kapiteln mit
@@ -249,6 +253,23 @@ musst dich also nicht darum kümmern, ob eine Kompetenz zur richtigen Edition ge
 Das ist kein Schönheitsfehler, sondern die ehrliche Auskunft: Dieselbe Kompetenz taucht
 dann an mehreren Stellen auf, und keine behauptet, sie allein abzudecken.
 
+### Ganze Bereiche
+
+Viele Beispielcurricula ordnen eine Lernsequenz einem **ganzen Bereich** des Bildungsplans zu
+statt einzelnen Kompetenzen — etwa „3.2.1.1 Stoffe und ihre Eigenschaften“ oder
+„2.1 Erkenntnisgewinnung“. Solche Verweise kommen über den
+[YAML-Import](#aus-einer-yaml-datei-importieren) ins Curriculum und bleiben Bereiche:
+
+- In der Tabelle steht der Bereich als eigenes Kästchen mit der Nummer und der Marke
+  **Bereich**, in der Spalte IK bzw. PK. Fährst du darüber, siehst du den vollen Titel.
+- Im Editor kannst du einen Bereich mit × **entfernen**, aber keinen neuen hinzufügen. Willst du
+  genauer werden, wählst du stattdessen die einzelnen Kompetenzen aus dem Bereich.
+- In der **Abdeckung** zählt ein Bereich **nicht als verknüpft**: Jede Kompetenz darunter, die
+  du nicht einzeln verknüpft hast, steht als **über den Bereich**. So siehst du, dass der
+  Bereich vorkommt, aber nicht, welche Kompetenz genau.
+- Im Export, beim Wechsel auf eine neue Bildungsplan-Fassung und in der
+  [Vernetzung der Fächer](vernetzung.md) zählt der Bereich wie die Kompetenzen darunter.
+
 ### Querverweise in andere Fächer
 
 An vielen Kompetenzen nennt der Bildungsplan selbst, wo ein **anderes Fach** anschließt. Hat
@@ -345,8 +366,8 @@ PK-Felder. Zwei Wege für dieselbe Verknüpfung wären nur verwirrend.
 ### Abdeckung
 
 Über der Tabelle steht aufklappbar die **Abdeckung**: Wie viele inhaltsbezogene Kompetenzen
-des Bands das Curriculum verknüpft, welche nur partiell und welche gar nicht — und wie oft jede
-prozessbezogene Kompetenz gefördert wird. Gezählt wird, was in den Spalten IK und PK steht,
+des Bands das Curriculum verknüpft, welche nur partiell, welche nur **über einen ganzen
+Bereich** und welche gar nicht — und wie oft jede prozessbezogene Kompetenz gefördert wird. Gezählt wird, was in den Spalten IK und PK steht,
 nicht die Verweise in den Hinweisen.
 
 - **Zum Band** gehören die Kompetenzen, die der Bildungsplan unter der Überschrift des Bands
@@ -374,7 +395,8 @@ Band als Ganzes abgedeckt ist, zeigt **IK-Abdeckung im Band** (am Bandkopf der L
 - Oben stehen die Curricula des Bands. Mit **Entwürfe einbeziehen** zählen auch die Entwürfe; ein Entwurf, der ein veröffentlichtes Curriculum ersetzen soll, tritt an dessen
   Stelle — so siehst du den Stand nach dem Veröffentlichen.
 - Je inhaltsbezogener Kompetenz: **verknüpft**, sobald ein Curriculum sie ganz verknüpft;
-  **partiell**, wenn sie nur teilweise vorkommt; sonst **fehlt**. Dahinter steht, welche
+  **partiell**, wenn sie nur teilweise vorkommt; **über den Bereich**, wenn ein Curriculum nur
+  ihren ganzen Bereich nennt; sonst **fehlt**. Dahinter steht, welche
   Curricula sie tragen.
 - **nur Lücken** blendet die verknüpften aus, **PDF** exportiert die Liste so, wie sie gerade
   angezeigt wird.

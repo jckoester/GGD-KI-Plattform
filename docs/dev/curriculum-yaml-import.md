@@ -45,7 +45,8 @@ kapitel:
         std: 4
         eintraege:
           - ik: [{nr: "3.2.2.1(1)", partiell: false}]
-            pk: [{id: "2.1"}]
+            pk: [{id: "2.1.1"}]
+            bereiche: [{nr: "3.2.2.1", art: ik}, {nr: "2.1", art: pk}]   # 0.74: ganze Bereiche
             konkretisierung: …
             hinweise: "@[BNE](lp:BNE) #[Physik](ik:PH:3.1(1)) @[Ziel 4](lba:SDG4)"
             material: "@[Arbeitsblatt](node:<uuid>)"
@@ -57,6 +58,52 @@ Die Reihenfolge ist Teil der Schlüssel von Kapitel und Lernsequenz (`…_kapite
 zwei gleiche Nummern legte der Import früher zu **einem** Knoten zusammen. `zu_entwurf`
 nummeriert dann nach Position — aber nur dann: Ein echter Export mit eindeutigen Nummern behält
 sie, damit das Skript beim Wiederimport dieselben Schlüssel trifft.
+
+## Ganze Kompetenzbereiche (seit 0.74)
+
+Beispielcurricula verweisen oft auf ein ganzes BP-Kapitel („3.2.1.1“) oder eine ganze PK-Gruppe
+(„2.1“) statt auf einzelne Kompetenzen. Bis 0.73 gingen diese Verweise mit „IK … nicht gefunden“
+verloren. Seit 0.74 bleiben **Bereiche Bereiche** (wie bei den Querverweisen, AY1 F3 a) — der
+Import fächert nicht auf.
+
+**Im YAML:**
+
+- ausdrücklich `bereiche: [{nr, art}]` am Eintrag, `art` `ik` (BP-Kapitel, `leitidee`) oder `pk`
+  (`pk_gruppe`); ohne `art` wird erst `ik`, dann `pk` versucht. Text statt Objekt geht auch.
+  Eine andere `art` oder ein fehlendes `nr` ist ein Fehler mit Stelle.
+- **tolerant** in `ik` und `pk`: Passt eine Nummer auf keine einzelne Kompetenz, aber auf einen
+  Bereich des Fachs und der Fassung, wird sie als Bereich verknüpft (in `ik` nur Nummern ohne
+  „(n)“). Das schreiben Beispielcurricula und KI-Programme von selbst.
+- `partiell` gibt es am Bereich nicht. Der Export schreibt immer `bereiche`.
+
+**Auflösung:** `service.resolve_bereich_node(db, subject_id, nr, art, bp_version)` — Fach,
+Fassung und Status wie `resolve_ik_node`, ohne Rückfall auf eine andere Fassung. Die Nummer
+kommt aus `metadata.nr`, sonst aus dem Titelanfang (`bereich_nr`): Die Bereiche aus dem
+PDF-Import (E1, F2 in V2) tragen kein `nr`.
+
+**Gespeichert:** `eintraege[].bereiche = [{node_id, nr, art}]` (nur wenn belegt) und eine Kante
+von der Lernsequenz zum Bereich — `references` zum BP-Kapitel, `develops` zur PK-Gruppe.
+`load_curriculum_tree` liefert je Lernsequenz `bereich_refs` (`node_id`, `title`, `nr`, `art`).
+
+**Meldung:** Was als Bereich erkannt wurde, steht in `ImportStats.hinweise` → `durchlauf()`
+→ `hinweise` (nicht in `warnungen`: verloren geht nichts). Dialoge, Admin-Skript und
+`curriculum_yaml_pruefen` zeigen sie getrennt.
+
+**Wer die Bereiche sonst liest** (seit 0.74; Wächter `tests/unit/test_bereiche_waechter.py` und
+`frontend/src/lib/bereiche_waechter.test.js` — wer `eintraege[].ik` liest, muss `bereiche`
+kennen oder mit Grund ausgenommen sein):
+
+| Stelle | Was mit einem Bereich geschieht |
+|---|---|
+| Abdeckung (`curriculum_abdeckung`, `curriculum_baender`) | Zustand `ueber_bereich` für jede Kompetenz darunter, die nicht einzeln verknüpft ist — **zählt nicht als verknüpft**; PK mit Zahl `ueber_bereich` neben `anzahl` |
+| Export | YAML `bereiche`; PDF/DOCX/ODT in der IK- bzw. PK-Spalte mit „(Bereich)“ |
+| Editor | Chip mit Marke „Bereich“; entfernen ja, hinzufügen nein; Kanten über `curriculum_kanten.js` |
+| Relinken | wie Kompetenzen: gleiche Nummer + ähnlicher Titel → umhängen, sonst `veraltet` |
+| Reparatur (`kompetenz_reparatur`) | Bereich aus fremdem Fach wird mitgeprüft |
+| Vernetzung | Kapitel hängt am Bereich und an allen Kompetenzen darunter; Bezug dann Art „bereich“ |
+| Querverweise | IK-Bereiche sind Quelle (`querverweise.quellen_des_eintrags`) |
+| Planung (`_kapitel`) | je Lernsequenz `bereiche` ohne Kennung — keine Kompetenz der Stunde |
+| Curriculum-Assistent, MCP | sieht `bereiche`; der Assistent behält oder entfernt sie, legt keine an |
 
 ## Bereinigung
 
@@ -103,7 +150,7 @@ sie, damit das Skript beim Wiederimport dieselben Schlüssel trifft.
 5. `begin_nested()`, Import als Entwurf, Baum lesen, Zusammenfassung; ohne `speichern`
    Savepoint verwerfen. Die Vorschau **ist** also der Import — keine zweite Logik (F4 a).
 
-Antwort: `ok`, `fehler`, `warnungen`, `curriculum`, `kapitel` (`titel`, `std`, `lernsequenzen`,
+Antwort: `ok`, `fehler`, `warnungen`, `hinweise` (0.74), `curriculum`, `kapitel` (`titel`, `std`, `lernsequenzen`,
 `eintraege`, `ersetzt_kapitel`), `summen`, `vorhanden`, `ersetzen`; nach dem Anlegen `id`.
 
 **Routen:** `pruefen` immer 200 (Fehler im Körper), `import` 201 oder 422 mit der Vorschau als
@@ -150,6 +197,8 @@ Fachschaft, wie `darf_entwurf_bearbeiten` (eine Unterrichtsgruppe genügt nicht)
 
 - `tests/unit/test_curriculum_yaml.py` — bösartige Eingaben, Meldungen mit Stelle, Grenzen.
 - `tests/integration/test_curriculum_yaml_verweise.py` — Leserecht der Verweise.
+- `tests/integration/test_curriculum_bereiche.py` — ganze Bereiche: Erkennung, Fassung, Hin- und
+  Rückweg, Abdeckung, Reparatur, Relinken, Querverweise, Planung, MCP (0.74).
 - `tests/integration/test_curriculum_yaml_entwurf.py` — Entwurfsmodus, Ersatz mit Veröffentlichen.
 - `tests/integration/test_curriculum_yaml_http.py` — Routen, Rechte, Drossel; die Vorschau
   hinterlässt nichts.

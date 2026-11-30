@@ -26,7 +26,7 @@ sie mit der Übersicht. Mit einem Fach kommst du von hier aus direkt in die Zeit
 | **Absprache** | durchgezogen, breit | von den Fachschaften am Kapitel eingetragen ([Absprachen](curriculum.md#absprachen-mit-anderen-fächern)) |
 | **Absprache, nicht eingehalten** | durchgezogen, rot | die Jahresverlaufspläne beider Fächer halten die Absprache nicht ein |
 | **Querverweis** | gestrichelt | Der Bildungsplan verweist bei einer Kompetenz des einen Kapitels auf eine Kompetenz des anderen. |
-| **über einen Bereich** | fein gepunktet | Der Verweis zielt auf einen ganzen Bereich, nicht auf eine Kompetenz. Das ist ein schwacher Bezug und nur mit Schalter sichtbar. |
+| **über einen Bereich** | fein gepunktet | Der Verweis zielt auf einen ganzen Bereich, nicht auf eine Kompetenz — oder ein Curriculum nennt selbst nur einen [ganzen Bereich](curriculum.md#ganze-bereiche) (seit 0.74). Das ist ein schwacher Bezug und nur mit Schalter sichtbar. |
 | **im eigenen Fach** | Klammer links der Mitte | Ein späteres Kapitel greift ein früheres auf; der Pfeil zeigt auf das spätere. |
 
 Benachbarte Kapitel desselben Curriculums zählen im eigenen Fach nicht, dort wäre jede Linie
