@@ -249,7 +249,7 @@ Die Planung lässt sich nur freigeben, wenn die Schule eine Nutzungsvereinbarung
 
 ### Mit Claude Code verbinden
 
-Claude Code kann sich genauso verbinden: `claude mcp add --transport http schule <Adresse>` und dann in Claude Code `/mcp` → *Authenticate*. Oder mit einem Zugangstoken statt der Anmeldung:
+Claude Code kann sich genauso verbinden: `claude mcp add --transport http schule <Adresse>` und dann in Claude Code `/mcp` → *Authenticate*. Oder mit einem Zugangstoken statt der Anmeldung — dann liest es nur Curricula; deine Unterrichtsplanung gibt es nur über die Anmeldung, weil du nur dort die Nutzungsvereinbarung bestätigst:
 
 1. Ein Zugangstoken anlegen, wie oben beschrieben, und **nur** die Berechtigung für KI-Programme ankreuzen.
 2. Im Terminal, mit der Adresse und deinem Tokentext:

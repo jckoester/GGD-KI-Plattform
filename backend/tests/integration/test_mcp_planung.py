@@ -94,16 +94,31 @@ async def welt(db):
 
 
 @asynccontextmanager
-async def _verbunden(db, scopes):
+async def _verbunden(db, scopes, pat=False):
     @asynccontextmanager
     async def dieselbe():
         yield db
 
     app = FastAPI()
     server = einhaengen(app, aktiv=True, oeffentliche_url=f"https://{HOST}/api/mcp", sitzung=dieselbe)
-    klartext, _ = await tokens.erzeuge(db, pseudonym=LK, name="Claude", scopes=scopes,
-                                       gueltig_bis=datetime.now(timezone.utc) + timedelta(days=1),
-                                       rollen=["teacher"])
+    if pat:
+        klartext, _ = await tokens.erzeuge(db, pseudonym=LK, name="Claude", scopes=scopes,
+                                           gueltig_bis=datetime.now(timezone.utc) + timedelta(days=1),
+                                           rollen=["teacher"])
+    else:
+        # Eine Verbindung wie nach der Zustimmung — die Planung gibt es nur per OAuth (0.75).
+        from app.db.models import OAuthClient, PersonalAccessToken
+        from app.mcp.oauth import Provider
+        client = OAuthClient(client_id=f"c-{uuid.uuid4().hex[:8]}", metadaten={"client_name": "Claude"})
+        db.add(client)
+        await db.flush()
+        verbindung = PersonalAccessToken(pseudonym=LK, name="Claude", token_hash=None, scopes=scopes,
+                                         expires_at=datetime.now(timezone.utc) + timedelta(days=1),
+                                         oauth_client_id=client.client_id)
+        db.add(verbindung)
+        await db.flush()
+        klartext = Provider._token_paar(None, db, verbindung, scopes).access_token
+        await db.flush()
     kopf = {**KOPF, "authorization": f"Bearer {klartext}"}
     async with lebenszyklus(server):
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=f"https://{HOST}") as c:
@@ -319,3 +334,16 @@ async def test_stunde_einplanen_wie_im_planer(db, welt):
 
         text, fehler = await ruf("stunde_einplanen", stunde_id=str(welt["fremde_stunde"].id), termin_id=str(frei.id))
         assert fehler and "nicht gefunden" in text
+
+
+async def test_zugangstoken_bekommt_keine_planung(db, welt):
+    """Ein Zugangstoken mit Planungs-Scopes (für REST angelegt) umginge die Nutzungsvereinbarung —
+    über MCP gibt es die Planung nur per OAuth. Curricula liest es weiter."""
+    from app.mcp.planung import PAT_HINWEIS
+    async with _verbunden(db, SCHREIBEN, pat=True) as ruf:
+        for name, argumente in (("gruppen_finden", {}),
+                                ("einheit_anlegen", {"gruppe_id": welt["eigen"].id, "titel": "X"})):
+            text, fehler = await ruf(name, **argumente)
+            assert fehler and text.endswith(PAT_HINWEIS), (name, text)
+        aus, fehler = await ruf("leitlinien")
+        assert not fehler

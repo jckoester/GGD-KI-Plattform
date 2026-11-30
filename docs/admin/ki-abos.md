@@ -203,6 +203,10 @@ liefert die Plattform nicht — er gehört zu den Datenschutzunterlagen der Schu
   Programm kam.
 - Höchstens **60 Änderungen je Verbindung und Stunde** (Eimer `mcp_schreiben`).
 
+**Nur per OAuth.** Ein persönliches Zugangstoken bekommt über die Schnittstelle nie die
+Planung, auch wenn es `planning:read` oder `planning:write` trägt (diese Scopes gibt es für die
+REST-Schnittstelle): Die Nutzungsvereinbarung bestätigt die Lehrkraft nur beim Verbinden.
+
 Bestehende Verbindungen behalten nach dem Update nur „Curricula lesen“. Für die Planung
 verbindet die Lehrkraft neu.
 

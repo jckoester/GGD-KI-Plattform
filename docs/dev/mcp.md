@@ -160,6 +160,9 @@ Zwei Module neben `werkzeuge.py`, beide **Hüllen um die Handler der Planungsass
   bestätigter `nutzungsvereinbarung` (Site-Text `nutzungsvereinbarung_mcp`, Fassung =
   `updated_at`); Fassung und Datum an `oauth_codes` und `personal_access_tokens`. Refresh vergibt
   nie mehr Scopes als die Verbindung.
+- **Planung nur per OAuth:** `ZugangstokenPruefer.verify_token` streicht `planning:*` aus den
+  Scopes eines Zugangstokens (für REST bleiben sie); `_scope` in beiden Modulen antwortet bei
+  `jti` `pat:…` mit `PAT_HINWEIS`. Sonst umginge ein Token die Nutzungsvereinbarung.
 - Die Werkzeugliste ist für alle Verbindungen gleich (das SDK filtert nicht je Person); ohne Scope
   antwortet ein Werkzeug mit einem Hinweis.
 

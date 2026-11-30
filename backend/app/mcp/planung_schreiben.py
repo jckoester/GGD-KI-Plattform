@@ -28,7 +28,7 @@ import sqlalchemy as sa
 from mcp.server.mcpserver.exceptions import ToolError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.mcp.planung import _gruppe, _id, _kontext, _knoten_der_gruppe
+from app.mcp.planung import PAT_HINWEIS, _gruppe, _id, _kontext, _knoten_der_gruppe
 
 SCOPE_AENDERN = "planning:write"
 #: Marke an Stunden und Einheiten, die ein KI-Programm geändert hat.
@@ -41,6 +41,8 @@ def _scope(user) -> None:
 
     from app.ratelimit.drossel import pruefe
 
+    if (user.jti or "").startswith("pat:"):
+        raise ToolError(PAT_HINWEIS)
     if SCOPE_AENDERN not in (user.token_scopes or []):
         raise ToolError("Dieser Zugang darf die Unterrichtsplanung nicht ändern. Die Lehrkraft gibt das "
                         "beim Verbinden frei (Berechtigung „Unterrichtsplanung ändern“).")

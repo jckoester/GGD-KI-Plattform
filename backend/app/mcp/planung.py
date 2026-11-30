@@ -41,7 +41,14 @@ def ohne_nachbereitung(wert: Any) -> Any:
     return wert
 
 
+PAT_HINWEIS = ("Mit einem Zugangstoken gibt es die Unterrichtsplanung über diese Schnittstelle nicht — "
+              "nur, wenn die Lehrkraft das Programm per Anmeldung verbindet und dabei die Nutzungsvereinbarung "
+              "bestätigt (in Claude Code: /mcp → Authenticate).")
+
+
 def _scope(user) -> None:
+    if (user.jti or "").startswith("pat:"):
+        raise ToolError(PAT_HINWEIS)
     if SCOPE_LESEN not in (user.token_scopes or []):
         raise ToolError("Dieser Zugang darf die Unterrichtsplanung nicht lesen. Die Lehrkraft gibt das "
                         "beim Verbinden frei (Berechtigung „Unterrichtsplanung lesen“).")

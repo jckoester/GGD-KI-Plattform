@@ -129,6 +129,7 @@ SCHREIBEND = OAUTH | PLANUNG_SCHREIBEND
 PLANUNG_ERLAUBT = {
     ("app.mcp.planung", "_gruppe"): "Zugang wie beim Lesen (Lehrkraft, laufendes Schuljahr)",
     ("app.mcp.planung", "_id"): "Kennung prüfen",
+    ("app.mcp.planung", "PAT_HINWEIS"): "Meldung: Planung nicht über Zugangstoken",
     ("app.mcp.planung", "_kontext"): "ToolContext bauen",
     ("app.mcp.planung", "_knoten_der_gruppe"): "Einheit/Stunde mit Gruppe prüfen",
     ("app.mcp.planung", "_ergebnis"): "Antwort ohne Nachbereitung",

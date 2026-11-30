@@ -12,7 +12,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - MCP-Server: eigene Unterrichtsplanung ändern (Berechtigung `planning:write`) — Einheiten und Stunden anlegen,
   Termine zuordnen, Stunden ohne Termin einplanen, Themen und Kategorien setzen, Phasen schreiben, den Plan umbauen, Einheiten aus dem
   Jahresverlaufsplan anlegen, die eigene letzte Änderung zurücknehmen, Nachbereitung eintragen (nicht lesen).
-  Vorher wird der Stand gesichert; höchstens 60 Änderungen je Verbindung und Stunde. Im Verlauf des Planers stehen
+  Nur über eine Verbindung per Anmeldung, nicht mit Zugangstoken. Vorher wird der Stand gesichert; höchstens 60
+  Änderungen je Verbindung und Stunde. Im Verlauf des Planers stehen
   sie als „Über KI-Programm“, der Stundenentwurf zeigt einen Hinweis, bis die Lehrkraft ihn speichert.
 - Jahresplan-Assistent: plant eine Stunde ohne Termin ein, wie „Einplanen“ im Planer.
 - KI-Programm verbinden: Die Zustimmungsseite hat ein Kästchen je Berechtigung (Curricula lesen; Unterrichtsplanung

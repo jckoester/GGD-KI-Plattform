@@ -49,7 +49,9 @@ class ZugangstokenPruefer:
         return AccessToken(
             token=token,
             client_id=principal.jti,  # „pat:<id>“ — in AX steht hier der OAuth-Client
-            scopes=list(zeile.scopes),
+            # Die Planung nie über ein Zugangstoken (0.75, BC): Die Nutzungsvereinbarung bestätigt
+            # die Lehrkraft nur beim Verbinden per OAuth. Für REST behält das Token seine Scopes.
+            scopes=[s for s in zeile.scopes if s not in (PLANUNG_LESEN, PLANUNG_AENDERN)],
             expires_at=principal.exp,
             subject=principal.sub,
             claims={"roles": principal.roles, "grade": principal.grade, "iat": principal.iat},
