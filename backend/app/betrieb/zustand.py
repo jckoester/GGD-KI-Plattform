@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Literal
 
+from app.betrieb.guardrail import GuardrailZustand
 from app.betrieb.laeufe import LAEUFE, Lauf, Takt
 
 Zustand = Literal["ok", "fehler", "ueberfaellig", "nie"]
@@ -73,14 +74,22 @@ class Betriebszustand:
     speicher: Speicher | None
     #: Das Statusverzeichnis gibt es (noch) nicht — vor dem ersten Lauf, oder falsch eingehängt.
     verzeichnis_fehlt: bool
+    #: Jugendschutz-Filter (seit 0.76, `app/betrieb/guardrail.py`); None = nicht ermittelt.
+    guardrail: GuardrailZustand | None = None
 
     @property
     def probleme(self) -> list[LaufZustand]:
         return [l for l in self.laeufe if l.problem]
 
     @property
+    def anzahl_probleme(self) -> int:
+        """Für die Zahl an „Betrieb“: Läufe, dazu knapper Speicher und gestörter Filter je eins."""
+        return (len(self.probleme) + bool(self.speicher and self.speicher.knapp)
+                + bool(self.guardrail and self.guardrail.problem))
+
+    @property
     def in_ordnung(self) -> bool:
-        return not self.probleme and not (self.speicher and self.speicher.knapp)
+        return self.anzahl_probleme == 0
 
 
 def _zeit(roh) -> datetime | None:
@@ -151,9 +160,14 @@ def ermittle(verzeichnis: Path, jetzt: datetime, *, warn_prozent: float, warn_gb
 
 
 def aktuell() -> Betriebszustand:
-    """Der Zustand jetzt, mit den Werten aus der Konfiguration."""
+    """Der Zustand jetzt, mit den Werten aus der Konfiguration — Läufe, Speicher, Filter."""
+    from dataclasses import replace
+
+    from app.betrieb import guardrail
     from app.betrieb.laeufe import status_verzeichnis
     from app.config import settings
 
-    return ermittle(status_verzeichnis(), datetime.now(timezone.utc),
-                    warn_prozent=settings.disk_warn_percent, warn_gb=settings.disk_warn_gb)
+    jetzt = datetime.now(timezone.utc)
+    z = ermittle(status_verzeichnis(), jetzt,
+                 warn_prozent=settings.disk_warn_percent, warn_gb=settings.disk_warn_gb)
+    return replace(z, guardrail=guardrail.aktuell(jetzt))

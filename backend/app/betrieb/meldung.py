@@ -4,7 +4,8 @@ Zwei Auslöser:
 - **sofort**, wenn ein Lauf scheitert — der Wrapper `scripts/cron_lauf.py` ruft
   :func:`melde_gescheitert`;
 - **täglich** um 06:30 der Prüflauf `scripts/betrieb_pruefen.py` (:func:`pruefe_und_melde`)
-  für das, was kein Lauf selbst melden kann: überfällige Läufe und knappen Speicherplatz.
+  für das, was kein Lauf selbst melden kann: überfällige Läufe, knappen Speicherplatz und einen
+  veralteten oder gestörten Jugendschutz-Filter.
 
 **Gedämpft je Befund** auf 24 Stunden (`DAEMPFUNG`). Der Stand liegt in
 `<CRON_STATUS_DIR>/_gemeldet.json`, nicht in der Datenbank: Die Meldung soll auch dann
@@ -27,6 +28,7 @@ import tempfile
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from app.betrieb.guardrail import GuardrailZustand
 from app.betrieb.zustand import Betriebszustand, LaufZustand
 
 logger = logging.getLogger(__name__)
@@ -98,9 +100,20 @@ def _absatz_lauf(l: LaufZustand) -> list[str]:
     return zeilen + [""]
 
 
-def text(laeufe: list[LaufZustand], speicher=None) -> str:
+def _absatz_guardrail(g: GuardrailZustand) -> list[str]:
+    if g.zustand == "veraltet":
+        kopf = "Jugendschutz-Filter: kein aktueller Bericht — prüft der KI-Proxy noch?"
+    else:
+        kopf = (f"Jugendschutz-Filter gestört: {g.failure_rate * 100:.1f}".replace(".", ",")
+                + " % der geprüften Antworten ohne Urteil.")
+    return [kopf] + ([f"  {g.hinweis}"] if g.hinweis else []) + [""]
+
+
+def text(laeufe: list[LaufZustand], speicher=None, guardrail: GuardrailZustand | None = None) -> str:
     """Der Mailtext — rein, damit sich prüfen lässt, was drinsteht."""
     zeilen = ["Im Betrieb der KI-Plattform ist etwas nicht in Ordnung.", ""]
+    if guardrail is not None:
+        zeilen += _absatz_guardrail(guardrail)
     if speicher is not None:
         zeilen += [
             f"Speicherplatz knapp: {speicher.frei / 10**9:.1f}".replace(".", ",")
@@ -119,8 +132,10 @@ def text(laeufe: list[LaufZustand], speicher=None) -> str:
     return "\n".join(zeilen)
 
 
-def _betreff(laeufe: list[LaufZustand], speicher) -> str:
+def _betreff(laeufe: list[LaufZustand], speicher, guardrail=None) -> str:
     teile = []
+    if guardrail is not None:
+        teile.append("Jugendschutz-Filter " + ("ohne Bericht" if guardrail.zustand == "veraltet" else "gestört"))
     if speicher is not None:
         teile.append("Speicherplatz knapp")
     if len(laeufe) == 1:
@@ -134,7 +149,7 @@ def _betreff(laeufe: list[LaufZustand], speicher) -> str:
 # ── Versand ──────────────────────────────────────────────────────────────────
 
 async def _versende(verzeichnis: Path, laeufe: list[LaufZustand], speicher, jetzt: datetime,
-                    sender=None) -> bool:
+                    sender=None, guardrail: GuardrailZustand | None = None) -> bool:
     from app.config import settings
     from app.mail import sende
 
@@ -142,13 +157,17 @@ async def _versende(verzeichnis: Path, laeufe: list[LaufZustand], speicher, jetz
     laeufe = [l for l in laeufe if _faellig(gemeldet, f"{l.name}:{l.zustand}", jetzt)]
     if speicher is not None and not _faellig(gemeldet, "speicher:knapp", jetzt):
         speicher = None
-    if not laeufe and speicher is None:
+    if guardrail is not None and not _faellig(gemeldet, f"guardrail:{guardrail.zustand}", jetzt):
+        guardrail = None
+    if not laeufe and speicher is None and guardrail is None:
         return False
-    ergebnis = await (sender or sende)(_betreff(laeufe, speicher), text(laeufe, speicher),
+    ergebnis = await (sender or sende)(_betreff(laeufe, speicher, guardrail),
+                                       text(laeufe, speicher, guardrail),
                                        list(settings.ops_notify_to or []))
     if ergebnis.versendet:
         _vermerke(verzeichnis, [f"{l.name}:{l.zustand}" for l in laeufe]
-                  + (["speicher:knapp"] if speicher else []), jetzt)
+                  + (["speicher:knapp"] if speicher else [])
+                  + ([f"guardrail:{guardrail.zustand}"] if guardrail else []), jetzt)
     return ergebnis.versendet
 
 
@@ -162,5 +181,6 @@ async def pruefe_und_melde(verzeichnis: Path, zustand: Betriebszustand, *,
                            jetzt: datetime | None = None, sender=None) -> bool:
     """Tägliche Sammelmeldung: alle Probleme, die in den letzten 24 Stunden noch nicht gemeldet wurden."""
     speicher = zustand.speicher if zustand.speicher and zustand.speicher.knapp else None
+    guardrail = zustand.guardrail if zustand.guardrail and zustand.guardrail.problem else None
     return await _versende(verzeichnis, zustand.probleme, speicher,
-                           jetzt or datetime.now(timezone.utc), sender)
+                           jetzt or datetime.now(timezone.utc), sender, guardrail)

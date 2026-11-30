@@ -106,7 +106,9 @@ Seit 0.76 hinterlässt jeder Lauf eine Spur, und Probleme melden sich.
 
 - **System-Status** (`/operations/status`): je Lauf der letzte Zeitpunkt, die Dauer und ein
   Zustand — *ok*, *Fehler* (Exit-Code ≠ 0, die letzten Zeilen der Ausgabe lassen sich aufklappen),
-  *überfällig* oder *noch nie gelaufen*. Darüber der freie Speicherplatz.
+  *überfällig* oder *noch nie gelaufen*. Darüber der freie Speicherplatz und der Zustand des
+  Jugendschutz-Filters (siehe [Content-Moderation → Überwachung](content-moderation.md#überwachung)):
+  ein veralteter Bericht oder ein gestörter Filter zählt als Problem, „kein Bericht“ nicht.
 - **Audit-Log** (`/operations/audit`, bis 0.75 unter Einstellungen).
 - Gibt es Probleme, steht ihre Zahl gelb an „Betrieb“ in der Seitenleiste und im Nutzermenü.
 
@@ -131,7 +133,8 @@ OPS_NOTIFY_TO=["it@schule.de"]
 ```
 
 - **sofort**, wenn ein Lauf scheitert: Lauf, Zeitpunkt, Exit-Code, die letzten 20 Zeilen;
-- **täglich um 06:30** (Lauf `betrieb_pruefen`) für überfällige Läufe und knappen Speicherplatz;
+- **täglich um 06:30** (Lauf `betrieb_pruefen`) für überfällige Läufe, knappen Speicherplatz und
+  einen veralteten oder gestörten Jugendschutz-Filter;
 - je Befund **höchstens einmal in 24 Stunden** (vermerkt in `data/cron_status/_gemeldet.json`).
   Ein Lauf, der jede Nacht scheitert, meldet sich also jeden Morgen.
 
@@ -144,7 +147,8 @@ enthalten, nie einen Klarnamen. Bleibt die Liste leer, geht keine Mail hinaus;
 > („überfällig“). Nach einem Update deshalb am nächsten Morgen einmal in den System-Status sehen.
 
 **Auf der Konsole.** `docker compose exec backend python scripts/check_production.py` meldet
-gescheiterte und überfällige Läufe als Warnung und knappen Speicherplatz als Fehler.
+gescheiterte und überfällige Läufe sowie einen veralteten oder gestörten Jugendschutz-Filter als
+Warnung, knappen Speicherplatz als Fehler.
 
 **Wo die Daten liegen.** Je Lauf eine Datei `data/cron_status/<lauf>.json` mit Beginn, Ende,
 Exit-Code und den letzten Zeilen der Ausgabe. Geschrieben werden sie vom Wrapper

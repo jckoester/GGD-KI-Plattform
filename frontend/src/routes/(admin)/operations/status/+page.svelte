@@ -1,6 +1,7 @@
 <script>
     /**
-     * System-Status (0.76, Bereich „Betrieb“): automatische Läufe und Speicherplatz, nur lesend.
+     * System-Status (0.76, Bereich „Betrieb“): Speicherplatz, Jugendschutz-Filter und automatische
+     * Läufe, nur lesend.
      *
      * Jeder Lauf hinterlässt eine Statusdatei (`scripts/cron_lauf.py`, die Datensicherung
      * `backup.sh`); die Bewertung macht das Backend (`app/betrieb/zustand.py`).
@@ -8,14 +9,14 @@
     import PageBody from "$lib/components/PageBody.svelte";
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
-    import InfoBanner from "$lib/components/InfoBanner.svelte";
     import LoadingBanner from "$lib/components/LoadingBanner.svelte";
     import SuccessBanner from "$lib/components/SuccessBanner.svelte";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
     import { onMount } from "svelte";
-    import { Activity, HardDrive } from "@lucide/svelte";
+    import { Activity, HardDrive, ShieldCheck } from "@lucide/svelte";
+    import GuardrailZustand from "$lib/components/GuardrailZustand.svelte";
     import { getBetrieb } from "$lib/api.js";
-    import { dauer, groesse, hinweis, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
+    import { dauer, gesamtstatus, groesse, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
     import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
 
     let daten = $state(null);
@@ -33,7 +34,7 @@
         }
     });
 
-    const meldung = $derived(hinweis(daten));
+    const status = $derived(gesamtstatus(daten));
 </script>
 
 <PageBody breit>
@@ -48,15 +49,11 @@
 {:else if fehler}
     <ErrorBanner message={fehler} />
 {:else if daten}
-    {#if meldung}
-        <WarningBanner message={meldung} />
+    <!-- Ein Banner für die ganze Seite; die Abschnitte tragen nur Marken. -->
+    {#if status.art === "warnung"}
+        <WarningBanner message={status.text} />
     {:else}
-        <SuccessBanner message="Alle automatischen Läufe sind in Ordnung, der Speicherplatz reicht." />
-    {/if}
-    {#if daten.verzeichnis_fehlt}
-        <InfoBanner
-            message="Noch keine Statusdateien — entweder ist noch kein Lauf dran gewesen, oder das Verzeichnis ist nicht eingehängt (CRON_STATUS_DIR)."
-        />
+        <SuccessBanner message={status.text} />
     {/if}
 
     {#if daten.speicher}
@@ -87,10 +84,30 @@
         </section>
     {/if}
 
+    {#if daten.guardrail}
+        <section class="mb-8">
+            <h2 class="flex items-center gap-2 text-lg font-semibold mb-1 text-light-tx dark:text-dark-tx">
+                <ShieldCheck class="w-5 h-5" /> Jugendschutz-Filter
+            </h2>
+            <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3">
+                Prüft jede Antwort auf sexuelle Inhalte, Gewaltdarstellung, Anleitungen zu
+                Selbstverletzung und zur Drogenherstellung. Fällt er aus, arbeiten Lehrkräfte
+                weiter — für Schüler:innen wird die Antwort zurückgehalten.
+            </p>
+            <GuardrailZustand g={daten.guardrail} />
+        </section>
+    {/if}
+
     <section>
         <h2 class="flex items-center gap-2 text-lg font-semibold mb-2 text-light-tx dark:text-dark-tx">
             <Activity class="w-5 h-5" /> Automatische Läufe
         </h2>
+        {#if daten.verzeichnis_fehlt}
+            <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-2">
+                Noch keine Statusdateien — entweder war noch kein Lauf dran, oder das Verzeichnis ist
+                nicht eingehängt (<code>CRON_STATUS_DIR</code>).
+            </p>
+        {/if}
         <div class="overflow-x-auto">
             <table class="w-full text-sm text-light-tx dark:text-dark-tx">
                 <thead>

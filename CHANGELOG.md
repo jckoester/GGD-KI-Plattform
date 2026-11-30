@@ -10,11 +10,13 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Automatische Läufe hinterlassen Zeitpunkt, Ergebnis und die letzten Zeilen ihrer Ausgabe unter
   `data/cron_status/` (Wrapper `scripts/cron_lauf.py`), die Datensicherung ebenso.
 - Neuer Admin-Bereich **Betrieb** (`/operations`) mit System-Status und Audit-Log. Der System-Status zeigt letzten
-  Lauf und Zustand jedes automatischen Laufs (ok, Fehler, überfällig, noch nie) und den freien Speicherplatz. Die
+  Lauf und Zustand jedes automatischen Laufs (ok, Fehler, überfällig, noch nie), den freien Speicherplatz und den
+  Zustand des Jugendschutz-Filters (bis 0.75 unter Einstellungen → Guardrails). Die
   Zahl der Probleme steht an „Betrieb“ in Seitenleiste und Nutzermenü. Grenzen in `.env`: `DISK_WARN_PERCENT`
   (10), `DISK_WARN_GB` (5).
 - Mail an `OPS_NOTIFY_TO` (neu): sofort, wenn ein automatischer Lauf scheitert; täglich um 06:30 (neuer Lauf
-  `betrieb_pruefen`) für überfällige Läufe und knappen Speicherplatz. Je Befund höchstens eine Mail in 24 Stunden.
+  `betrieb_pruefen`) für überfällige Läufe, knappen Speicherplatz und einen veralteten oder gestörten
+  Jugendschutz-Filter. Je Befund höchstens eine Mail in 24 Stunden.
 - `check_production.py` meldet gescheiterte und überfällige Läufe, knappen Speicherplatz (als Fehler) und eine
   leere `OPS_NOTIFY_TO`.
 

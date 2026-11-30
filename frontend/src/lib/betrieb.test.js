@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { dauer, groesse, hinweis, TAKT, ZUSTAND } from "./betrieb.js";
+import { dauer, gesamtstatus, groesse, GUARDRAIL, hinweis, TAKT, ZUSTAND } from "./betrieb.js";
 
 describe("betrieb", () => {
   it("kennt alle Zustände und Takte des Backends", () => {
     expect(Object.keys(ZUSTAND).sort()).toEqual(["fehler", "nie", "ok", "ueberfaellig"]);
     expect(Object.keys(TAKT).sort()).toEqual(["monatlich", "taeglich", "werktags", "woechentlich"]);
+    expect(Object.keys(GUARDRAIL).sort()).toEqual(["gestoert", "kein_bericht", "ok", "veraltet"]);
   });
 
   it("schreibt Größen", () => {
@@ -32,5 +33,21 @@ describe("betrieb", () => {
       .toBe("Betrieb: 2 automatische Läufe sind gescheitert oder überfällig, und der Speicherplatz auf dem Server wird knapp.");
     expect(hinweis({ in_ordnung: false, laeufe: [], speicher: { knapp: true } }))
       .toBe("Betrieb: Der Speicherplatz auf dem Server wird knapp.");
+    expect(hinweis({ in_ordnung: false, laeufe: [], speicher: null, guardrail: { zustand: "veraltet" } }))
+      .toBe("Betrieb: Der Jugendschutz-Filter meldet sich nicht mehr.");
+    expect(hinweis({ in_ordnung: false, laeufe: [l("fehler")], guardrail: { zustand: "gestoert" } }))
+      .toBe("Betrieb: Ein automatischer Lauf ist gescheitert oder überfällig, und der Jugendschutz-Filter ist gestört.");
+    // „kein Bericht“ ist kein Problem: ohne andere Befunde kein Hinweis
+    expect(hinweis({ in_ordnung: false, laeufe: [], guardrail: { zustand: "kein_bericht" } })).toBeNull();
+  });
+
+  it("ein Gesamtstatus für die ganze Seite", () => {
+    const ok = { in_ordnung: true, laeufe: [], speicher: { knapp: false }, guardrail: { zustand: "ok" } };
+    expect(gesamtstatus(ok)).toEqual({
+      art: "ok", text: "Alles in Ordnung: Speicherplatz, Jugendschutz-Filter und automatische Läufe." });
+    expect(gesamtstatus({ ...ok, guardrail: { zustand: "kein_bericht" }, verzeichnis_fehlt: true }).text)
+      .toBe("Kein Problem gefunden — aber vom Jugendschutz-Filter liegt kein Bericht vor, und noch kein automatischer Lauf hat eine Statusdatei geschrieben.");
+    expect(gesamtstatus({ ...ok, in_ordnung: false, guardrail: { zustand: "gestoert" } }))
+      .toEqual({ art: "warnung", text: "Betrieb: Der Jugendschutz-Filter ist gestört." });
   });
 });

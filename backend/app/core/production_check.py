@@ -259,6 +259,15 @@ def pruefe_betrieb(zustand: Any) -> list[Befund]:
             f"({s.frei_prozent:.0f} %) unter {s.pfad}. Läuft die Platte voll, startet die "
             "Datenbank nicht mehr. Alte Images entfernen: `docker image prune`.",
         ))
+    g = getattr(zustand, "guardrail", None)
+    if g is not None and g.zustand == "veraltet":
+        befunde.append(Befund(WARNING, "Jugendschutz-Filter: Zustandsbericht veraltet — "
+                                       f"{g.hinweis or 'prüft der KI-Proxy noch?'}"))
+    elif g is not None and g.zustand == "gestoert":
+        befunde.append(Befund(WARNING, "Jugendschutz-Filter gestört: "
+                                       f"{g.failure_rate * 100:.1f} % der geprüften Antworten ohne Urteil."))
+    elif g is not None and g.zustand == "kein_bericht":
+        befunde.append(Befund(INFO, f"Jugendschutz-Filter: {g.hinweis}"))
     if zustand.verzeichnis_fehlt:
         befunde.append(Befund(
             INFO,

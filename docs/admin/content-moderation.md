@@ -277,8 +277,15 @@ Vorschlag kam zu spät, Titel fehlten. Antworten an Nutzer:innen gehören **nie*
 Fail-open ist nur zu verantworten, wenn man weiß, wie oft es eintritt — eine Warnung im
 Proxy-Log liest niemand. Der Guardrail schreibt deshalb einen Zählerstand
 (`health_file` in der LiteLLM-Config), den das Backend unter
-**`/api/admin/guardrail/health`** ausliefert und die Seite **Einstellungen → Guardrail**
-anzeigt.
+**`/api/admin/guardrail/health`** ausliefert und **Betrieb → System-Status** anzeigt (bis 0.75
+unten auf Einstellungen → Guardrail; dort steht seit 0.76 nur noch eine Zeile mit Link).
+
+Seit 0.76 zählt ein **veralteter** Bericht (älter als `GUARDRAIL_HEALTH_MAX_AGE_H`, Vorgabe 24
+Stunden — der Proxy prüft nichts mehr) oder ein **gestörter** Filter (`healthy: false`) als
+Problem im Betrieb: Er steht in der Zahl an „Betrieb“, geht in die tägliche Mail an
+`OPS_NOTIFY_TO` und als Warnung in `check_production.py`. **Kein Bericht** zählt nicht als
+Problem — ohne `health_file` ist das der Normalfall —, wird aber grau als „kein Bericht“
+angezeigt. Siehe [Betrieb überwachen](updates-und-wartung.md#betrieb-überwachen-seit-076).
 
 #### Wo die Datei liegen muss
 
@@ -318,6 +325,7 @@ services:
 > Der Guardrail schreibt jeden Ausfall als `WARNING`/`ERROR` mit dem Logger
 > `litellm.guardrails.llm_moderation`. Der Endpunkt meldet dann dauerhaft
 > `available: false` — was korrekt ist und **nicht** mit „gesund" verwechselt werden darf.
+> Der System-Status zeigt „kein Bericht“, eine Mail gibt es in diesem Fall nicht.
 
 Das Proxy-Log erreichen Sie mit `docker compose logs -f litellm`. Für einen Blick in die
 Proxy-Oberfläche oder deren API — der Port ist nur an `127.0.0.1` gebunden — siehe

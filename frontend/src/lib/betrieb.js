@@ -11,6 +11,14 @@ export const ZUSTAND = {
   nie: { label: "noch nie gelaufen", klasse: "bg-light-ui-2 dark:bg-dark-ui-2 text-light-tx-2 dark:text-dark-tx-2 border-light-ui-3 dark:border-dark-ui-3" },
 };
 
+/** Zustand des Jugendschutz-Filters (`app/betrieb/guardrail.py`) → Marke. */
+export const GUARDRAIL = {
+  ok: { label: "ok", klasse: ZUSTAND.ok.klasse },
+  gestoert: { label: "gestört", klasse: ZUSTAND.fehler.klasse },
+  veraltet: { label: "kein aktueller Bericht", klasse: ZUSTAND.ueberfaellig.klasse },
+  kein_bericht: { label: "kein Bericht", klasse: ZUSTAND.nie.klasse },
+};
+
 export const TAKT = {
   taeglich: "täglich",
   werktags: "werktags",
@@ -45,7 +53,21 @@ export function dauer(beginn, ende) {
   return `${Math.floor(min / 60)} h ${min % 60} min`;
 }
 
-/** Ein Satz für den Hinweis auf `/settings`; `null`, wenn alles in Ordnung ist. */
+/**
+ * Der eine Gesamtstatus oben auf dem System-Status (0.76): gelb mit den Problemen oder grün.
+ * Die Abschnitte darunter tragen nur Marken, keine eigenen Banner.
+ */
+export function gesamtstatus(betrieb) {
+  const warnung = hinweis(betrieb);
+  if (warnung) return { art: "warnung", text: warnung };
+  const ohne = [];
+  if (betrieb?.guardrail?.zustand === "kein_bericht") ohne.push("vom Jugendschutz-Filter liegt kein Bericht vor");
+  if (betrieb?.verzeichnis_fehlt) ohne.push("noch kein automatischer Lauf hat eine Statusdatei geschrieben");
+  if (ohne.length) return { art: "ok", text: `Kein Problem gefunden — aber ${ohne.join(", und ")}.` };
+  return { art: "ok", text: "Alles in Ordnung: Speicherplatz, Jugendschutz-Filter und automatische Läufe." };
+}
+
+/** Ein Satz für den Hinweis auf `/operations`; `null`, wenn alles in Ordnung ist. */
 export function hinweis(betrieb) {
   if (!betrieb || betrieb.in_ordnung) return null;
   const teile = [];
@@ -53,6 +75,9 @@ export function hinweis(betrieb) {
   if (laeufe.length === 1) teile.push("ein automatischer Lauf ist gescheitert oder überfällig");
   else if (laeufe.length > 1) teile.push(`${laeufe.length} automatische Läufe sind gescheitert oder überfällig`);
   if (betrieb.speicher?.knapp) teile.push("der Speicherplatz auf dem Server wird knapp");
+  const g = betrieb.guardrail?.zustand;
+  if (g === "gestoert") teile.push("der Jugendschutz-Filter ist gestört");
+  if (g === "veraltet") teile.push("der Jugendschutz-Filter meldet sich nicht mehr");
   if (!teile.length) return null;
   const satz = teile.join(", und ");
   return `Betrieb: ${satz.charAt(0).toUpperCase()}${satz.slice(1)}.`;

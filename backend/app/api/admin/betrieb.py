@@ -1,8 +1,9 @@
-"""Betrieb (0.76): automatische Läufe und Speicherplatz für die Admin-Seite `/settings/operations`.
+"""Betrieb (0.76): Läufe, Speicherplatz und Jugendschutz-Filter für `/operations/status`.
 
 Nur lesend; die Bewertung steht in `app/betrieb/zustand.py`. Die letzten Zeilen der Ausgabe
 gehen mit hinaus — sie stammen aus den eigenen Skripten und nennen Zählungen, keine Inhalte.
 """
+from dataclasses import asdict
 from datetime import datetime
 
 from fastapi import APIRouter, Depends
@@ -37,12 +38,24 @@ class SpeicherRead(BaseModel):
     warn_gb: float
 
 
+class GuardrailRead(BaseModel):
+    zustand: str
+    hinweis: str | None
+    classifier_model: str | None
+    fallback_model: str | None
+    checked_at: str | None
+    total: int
+    failure_rate: float
+    counters: dict[str, int]
+
+
 class BetriebRead(BaseModel):
     in_ordnung: bool
     probleme: int
     verzeichnis_fehlt: bool
     laeufe: list[LaufRead]
     speicher: SpeicherRead | None
+    guardrail: GuardrailRead | None
 
 
 @router.get("", response_model=BetriebRead)
@@ -51,11 +64,12 @@ async def betrieb(_: JwtPayload = Depends(require_role("admin"))) -> BetriebRead
     s = z.speicher
     return BetriebRead(
         in_ordnung=z.in_ordnung,
-        probleme=len(z.probleme) + (1 if s and s.knapp else 0),
+        probleme=z.anzahl_probleme,
         verzeichnis_fehlt=z.verzeichnis_fehlt,
         laeufe=[LaufRead(name=l.name, was=l.was, takt=l.takt, zustand=l.zustand, beginn=l.beginn,
                          ende=l.ende, exit_code=l.exit_code, ausgabe=l.ausgabe) for l in z.laeufe],
         speicher=SpeicherRead(pfad=s.pfad, gesamt=s.gesamt, frei=s.frei, frei_prozent=s.frei_prozent,
                               knapp=s.knapp, warn_prozent=settings.disk_warn_percent,
                               warn_gb=settings.disk_warn_gb) if s else None,
+        guardrail=GuardrailRead(**asdict(z.guardrail)) if z.guardrail else None,
     )

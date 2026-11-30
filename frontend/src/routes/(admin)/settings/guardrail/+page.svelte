@@ -10,9 +10,6 @@
     getGuardrailHealth,
   } from "$lib/api.js";
   import ErrorBanner from "$lib/components/ErrorBanner.svelte";
-  import InfoBanner from "$lib/components/InfoBanner.svelte";
-  import WarningBanner from "$lib/components/WarningBanner.svelte";
-  import SuccessBanner from "$lib/components/SuccessBanner.svelte";
 
   let prompt = $state("");
   let edited = $state("");
@@ -247,68 +244,17 @@
 
       {#if healthLoading}
         <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">Laden…</p>
-      {:else if !health || !health.available}
-        <WarningBanner
-          message={health?.hinweis ??
-            "Kein Zustandsbericht verfügbar. Das heißt NICHT, dass alles in Ordnung ist — " +
-            "prüf, ob `health_file` in der LiteLLM-Konfiguration gesetzt ist."}
-        />
       {:else}
-        {#if health.stale}
-          <WarningBanner
-            message={health.hinweis ??
-              "Der Zustandsbericht ist veraltet — der Proxy schreibt offenbar nicht mehr."}
-          />
-        {:else if health.healthy}
-          <SuccessBanner message="Keine Ausfälle seit dem Start des Proxys." />
-        {:else}
-          <WarningBanner
-            message={`Der Klassifikator war zeitweise ohne Urteil (${(health.failure_rate * 100).toFixed(1)} % der geprüften Antworten).`}
-          />
-        {/if}
-
-        <dl class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-x-6 gap-y-3 text-sm">
-          {#each [
-            ["Geprüfte Antworten", health.total],
-            ["Erster Versuch", health.counters.primary_ok ?? 0],
-            ["Erst nach Wiederholung", health.counters.retry_ok ?? 0],
-            ["Über Rückfall-Modell", health.counters.fallback_ok ?? 0],
-            ["Durchgelassen (Lehrkräfte)", health.counters.failed_open ?? 0],
-            ["Zurückgehalten (Ausfall)", health.counters.failed_closed ?? 0],
-            ["Blockiert (Verstoß)", health.counters.blocked ?? 0],
-          ] as [label, wert]}
-            <div>
-              <dt class="text-light-tx-2 dark:text-dark-tx-2">{label}</dt>
-              <dd class="font-mono text-light-tx dark:text-dark-tx">{wert}</dd>
-            </div>
-          {/each}
-        </dl>
-
-        <p class="mt-4 text-xs text-light-tx-2 dark:text-dark-tx-2">
-          Modell: <span class="font-mono">{health.classifier_model ?? "—"}</span>
-          {#if health.fallback_model}
-            · Rückfall: <span class="font-mono">{health.fallback_model}</span>
-          {/if}
-          {#if health.checked_at}
-            · Stand: {new Date(health.checked_at).toLocaleString("de-DE")}
-          {/if}
+        <!-- Seit 0.76 steht der ausführliche Zustand unter Betrieb → System-Status. -->
+        <p class="text-sm text-light-tx dark:text-dark-tx">
+          Zustand:
+          <strong>
+            {#if !health || !health.available}kein Bericht{:else if health.stale}kein aktueller Bericht{:else if health.healthy}ok{:else}gestört{/if}
+          </strong>
+          ·
+          <a href="/operations/status" class="text-light-bl dark:text-dark-bl underline">Einzelheiten unter Betrieb → System-Status</a>
         </p>
-
-        {#if (health.counters.retry_ok ?? 0) > (health.counters.primary_ok ?? 0) / 10}
-          <p class="mt-3 text-xs text-light-tx-2 dark:text-dark-tx-2">
-            Auffällig viele Wiederholungen. Das deutet eher auf Latenz oder Überlast hin
-            als auf einen Ausfall — ein höheres <span class="font-mono">timeout</span> in
-            der LiteLLM-Konfiguration kann helfen.
-          </p>
-        {/if}
       {/if}
-
-      <InfoBanner
-        message="Diese Seite benachrichtigt nicht von sich aus. Empfehlung: den Endpunkt
-                 /api/admin/guardrail/health in die Server-Überwachung aufnehmen und dort
-                 eine Benachrichtigung hinterlegen — sowohl auf `available: false` als auch
-                 auf steigende Ausfallzahlen."
-      />
     </div>
 
     <!-- LiteLLM-Guardrail-Anzeige -->
