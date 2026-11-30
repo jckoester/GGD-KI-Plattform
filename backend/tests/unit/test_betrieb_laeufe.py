@@ -12,7 +12,7 @@ from pathlib import Path
 
 import yaml
 
-from app.betrieb.laeufe import LAEUFE, NACH_NAME
+from app.betrieb.laeufe import CRON_LAEUFE, LAEUFE
 
 REPO = Path(__file__).resolve().parents[3]
 SKRIPTE = REPO / "backend" / "scripts"
@@ -43,17 +43,17 @@ def _takt(ausdruck: str) -> str:
 
 
 def test_compose_und_liste_nennen_dieselben_laeufe():
-    assert set(_compose_laeufe()) == set(NACH_NAME)
+    assert set(_compose_laeufe()) == set(CRON_LAEUFE)
 
 
 def test_takt_passt_zum_cron_ausdruck():
     compose = _compose_laeufe()
-    falsch = {l.name: (l.takt, _takt(compose[l.name])) for l in LAEUFE if l.takt != _takt(compose[l.name])}
+    falsch = {l.name: (l.takt, _takt(compose[l.name])) for l in CRON_LAEUFE.values() if l.takt != _takt(compose[l.name])}
     assert not falsch, falsch
 
 
 def test_jedes_skript_existiert_und_hat_einen_satz():
-    for lauf in LAEUFE:
+    for lauf in CRON_LAEUFE.values():
         assert (SKRIPTE / f"{lauf.name}.py").is_file(), lauf.name
         assert lauf.was.endswith("."), lauf.name
 
@@ -89,5 +89,10 @@ def test_wrapper_ohne_skript_hinterlaesst_fehler(tmp_path):
 
 def test_wrapper_kennt_nur_laeufe_der_liste(capsys):
     assert _wrapper().main(["rm_rf"]) == 2
+    assert _wrapper().main(["datensicherung"]) == 2     # läuft im Dienst backup
     assert "unbekannter Lauf" in capsys.readouterr().err
+
+
+def test_jeder_lauf_hat_einen_satz():
+    assert all(l.was.endswith(".") for l in LAEUFE)
 

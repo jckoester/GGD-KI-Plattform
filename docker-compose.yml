@@ -315,9 +315,13 @@ services:
       # Auch für Befehle von Hand im Dienst (pg_restore, psql, createdb): kein Passwort tippen.
       PGPASSWORD: ${POSTGRES_PASSWORD:-}
       BACKUP_DIR: /backups
+      # Statusdatei für die Übersicht „Betrieb“ (0.76); dasselbe Verzeichnis wie CRON_STATUS_DIR
+      # bei backend und cron, aber nur dieses Unterverzeichnis von ./data.
+      CRON_STATUS_DIR: /cron_status
     volumes:
       - ./infra/backup/backup.sh:/backup.sh:ro
       - ./backups:/backups
+      - ./data/cron_status:/cron_status
     entrypoint: ["sh", "/backup.sh"]
     depends_on:
       db:

@@ -27,6 +27,10 @@ class Lauf:
     takt: Takt
     #: Ein Satz für die Übersicht der Admins.
     was: str
+    #: Startet der Dienst `cron` den Lauf über `scripts/cron_lauf.py`? Nein bei der
+    #: Datensicherung: Die läuft im eigenen Dienst `backup` und schreibt ihre Statusdatei
+    #: selbst (`infra/backup/backup.sh`).
+    ueber_cron: bool = True
 
 
 LAEUFE: tuple[Lauf, ...] = (
@@ -47,9 +51,13 @@ LAEUFE: tuple[Lauf, ...] = (
     Lauf("cleanup_artifacts", "taeglich", "Löscht abgelaufene Produkte der Werkstatt."),
     Lauf("node_lifecycle", "taeglich", "Archiviert abgelaufene Bausteine und löscht lange archivierte."),
     Lauf("sync_timetable", "werktags", "Gleicht Entfall und Vertretung aus dem Stundenplan ab."),
+    Lauf("datensicherung", "taeglich", "Sichert die Datenbanken nach ./backups (Dienst backup).",
+         ueber_cron=False),
 )
 
 NACH_NAME: dict[str, Lauf] = {l.name: l for l in LAEUFE}
+#: Was `scripts/cron_lauf.py` starten darf.
+CRON_LAEUFE: dict[str, Lauf] = {l.name: l for l in LAEUFE if l.ueber_cron}
 
 
 def status_verzeichnis() -> Path:

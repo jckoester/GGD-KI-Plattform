@@ -17,6 +17,8 @@
 #   BACKUP_TIME                  Uhrzeit HH:MM, Vorgabe 01:30 — vor den Aufräumläufen ab 02:00
 #   BACKUP_KEEP_DAYS             Aufbewahrung auf der Platte, Vorgabe 7
 #   BACKUP_DATABASES             Datenbanken, Vorgabe: ggd_ki und die aus LITELLM_DATABASE_URL
+#   CRON_STATUS_DIR              Statusdatei `datensicherung.json` für die Übersicht „Betrieb“
+#                                (0.76, wie `scripts/cron_lauf.py`); leer = keine Statusdatei
 #
 # Ein Auszug entsteht erst unter `.unvollstaendig` und wird nach Erfolg umbenannt. Abgeräumt
 # wird nur nach einem vollständig gelungenen Lauf: Scheitert die Sicherung, bleiben die
@@ -84,6 +86,35 @@ sichern() {
     return 0
 }
 
+# Statusdatei im Format von `scripts/cron_lauf.py` (0.76): Beginn, Ende, Exit-Code und die
+# letzten 20 Zeilen. Ohne Python im Image, deshalb JSON von Hand: Backslash und Anführungs-
+# zeichen maskiert, Steuerzeichen entfernt. Erst als Temporärdatei, dann umbenannt.
+_iso() { date -u '+%Y-%m-%dT%H:%M:%S+00:00'; }
+
+_schreibe_status() {  # $1 Beginn, $2 Exit-Code, $3 Datei mit der Ausgabe
+    [ -n "${CRON_STATUS_DIR:-}" ] || return 0
+    mkdir -p "$CRON_STATUS_DIR" || return 0
+    tmp="$CRON_STATUS_DIR/.datensicherung.$$.tmp"
+    zeilen="$(tail -n 20 "$3" | tr -d '\000-\010\011\013-\037' \
+        | sed -e 's/\\/\\\\/g' -e 's/"/\\"/g' -e 's/^/  "/' -e 's/$/",/' | sed '$ s/,$//')"
+    {
+        printf '{\n "lauf": "datensicherung",\n "beginn": "%s",\n "ende": "%s",\n' "$1" "$(_iso)"
+        printf ' "exit_code": %s,\n "ausgabe": [\n%s\n ]\n}\n' "$2" "$zeilen"
+    } > "$tmp" && chmod 644 "$tmp" && mv "$tmp" "$CRON_STATUS_DIR/datensicherung.json"
+}
+
+# Ein Lauf mit Statusdatei. Die Ausgabe erscheint am Ende des Laufs im Log, nicht während.
+sichern_mit_status() {
+    beginn="$(_iso)"
+    ausgabe="$(mktemp)"
+    sichern > "$ausgabe" 2>&1
+    code=$?
+    cat "$ausgabe"
+    _schreibe_status "$beginn" "$code" "$ausgabe" || log "WARNUNG: Statusdatei nicht geschrieben."
+    rm -f "$ausgabe"
+    return "$code"
+}
+
 # Sekunden bis zum nächsten BACKUP_TIME (GNU date, wie im Datenbank-Image).
 _sekunden_bis_zum_lauf() {
     jetzt="$(date +%s)"
@@ -95,7 +126,7 @@ _sekunden_bis_zum_lauf() {
 _pruefe_einstellungen
 
 if [ "${1:-}" = "--jetzt" ]; then
-    sichern
+    sichern_mit_status
     exit $?
 fi
 
@@ -104,7 +135,7 @@ while :; do
     warten="$(_sekunden_bis_zum_lauf)"
     log "nächster Lauf: $(date -d "@$(( $(date +%s) + warten ))" '+%Y-%m-%d %H:%M')"
     sleep "$warten"
-    sichern || true
+    sichern_mit_status || true
     # Nicht zweimal in derselben Minute starten.
     sleep 61
 done

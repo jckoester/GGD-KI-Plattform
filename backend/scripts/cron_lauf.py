@@ -22,7 +22,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.betrieb.laeufe import NACH_NAME, schreibe_status, status_verzeichnis
+from app.betrieb.laeufe import CRON_LAEUFE, schreibe_status, status_verzeichnis
 
 #: So viele Zeilen der Ausgabe kommen in die Statusdatei (und später in die Mail).
 ZEILEN = 20
@@ -53,8 +53,8 @@ def fuehre_aus(name: str, skript: Path, verzeichnis: Path) -> int:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 1 or argv[0] not in NACH_NAME:
-        print(f"cron_lauf: unbekannter Lauf {argv!r}; bekannt: {', '.join(NACH_NAME)}",
+    if len(argv) != 1 or argv[0] not in CRON_LAEUFE:
+        print(f"cron_lauf: unbekannter Lauf {argv!r}; bekannt: {', '.join(CRON_LAEUFE)}",
               file=sys.stderr)
         return 2
     name = argv[0]

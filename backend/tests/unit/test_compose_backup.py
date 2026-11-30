@@ -60,3 +60,44 @@ def test_skript_weist_falsche_einstellungen_ab():
         lauf = subprocess.run(["sh", str(SKRIPT), "--jetzt"], env={"PATH": "/usr/bin:/bin", **env},
                               capture_output=True, text=True)
         assert lauf.returncode == 2, (env, lauf.stdout)
+
+
+# ── Statusdatei für die Übersicht „Betrieb“ (0.76) ───────────────────────────
+
+def test_backup_schreibt_in_das_statusverzeichnis():
+    dienst = COMPOSE["services"]["backup"]
+    assert "./data/cron_status:/cron_status" in dienst["volumes"]
+    assert dienst["environment"]["CRON_STATUS_DIR"] == "/cron_status"
+
+
+def _probelauf(tmp_path, pg_dump: str) -> tuple[int, dict]:
+    """`backup.sh --jetzt` mit nachgestelltem `pg_dump` im PATH."""
+    import json
+    import os
+
+    bin_ = tmp_path / "bin"
+    bin_.mkdir()
+    (bin_ / "pg_dump").write_text("#!/bin/sh\n" + pg_dump)
+    (bin_ / "pg_dump").chmod(0o755)
+    status = tmp_path / "status"
+    env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "BACKUP_DIR": str(tmp_path / "b"),
+           "CRON_STATUS_DIR": str(status), "BACKUP_DATABASES": "ggd_ki"}
+    lauf = subprocess.run(["sh", str(SKRIPT), "--jetzt"], env=env, capture_output=True, text=True)
+    datei = status / "datensicherung.json"
+    assert (datei.stat().st_mode & 0o777) == 0o644
+    return lauf.returncode, json.loads(datei.read_text(encoding="utf-8"))
+
+
+def test_statusdatei_nach_gelungenem_lauf(tmp_path):
+    # pg_dump --file <ziel>: das letzte Argument ist der Zielpfad.
+    code, daten = _probelauf(tmp_path, 'for a; do z="$a"; done; echo dump > "$z"\n')
+    assert code == 0 and daten["exit_code"] == 0 and daten["lauf"] == "datensicherung"
+    assert any("gesichert: ggd_ki-" in z for z in daten["ausgabe"])
+    assert daten["beginn"] <= daten["ende"]
+
+
+def test_statusdatei_nach_fehlschlag_mit_sonderzeichen(tmp_path):
+    code, daten = _probelauf(tmp_path, 'printf \'pg_dump: "kaputt" \\\\ x\\tY\\n\' >&2; exit 1\n')
+    assert code == 1 and daten["exit_code"] == 1
+    assert 'pg_dump: "kaputt" \\ xY' in daten["ausgabe"]
+    assert any("misslungen" in z for z in daten["ausgabe"])
