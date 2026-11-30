@@ -14,6 +14,7 @@ Verwendung:
     python scripts/cron_lauf.py cleanup_oauth
     docker compose exec cron python /app/scripts/cron_lauf.py cleanup_oauth
 """
+import asyncio
 import subprocess
 import sys
 from collections import deque
@@ -42,14 +43,32 @@ def fuehre_aus(name: str, skript: Path, verzeichnis: Path) -> int:
     except OSError as exc:
         letzte.append(f"cron_lauf: Start gescheitert: {exc}")
         exit_code = 127
+    ende = datetime.now(timezone.utc)
     try:
-        schreibe_status(verzeichnis, name, beginn=beginn, ende=datetime.now(timezone.utc),
+        schreibe_status(verzeichnis, name, beginn=beginn, ende=ende,
                         exit_code=exit_code, ausgabe=list(letzte))
     except OSError as exc:
         # Kein Abbruch: Der Lauf selbst ist geschehen. Fehlt die Datei, zeigt die Übersicht
         # den Lauf als überfällig — die Spur geht also nicht verloren, sie kommt später.
         print(f"cron_lauf: Statusdatei für {name} nicht geschrieben: {exc}", file=sys.stderr)
+    if exit_code != 0:
+        _melde(name, verzeichnis, beginn, ende, exit_code, list(letzte))
     return exit_code
+
+
+def _melde(name, verzeichnis, beginn, ende, exit_code, ausgabe) -> None:
+    """Sofortmeldung per Mail (0.76). Scheitert sie, bleibt es beim Log — der Exit-Code zählt."""
+    try:
+        from app.betrieb.laeufe import NACH_NAME
+        from app.betrieb.meldung import melde_gescheitert
+        from app.betrieb.zustand import LaufZustand
+
+        lauf = NACH_NAME.get(name)
+        asyncio.run(melde_gescheitert(verzeichnis, LaufZustand(
+            name=name, was=lauf.was if lauf else "", takt=lauf.takt if lauf else "taeglich",
+            zustand="fehler", beginn=beginn, ende=ende, exit_code=exit_code, ausgabe=ausgabe)))
+    except Exception as exc:  # noqa: BLE001 — eine Mail darf den Lauf nicht umwerfen
+        print(f"cron_lauf: Mail zu {name} nicht versendet: {exc}", file=sys.stderr)
 
 
 def main(argv: list[str]) -> int:

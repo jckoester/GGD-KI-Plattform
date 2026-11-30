@@ -295,6 +295,9 @@ services:
              # Stundenplan-Abgleich (UP-8): morgens vor Unterrichtsbeginn, damit
              # über Nacht eingetragene Vertretungen im Tagesplan stehen.
              echo '30 5 * * 1-5 root python /app/scripts/cron_lauf.py sync_timetable >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
+             # Betrieb (0.76): überfällige Läufe und knappen Speicher melden — nach den
+             # nächtlichen Läufen und dem Stundenplan-Abgleich, vor Schulbeginn.
+             echo '30 6 * * * root python /app/scripts/cron_lauf.py betrieb_pruefen >> /proc/1/fd/1 2>&1' >> /etc/cron.d/ggd-ki &&
              chmod 0644 /etc/cron.d/ggd-ki &&
              cron -f"
     restart: unless-stopped

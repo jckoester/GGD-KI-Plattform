@@ -51,6 +51,8 @@ LAEUFE: tuple[Lauf, ...] = (
     Lauf("cleanup_artifacts", "taeglich", "Löscht abgelaufene Produkte der Werkstatt."),
     Lauf("node_lifecycle", "taeglich", "Archiviert abgelaufene Bausteine und löscht lange archivierte."),
     Lauf("sync_timetable", "werktags", "Gleicht Entfall und Vertretung aus dem Stundenplan ab."),
+    Lauf("betrieb_pruefen", "taeglich",
+         "Meldet überfällige Läufe und knappen Speicherplatz per Mail (OPS_NOTIFY_TO)."),
     Lauf("datensicherung", "taeglich", "Sichert die Datenbanken nach ./backups (Dienst backup).",
          ueber_cron=False),
 )

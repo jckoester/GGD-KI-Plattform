@@ -155,6 +155,7 @@ dazukommt. Jetzt prüft ein Test sie gegen die `docker-compose.yml`
 | `weekly_budget_accrual` | montags 05:00 Uhr | — | Wochenguthaben zuteilen (idempotent; ein ausgefallener Lauf holt nach) |
 | `sync_timetable` | Mo–Fr 05:30 Uhr | — | Stundenplan abgleichen: Entfall, Vertretung, Verlegung |
 | `crisis_reminders` | täglich 06:00 Uhr | — | An unerledigte Krisenfälle erinnern, vor der Löschgrenze warnen |
+| `betrieb_pruefen` | täglich 06:30 Uhr | — | Überfällige Läufe und knappen Speicherplatz per Mail an `OPS_NOTIFY_TO` melden (seit 0.76) |
 | `refresh_ecb_rate` | monatlich, 1. um 06:00 Uhr | — | EZB-Wechselkurs EUR→USD holen |
 | `monthly_team_reconcile` | monatlich, 1. um 07:00 Uhr | — | LiteLLM-Teams und Budgets abgleichen |
 

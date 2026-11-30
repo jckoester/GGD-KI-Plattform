@@ -13,6 +13,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Lauf und Zustand jedes automatischen Laufs (ok, Fehler, überfällig, noch nie) und den freien Speicherplatz. Die
   Zahl der Probleme steht an „Betrieb“ in Seitenleiste und Nutzermenü. Grenzen in `.env`: `DISK_WARN_PERCENT`
   (10), `DISK_WARN_GB` (5).
+- Mail an `OPS_NOTIFY_TO` (neu): sofort, wenn ein automatischer Lauf scheitert; täglich um 06:30 (neuer Lauf
+  `betrieb_pruefen`) für überfällige Läufe und knappen Speicherplatz. Je Befund höchstens eine Mail in 24 Stunden.
 - `check_production.py` meldet gescheiterte und überfällige Läufe, knappen Speicherplatz (als Fehler) und eine
   leere `OPS_NOTIFY_TO`.
 
