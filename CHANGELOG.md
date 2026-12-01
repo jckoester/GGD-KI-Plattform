@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.77.0] – 2026-12-01
+
 ### Behoben
 
 - Aufgaben-Weiterleitung im freien Schüler-Chat: Ging ein Folgezug einer Aufgabe einmal an das kleinere Modell, riss
@@ -21,6 +23,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   bisher (rund 3 MB je Bild). Vorhandene Bilder bleiben, wie sie sind.
 - README: Funktionsumfang auf den Stand gebracht (Budget je Unterrichtswoche, Planung, Curricula, Werkstatt, MCP,
   Datenschutz), „Geplant“ bereinigt.
+
+### Nach dem Update
+
+- Keine Migration, keine Änderung an Config oder `.env`.
 
 ## [0.76.0] – 2026-11-30
 

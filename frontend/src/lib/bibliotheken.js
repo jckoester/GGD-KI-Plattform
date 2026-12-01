@@ -61,6 +61,7 @@ export const BIBLIOTHEKEN = [
             { name: 'pdfminer.six', paket: 'pdfminer.six', lizenz: 'MIT' },
             { name: 'NumPy', paket: 'numpy', lizenz: 'BSD-3-Clause' },
             { name: 'Matplotlib', paket: 'matplotlib', lizenz: 'Matplotlib-Lizenz (PSF-basiert)' },
+            { name: 'Pillow', paket: 'pillow', lizenz: 'MIT-CMU' },
             { name: 'Lark', paket: 'lark', lizenz: 'MIT' },
             { name: 'RDKit', paket: 'rdkit', lizenz: 'BSD-3-Clause' },
             { name: 'spaCy', paket: 'spacy', lizenz: 'MIT' },
