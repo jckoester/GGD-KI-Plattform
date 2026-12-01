@@ -524,6 +524,30 @@ async def _nicht_mehr_im_stundenplan(db: AsyncSession, kandidaten) -> list[str]:
     ]
 
 
+async def _beenden_vorschlaege(db: AsyncSession, stunden, zugeordnet, nicht_gefunden, wechsel: date) -> list[int]:
+    """Eigene Gruppen, die der Stundenplan nach dem Halbjahreswechsel nicht mehr nennt (BT, F4 b).
+
+    **Erst wenn der neue Stundenplan da ist:** Liegt im Abrufzeitraum keine einzige Stunde ab
+    dem Wechsel, ist das 2. Halbjahr noch nicht veröffentlicht — dann fehlten *alle* Gruppen,
+    und der Vorschlag wäre Lärm. Vorgeschlagen werden nur aktuelle Gruppen ohne Ende, die ab dem
+    Wechsel keine Stunde haben. Entschieden wird nichts: Beenden bleibt der Lehrkraft.
+    """
+    if not any(s.date >= wechsel and s.creates_slot for s in stunden):
+        return []
+    mit_hj2 = {gid for gid, s in zugeordnet if s.date >= wechsel}
+    kandidaten = ({gid for gid, _ in zugeordnet} | {k.id for k in nicht_gefunden}) - mit_hj2
+    if not kandidaten:
+        return []
+    gruppen = list((await db.execute(
+        select(Group).where(Group.id.in_(kandidaten), Group.endet_am.is_(None))
+    )).scalars())
+    cfg = load_school_year()
+    ids = [g.id for g in gruppen]
+    beleg = await gruppen_mit_beleg(db, ids, cfg)
+    quellklassen = await gruppen_mit_quellklasse(db, ids)
+    return sorted(g.id for g in gruppen if ist_aktuell(g, beleg, cfg, quellklassen))
+
+
 class _Leer:
     """Platzhalter für Muster ohne Gruppenzuordnung — spart Fallunterscheidungen oben."""
 
@@ -629,10 +653,23 @@ async def _stundenplan_abgleich(
             )).all()
         }
 
+    wechsel = load_school_year().halbjahreswechsel
     plan = plan_sync(
         zugeordnet, slots, zeitraum=zeitraum, vorlaeufig=vorlaeufig,
-        halbjahreswechsel=load_school_year().halbjahreswechsel,
+        halbjahreswechsel=wechsel,
     )
+    plan.beenden_vorschlag = await _beenden_vorschlaege(
+        db, stunden, zugeordnet, abgleich.nicht_im_stundenplan, wechsel
+    )
+    if plan.beenden_vorschlag:
+        n = len(plan.beenden_vorschlag)
+        plan.meldungen.append(
+            "Eine deiner Gruppen nennt der Stundenplan ab dem 2. Halbjahr nicht mehr. Läuft sie "
+            "aus, beende sie zum Halbjahr."
+            if n == 1 else
+            f"{n} deiner Gruppen nennt der Stundenplan ab dem 2. Halbjahr nicht mehr. Laufen sie "
+            "aus, beende sie zum Halbjahr."
+        )
     return plan, {"kuerzel": kuerzel, "wochen": kalenderwochen, "gruppen": gruppen}, None
 
 
@@ -727,6 +764,7 @@ def _plan_als_json(plan, kontext) -> dict:
         # BT: Gruppen mit vorläufigem Halbjahr, die der neue Stundenplan nicht mehr trägt —
         # statt angelegter Termine. Die Oberfläche bietet daraus „Halbjahr neu erzeugen“ an.
         "neu_erzeugen": neu_erzeugen_als_json(plan),
+        "beenden_vorschlag": list(plan.beenden_vorschlag),
         "meldungen": plan.meldungen,
     }
 
@@ -813,6 +851,7 @@ async def sync_ausfuehren(
         conflicts=len(plan.conflicts),
         shifts=len(plan.verlegungen),
         neu_erzeugen=neu_erzeugen_als_json(plan),
+        beenden_vorschlag=list(plan.beenden_vorschlag),
     )
     logger.info("Stundenplan-Abgleich für %s: %s Slots geändert", kontext["kuerzel"], geaendert)
     return {"geaendert": geaendert, **_plan_als_json(plan, kontext)}

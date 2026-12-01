@@ -75,9 +75,10 @@ async def _status_schreiben(
     conflicts: int = 0,
     shifts: int = 0,
     neu_erzeugen: list | None = None,
+    beenden_vorschlag: list | None = None,
 ) -> None:
-    """`neu_erzeugen=None` lässt die gespeicherte Liste stehen (BT): Ein gescheiterter Lauf
-    weiß nichts Neues über die vorläufigen Halbjahre — er soll den Hinweis nicht löschen."""
+    """`None` lässt die gespeicherten Listen stehen (BT): Ein gescheiterter Lauf weiß nichts
+    Neues über vorläufige Halbjahre und auslaufende Gruppen — er soll die Hinweise nicht löschen."""
     import json
 
     await db.execute(
@@ -85,14 +86,17 @@ async def _status_schreiben(
             """
             INSERT INTO calendar_sync_status
                 (pseudonym, last_sync_at, status, error, changed, conflicts, shifts,
-                 neu_erzeugen, updated_at)
+                 neu_erzeugen, beenden_vorschlag, updated_at)
             VALUES (:p, now(), :s, :e, :c, :k, :v,
-                    COALESCE(CAST(:n AS jsonb), '[]'::jsonb), now())
+                    COALESCE(CAST(:n AS jsonb), '[]'::jsonb),
+                    COALESCE(CAST(:b AS jsonb), '[]'::jsonb), now())
             ON CONFLICT (pseudonym) DO UPDATE SET
                 last_sync_at = now(), status = EXCLUDED.status, error = EXCLUDED.error,
                 changed = EXCLUDED.changed, conflicts = EXCLUDED.conflicts,
                 shifts = EXCLUDED.shifts,
                 neu_erzeugen = COALESCE(CAST(:n AS jsonb), calendar_sync_status.neu_erzeugen),
+                beenden_vorschlag = COALESCE(CAST(:b AS jsonb),
+                                             calendar_sync_status.beenden_vorschlag),
                 updated_at = now()
             """
         ),
@@ -104,6 +108,7 @@ async def _status_schreiben(
             "k": conflicts,
             "v": shifts,
             "n": None if neu_erzeugen is None else json.dumps(neu_erzeugen),
+            "b": None if beenden_vorschlag is None else json.dumps(beenden_vorschlag),
         },
     )
     await db.commit()
@@ -171,6 +176,7 @@ async def run_calendar_sync(
                 conflicts=len(plan.conflicts),
                 shifts=len(plan.verlegungen),
                 neu_erzeugen=neu_erzeugen_als_json(plan),
+                beenden_vorschlag=list(plan.beenden_vorschlag),
             )
         logger.info(
             "Abgleich %s: %s geändert, %s Konflikte, %s Verlegungen",
@@ -197,7 +203,8 @@ async def letzter_status(db: AsyncSession, pseudonym: str) -> dict | None:
     row = (
         await db.execute(
             text(
-                "SELECT last_sync_at, status, error, changed, conflicts, shifts, neu_erzeugen "
+                "SELECT last_sync_at, status, error, changed, conflicts, shifts, neu_erzeugen, "
+                "beenden_vorschlag "
                 "FROM calendar_sync_status WHERE pseudonym = :p"
             ),
             {"p": pseudonym},
@@ -213,4 +220,5 @@ async def letzter_status(db: AsyncSession, pseudonym: str) -> dict | None:
         "conflicts": row[4],
         "shifts": row[5],
         "neu_erzeugen": row[6] or [],
+        "beenden_vorschlag": row[7] or [],
     }

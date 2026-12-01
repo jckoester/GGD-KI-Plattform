@@ -16,6 +16,7 @@ from app.calendar.patterns import GroupKey
 from app.planning.calendar import load_school_year
 
 GRUPPE = 720
+ZWEITE = 721
 FACH = 720
 LEHRKRAFT = "bt-abgleich-lehrkraft"
 
@@ -133,11 +134,13 @@ async def test_status_haelt_die_liste_und_ein_fehlschlag_loescht_sie_nicht(async
     eintrag = [{"group_id": GRUPPE, "halbjahr": 2, "stunden": 3, "ab": "2027-02-01"}]
     try:
         async with fabrik() as db:
-            await _status_schreiben(db, LEHRKRAFT, "ok", neu_erzeugen=eintrag)
+            await _status_schreiben(db, LEHRKRAFT, "ok", neu_erzeugen=eintrag, beenden_vorschlag=[ZWEITE])
             assert (await letzter_status(db, LEHRKRAFT))["neu_erzeugen"] == eintrag
 
             await _status_schreiben(db, LEHRKRAFT, "nicht_erreichbar", fehler="weg")
-            assert (await letzter_status(db, LEHRKRAFT))["neu_erzeugen"] == eintrag
+            stand = await letzter_status(db, LEHRKRAFT)
+            assert stand["neu_erzeugen"] == eintrag
+            assert stand["beenden_vorschlag"] == [ZWEITE]
 
             await _status_schreiben(db, LEHRKRAFT, "ok", neu_erzeugen=[])
             assert (await letzter_status(db, LEHRKRAFT))["neu_erzeugen"] == []
@@ -145,3 +148,73 @@ async def test_status_haelt_die_liste_und_ein_fehlschlag_loescht_sie_nicht(async
         async with fabrik() as db:
             await db.execute(text("DELETE FROM calendar_sync_status WHERE pseudonym = :p"), {"p": LEHRKRAFT})
             await db.commit()
+
+
+# ── Vorschlag zum Beenden (Schritt 5) ────────────────────────────────────────
+
+
+async def _zweite_gruppe(db, *, endet_am=None):
+    await db.execute(text(
+        "INSERT INTO groups (id, name, slug, type, subject_id, endet_am) "
+        "VALUES (:id, '9z BT zwei', 'bt-abgleich-9z-zwei', 'teaching_group', :fach, :ende) ON CONFLICT (id) DO NOTHING"),
+        {"id": ZWEITE, "fach": FACH, "ende": endet_am})
+
+
+def _verdrahten_zwei(monkeypatch, stunden):
+    """Zwei Lerngruppen: `9z-M` → GRUPPE, `9z-X` → ZWEITE."""
+    import app.calendar.groups as groups
+    import app.calendar.router as router
+
+    monkeypatch.setattr(router, "get_adapter", lambda: _Adapter(stunden))
+    monkeypatch.setattr(router, "derive_patterns", lambda *a, **k: SimpleNamespace(proposals=[]))
+
+    async def zuordnen(*_a, **_k):
+        return GroupMatchResult(zuordnung={
+            GroupKey(student_group="9z-M", subject="M", class_names=("9z",)): GRUPPE,
+            GroupKey(student_group="9z-X", subject="M", class_names=("9z",)): ZWEITE,
+        })
+
+    monkeypatch.setattr(groups, "match_groups", zuordnen)
+
+
+def _stunde_x(tag, periode):
+    return Lesson(date=tag, start_period=periode, periods=1, state=LessonState.REGULAR,
+                  external_uid="bt-x", subject="M", class_names=("9z",), student_group="9z-X")
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("ende,erwartet", [(None, [ZWEITE]), ("gesetzt", [])])
+async def test_gruppe_ohne_stunden_im_neuen_halbjahr_wird_vorgeschlagen(db_session, monkeypatch, ende, erwartet):
+    from app.calendar.router import _abgleich_wochen, _stundenplan_abgleich
+
+    cfg = load_school_year()
+    bis = cfg.halbjahreswechsel + timedelta(days=7)
+    wochen = _abgleich_wochen(bis, 4)
+    alt = next(w for w in wochen if w < cfg.halbjahreswechsel)
+    neu = wochen[-1]
+    await _anlegen(db_session, vorlaeufig_tag=neu, vorlaeufig_im_fenster=False)
+    await _zweite_gruppe(db_session, endet_am=cfg.halbjahreswechsel - timedelta(days=1) if ende else None)
+    # GRUPPE läuft weiter, ZWEITE hat nur noch Stunden im 1. Halbjahr.
+    _verdrahten_zwei(monkeypatch, [_stunde(neu, 3), _stunde_x(alt, 4)])
+
+    plan, _k, _h = await _stundenplan_abgleich(db_session, LEHRKRAFT, 4, bis)
+
+    assert plan.beenden_vorschlag == erwartet
+    assert bool([m for m in plan.meldungen if "beende sie" in m]) == bool(erwartet)
+
+
+@pytest.mark.asyncio
+async def test_ohne_neuen_stundenplan_kein_vorschlag(db_session, monkeypatch):
+    """Steht das 2. Halbjahr noch nicht im Stundenplan, fehlten alle Gruppen — kein Vorschlag."""
+    from app.calendar.router import _abgleich_wochen, _stundenplan_abgleich
+
+    cfg = load_school_year()
+    bis = cfg.halbjahreswechsel + timedelta(days=7)
+    alt = next(w for w in _abgleich_wochen(bis, 4) if w < cfg.halbjahreswechsel)
+    await _anlegen(db_session, vorlaeufig_tag=alt, vorlaeufig_im_fenster=False)
+    await _zweite_gruppe(db_session)
+    _verdrahten_zwei(monkeypatch, [_stunde(alt, 3), _stunde_x(alt, 4)])
+
+    plan, _k, _h = await _stundenplan_abgleich(db_session, LEHRKRAFT, 4, bis)
+
+    assert plan.beenden_vorschlag == []

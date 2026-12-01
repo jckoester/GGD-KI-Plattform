@@ -155,6 +155,9 @@ class SyncPlan:
     verlegungen: list[ShiftSuggestion] = field(default_factory=list)
     anzulegende: list[NeuerSlot] = field(default_factory=list)
     neu_erzeugen: list[NeuErzeugen] = field(default_factory=list)
+    # Eigene Gruppen, die der Stundenplan nach dem Halbjahreswechsel nicht mehr nennt (BT).
+    # Füllt der Router (`_beenden_vorschlaege`) — dafür braucht es die Datenbank.
+    beenden_vorschlag: list[int] = field(default_factory=list)
     meldungen: list[str] = field(default_factory=list)
 
     @property

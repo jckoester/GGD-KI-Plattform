@@ -2009,6 +2009,11 @@ class CalendarSyncStatus(Base):
     neu_erzeugen: Mapped[list] = mapped_column(
         JSONB, nullable=False, server_default=text("'[]'")
     )
+    # Eigene Gruppen, die der Stundenplan nach dem Halbjahreswechsel nicht mehr nennt (BT):
+    # `[group_id, …]` — der Vorschlag, sie zum Halbjahr zu beenden.
+    beenden_vorschlag: Mapped[list] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'")
+    )
     updated_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
     )

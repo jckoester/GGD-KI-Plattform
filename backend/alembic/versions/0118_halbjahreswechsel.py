@@ -10,10 +10,12 @@ Create Date: 2026-12-01
 - **`calendar_sync_status.neu_erzeugen`** (JSONB-Liste): Gruppen, deren vorläufiges Halbjahr der
   Stundenplan nicht mehr trägt, wie sie der letzte Abgleich gemeldet hat. Daraus lesen die Hinweise
   in Planer und Startseite.
+- **`calendar_sync_status.beenden_vorschlag`** (JSONB-Liste): eigene Gruppen, die der Stundenplan nach
+  dem Halbjahreswechsel nicht mehr nennt — der Vorschlag, sie zum Halbjahr zu beenden.
 - **Snapshot-Grund `gruppe_beendet`:** Beim Beenden werden die Termine nach dem Ende gelöscht; der
   Snapshot trägt sie vollständig, damit die Rücknahme sie wieder anlegen kann.
 
-**Rücknahme:** `alembic downgrade 0117` — entfernt beide Spalten; Snapshots mit Grund
+**Rücknahme:** `alembic downgrade 0117` — entfernt die drei Spalten; Snapshots mit Grund
 `gruppe_beendet` werden dabei zu `manual`.
 """
 import sqlalchemy as sa
@@ -34,6 +36,10 @@ def upgrade() -> None:
         "calendar_sync_status",
         sa.Column("neu_erzeugen", JSONB(), nullable=False, server_default=sa.text("'[]'")),
     )
+    op.add_column(
+        "calendar_sync_status",
+        sa.Column("beenden_vorschlag", JSONB(), nullable=False, server_default=sa.text("'[]'")),
+    )
     op.drop_constraint("check_sps_reason", "slot_plan_snapshots", type_="check")
     op.create_check_constraint(
         "check_sps_reason", "slot_plan_snapshots", f"reason IN ({_GRUENDE_ALT},'gruppe_beendet')"
@@ -44,5 +50,6 @@ def downgrade() -> None:
     op.execute("UPDATE slot_plan_snapshots SET reason = 'manual' WHERE reason = 'gruppe_beendet'")
     op.drop_constraint("check_sps_reason", "slot_plan_snapshots", type_="check")
     op.create_check_constraint("check_sps_reason", "slot_plan_snapshots", f"reason IN ({_GRUENDE_ALT})")
+    op.drop_column("calendar_sync_status", "beenden_vorschlag")
     op.drop_column("calendar_sync_status", "neu_erzeugen")
     op.drop_column("groups", "endet_am")
