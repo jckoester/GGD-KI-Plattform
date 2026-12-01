@@ -5,6 +5,21 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.77.1] – 2026-12-01
+
+### Behoben
+
+- Bildungspläne: Biologie V2 und NwT-Basisfach fehlten die prozessbezogenen Kompetenzen (2.1–2.3 bzw. 2.1–2.4), weil
+  der Scraper ihre Seiten nicht fand.
+
+### Nach dem Update
+
+- Keine Migration.
+- Biologie und NwT-Basisfach neu scrapen und importieren, dann Vektoren nachrechnen:
+  `python -m scripts.scraper.bildungsplan_scraper --fach BIO`, dasselbe mit `--fach NWTBFO`; danach
+  `python scripts/import_bildungsplan.py --fach BIO` und `--fach NWTBFO` (vorher je `--dry-run`: 43 bzw. 48 neu),
+  zuletzt `python scripts/embedding_backfill.py`.
+
 ## [0.77.0] – 2026-12-01
 
 ### Behoben

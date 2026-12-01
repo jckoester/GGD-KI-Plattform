@@ -320,6 +320,61 @@ def test_pk_discovery_nwt_ignoriert_nwtbfo():
     assert ids == ["BP2016BW_ALLG_GYM_NWT_PK_01"]
 
 
+def test_pk_discovery_behaelt_fassung_aus_der_adresse():
+    got = _discover_pk_gruppen(_soup("https://x/,Lde/BP2016BW_ALLG_GYM_CH.V2_PK_02"),
+                               "BP2016BW_ALLG_GYM_CH", ".V2")
+    assert [i for i, _ in got] == ["BP2016BW_ALLG_GYM_CH.V2_PK_02"]
+
+
+# Ausschnitt wie auf der Übersicht von Biologie V2 und NwT-Basisfach (01.12.2026): PK-Seiten unter
+# Kurzadressen, der Titel trägt die Nummer. Die 3.x-Links (inhaltsbezogen) dürfen nicht mitkommen.
+_PK_KURZ = """<html><body><table><tr>
+<td><a href="/,Lde/21-Erkenntnisgewinnung" title="2.1 Erkenntnisgewinnung"><b>2.1 Erkenntnisgewinnung</b></a></td>
+<td><a href="/,Lde/22Kommunikation" title="2.2\tKommunikation">2.2 Kommunikation</a></td>
+<td><a href="/,Lde/2128165_6549077_5620931" title="2.4 Bedeutung und Bewertung">x</a></td>
+<td><a href="/,Lde/3-Zelle" title="3.2 Zelle und Stoffwechsel">x</a></td>
+</tr></table>
+<a href="/,Lde/23-Navigation" title="2.3 außerhalb einer Tabelle">x</a>
+</body></html>"""
+
+
+def test_pk_discovery_kurzadressen_bilden_die_bp_id():
+    got = _discover_pk_gruppen(_BS(_PK_KURZ, "lxml"), "BP2016BW_ALLG_GYM_BIO", ".V2")
+    assert got == [
+        ("BP2016BW_ALLG_GYM_BIO.V2_PK_01", "https://www.bildungsplaene-bw.de/,Lde/21-Erkenntnisgewinnung"),
+        ("BP2016BW_ALLG_GYM_BIO.V2_PK_02", "https://www.bildungsplaene-bw.de/,Lde/22Kommunikation"),
+        ("BP2016BW_ALLG_GYM_BIO.V2_PK_04", "https://www.bildungsplaene-bw.de/,Lde/2128165_6549077_5620931"),
+    ]
+
+
+def test_pk_discovery_direkte_links_haben_vorrang():
+    html = _PK_KURZ.replace("</body>", '<a href="/,Lde/BP2016BW_ALLG_GYM_BIO_PK_01">x</a></body>')
+    got = _discover_pk_gruppen(_BS(html, "lxml"), "BP2016BW_ALLG_GYM_BIO")
+    assert [i for i, _ in got] == ["BP2016BW_ALLG_GYM_BIO_PK_01"]
+
+
+def test_pk_kompetenzen_ignorieren_unbrauchbare_data_bpid():
+    """NwT-Basisfach: `data-bpid="null_01"` — die BP-ID entsteht dann aus der Gruppe."""
+    html = """<html><body><nav class="breadcrumb__nav"><a>2. Prozessbezogene Kompetenzen</a>
+    <a>2.1 Erkenntnisgewinnung und Forschen</a></nav><table>
+    <tr><td data-bpid="null_01">1. Fragestellungen entwickeln</td></tr>
+    <tr><td data-bpid="BP2016BW_ALLG_GYM_X_PK_01_02">2. Hypothesen bilden</td></tr>
+    </table></body></html>"""
+    nodes = _scraper.parse_pk_kompetenz_list(_BS(html, "lxml"), "https://x/,Lde/123",
+                                             "BP2016BW_ALLG_GYM_NWTBFO_PK_01")
+    assert [n["bp_id"] for n in nodes] == ["BP2016BW_ALLG_GYM_NWTBFO_PK_01_01",
+                                          "BP2016BW_ALLG_GYM_X_PK_01_02"]
+
+
+def test_pk_gruppe_nimmt_die_vorgegebene_bp_id():
+    html = '<html><body><h2 class="headline--2">2.1 Erkenntnisgewinnung</h2><p>Text</p></body></html>'
+    node = _scraper.parse_pk_gruppe(_BS(html, "lxml"), "https://x/,Lde/21-Erkenntnisgewinnung",
+                                    bp_id="BP2016BW_ALLG_GYM_BIO.V2_PK_01")
+    assert node["bp_id"] == "BP2016BW_ALLG_GYM_BIO.V2_PK_01"
+    assert node["parent_bp_id"] == "BP2016BW_ALLG_GYM_BIO.V2"
+    assert node["bp_version"] == "2016.V2"
+
+
 # -- upsert_node: Scraper-Grade-Korrektur schlägt bei gleichem Hash durch (Todo B1) --
 
 upsert_node = _import_bp.upsert_node

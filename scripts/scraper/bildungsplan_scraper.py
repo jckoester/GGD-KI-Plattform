@@ -158,20 +158,43 @@ def _discover_operator_url(soup: BeautifulSoup, fach_bp_id: str) -> tuple[str, b
     return (fremd, True) if fremd else None
 
 
-def _discover_pk_gruppen(soup: BeautifulSoup, base_bp_id: str) -> list[tuple[str, str]]:
-    """Entdeckt verlinkte PK-Gruppen-Seiten."""
+def _discover_pk_gruppen(soup: BeautifulSoup, base_bp_id: str, suffix: str = "") -> list[tuple[str, str]]:
+    """Entdeckt verlinkte PK-Gruppen-Seiten: ``[(bp_id, url), …]``.
+
+    Regelfall: Links auf ``…_PK_01``, ``…_PK_02`` (die BP-ID steht in der Adresse).
+
+    Gibt es keinen, verlinkt die Übersicht über **Kurzadressen** — Biologie V2
+    (``/,Lde/21-Erkenntnisgewinnung``) und NwT-Basisfach (eine Zahlenkette). Dann zählen die
+    Links in einer Tabelle, deren Titel mit „2.N “ beginnt (Abschnitt 2 = prozessbezogene
+    Kompetenzen); die BP-ID wird aus Fach, Fassung und N gebildet. Bis 01.12.2026 fehlten
+    beiden Fächern deshalb alle prozessbezogenen Kompetenzen.
+    """
     pk_seg = _fach_segment_re(base_bp_id, 'PK')
-    result = []
+    result: list[tuple[str, str]] = []
     for a in soup.find_all('a', href=True):
         href = a['href']
         if pk_seg.search(href):
             # Nur PK-Gruppen (haben Nummer nach _PK_): BP..._PK_01, _PK_02
-            m = re.search(r'_PK_(\d+)$', href.rstrip('/'))
-            if m:
-                pk_id = f"{base_bp_id}_PK_{m.group(1)}"
-                full_url = href if href.startswith('http') else BASE_URL + href.split(',Lde/')[-1]
-                if (pk_id, full_url) not in result:
-                    result.append((pk_id, full_url))
+            path_part = href.split(',Lde/')[-1].split('?')[0].rstrip('/')
+            if re.search(r'_PK_\d+$', path_part):
+                full_url = href if href.startswith('http') else BASE_URL + path_part
+                if (path_part, full_url) not in result:
+                    result.append((path_part, full_url))
+    if result:
+        return result
+
+    titel_re = re.compile(r'^2\.(\d+)\s')
+    for a in soup.find_all('a', href=True):
+        if a.find_parent('table') is None or ',Lde/' not in a['href']:
+            continue
+        m = titel_re.match((a.get('title') or a.get_text(" ", strip=True) or "").strip() + " ")
+        path_part = a['href'].split(',Lde/')[-1].split('?')[0].rstrip('/')
+        if not m or path_part.startswith('BP'):
+            continue
+        pk_id = f"{base_bp_id}{suffix}_PK_{int(m.group(1)):02d}"
+        full_url = a['href'] if a['href'].startswith('http') else BASE_URL + path_part
+        if pk_id not in {i for i, _ in result}:
+            result.append((pk_id, full_url))
     return result
 
 
@@ -285,12 +308,12 @@ async def _sammle_klassisch(
             logger.error(str(e))
 
     # PK-Gruppen entdecken
-    pk_gruppen = _discover_pk_gruppen(soup, bp_id_basis)
+    pk_gruppen = _discover_pk_gruppen(soup, bp_id_basis, suffix)
     for pk_bp_id, pk_url in pk_gruppen:
         try:
             pk_html = await fetch(client, pk_url)
             pk_soup = BeautifulSoup(pk_html, 'lxml')
-            pk_gruppe_node = parse_pk_gruppe(pk_soup, pk_url)
+            pk_gruppe_node = parse_pk_gruppe(pk_soup, pk_url, bp_id=pk_bp_id)
             nodes.append(pk_gruppe_node)
             pk_kompetenzen = parse_pk_kompetenz_list(pk_soup, pk_url, pk_gruppe_node['bp_id'])
             nodes.extend(pk_kompetenzen)

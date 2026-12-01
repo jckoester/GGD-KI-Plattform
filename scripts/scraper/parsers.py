@@ -601,9 +601,13 @@ def parse_ik_kompetenz_list(soup: BeautifulSoup, url: str, parent_bp_id: str) ->
     return nodes
 
 
-def parse_pk_gruppe(soup: BeautifulSoup, url: str) -> dict[str, Any]:
-    """Parst eine PK-Gruppen-Seite (content_type='pk_gruppe')."""
-    bp_id = _extract_bp_id_from_url(url)
+def parse_pk_gruppe(soup: BeautifulSoup, url: str, bp_id: str | None = None) -> dict[str, Any]:
+    """Parst eine PK-Gruppen-Seite (content_type='pk_gruppe').
+
+    ``bp_id``: für Seiten unter einer Kurzadresse (``/,Lde/21-Erkenntnisgewinnung``), deren URL
+    keine BP-ID trägt — Biologie V2, NwT-Basisfach (01.12.2026). Sonst aus der URL.
+    """
+    bp_id = bp_id or _extract_bp_id_from_url(url)
     breadcrumb = _extract_breadcrumb(soup, url)
 
     title = _find_title(soup) or (breadcrumb[-1] if breadcrumb else None)
@@ -687,8 +691,10 @@ def parse_pk_kompetenz_list(soup: BeautifulSoup, url: str, parent_bp_id: str) ->
         nr = int(m.group(1))
         content = first_text
         # Kanonische bp_id der Quelle (data-bpid) bevorzugen statt selbst zu
-        # synthetisieren (siehe parse_ik_kompetenz_list). Fallback: Synthese.
-        sub_bp_id = cells[0].get("data-bpid") or f"{parent_bp_id}_{nr:02d}"
+        # synthetisieren (siehe parse_ik_kompetenz_list). Fallback: Synthese — auch bei einer
+        # unbrauchbaren Angabe wie ``null_01`` (NwT-Basisfach, 01.12.2026).
+        quelle = cells[0].get("data-bpid") or ""
+        sub_bp_id = quelle if quelle.startswith("BP") else f"{parent_bp_id}_{nr:02d}"
 
         # Berechne hierarchische Kompetenz-Nummer, z.B. "2.1.1"
         if pk_prefix:
