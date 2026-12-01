@@ -213,7 +213,7 @@ async def test_vorige_weiterleitung_geht_als_kontext_mit():
 
     db.execute = AsyncMock(side_effect=_ergebnis)
     with _umgebung() as (client, aufruf, _p), \
-         patch("app.chat.router._vorige_weitergeleitet", new=AsyncMock(return_value=True)) as vorige:
+         patch("app.chat.router._vorige_weitergeleitet", new=AsyncMock(return_value="direkt")) as vorige:
         antwort = await chat(ChatRequest(conversation_id=konv, messages=[
             {"role": "user", "content": "Löse 3x = 9"},
             {"role": "assistant", "content": "Wodurch teilst du?"},
@@ -230,7 +230,7 @@ async def test_vorige_weiterleitung_geht_als_kontext_mit():
 @pytest.mark.asyncio
 async def test_neue_konversation_fragt_nicht_nach_der_vorigen():
     with _umgebung() as (_, aufruf, _p), \
-         patch("app.chat.router._vorige_weitergeleitet", new=AsyncMock(return_value=True)) as vorige:
+         patch("app.chat.router._vorige_weitergeleitet", new=AsyncMock(return_value="direkt")) as vorige:
         await _laufen(ChatRequest(messages=[{"role": "user", "content": "Löse 3x = 9"}]))
     assert vorige.await_count == 0
     assert "vorige" not in aufruf.await_args.args[0]

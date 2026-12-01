@@ -27,6 +27,30 @@ logger = logging.getLogger(__name__)
 
 _MIME_EXT = {"image/png": ".png", "image/jpeg": ".jpg", "image/webp": ".webp"}
 
+def png_verkleinern(image_bytes: bytes) -> bytes:
+    """PNG verlustfrei neu packen (0.77). Die Anbieter liefern kaum komprimierte PNGs — ein
+    Bild mit 1344×768 hat dann rund 3 MB, die Rohgröße. Neu gepackt je nach Motiv 20–78 %
+    kleiner, Pixel für Pixel gleich. Bleibt PNG: Einfügen aus der Zwischenablage am iPad geht
+    damit, mit WebP nicht (Jan, 30.11.2026). Wird es nicht kleiner oder scheitert etwas, bleiben
+    die Bytes, wie sie sind."""
+    import io
+
+    try:
+        from PIL import Image
+
+        with Image.open(io.BytesIO(image_bytes)) as bild:
+            if bild.format != "PNG":
+                return image_bytes
+            aus = io.BytesIO()
+            # Metadaten (Text-Chunks des Anbieters) fallen weg, Farbprofil und Transparenz bleiben.
+            bild.save(aus, "PNG", optimize=True, icc_profile=bild.info.get("icc_profile"))
+    except Exception as fehler:  # noqa: BLE001 — ein unlesbares Bild wird gespeichert wie geliefert
+        logger.warning("PNG nicht neu gepackt: %s", type(fehler).__name__)
+        return image_bytes
+    neu = aus.getvalue()
+    return neu if len(neu) < len(image_bytes) else image_bytes
+
+
 # Verwaiste Dateien erst nach dieser Frist löschen — schützt gerade erst geschriebene
 # Dateien, deren DB-Commit noch aussteht (Race mit laufender Generierung).
 _ORPHAN_GRACE = timedelta(hours=1)
@@ -61,6 +85,10 @@ async def save_generated_image(
 ) -> UUID:
     """Schreibt die Bytes auf Disk + legt die DB-Referenz an (committed). Gibt die ID zurück."""
     image_id = uuid4()
+    if mime_type == "image/png":
+        import asyncio
+
+        image_bytes = await asyncio.to_thread(png_verkleinern, image_bytes)
     directory = storage_dir()
     directory.mkdir(parents=True, exist_ok=True)
     _file_path(image_id, mime_type).write_bytes(image_bytes)

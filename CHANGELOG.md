@@ -5,6 +5,23 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Behoben
+
+- Aufgaben-Weiterleitung im freien Schüler-Chat: Ging ein Folgezug einer Aufgabe einmal an das kleinere Modell, riss
+  die Kette, und der nächste Zug konnte die Lösung vorrechnen. Jetzt zählen die letzten zwei Antworten.
+- Aufgaben-Weiterleitung: Eine Bestätigungsfrage mitten in der Aufgabe („25 % sind doch ein Viertel, oder?“) galt oft
+  als Wissensfrage. Ging die vorige Antwort an das stärkere Modell, bleibt der Zug jetzt dort, außer das Thema
+  wechselt.
+- Stundenentwurf als PDF: Listen und Absätze in Phasenbeschreibung und Stundenziel erscheinen formatiert statt als
+  Rohtext, wie in Word und ODT.
+
+### Geändert
+
+- Erzeugte Bilder werden beim Speichern verlustfrei neu gepackt (weiter PNG): je nach Motiv 20–78 % kleiner als
+  bisher (rund 3 MB je Bild). Vorhandene Bilder bleiben, wie sie sind.
+- README: Funktionsumfang auf den Stand gebracht (Budget je Unterrichtswoche, Planung, Curricula, Werkstatt, MCP,
+  Datenschutz), „Geplant“ bereinigt.
+
 ## [0.76.0] – 2026-11-30
 
 ### Neu

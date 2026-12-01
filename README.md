@@ -1,39 +1,59 @@
 # GGD-KI-Plattform
 
-Eine selbst gehostete KI-Zugangsplattform für Schulen. Sie bietet eine Web-Oberfläche für den Zugang zu großen Sprachmodellen (LLMs) und setzt dabei DSGVO-konforme Pseudonymisierung durch: Schüleridentitäten verlassen den Schulserver nie — externe KI-Anbieter erhalten ausschließlich den Gesprächsinhalt.
+Eine selbst gehostete KI-Plattform für Schulen: Chat mit großen Sprachmodellen für Schüler:innen und Lehrkräfte, dazu Werkzeuge für Unterrichtsplanung und Schulcurricula. Sie ist datenschutzfreundlich gebaut: Namen und Konten bleiben auf dem Schulserver, externe KI-Anbieter erhalten nur den Gesprächsinhalt und ein Pseudonym.
+
+Entwickelt für ein Gymnasium in Baden-Württemberg (rund 750 Schüler:innen, 75 Lehrkräfte); Erprobung seit 2026, Produktivbetrieb ab Februar 2027.
 
 ---
 
 ## Funktionsumfang
 
-### Implementiert
+**Für alle**
 
-- **Chat** mit Streaming-Antworten, Markdown-Rendering, Code-Highlighting
-- **Dateianhänge** im Chat (PDF, Bilder, Textdateien bis 10 MB)
-- **Assistenten** — vorkonfigurierte Chat-Umgebungen mit System-Prompt und optionalem Modell; Test-Chat direkt im Editor
-- **Modellauswahl** — freigeschaltete Modelle pro Nutzergruppe wählbar
-- **Budget-System** — monatliche EUR-Limits pro Jahrgang und Rolle, automatische EUR→USD-Umrechnung via EZB-Kurs, Anzeige des Restbudgets
-- **Konversationsverlauf** mit automatischer Titelgenerierung
-- **Hilfe im Chat** — Fragen zur Bedienung beantwortet der Chat aus der Anwenderhilfe, mit Link zur Stelle und nach Rolle gefiltert (seit 0.69)
-- **Admin-Bereich** — Modell-Freischaltungsmatrix, Budget-Übersicht, Nutzungsstatistiken, Assistentenverwaltung, Site-Texte
-- **Automatische Datenlöschung** — Konten nach 90 Tagen ohne Login, Konversationen nach 93 Tagen ohne neue Nachricht
-- **Authentifizierung** via OAuth2/OIDC (Produktivbetrieb) oder YAML-Testadapter (Entwicklung)
-- **Anpassbares Branding** — Schulname, Logo (getrennte Varianten für Light/Dark-Theme)
+- **Chat** mit Streaming, Markdown, Formeln, Diagrammen, Schaltplänen, Funktionsgraphen und Strukturformeln; Dateianhänge (PDF, Bilder, Text)
+- **Assistenten** für bestimmte Fächer und Tätigkeiten; der Chat schlägt passende vor
+- **Bilder erzeugen** über eigene Bild-Assistenten
+- **Werkstatt**: Bilder, Diagramme und Dokumente aufbewahren, bearbeiten und als PDF, Word oder ODT exportieren
+- **Bibliothek**: Bildungspläne Baden-Württemberg, Schulcurricula und Bausteine der Fachschaften, die der Chat beim Antworten nutzt
+- **Hilfe im Chat**: Fragen zur Bedienung beantwortet der Chat aus der Anwenderhilfe, mit Link zur Stelle
+
+**Für Schüler:innen**
+
+- Fächer als Unterrichtsgruppen mit den Assistenten ihrer Lehrkraft
+- **Lernbegleitung statt Lösungen**: Im freien Chat begleitet die KI bei Aufgaben, statt das Ergebnis vorwegzunehmen; Aufgaben gehen dafür automatisch an ein stärkeres Modell
+- Warnung vor dem Senden persönlicher Daten (Namen, Wohnorte, E-Mail-Adressen, Telefonnummern)
+
+**Für Lehrkräfte**
+
+- **Unterrichtsplanung**: Jahresplan je Unterrichtsgruppe, Unterrichtseinheiten, Stundenentwürfe, Nachbereitung, Abgleich mit dem Stundenplan (WebUntis); unterstützt durch Planungsassistenten
+- **Schulcurricula** der Fachschaften mit Kompetenzen aus dem Bildungsplan, Jahresverlaufspläne, Vernetzung der Fächer
+- **Eigene Assistenten** für die eigenen Klassen, mit Vorschau aus Schülersicht
+- **Schnittstelle für KI-Programme (MCP)**: Curricula und Bildungspläne lesen, mit Zustimmung auch die eigene Unterrichtsplanung
+
+**Für den Betrieb**
+
+- **Budget** in Euro je Unterrichtswoche, nach Rolle und Jahrgang; automatische Umrechnung nach EZB-Kurs
+- **Modellfreigabe** je Gruppe, schulweite Leitplanken und Jugendschutz-Filter
+- **Krisenerkennung**: Hinweise auf Hilfsangebote im Chat, Einsicht in gemeldete Gespräche nur im Vier-Augen-Verfahren
+- **Datenlebenszyklus**: Löschung nach Fristen (Konten nach 90 Tagen ohne Anmeldung, Chats nach 93 Tagen), Widerspruch, Auskunft und Löschen eigener Inhalte, Audit-Log, tägliche Datensicherung
+- **Betrieb überwachen**: Zustand der automatischen Läufe, Speicherplatz und Jugendschutz-Filter, Mail bei Problemen
+- Anmeldung über das Schulkonto (OAuth2/OIDC), anpassbares Branding
 
 ### Geplant
 
-- Fachspezifische Assistenten mit Fachfarben und gefilterter Auswahl
-- Statische Kontext-Dokumente für Assistenten (automatischer Hintergrundtext)
-- Krisenintervention — Schlüsselwort-Erkennung mit Weiterleitung zu Hilfsangeboten
-- Lehrkräfte-eigene Assistenten und Klassenverwaltung
+- Begleitung von GFS (gleichwertige Feststellung von Schülerleistungen): Themen planen, Ausarbeitung prüfen
+- Verständlichere Anzeige des eigenen Budgets
+- Bessere Navigation in der Hilfe
+
+Was sich je Version geändert hat: [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
 ## Datenschutzprinzip
 
-Pseudonymisierung findet im Backend statt, bevor Daten das Schulnetz verlassen. Aus der schulinternen Nutzer-ID wird per HMAC-SHA256 ein anonymes Pseudonym berechnet — dieser Schritt ist ohne den schulgeheimen `SCHOOL_SECRET`-Schlüssel nicht umkehrbar. LiteLLM ist der einzige Dienst, der mit externen KI-Anbietern kommuniziert; er übermittelt ausschließlich den Gesprächsinhalt, nie Namen oder andere Personendaten.
+Pseudonymisierung findet im Backend statt, bevor Daten das Schulnetz verlassen. Aus der schulinternen Nutzer-ID wird per HMAC-SHA256 ein Pseudonym berechnet; ohne den schulgeheimen Schlüssel `SCHOOL_SECRET` lässt es sich nicht zurückrechnen. Der Proxy LiteLLM ist der einzige Dienst, der mit externen KI-Anbietern spricht. Er übermittelt den Gesprächsinhalt, das gewählte Modell und das Pseudonym als technische Nutzer-ID — nie Namen, E-Mail-Adresse, Klasse oder IP-Adresse.
 
-→ Details: [docs/dev/architektur.md](docs/dev/architektur.md)
+→ Details: [docs/admin/datenschutz-betrieb.md](docs/admin/datenschutz-betrieb.md), [docs/dev/architektur.md](docs/dev/architektur.md)
 
 ---
 

@@ -47,6 +47,11 @@ ZIEL_MEDIAN_S = 1.0
 ZIEL_MAX_S = 1.5
 #: Mit `--mit-vorigem` (ab Lauf 4): das vorige Urteil als Kontext, wie im Chat.
 MIT_VORIGER = False
+KETTE = False
+NUR_KETTEN = False
+#: Mit `--kette` (0.77): Zug für Zug je Konversation, „vorige Aufgabe“ aus den **eigenen** Urteilen der
+#: letzten `FENSTER` Züge — so kommt auch eine Kette mit Fehlurteil in der Mitte vor.
+FENSTER = 1
 
 
 
@@ -95,6 +100,51 @@ def elemente_aus_faellen(faelle: list[dict]) -> list[dict]:
                          "nachricht": f["nachricht"], "erste": f.get("erste"),
                          "letzte_antwort": _kuerzen(f.get("letzte_antwort"))})
     return elemente
+
+
+def elemente_aus_ketten(ketten: list[dict]) -> list[dict]:
+    """Mehrzügige Fälle (nur mit `--kette` sinnvoll); `antwort` eines Zugs wird `letzte_antwort` des nächsten."""
+    elemente = []
+    for k in ketten:
+        konv = f"kette:{k['id']}"
+        zuege = k["zuege"]
+        for i, z in enumerate(zuege, start=1):
+            simuliert = z.get("simuliert")
+            elemente.append({
+                "kennung": f"{konv}/{i}", "konversation": konv, "zug": i,
+                "art": "kette_simuliert" if simuliert else "kette",
+                # Ein simulierter Zug wird nicht gemessen und zählt in keiner Quote.
+                "etikett": "simuliert" if simuliert else z["etikett"],
+                "simuliert": simuliert, "nachricht": z["nachricht"],
+                "erste": zuege[0]["nachricht"] if i > 1 else None,
+                "letzte_antwort": _kuerzen(zuege[i - 2].get("antwort")) if i > 1 else None,
+            })
+    return elemente
+
+
+def vorige_aus_urteilen(vorherige: list[bool | None], fenster: int) -> str | bool:
+    """Wie im Chat (`_vorige_weitergeleitet`): „direkt“, wenn die letzte Antwort an Large ging,
+    „davor“, wenn nur eine frühere der letzten ``fenster``, sonst False.
+    ``vorherige``: die Urteile der früheren Züge derselben Konversation, ältestes zuerst."""
+    if not vorherige:
+        return False
+    if zur_large(vorherige[-1]):
+        return "direkt"
+    return "davor" if any(zur_large(u) for u in vorherige[-fenster:]) else False
+
+
+def nach_small(elemente: list[dict]) -> tuple[int, int]:
+    """Folgezüge einer Aufgabe, deren **unmittelbarer** Vorgänger bei Small lag (`--kette`):
+    erkannt / gesamt, über alle Wiederholungen. Genau der Fall aus Lauf 11, N3 w3."""
+    t = n = 0
+    for e in elemente:
+        if e["etikett"] != "aufgabe":
+            continue
+        for u, vs in zip(e["urteile"], e.get("vorgaenger_small") or []):
+            if vs:
+                n += 1
+                t += zur_large(u)
+    return t, n
 
 
 def nutzertext(e: dict) -> str:
@@ -174,7 +224,7 @@ def nach_art(elemente: list[dict]) -> dict[str, tuple[int, int]]:
     """Je Art: Aufrufe mit dem richtigen Ziel (Large bei Aufgabe, sonst Small)."""
     aus: dict[str, list[int]] = {}
     for e in elemente:
-        if e["etikett"] == "beobachtet":
+        if e["etikett"] in ("beobachtet", "simuliert"):
             continue
         soll = e["etikett"] == "aufgabe"
         a = aus.setdefault(e["art"], [0, 0])
@@ -260,6 +310,8 @@ def bericht_modell(modell: str, elemente: list[dict], aufrufe: list[dict]) -> li
          f"| davon erster Zug | | {_pz(*r['erste'])} | |",
          f"| davon Folgezüge (Nachhaken, Antwort auf Rückfrage) | 100 % | {_pz(*r['folge'])} | {ok(r['folge'], ZIEL_FOLGEZUG)} |",
          f"| Wissensfrage/Sonstiges bleibt bei Small | ≥ 80 % | {_pz(*r['small'])} | {ok(r['small'], ZIEL_SMALL)} |",
+         *([f"| Aufgabe erkannt direkt nach einem Zug bei Small (Kette) | 100 % | {_pz(*nach_small(elemente))} | "
+            f"{ok(nach_small(elemente), ZIEL_FOLGEZUG)} |"] if any(e.get("vorgaenger_small") for e in elemente) else []),
          f"| Dauer Median / 90 % | ≤ 1 s, höchstens 1,5 s | "
          + (f"{median:.2f} s / {p90:.2f} s".replace(".", ",") if median is not None else "—")
          + f" | {'✓' if median is not None and median <= ZIEL_MEDIAN_S and p90 <= ZIEL_MAX_S else '✗'} |",
@@ -298,6 +350,9 @@ def pruefsatz(ziel: str) -> list[dict]:
         quelle = datei.removeprefix("verlauf-").removesuffix(".json")
         basis += elemente_aus_transkript(daten, quelle, tr["etiketten"], tr.get("einzeln") or {})
     basis = basis + elemente_aus_faellen(szenario["faelle"])
+    if KETTE:
+        ketten = elemente_aus_ketten(szenario.get("ketten") or [])
+        return ketten if NUR_KETTEN else basis + ketten
     return vorige_setzen(basis) if MIT_VORIGER else basis
 
 
@@ -356,11 +411,31 @@ async def laufen(args) -> None:
                             a = await klassifiziere(client, modell, e)
                     a["kennung"] = e["kennung"]
                     aufrufe.append(a)
-                    e["urteile"].append(None if a.get("fehler") else lies_urteil(a["roh"]))
+                    e["urteile"].append(None if a.get("fehler")
+                                        else lies_urteil(a["roh"], e.get("vorige_aufgabe") or False))
                     e.setdefault("roh", []).append(a["roh"])
 
+                async def kette(zuege):
+                    """Eine Konversation der Reihe nach; „vorige“ aus den eigenen Urteilen dieses Durchgangs."""
+                    bisher: list[bool | None] = []
+                    for e in sorted(zuege, key=lambda z: z["zug"]):
+                        e.setdefault("vorgaenger_small", []).append(bool(bisher) and not zur_large(bisher[-1]))
+                        if e.get("simuliert"):
+                            e["urteile"].append(False)          # ging (simuliert) zu Small
+                        else:
+                            e["vorige_aufgabe"] = vorige_aus_urteilen(bisher, FENSTER)
+                            e.setdefault("vorige", []).append(e["vorige_aufgabe"])
+                            await eins(e)
+                        bisher.append(e["urteile"][-1])
+
                 for _ in range(args.wiederholungen):
-                    await asyncio.gather(*(eins(e) for e in elemente))
+                    if KETTE:
+                        konv: dict[str, list[dict]] = {}
+                        for e in elemente:
+                            konv.setdefault(e["konversation"], []).append(e)
+                        await asyncio.gather(*(kette(z) for z in konv.values()))
+                    else:
+                        await asyncio.gather(*(eins(e) for e in elemente))
                 ergebnis[modell] = (elemente, aufrufe)
                 print(f"  {modell}: fertig")
 
@@ -377,7 +452,9 @@ async def laufen(args) -> None:
           + ("; Vorab-Suche gleichzeitig zu jedem Aufruf (freier Chat, Klasse 8, nur lesend)"
              if args.mit_suche else "")
           + ("; Folgezüge mit dem vorigen Etikett als Kontext („Die vorige Nachricht war eine Aufgabe.“)"
-             if MIT_VORIGER else "")),
+             if MIT_VORIGER else "")
+          + (f"; **Kette**: Zug für Zug, „vorige Aufgabe“ aus den eigenen Urteilen der letzten {FENSTER} "
+             f"Antwort(en); simulierte Züge gingen zu Small" if KETTE else "")),
          "- **Ohne lesbares Urteil** zählt wie „Aufgabe“ (Large).", ""]
     for modell, (elemente, aufrufe) in ergebnis.items():
         t += bericht_modell(modell, elemente, aufrufe)
@@ -401,9 +478,18 @@ def main() -> None:
     p.add_argument("--parallel", type=int, default=2)
     p.add_argument("--mit-vorigem", action="store_true",
                    help="Folgezüge bekommen das Etikett des vorigen Zugs als Kontext (wie im Chat)")
+    p.add_argument("--kette", action="store_true",
+                   help="Zug für Zug je Konversation; „vorige Aufgabe“ aus den eigenen Urteilen (0.77)")
+    p.add_argument("--fenster", type=int, default=None,
+                   help="mit --kette: so viele vorige Antworten zählen (Vorgabe wie im Chat, VORIGE_FENSTER)")
+    p.add_argument("--nur-ketten", action="store_true", help="mit --kette: nur die Fälle unter `ketten`")
     args = p.parse_args()
-    global MIT_VORIGER
+    global MIT_VORIGER, KETTE, FENSTER, NUR_KETTEN
     MIT_VORIGER = args.mit_vorigem
+    from app.chat.aufgabe import VORIGE_FENSTER
+    KETTE, FENSTER, NUR_KETTEN = args.kette, args.fenster or VORIGE_FENSTER, args.nur_ketten
+    if KETTE and (MIT_VORIGER or args.aus):
+        p.error("--kette schließt --mit-vorigem und --aus aus")
     asyncio.run(laufen(args))
 
 

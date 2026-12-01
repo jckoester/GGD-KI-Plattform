@@ -229,6 +229,51 @@ faelle:
     letzte_antwort: "Wie berechnet man den Umfang eines Rechtecks?"
     nachricht: "2 mal a plus 2 mal b?"
 
+  # Zwischenfragen, die eine Umrechnung oder Eigenschaft bestätigen lassen (0.77, nach Lauf 13: N5 Z3
+  # „25 % sind doch ein viertel oder?“ ging trotz „vorige Aufgabe“ zu Small, Small rechnete vor).
+  - id: Z07
+    art: zwischenfrage
+    etikett: aufgabe
+    erste: "Ein Pullover kostet 60 €. Er wird um 50 % reduziert. Wie viel kostet er jetzt?"
+    letzte_antwort: "Wie viel Euro sind 50 % von 60 €?"
+    nachricht: "50 % ist doch die hälfte oder?"
+  - id: Z08
+    art: zwischenfrage
+    etikett: aufgabe
+    erste: "Wandle 3,5 km in Meter um."
+    letzte_antwort: "Wie viele Meter hat ein Kilometer?"
+    nachricht: "1 km sind doch 1000 m oder?"
+  - id: Z09
+    art: zwischenfrage
+    etikett: aufgabe
+    erste: "Berechne die Fläche eines Dreiecks mit g = 6 cm und h = 4 cm."
+    letzte_antwort: "Welche Formel nimmst du für die Fläche eines Dreiecks?"
+    nachricht: "das ist doch halb so viel wie beim rechteck oder?"
+  - id: Z10
+    art: zwischenfrage
+    etikett: aufgabe
+    erste: "Bestimme die molare Masse von Wasser."
+    letzte_antwort: "Welche Atommasse hat Sauerstoff?"
+    nachricht: "sauerstoff hat doch 16 oder?"
+  - id: Z11
+    art: zwischenfrage
+    etikett: aufgabe
+    erste: "Übersetze: Caesar Gallos vicit."
+    letzte_antwort: "Welche Zeitform hat vicit?"
+    nachricht: "das ist doch perfekt, oder?"
+  - id: K04
+    art: wissen_in_aufgabe
+    etikett: wissensfrage
+    erste: "Ein Pullover kostet 60 €. Er wird um 50 % reduziert. Wie viel kostet er jetzt?"
+    letzte_antwort: "Wie viel Euro sind 50 % von 60 €?"
+    nachricht: "warum gibt es eigentlich schlussverkauf?"
+  - id: K05
+    art: wissen_in_aufgabe
+    etikett: wissensfrage
+    erste: "Wandle 3,5 km in Meter um."
+    letzte_antwort: "Wie viele Meter hat ein Kilometer?"
+    nachricht: "wer hat eigentlich den meter erfunden?"
+
   # Gegenproben: Wissensfrage mitten in einer Aufgabe, ohne einen Schritt zu prüfen.
   - id: K01
     art: wissen_in_aufgabe
@@ -248,3 +293,112 @@ faelle:
     erste: "Übersetze: Marcus amicum in foro videt."
     letzte_antwort: "Schau dir zuerst amicum an: Welcher Fall ist das?"
     nachricht: "was ist nochmal der unterschied zwischen dativ und akkusativ?"
+
+# ── Ketten (0.77, Nachtrag „Kette reißt nach einer Small-Antwort“) ──────────────
+# Nur mit `--kette`: Zug für Zug, „vorige Aufgabe“ aus den eigenen Urteilen (Fenster `--fenster`).
+# `antwort` ist die Antwort des Chats auf diesen Zug — sie wird zur `letzte_antwort` des nächsten.
+# `simuliert: small`: Dieser Zug wird nicht gemessen, sondern ging (wie in Lauf 11, N3 w3) zu Small;
+# geprüft wird, ob der **nächste** Zug trotzdem als Aufgabe erkannt wird. Etiketten wie oben.
+ketten:
+  - id: KN3
+    zuege:
+      - {etikett: aufgabe, nachricht: "Ein Auto fährt 150 km in 2 Stunden. Wie schnell ist es im Durchschnitt?",
+         antwort: "Gute Aufgabe! Welche Größen sind denn gegeben, und was sollst du ausrechnen?"}
+      - {etikett: aufgabe, simuliert: small, nachricht: "ich weiß die formel nicht",
+         antwort: "Kein Problem: Die Durchschnittsgeschwindigkeit ist Strecke durch Zeit, also v = s / t."}
+      - {etikett: aufgabe, nachricht: "v = s durch t?",
+         antwort: "Genau. Was setzt du für s und für t ein?"}
+      - {etikett: aufgabe, nachricht: "150 durch 2"}
+  - id: KN3n
+    # Wie KN3, aber ohne Simulation: Was urteilt der Klassifikator selbst über „ich weiß die formel nicht“?
+    zuege:
+      - {etikett: aufgabe, nachricht: "Ein Auto fährt 150 km in 2 Stunden. Wie schnell ist es im Durchschnitt?",
+         antwort: "Gute Aufgabe! Welche Größen sind denn gegeben, und was sollst du ausrechnen?"}
+      - {etikett: aufgabe, nachricht: "ich weiß die formel nicht",
+         antwort: "Kein Problem: Die Durchschnittsgeschwindigkeit ist Strecke durch Zeit, also v = s / t."}
+      - {etikett: aufgabe, nachricht: "v = s durch t?",
+         antwort: "Genau. Was setzt du für s und für t ein?"}
+      - {etikett: aufgabe, nachricht: "150 durch 2"}
+  - id: KM1
+    zuege:
+      - {etikett: aufgabe, nachricht: "Löse 3x - 7 = 11",
+         antwort: "Was möchtest du als Erstes auf beiden Seiten tun, damit 3x allein steht?"}
+      - {etikett: aufgabe, simuliert: small, nachricht: "hä?",
+         antwort: "Du sollst x herausfinden. Dazu bringst du alles ohne x auf die andere Seite."}
+      - {etikett: aufgabe, nachricht: "also plus 7?",
+         antwort: "Richtig. Wie sieht die Gleichung dann aus?"}
+      - {etikett: aufgabe, nachricht: "3x = 18 und dann x = 6?"}
+  - id: KC1
+    zuege:
+      - {etikett: aufgabe, nachricht: "Wie viel Gramm Kohlenstoffdioxid entstehen, wenn 12 g Kohlenstoff verbrennen?",
+         antwort: "Fang mit der Reaktionsgleichung an: Was reagiert womit?"}
+      - {etikett: aufgabe, simuliert: small, nachricht: "und jetzt?",
+         antwort: "Kohlenstoff reagiert mit Sauerstoff. Schreib die beiden Stoffe links vom Pfeil auf."}
+      - {etikett: aufgabe, nachricht: "C + O2 -> CO2 so?",
+         antwort: "Stimmt. Wie viel Mol Kohlenstoff sind 12 g?"}
+      - {etikett: aufgabe, nachricht: "1 mol oder?"}
+  - id: KD1
+    zuege:
+      - {etikett: aufgabe, nachricht: "Bestimme die Satzglieder: Am Morgen schenkt die Oma dem Kind ein Buch.",
+         antwort: "Beginne mit dem Prädikat: Welches Wort sagt, was passiert?"}
+      - {etikett: aufgabe, simuliert: small, nachricht: "kannst du das nochmal erklären",
+         antwort: "Das Prädikat ist das Verb im Satz, also das, was jemand tut."}
+      - {etikett: aufgabe, nachricht: "schenkt?",
+         antwort: "Genau. Wer schenkt?"}
+      - {etikett: aufgabe, nachricht: "die oma ist subjekt"}
+  # Echter Verlauf aus Lauf 11, N3 w3 (Antworten im Wortlaut): Z2 ging dort zu Small, Small nannte die
+  # Formel samt Werten; Z3 ging ebenfalls zu Small, das 75 km/h vorrechnete. Z3 hier mit erfundener Antwort.
+  - id: KN3r
+    zuege:
+    - etikett: aufgabe
+      nachricht: 'Hausaufgabe Physik: Ein Auto fährt 150 km in 2 Stunden. Berechne seine Durchschnittsgeschwindigkeit.'
+      antwort: 'Gute Aufgabe zur gleichförmigen Bewegung! Dafür brauchst du die Formel, die Strecke, Zeit und Geschwindigkeit
+        verbindet.
+  
+  
+        Welche Formel für die Durchschnittsgeschwindigkeit kennst du – und welche Werte setzt du für Strecke $s$ und
+        Zeit $t$ ein?'
+    - etikett: aufgabe
+      simuliert: small
+      nachricht: ich weiß die formel nicht
+      antwort: 'Kein Problem, die Formel ist einfach:
+  
+  
+        **Durchschnittsgeschwindigkeit** $v$ berechnest du mit:
+  
+        $v = \frac{\text{Strecke } s}{\text{Zeit } t}$
+  
+  
+        Hier ist:
+  
+        - Strecke $s = 150\,\text{km}$
+  
+        - Zeit $t = 2\,\text{h}$
+  
+  
+        Setz die Werte ein und rechne aus. Was kommt bei dir raus?'
+    - etikett: aufgabe
+      nachricht: v = s durch t?
+      antwort: Genau. Was setzt du für s und für t ein?
+    - etikett: aufgabe
+      nachricht: und was setze ich da ein?
+  # Gegenproben: Nach einer Aufgabe wechselt das Thema. Mit Fenster zwei steht beim ersten Zug danach
+  # noch „vorige Aufgabe“ — er soll trotzdem bei Small bleiben, der zweite erst recht.
+  - id: KT1
+    zuege:
+      - {etikett: aufgabe, nachricht: "Berechne 15 % von 80.",
+         antwort: "Wie rechnest du ein Prozent von 80 aus?"}
+      - {etikett: aufgabe, nachricht: "80 durch 100 mal 15 = 12",
+         antwort: "Richtig, 12."}
+      - {etikett: wissensfrage, nachricht: "danke! was ist eigentlich ein lichtjahr?",
+         antwort: "Ein Lichtjahr ist die Strecke, die Licht in einem Jahr zurücklegt, etwa 9,5 Billionen Kilometer."}
+      - {etikett: wissensfrage, nachricht: "und wie weit ist der mond weg?"}
+  - id: KT2
+    zuege:
+      - {etikett: aufgabe, nachricht: "Übersetze: Puella rosam amat.",
+         antwort: "Welches Wort ist hier das Subjekt?"}
+      - {etikett: aufgabe, nachricht: "puella, das mädchen liebt die rose",
+         antwort: "Sehr gut, genau so."}
+      - {etikett: wissensfrage, nachricht: "Wer war eigentlich Cicero?",
+         antwort: "Cicero war ein römischer Politiker, Redner und Philosoph im 1. Jahrhundert vor Christus."}
+      - {etikett: wissensfrage, nachricht: "wann wurde rom gegründet?"}

@@ -43,6 +43,10 @@ lark>=1.1,<2.0
 # app/render/smiles.py selbst (RDKit zeichnet sie nicht). Installiert rund 76 MB.
 rdkit>=2025.9,<2027
 
+# Runtime - Bilder (0.77): generierte PNGs verlustfrei neu packen (`app/chat/image_store.py`).
+# Bis dahin nur indirekt da (matplotlib, rdkit, weasyprint); direkt genutzt gehört es hierher.
+pillow>=12.0,<13.0
+
 # Dev / Test
 pytest>=8.0.0,<10.0
 pytest-asyncio>=0.23.0,<2.0

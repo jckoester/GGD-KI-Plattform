@@ -640,3 +640,15 @@ def test_slugify_eszett_und_werkstatt_gleich():
     assert _slug("Säure-Base-Titration", "dokument") == "saeure-base-titration"
     assert _slug("", "dokument") == "dokument"
     assert _slug("a" * 59 + " b", "x") == "a" * 59  # kein Bindestrich am Ende nach dem Kürzen
+
+
+@pytest.mark.asyncio
+async def test_pdf_listen_und_absaetze_in_beschreibung_und_ziel():
+    """Bis 0.76 inline gerendert: „- eins“ stand als Rohtext im PDF, Absätze verschwanden."""
+    export = _make_export(stundenziel="SuS können\n\n- erklären\n- anwenden")
+    export.phasen[0].beschreibung = "Einstieg mit Bild.\n\n- Frage 1\n- Frage 2"
+    html = await TestFormelnImStundenPdf()._pdf_html(export)
+    assert html.count("<ul>") == 2 and "<li>Frage 2</li>" in html and "<li>anwenden</li>" in html
+    assert "- Frage" not in html
+    assert '<div class="phase-desc"><p>Einstieg mit Bild.</p>' in html
+    assert '<div class="ziel"><strong>Stundenziel:</strong> <p>SuS können</p>' in html

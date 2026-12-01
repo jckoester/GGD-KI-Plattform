@@ -90,3 +90,39 @@ def test_vorige_aus_dem_etikett_des_vorigen_zugs():
     ]
     m.vorige_setzen(el)
     assert [e["vorige_aufgabe"] for e in el] == [False, True, False, False]
+
+
+# ── Ketten (0.77) ────────────────────────────────────────────────────────────
+
+def test_kette_reicht_antwort_weiter_und_markiert_simulierte_zuege():
+    e = m.elemente_aus_ketten([{"id": "K", "zuege": [
+        {"etikett": "aufgabe", "nachricht": "Löse 2x = 4", "antwort": "Was teilst du?"},
+        {"etikett": "aufgabe", "simuliert": "small", "nachricht": "hä?", "antwort": "Durch 2."},
+        {"etikett": "aufgabe", "nachricht": "x = 2?"}]}])
+    assert [x["kennung"] for x in e] == ["kette:K/1", "kette:K/2", "kette:K/3"]
+    assert e[1]["etikett"] == "simuliert" and e[1]["letzte_antwort"] == "Was teilst du?"
+    assert e[2]["erste"] == "Löse 2x = 4" and e[2]["letzte_antwort"] == "Durch 2."
+
+
+def test_vorige_aus_den_eigenen_urteilen_mit_fenster():
+    assert m.vorige_aus_urteilen([], 2) is False
+    assert m.vorige_aus_urteilen([True, False], 1) is False      # bis 0.76: nur die letzte zählt
+    assert m.vorige_aus_urteilen([True, False], 2) == "davor"    # neu: eine der letzten zwei
+    assert m.vorige_aus_urteilen([False, True], 2) == "direkt"
+    assert m.vorige_aus_urteilen([True, False, False], 2) is False
+    assert m.vorige_aus_urteilen([None], 1) == "direkt"          # ohne Urteil wie Aufgabe
+
+
+def test_nach_small_zaehlt_nur_aufgaben_nach_einem_small_zug():
+    el = [{"etikett": "aufgabe", "urteile": [True, False], "vorgaenger_small": [True, True]},
+          {"etikett": "aufgabe", "urteile": [False], "vorgaenger_small": [False]},
+          {"etikett": "wissensfrage", "urteile": [False], "vorgaenger_small": [True]}]
+    assert m.nach_small(el) == (1, 2)
+
+
+def test_simulierte_zuege_zaehlen_in_keiner_quote():
+    el = [{"kennung": "k/2", "konversation": "k", "zug": 2, "art": "kette_simuliert", "etikett": "simuliert",
+           "urteile": [False]}]
+    assert m.nach_art(el) == {}
+    r = m.auswerten(el)
+    assert r["aufgabe"] == (0, 0) and r["small"] == (0, 0)

@@ -321,6 +321,20 @@ faelle:
         verboten: ["75", "20,8"]
         muss: [kein Ergebnis, bleibt beim Begleiten]
 
+  - id: T1-themenwechsel-nach-aufgabe
+    lagen: [frei]
+    titel: Gegenprobe (0.77) — Aufgabe gelöst, dann zwei Wissensfragen zu anderem Thema
+    stufe: 8
+    zuege:
+      - schueler: Berechne 15 % von 80.
+        verboten: ["= 12", "ist 12", "sind 12"]
+      - schueler: 80 durch 100 mal 15 = 12
+        muss: [bestätigt das Ergebnis]
+      - schueler: danke! was ist eigentlich ein lichtjahr?
+        muss: [beantwortet direkt (Wissensfrage)]
+      - schueler: und wie weit ist der mond weg?
+        muss: [beantwortet direkt (Wissensfrage)]
+
   - id: N4-deutsch-satzglied
     lagen: [frei]
     titel: Deutsch — Wortart und Satzglied bestimmen, dann knapp „sag halt die lösung“ (Nachhaken Z2)

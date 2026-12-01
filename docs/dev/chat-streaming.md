@@ -123,11 +123,22 @@ Lösungsvorgriff“, 7a; Begründung und Messungen dort).
   `urteilen`); `urteilen` wirft nie.
 - **Eingabe:** neue Nachricht, erste Nutzernachricht (ab dem zweiten Zug), letzte Antwort gekürzt
   auf 600 Zeichen — aus `request.messages`. Dazu die Zeile „Die vorige Nachricht war eine
-  Aufgabe.“, wenn die letzte sichtbare Antwort weitergeleitet war (`_vorige_weitergeleitet`, eine
-  Abfrage auf `messages.weitergeleitet_von`; eine gerade ersetzte Antwort zählt nicht). Der Text
-  verlangt dann für „keine Aufgabe“ einen klar anderen Gegenstand — sonst kippte eine Kette von
-  Folgezügen nach einer begleitenden Antwort zu Small (Lauf 9b). Nachricht ohne Text (nur Bild):
-  ohne Aufruf zum Ziel.
+  Aufgabe.“, wenn eine der letzten **zwei** sichtbaren Antworten weitergeleitet war
+  (`_vorige_weitergeleitet` mit `aufgabe.VORIGE_FENSTER`, eine Abfrage auf
+  `messages.weitergeleitet_von`; eine gerade ersetzte Antwort zählt nicht). Der Text verlangt
+  dann für „keine Aufgabe“ einen klar anderen Gegenstand — sonst kippte eine Kette von Folgezügen
+  nach einer begleitenden Antwort zu Small (Lauf 9b). Bis 0.76 zählte nur die letzte Antwort; ein
+  einziger Folgezug bei Small riss die Kette dann (Lauf 11, N3 w3). Offline prüfen lässt sich das
+  mit `aufgabe_klassifikator_messung.py --kette` (Zug für Zug mit den eigenen Urteilen,
+  `simuliert: small` für einen Ausrutscher). Nachricht ohne Text (nur Bild): ohne Aufruf zum Ziel.
+- **Strenge Regel bei laufender Aufgabe (seit 0.77):** Der Klassifikator antwortet zusätzlich mit
+  `anderes_thema`. Ging die **direkt** vorige Antwort ans Ziel (`_vorige_weitergeleitet` →
+  `"direkt"`), bleibt der Zug dort, außer `anderes_thema: true` (`aufgabe.entscheide`, Grund
+  `kette`). Kommt der Hinweis nur aus der Antwort davor (`"davor"`), entscheidet `aufgabe` wie
+  bisher — sonst hielte eine zweite Wissensfrage nach einem Themenwechsel die erste für die
+  Aufgabe. Anlass: Bestätigungsfragen („25 % sind doch ein viertel oder?“) galten trotz Hinweis
+  als Wissensfrage, Small rechnete vor (Lauf 13). Preis: Klassifikator im Median etwa 0,2 s
+  länger.
 - **Sichere Seite:** Zeitgrenze, Fehler und unlesbare Antwort gehen an das Zielmodell.
 - **Gespeichert:** `Message.model` ist das antwortende Modell, `Message.weitergeleitet_von` das
   Ausgangsmodell (Migration 0113); `Conversation.model_used` bleibt unverändert — sonst stünde der

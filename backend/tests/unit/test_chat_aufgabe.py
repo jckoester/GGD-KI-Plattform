@@ -68,3 +68,17 @@ def test_im_zweifel_zum_ziel(monkeypatch, verhalten, grund):
 def test_nutzertext_mit_vorigem_urteil():
     assert "Die vorige Nachricht war eine Aufgabe." in aufgabe.nutzertext("und?", "Löse 3x = 9", "Was nun?", True)
     assert "vorige" not in aufgabe.nutzertext("und?", "Löse 3x = 9", "Was nun?")
+
+
+def test_entscheidung_in_laufender_aufgabe():
+    """0.77 (Variante b): Mit „vorige Aufgabe“ zählt nur der Themenwechsel."""
+    e = aufgabe.entscheide
+    assert e(False, False, "direkt") is True      # Bestätigungsfrage, als Wissensfrage verkannt → Large
+    assert e(False, False, "davor") is False      # Hinweis nur aus der Antwort davor: wie bisher
+    assert e(False, None, True) is True           # ohne lesbares Feld: sichere Seite
+    assert e(False, True, True) is False          # Themenwechsel → Small
+    assert e(True, True, True) is True            # neues Thema, aber wieder eine Aufgabe
+    assert e(False, False, False) is False        # ohne Hinweis wie bisher
+    assert aufgabe.lies_thema('{"aufgabe": false, "anderes_thema": true}') is True
+    assert aufgabe.lies_thema('{"aufgabe": false}') is None
+    assert aufgabe.lies_urteil('{"aufgabe": false, "anderes_thema": false}', vorige_aufgabe=True) is True

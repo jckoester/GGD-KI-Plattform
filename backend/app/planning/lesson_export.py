@@ -277,12 +277,13 @@ async def export_pdf(data: LessonExport) -> bytes:
             f"PDF-Export benötigt 'weasyprint' und 'jinja2' ({e})."
         ) from e
 
-    # Phase 17 (D5): Beschreibungen/Stundenziel als Inline-Markdown mit server-gerenderten
-    # Formeln ($…$ → eingebettetes SVG) vor-rendern (kompakte Tabellenzellen → inline).
-    from app.render.export import render_markdown_inline_for_pdf
+    # Phase 17 (D5): Formeln ($…$ → eingebettetes SVG) vorab rendern. Beschreibung und
+    # Stundenziel seit 0.77 als Block-Markdown wie in DOCX/ODT: Listen und Absätze standen
+    # bis dahin als Rohtext („- eins“) im PDF. Das CSS in `lesson.html` hält sie kompakt.
+    from app.render.export import render_markdown_for_pdf, render_markdown_inline_for_pdf
 
-    beschreibungen = [await render_markdown_inline_for_pdf(p.beschreibung or "") for p in data.phasen]
-    stundenziel_html = await render_markdown_inline_for_pdf(data.stundenziel or "")
+    beschreibungen = [await render_markdown_for_pdf(p.beschreibung or "") for p in data.phasen]
+    stundenziel_html = await render_markdown_for_pdf(data.stundenziel or "")
 
     # Kompetenzen: Meist steht die Nummer (`code`) da, aber ohne sie fällt die Anzeige auf
     # den Titel zurück — und Bildungsplan-Titel tragen Formeln (`… die Zahl \(\pi\) …`).

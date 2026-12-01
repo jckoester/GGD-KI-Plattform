@@ -128,6 +128,11 @@ Rauschen, sie wählen ohnehin nichts aus.
   `ON DELETE CASCADE`, `message_id` nullable). Modul `app/chat/image_store.py`
   (`save_generated_image` / `read_image_bytes` / `get_image_record` / `list_message_images` /
   `link_images_to_message`).
+- **Verlustfrei neu gepackt (seit 0.77):** `save_generated_image` packt PNGs mit Pillow neu
+  (`png_verkleinern`, `optimize=True`), Pixel für Pixel gleich. Die Anbieter liefern kaum
+  komprimierte PNGs (1344×768 ≈ 3 MB); neu gepackt je nach Motiv 20–78 % kleiner. Bewusst kein
+  WebP: Am iPad lässt es sich nicht aus der Zwischenablage einfügen, und GoodNotes nennt es nicht
+  unter seinen Importformaten. Keine Farbreduktion: Bei Verläufen sichtbare Stufen.
 - **Streaming-Timing:** Das Bild wird mitten im Stream mit `message_id = NULL` persistiert;
   in `_persist` wird die Assistant-`Message` geflusht (→ `message_id`) und
   `link_images_to_message` in derselben Transaktion nachgezogen.

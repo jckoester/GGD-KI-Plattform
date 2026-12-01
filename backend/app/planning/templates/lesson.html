@@ -19,6 +19,13 @@
   .header h1 { font-size: 14pt; margin: 0 0 1mm; color: #1e3a5f; }
   .header .meta { font-size: 8pt; color: #555; }
   .ziel { margin: 2mm 0; }
+  /* Seit 0.77 Block-Markdown (Absätze, Listen): Der erste Absatz steht hinter „Stundenziel:“. */
+  .ziel p { margin: 0 0 1mm; }
+  .ziel p:first-of-type { display: inline; }
+  .ziel ul, .ziel ol, .phase-desc ul, .phase-desc ol { margin: 0.5mm 0 1mm; padding-left: 4mm; }
+  .ziel li, .phase-desc li { margin: 0; }
+  .phase-desc p { margin: 0 0 1mm; }
+  .phase-desc > :last-child { margin-bottom: 0; }
   .ziel strong { color: #1e3a5f; }
   .budget { font-size: 8.5pt; color: #555; margin-bottom: 3mm; }
   .budget .warn { color: #c0392b; font-weight: bold; }
@@ -54,7 +61,7 @@
 </div>
 
 {% if data.stundenziel %}
-<p class="ziel"><strong>Stundenziel:</strong> {{ stundenziel_html | safe }}</p>
+<div class="ziel"><strong>Stundenziel:</strong> {{ stundenziel_html | safe }}</div>
 {% endif %}
 
 <p class="budget">
@@ -87,7 +94,7 @@
       </td>
       <td>
         <span class="phase-name{% if phase.gestrichen %} gestrichen{% endif %}">{{ phase.name }}</span>{% if phase.gestrichen %} <span class="phase-desc">(gestrichen)</span>{% endif %}
-        {% if phase.beschreibung %}<br><span class="phase-desc">{{ beschreibungen[loop.index0] | safe }}</span>{% endif %}
+        {% if phase.beschreibung %}<div class="phase-desc">{{ beschreibungen[loop.index0] | safe }}</div>{% endif %}
       </td>
       <td>
         {% if phase.sozialform %}<span class="sozialform">{{ phase.sozialform }}</span>{% endif %}

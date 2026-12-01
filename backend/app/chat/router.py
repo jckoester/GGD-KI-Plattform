@@ -443,11 +443,15 @@ def _weiterleitung_moeglich(user: JwtPayload, ist_test: bool, assistent, model_u
     )
 
 
-async def _vorige_weitergeleitet(db: AsyncSession, conversation_id: UUID, ausser: list[UUID]) -> bool:
-    """Kam die letzte sichtbare Antwort vom Zielmodell (7a, nach Lauf 9b)? Dann erfährt der
-    Klassifikator, dass die vorige Nachricht eine Aufgabe war — sonst kippt eine Kette von
-    Folgezügen nach einer begleitenden Antwort zu Small. ``ausser``: die Antwort, die eine
-    Bearbeitung gerade ersetzt. Auch eine Weiterleitung über die Zeitgrenze zählt (sichere Seite)."""
+async def _vorige_weitergeleitet(db: AsyncSession, conversation_id: UUID, ausser: list[UUID]) -> Optional[str]:
+    """Kam eine der letzten ``aufgabe.VORIGE_FENSTER`` sichtbaren Antworten vom Zielmodell (7a, nach
+    Lauf 9b; seit 0.77 zwei statt einer)? Dann erfährt der Klassifikator, dass die vorige Nachricht
+    eine Aufgabe war — sonst kippt eine Kette von Folgezügen nach einer begleitenden Antwort zu
+    Small, auch nach einem einzigen Ausrutscher. ``ausser``: die Antwort, die eine Bearbeitung
+    gerade ersetzt. Auch eine Weiterleitung über die Zeitgrenze zählt (sichere Seite).
+
+    Ergebnis: ``"direkt"`` (die letzte Antwort), ``"davor"`` (nur eine frühere im Fenster) oder
+    ``None``. Bei ``"direkt"`` gilt die strenge Regel aus ``aufgabe.entscheide``."""
     abfrage = (
         select(Message.weitergeleitet_von)
         .where(Message.conversation_id == conversation_id, Message.role == "assistant",
@@ -457,7 +461,11 @@ async def _vorige_weitergeleitet(db: AsyncSession, conversation_id: UUID, ausser
     if ausser:
         abfrage = abfrage.where(Message.id.not_in(ausser))
     antworten = (await db.execute(abfrage)).scalars().all()
-    return bool(antworten) and antworten[-1] is not None
+    if antworten and antworten[-1] is not None:
+        return "direkt"
+    if any(von is not None for von in antworten[-aufgabe.VORIGE_FENSTER:]):
+        return "davor"
+    return None
 
 
 def _erste_nachricht(messages: list[ChatMessage]) -> Optional[str]:
@@ -2314,10 +2322,11 @@ async def chat(
     # neben Krisen-Erkennung, Vorab-Suche und Systemtext; gewartet wird erst vor dem Chat-Aufruf.
     _aufgabe_task: Optional[asyncio.Task] = None
     _aufgabe_urteil: Optional[aufgabe.Urteil] = None
+    _vorige: Optional[str] = None   # „direkt“/„davor“: Hinweis „vorige Aufgabe“ (Log, Messung)
     weitergeleitet_von: Optional[str] = None
     if _weiterleitung_moeglich(current_user, conversation_is_test, active_assistant, model_used):
         if user_message.strip():
-            _vorige = (not is_new) and await _vorige_weitergeleitet(db, conversation_id, ersetze_ids)
+            _vorige = (await _vorige_weitergeleitet(db, conversation_id, ersetze_ids)) if not is_new else None
             _aufgabe_task = asyncio.create_task(aufgabe.urteilen(
                 user_message, _erste_nachricht(request.messages), _letzte_antwort(request.messages),
                 vorige_aufgabe=_vorige,
@@ -2535,8 +2544,9 @@ async def chat(
         _aufgabe_urteil = await _aufgabe_task      # wirft nie; die Zeitgrenze steckt im Task
     if _aufgabe_urteil is not None:
         # Nur Ergebnis, Grund und Dauer ins Log — nie die Nachricht oder den `bezug`.
-        logger.info("Aufgaben-Weiterleitung: large=%s grund=%s dauer=%.2fs conv=%s",
-                    _aufgabe_urteil.large, _aufgabe_urteil.grund, _aufgabe_urteil.dauer, conversation_id)
+        logger.info("Aufgaben-Weiterleitung: large=%s grund=%s vorige=%s dauer=%.2fs conv=%s",
+                    _aufgabe_urteil.large, _aufgabe_urteil.grund, _vorige, _aufgabe_urteil.dauer,
+                    conversation_id)
         if _aufgabe_urteil.large:
             weitergeleitet_von, model_used = model_used, aufgabe.ziel_modell()
     litellm_payload["model"] = model_used
@@ -3266,7 +3276,7 @@ async def chat(
             druck.debug() if druck is not None else None,
             lehrkraft.debug() if lehrkraft is not None else None,
             _curriculum_aufrufe,
-            _aufgabe_urteil.fuer_debug() if _aufgabe_urteil is not None else None,
+            {**_aufgabe_urteil.fuer_debug(), "vorige": _vorige} if _aufgabe_urteil is not None else None,
             zeiten={**_zeiten.marken, "runden": _zeiten.runden},
         )
         if _debug:

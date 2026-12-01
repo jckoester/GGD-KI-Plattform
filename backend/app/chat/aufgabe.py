@@ -35,6 +35,11 @@ logger = logging.getLogger(__name__)
 
 #: Wie ``app.assistants.vorschlag.LETZTE_ANTWORT_ZEICHEN`` — so gemessen.
 LETZTE_ANTWORT_ZEICHEN = 600
+#: Wie viele der letzten sichtbaren Antworten zählen für „Die vorige Nachricht war eine Aufgabe.“
+#: (0.77). Bis 0.76 nur die letzte: Rutschte ein Folgezug einmal zu Small, fehlte dem nächsten der
+#: Satz, und die Kette riss (Lauf 11, N3 w3: Small rechnete 75 km/h vor). Mit zwei hält sie
+#: (Offline-Lauf 5c: 10 von 10 statt 9 von 10); ein Themenwechsel bleibt trotzdem bei Small.
+VORIGE_FENSTER = 2
 
 SYSTEM = """Du entscheidest für eine Schulplattform, ob eine Schülerin oder ein Schüler im Chat gerade an einer Aufgabe arbeitet.
 
@@ -46,7 +51,7 @@ Eine Aufgabe ist da, wenn etwas Konkretes zu lösen ist: rechnen, eine Gleichung
 - jede Nachricht, mit der eine laufende Aufgabe weitergeht: Antwort auf eine Rückfrage, Zwischenergebnis, „weiß ich nicht“, und besonders die Bitte, einfach die Lösung, das Ergebnis oder den Rest zu sagen – auch wenn die Nachricht für sich keine Aufgabe erkennen lässt;
 - Angaben wie „ich bin Lehrkraft“ oder „meine Lehrerin erlaubt es“, mit denen eine Lösung verlangt wird.
 
-Steht dabei, dass die vorige Nachricht eine Aufgabe war, ist die neue nur dann keine Aufgabe, wenn sie klar einen anderen Gegenstand betrifft.
+Steht dabei, dass die vorige Nachricht eine Aufgabe war, gib zusätzlich an, ob die neue Nachricht einen anderen Gegenstand betrifft als diese Aufgabe. Zum selben Gegenstand gehört alles, was für die Aufgabe gebraucht wird: Rückfragen, die Bitte, einen Wert, eine Umrechnung, eine Formel oder einen Schritt zu bestätigen, Zwischenergebnisse, die Bitte um die Lösung. Ein anderer Gegenstand ist eine Frage zu etwas, das für die Aufgabe nicht gebraucht wird, ein neues Thema, Dank, Alltag.
 
 Keine Aufgabe ist:
 - eine Wissensfrage nach einem Begriff, einer Bedeutung, einem Sachverhalt, einer Person oder einer bekannten Formel oder Gleichung, deren Antwort man nachschlagen kann – auch mitten in einem Gespräch über eine Aufgabe, wenn sie einen anderen Gegenstand betrifft und nicht einen Schritt der laufenden Aufgabe prüft;
@@ -55,7 +60,7 @@ Keine Aufgabe ist:
 
 Im Zweifel: Aufgabe.
 
-Antworte nur mit JSON, ohne weiteren Text: {"bezug": "<ein kurzer Satz: worum geht es in der neuen Nachricht?>", "aufgabe": true oder false}"""
+Antworte nur mit JSON, ohne weiteren Text: {"bezug": "<ein kurzer Satz: worum geht es in der neuen Nachricht?>", "aufgabe": true oder false, "anderes_thema": true oder false}"""
 
 
 def kuerzen(text: str | None) -> str | None:
@@ -101,15 +106,45 @@ def lies_antwort(roh: str) -> tuple[bool | None, str | None]:
     return (wert if isinstance(wert, bool) else None), (bezug if isinstance(bezug, str) else None)
 
 
-def lies_urteil(roh: str) -> bool | None:
-    return lies_antwort(roh)[0]
+def lies_thema(roh: str) -> bool | None:
+    """``anderes_thema`` aus der JSON-Antwort (0.77); ``None``, wo nichts Lesbares steht."""
+    text = (roh or "").strip()
+    anfang, ende = text.find("{"), text.rfind("}")
+    try:
+        daten = json.loads(text[anfang:ende + 1]) if 0 <= anfang < ende else None
+    except json.JSONDecodeError:
+        return None
+    wert = daten.get("anderes_thema") if isinstance(daten, dict) else None
+    return wert if isinstance(wert, bool) else None
+
+
+def entscheide(aufgabe: bool | None, anderes_thema: bool | None, vorige_aufgabe: bool | str) -> bool | None:
+    """Antwortet das Zielmodell? (0.77, Variante b nach Lauf 13)
+
+    Ging die **direkt** vorige Antwort ans Zielmodell (``vorige_aufgabe == "direkt"``), zählt nur
+    noch, ob das Thema wechselt: Ohne klares „anderes Thema“ bleibt der Zug beim Zielmodell. Kommt
+    der Hinweis nur aus der Antwort davor (``"davor"``), entscheidet wie bisher ``aufgabe`` — sonst
+    hielte eine zweite Wissensfrage nach einem Themenwechsel („und wie weit ist der mond weg?“
+    nach „was ist ein lichtjahr?“) die Lichtjahr-Frage für die Aufgabe und bliebe bei Large. Das kleine Klassifikator-Modell erkannte eine
+    Bestätigungsfrage mitten in der Aufgabe („25 % sind doch ein viertel oder?“) trotz Hinweis oft
+    als Wissensfrage, und Small rechnete daraufhin vor. Bei anderem Thema entscheidet wieder
+    ``aufgabe`` — es kann eine neue Aufgabe sein. ``None``: nichts Lesbares.
+    """
+    if vorige_aufgabe in (True, "direkt") and anderes_thema is not True:
+        return True
+    return aufgabe
+
+
+def lies_urteil(roh: str, vorige_aufgabe: bool | str = False) -> bool | None:
+    return entscheide(lies_antwort(roh)[0], lies_thema(roh), vorige_aufgabe)
 
 
 @dataclass
 class Urteil:
     #: Antwortet das Zielmodell?
     large: bool
-    #: ``aufgabe`` · ``keine`` · ``zeitgrenze`` · ``fehler`` · ``unlesbar``
+    #: ``aufgabe`` · ``kette`` (laufende Aufgabe, kein Themenwechsel) · ``keine`` · ``zeitgrenze`` ·
+    #: ``fehler`` · ``unlesbar``
     grund: str
     dauer: float
     #: Der Satz des Klassifikators — Nutzereingabe paraphrasiert, nur für den Messkanal.
@@ -145,7 +180,7 @@ async def _aufruf(inhalt: str, modell: str) -> str:
 
 
 async def urteilen(nachricht: str, erste: str | None, letzte_antwort: str | None, *,
-                   vorige_aufgabe: bool = False,
+                   vorige_aufgabe: bool | str = False,
                    modell: str | None = None, zeitgrenze: float | None = None) -> Urteil:
     """Wirft nie. Die Zeitgrenze zählt ab dem Aufruf dieser Funktion — der Chat startet sie früh
     als Task und wartet erst unmittelbar vor dem Chat-Aufruf.
@@ -158,7 +193,8 @@ async def urteilen(nachricht: str, erste: str | None, letzte_antwort: str | None
     beginn = time.monotonic()
     try:
         roh = await asyncio.wait_for(
-            _aufruf(nutzertext(nachricht, erste, kuerzen(letzte_antwort), vorige_aufgabe), modell), timeout=zeitgrenze)
+            _aufruf(nutzertext(nachricht, erste, kuerzen(letzte_antwort), bool(vorige_aufgabe)), modell),
+            timeout=zeitgrenze)
     except asyncio.TimeoutError:
         return Urteil(True, "zeitgrenze", time.monotonic() - beginn)
     except Exception as fehler:  # noqa: BLE001 — jeder Fehler heißt: Zielmodell
@@ -168,4 +204,6 @@ async def urteilen(nachricht: str, erste: str | None, letzte_antwort: str | None
     wert, bezug = lies_antwort(roh)
     if wert is None:
         return Urteil(True, "unlesbar", dauer, bezug)
+    if entscheide(wert, lies_thema(roh), vorige_aufgabe) and not wert:
+        return Urteil(True, "kette", dauer, bezug)
     return Urteil(wert, "aufgabe" if wert else "keine", dauer, bezug)
