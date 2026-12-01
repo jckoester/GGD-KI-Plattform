@@ -615,7 +615,24 @@ async def _stundenplan_abgleich(
         )
         slots = als_slot_refs(rows.mappings().all())
 
-    plan = plan_sync(zugeordnet, slots, zeitraum=zeitraum)
+    # Vorläufige Halbjahre im **ganzen** Halbjahr, nicht nur im Abrufzeitraum (BT): Liegt
+    # im Fenster zufällig kein vorläufiger Termin, wäre die Gruppe sonst nicht erkannt.
+    vorlaeufig: set[tuple[int, int]] = set()
+    if gruppen:
+        vorlaeufig = {
+            (gid, hj) for gid, hj in (await db.execute(
+                text(
+                    "SELECT DISTINCT group_id, halbjahr FROM lesson_slots "
+                    "WHERE group_id = ANY(:gruppen) AND vorlaeufig"
+                ),
+                {"gruppen": gruppen},
+            )).all()
+        }
+
+    plan = plan_sync(
+        zugeordnet, slots, zeitraum=zeitraum, vorlaeufig=vorlaeufig,
+        halbjahreswechsel=load_school_year().halbjahreswechsel,
+    )
     return plan, {"kuerzel": kuerzel, "wochen": kalenderwochen, "gruppen": gruppen}, None
 
 
@@ -704,6 +721,17 @@ def _plan_als_json(plan, kontext) -> dict:
                 "kategorie": n.kategorie,
             }
             for n in plan.anzulegende
+        ],
+        # BT: Gruppen mit vorläufigem Halbjahr, die der neue Stundenplan nicht mehr trägt —
+        # statt angelegter Termine. Die Oberfläche bietet daraus „Halbjahr neu erzeugen“ an.
+        "neu_erzeugen": [
+            {
+                "group_id": g.group_id,
+                "halbjahr": g.halbjahr,
+                "stunden": g.stunden,
+                "ab": g.ab.isoformat(),
+            }
+            for g in plan.neu_erzeugen
         ],
         "meldungen": plan.meldungen,
     }

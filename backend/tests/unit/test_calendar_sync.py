@@ -228,6 +228,73 @@ def test_ohne_jede_planung_wird_nichts_angelegt():
     assert plan.conflicts[0].grund == "kein_slot"
 
 
+# ── Vorläufiges Halbjahr (BT, 01.12.2026) ───────────────────────────────────
+
+WECHSEL = MONTAG - timedelta(days=7)   # MONTAG liegt damit im 2. Halbjahr
+
+
+def test_vorlaeufiges_halbjahr_bekommt_keine_neuen_termine():
+    """Zum Halbjahreswechsel: der neue Stundenplan neben dem vorläufigen Raster.
+
+    Bis BT legte der Abgleich hier einen leeren Import-Slot an. Der überlebte den Neuaufbau,
+    belegte dort einen Termin, und die umgehängte Planung rutschte um Wochen nach hinten.
+    """
+    plan = plan_sync(
+        [(1, stunde(7, LessonState.REGULAR)), (1, stunde(8, LessonState.REGULAR))],
+        [slot(3)],
+        vorlaeufig={(1, 2)},
+        halbjahreswechsel=WECHSEL,
+    )
+    assert plan.anzulegende == []
+    assert [(g.group_id, g.halbjahr, g.stunden, g.ab) for g in plan.neu_erzeugen] == [
+        (1, 2, 2, MONTAG)
+    ]
+    assert len([m for m in plan.meldungen if "neu" in m and "Halbjahr" in m]) == 1
+
+
+def test_vorlaeufiges_halbjahr_nimmt_den_entfall_trotzdem():
+    """Kategorien ändert der Abgleich weiter — Entfall an gleicher Stelle ist richtig."""
+    plan = plan_sync(
+        [(1, stunde(3, LessonState.CANCELLED))],
+        [slot(3)],
+        vorlaeufig={(1, 2)},
+        halbjahreswechsel=WECHSEL,
+    )
+    assert [c.nach_kategorie for c in plan.wirksame_changes] == ["ausfall"]
+    assert plan.neu_erzeugen == []
+
+
+def test_bestaetigtes_halbjahr_bekommt_weiter_neue_termine():
+    """Vorläufig ist nur das 2. Halbjahr; eine Verlegung im 1. legt ihr Ziel weiter an."""
+    plan = plan_sync(
+        [(1, stunde(7, LessonState.SHIFTED, tag=WECHSEL - timedelta(days=7)))],
+        [slot(3, tag=WECHSEL - timedelta(days=7))],
+        vorlaeufig={(1, 2)},
+        halbjahreswechsel=WECHSEL,
+    )
+    assert len(plan.anzulegende) == 1
+    assert plan.neu_erzeugen == []
+
+
+def test_andere_gruppe_ist_nicht_betroffen():
+    plan = plan_sync(
+        [(2, stunde(7, LessonState.REGULAR))],
+        [slot(3, gruppe=2)],
+        vorlaeufig={(1, 2)},
+        halbjahreswechsel=WECHSEL,
+    )
+    assert len(plan.anzulegende) == 1
+    assert plan.neu_erzeugen == []
+
+
+def test_ohne_halbjahreswechsel_zaehlt_jede_vorlaeufige_gruppe():
+    plan = plan_sync(
+        [(1, stunde(7, LessonState.REGULAR))], [slot(3)], vorlaeufig={(1, 2)},
+    )
+    assert plan.anzulegende == []
+    assert plan.neu_erzeugen[0].halbjahr is None
+
+
 def test_doppelstunde_deckt_beide_stunden_ab():
     """Ein Slot kann zwei Stunden überspannen — sonst entstünde ein Phantom-Termin.
 

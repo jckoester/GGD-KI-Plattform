@@ -25,6 +25,14 @@ Lehrkraft im Verschiebe-Dialog aus UP-6. Drei Grenzen sichern das ab:
    stellt nur den Termin bereit, auf den der Verschiebe-Dialog zeigen kann. Alles
    andere wäre ein Automatismus an der Planung, und die gehört der Lehrkraft (Regel 1).
 
+4. **Nicht in einem vorläufigen Halbjahr** (BT, 01.12.2026). Trägt die Gruppe im Halbjahr der
+   Stunde vorläufige Slots, wird nichts angelegt, sondern einmal je Gruppe gemeldet: Das
+   Halbjahr ist neu zu erzeugen. Sonst stünden zum Halbjahreswechsel leere Termine des neuen
+   Stundenplans neben den vorläufigen aus dem alten Raster — und weil Import-Slots den
+   Neuaufbau überleben, belegten sie dort Termine und schoben die umgehängte Planung um
+   Wochen nach hinten. Kategorien ändert der Abgleich dort weiter: Entfall an einer Stelle,
+   die gleich bleibt, ist richtig.
+
 ⚠️ **Ein Slot kann mehrere Stunden überspannen.** Der Generator legt eine Doppelstunde
 als **eine** Zeile mit `periods=2` an, der Abgleich prüft aber Stunde für Stunde. Ein
 Termin gilt deshalb als abgedeckt, wenn ein Slot ihn **überspannt** — nicht nur, wenn
@@ -126,12 +134,27 @@ class NeuerSlot:
     external_uid: str | None
 
 
+@dataclass(frozen=True)
+class NeuErzeugen:
+    """Eine Gruppe, deren vorläufiges Halbjahr der Stundenplan nicht mehr trägt (BT).
+
+    Statt Termine anzulegen, meldet der Abgleich die Gruppe einmal — `stunden` zählt die
+    Stunden des Stundenplans ohne Termin, `ab` die erste davon.
+    """
+
+    group_id: int
+    halbjahr: int | None
+    stunden: int
+    ab: date
+
+
 @dataclass
 class SyncPlan:
     changes: list[SlotChange] = field(default_factory=list)
     conflicts: list[SyncConflict] = field(default_factory=list)
     verlegungen: list[ShiftSuggestion] = field(default_factory=list)
     anzulegende: list[NeuerSlot] = field(default_factory=list)
+    neu_erzeugen: list[NeuErzeugen] = field(default_factory=list)
     meldungen: list[str] = field(default_factory=list)
 
     @property
@@ -234,14 +257,29 @@ def plan_sync(
     slots: list[SlotRef],
     *,
     zeitraum: tuple[date, date] | None = None,
+    vorlaeufig: set[tuple[int, int]] | frozenset = frozenset(),
+    halbjahreswechsel: date | None = None,
 ) -> SyncPlan:
     """Was der Abgleich ändern würde. Keine Datenbank, kein Seiteneffekt.
 
     `lessons` sind Paare aus `groups.id` und Stunde — die Zuordnung trifft Schritt 7.
     `zeitraum` begrenzt auf die tatsächlich abgerufenen Tage: Ein Slot außerhalb wurde
     nicht geprüft und darf deshalb auch nicht geändert werden.
+
+    `vorlaeufig` nennt die Paare `(group_id, halbjahr)` mit vorläufigen Slots — im **ganzen**
+    Halbjahr, nicht nur im Abrufzeitraum (Regel 4 im Modulkopf). Das Halbjahr einer Stunde
+    folgt aus `halbjahreswechsel`; fehlt er, zählt jede vorläufige Gruppe.
     """
     plan = SyncPlan()
+
+    def ist_vorlaeufig(group_id: int, datum: date) -> tuple[bool, int | None]:
+        if halbjahreswechsel is None:
+            return any(g == group_id for g, _ in vorlaeufig), None
+        hj = 1 if datum < halbjahreswechsel else 2
+        return (group_id, hj) in vorlaeufig, hj
+
+    # (group_id, halbjahr) → [Anzahl, erstes Datum]
+    neu_erzeugen: dict[tuple[int, int | None], list] = {}
     # Jede belegte Stunde zeigt auf ihren Slot — eine Doppelstunde also zweimal auf
     # dieselbe Zeile. Ohne das hielte der Abgleich ihre zweite Hälfte für ungedeckt.
     nach_position = {
@@ -299,6 +337,14 @@ def plan_sync(
                             ),
                         )
                     )
+                    continue
+
+                vorl, hj = ist_vorlaeufig(group_id, lesson.date)
+                if vorl:
+                    # Regel 4: kein Termin neben den vorläufigen — nur zählen und melden.
+                    eintrag = neu_erzeugen.setdefault((group_id, hj), [0, lesson.date])
+                    eintrag[0] += 1
+                    eintrag[1] = min(eintrag[1], lesson.date)
                     continue
 
                 plan.anzulegende.append(
@@ -388,10 +434,15 @@ def plan_sync(
             )
 
     plan.verlegungen = _verlegungen(lessons, nach_position, zeitraum)
+    plan.neu_erzeugen = [
+        NeuErzeugen(group_id=g, halbjahr=hj, stunden=n, ab=ab)
+        for (g, hj), (n, ab) in sorted(neu_erzeugen.items(), key=lambda e: (e[0][0], e[1][1]))
+    ]
     plan.meldungen = (
         _meldungen(plan.wirksame_changes)
         + _verlegungsmeldungen(plan.verlegungen)
         + _anlagemeldungen(plan.anzulegende)
+        + _neuerzeugen_meldungen(plan.neu_erzeugen)
     )
     return plan
 
@@ -490,6 +541,19 @@ def _anlagemeldungen(neue: list[NeuerSlot]) -> list[str]:
         f"{n} {'Stunde' if n == 1 else 'Stunden'} {wo} neu angelegt — der Stundenplan "
         "kennt dort Unterricht, die Planung hatte noch keinen Termin."
     ]
+
+
+def _neuerzeugen_meldungen(gruppen: list[NeuErzeugen]) -> list[str]:
+    """Eine Meldung je Gruppe — ohne Namen; den kennt erst die Oberfläche (`group_id`)."""
+    meldungen = []
+    for g in gruppen:
+        welches = f"{g.halbjahr}. Halbjahr" if g.halbjahr else "Halbjahr"
+        meldungen.append(
+            f"Neuer Stundenplan ab {g.ab}: {g.stunden} "
+            f"{'Stunde liegt' if g.stunden == 1 else 'Stunden liegen'} nicht auf den vorläufigen "
+            f"Terminen. Erzeuge das {welches} neu, dann wird deine Planung umgehängt."
+        )
+    return meldungen
 
 
 def _meldungen(changes: list[SlotChange]) -> list[str]:

@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Stundenplan-Abgleich: In einem Halbjahr mit vorläufigen Terminen legt er keine neuen Termine mehr an, sondern
+  meldet, dass das Halbjahr neu zu erzeugen ist. Entfall und Vertretung trägt er dort weiter ein.
+
 ## [0.77.2] – 2026-12-01
 
 ### Behoben
