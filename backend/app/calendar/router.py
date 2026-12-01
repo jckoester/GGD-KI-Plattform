@@ -672,6 +672,8 @@ def als_slot_refs(zeilen) -> list[SlotRef]:
 
 
 def _plan_als_json(plan, kontext) -> dict:
+    from app.crons.calendar_sync_service import neu_erzeugen_als_json
+
     return {
         "kuerzel": kontext["kuerzel"],
         "wochen": [w.isoformat() for w in kontext["wochen"]],
@@ -724,15 +726,7 @@ def _plan_als_json(plan, kontext) -> dict:
         ],
         # BT: Gruppen mit vorläufigem Halbjahr, die der neue Stundenplan nicht mehr trägt —
         # statt angelegter Termine. Die Oberfläche bietet daraus „Halbjahr neu erzeugen“ an.
-        "neu_erzeugen": [
-            {
-                "group_id": g.group_id,
-                "halbjahr": g.halbjahr,
-                "stunden": g.stunden,
-                "ab": g.ab.isoformat(),
-            }
-            for g in plan.neu_erzeugen
-        ],
+        "neu_erzeugen": neu_erzeugen_als_json(plan),
         "meldungen": plan.meldungen,
     }
 
@@ -809,7 +803,7 @@ async def sync_ausfuehren(
     geaendert = await apply_sync(db, plan)
     # Auch der Handabgleich zählt: Sonst zeigte die Statusanzeige den Stand des letzten
     # Cron-Laufs, obwohl gerade eben abgeglichen wurde.
-    from app.crons.calendar_sync_service import _status_schreiben
+    from app.crons.calendar_sync_service import _status_schreiben, neu_erzeugen_als_json
 
     await _status_schreiben(
         db,
@@ -818,6 +812,7 @@ async def sync_ausfuehren(
         changed=geaendert,
         conflicts=len(plan.conflicts),
         shifts=len(plan.verlegungen),
+        neu_erzeugen=neu_erzeugen_als_json(plan),
     )
     logger.info("Stundenplan-Abgleich für %s: %s Slots geändert", kontext["kuerzel"], geaendert)
     return {"geaendert": geaendert, **_plan_als_json(plan, kontext)}

@@ -117,3 +117,31 @@ async def test_bestaetigtes_halbjahr_legt_weiter_an(db_session, monkeypatch):
 
     assert len(plan.anzulegende) == 1
     assert plan.neu_erzeugen == []
+
+
+@pytest.mark.asyncio
+async def test_status_haelt_die_liste_und_ein_fehlschlag_loescht_sie_nicht(async_engine):
+    """Die Hinweise in Planer und Startseite lesen aus `calendar_sync_status.neu_erzeugen`.
+
+    `_status_schreiben` committet selbst — deshalb eine eigene Sitzung statt `db_session`.
+    """
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+    from app.crons.calendar_sync_service import _status_schreiben, letzter_status
+
+    fabrik = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
+    eintrag = [{"group_id": GRUPPE, "halbjahr": 2, "stunden": 3, "ab": "2027-02-01"}]
+    try:
+        async with fabrik() as db:
+            await _status_schreiben(db, LEHRKRAFT, "ok", neu_erzeugen=eintrag)
+            assert (await letzter_status(db, LEHRKRAFT))["neu_erzeugen"] == eintrag
+
+            await _status_schreiben(db, LEHRKRAFT, "nicht_erreichbar", fehler="weg")
+            assert (await letzter_status(db, LEHRKRAFT))["neu_erzeugen"] == eintrag
+
+            await _status_schreiben(db, LEHRKRAFT, "ok", neu_erzeugen=[])
+            assert (await letzter_status(db, LEHRKRAFT))["neu_erzeugen"] == []
+    finally:
+        async with fabrik() as db:
+            await db.execute(text("DELETE FROM calendar_sync_status WHERE pseudonym = :p"), {"p": LEHRKRAFT})
+            await db.commit()

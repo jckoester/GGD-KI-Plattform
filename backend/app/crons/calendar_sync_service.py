@@ -74,18 +74,26 @@ async def _status_schreiben(
     changed: int = 0,
     conflicts: int = 0,
     shifts: int = 0,
+    neu_erzeugen: list | None = None,
 ) -> None:
+    """`neu_erzeugen=None` lässt die gespeicherte Liste stehen (BT): Ein gescheiterter Lauf
+    weiß nichts Neues über die vorläufigen Halbjahre — er soll den Hinweis nicht löschen."""
+    import json
+
     await db.execute(
         text(
             """
             INSERT INTO calendar_sync_status
                 (pseudonym, last_sync_at, status, error, changed, conflicts, shifts,
-                 updated_at)
-            VALUES (:p, now(), :s, :e, :c, :k, :v, now())
+                 neu_erzeugen, updated_at)
+            VALUES (:p, now(), :s, :e, :c, :k, :v,
+                    COALESCE(CAST(:n AS jsonb), '[]'::jsonb), now())
             ON CONFLICT (pseudonym) DO UPDATE SET
                 last_sync_at = now(), status = EXCLUDED.status, error = EXCLUDED.error,
                 changed = EXCLUDED.changed, conflicts = EXCLUDED.conflicts,
-                shifts = EXCLUDED.shifts, updated_at = now()
+                shifts = EXCLUDED.shifts,
+                neu_erzeugen = COALESCE(CAST(:n AS jsonb), calendar_sync_status.neu_erzeugen),
+                updated_at = now()
             """
         ),
         {
@@ -95,6 +103,7 @@ async def _status_schreiben(
             "c": changed,
             "k": conflicts,
             "v": shifts,
+            "n": None if neu_erzeugen is None else json.dumps(neu_erzeugen),
         },
     )
     await db.commit()
@@ -161,6 +170,7 @@ async def run_calendar_sync(
                 changed=geaendert,
                 conflicts=len(plan.conflicts),
                 shifts=len(plan.verlegungen),
+                neu_erzeugen=neu_erzeugen_als_json(plan),
             )
         logger.info(
             "Abgleich %s: %s geändert, %s Konflikte, %s Verlegungen",
@@ -174,12 +184,20 @@ async def run_calendar_sync(
     return stats
 
 
+def neu_erzeugen_als_json(plan) -> list[dict]:
+    """`SyncPlan.neu_erzeugen` so, wie es in `calendar_sync_status` und in der Antwort steht."""
+    return [
+        {"group_id": g.group_id, "halbjahr": g.halbjahr, "stunden": g.stunden, "ab": g.ab.isoformat()}
+        for g in plan.neu_erzeugen
+    ]
+
+
 async def letzter_status(db: AsyncSession, pseudonym: str) -> dict | None:
     """Der letzte Abgleich dieser Lehrkraft — Grundlage der Anzeige in 10b."""
     row = (
         await db.execute(
             text(
-                "SELECT last_sync_at, status, error, changed, conflicts, shifts "
+                "SELECT last_sync_at, status, error, changed, conflicts, shifts, neu_erzeugen "
                 "FROM calendar_sync_status WHERE pseudonym = :p"
             ),
             {"p": pseudonym},
@@ -194,4 +212,5 @@ async def letzter_status(db: AsyncSession, pseudonym: str) -> dict | None:
         "changed": row[3],
         "conflicts": row[4],
         "shifts": row[5],
+        "neu_erzeugen": row[6] or [],
     }

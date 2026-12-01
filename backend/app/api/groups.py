@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -61,6 +61,9 @@ class GroupOut(BaseModel):
     # Sorte Lücke — Feld gesetzt, Feld nicht ausgeliefert — hat am 24.09.2026 schon
     # einmal einen toten Link erzeugt (`stunde_node_id`).
     jahrgang: Optional[int] = None
+    # Letzter Tag der Gruppe (BT, 0118); `null` = läuft. Gesetzt über
+    # `PATCH /groups/teaching/{id}/ende`.
+    endet_am: Optional[date] = None
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
 
@@ -340,6 +343,7 @@ class TeachingGroupOut(BaseModel):
     # Die **Festlegung**, nicht der wirksame Jahrgang: `null` heißt „nicht festgelegt",
     # dann leitet die Plattform aus Klasse oder Name ab (Alembic 0073).
     jahrgang: Optional[int] = None
+    endet_am: Optional[date] = None
     model_config = ConfigDict(from_attributes=True, populate_by_name=True)
 
 
@@ -536,6 +540,45 @@ async def set_schueler_sichtbarkeit(
     await db.refresh(group)
     return group
 
+
+
+class EndeRequest(BaseModel):
+    """`null` nimmt das Ende zurück."""
+
+    endet_am: Optional[date] = None
+
+
+@router.patch("/teaching/{group_id}/ende", response_model=TeachingGroupOut)
+async def set_ende(
+    group_id: int,
+    body: EndeRequest,
+    current_user: JwtPayload = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> Group:
+    """Die Unterrichtsgruppe beenden — in der Regel zum Halbjahr — oder das Ende zurücknehmen.
+
+    Ab dem Tag nach `endet_am` gilt die Gruppe als früher (`ist_aktuell`): Sie verlässt
+    „Planung“ und die Listen der Schüler:innen, ihre Planung bleibt im Archiv lesbar. Bis dahin
+    läuft alles wie gewohnt — beenden lässt sich also schon vor dem Wechsel.
+
+    **Auch für Gruppen aus dem Schulkonto.** Ihre Mitgliedschaften spiegelt der Login, ob sie
+    *unterrichtet* werden, weiß nur die Lehrkraft.
+
+    Setzen darf, wer in der Gruppe als Lehrkraft eingetragen ist. Das Datum muss im laufenden
+    Schuljahr liegen.
+    """
+    from app.planning.calendar import load_school_year
+    from app.planning.permissions import require_group_teacher
+
+    group = await require_group_teacher(group_id, current_user, db)
+    if body.endet_am is not None:
+        cfg = load_school_year()
+        if not (cfg.beginn <= body.endet_am <= cfg.ende):
+            raise HTTPException(422, "Das Ende muss im laufenden Schuljahr liegen.")
+    group.endet_am = body.endet_am
+    await db.commit()
+    await db.refresh(group)
+    return group
 
 
 class JahrgangRequest(BaseModel):

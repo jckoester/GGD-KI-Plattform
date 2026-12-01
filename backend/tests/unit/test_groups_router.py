@@ -302,3 +302,25 @@ def test_config_meldet_weiterhin_manuelle_gruppen():
     daten = client.get("/groups/config").json()
     assert daten["allow_manual_teaching_groups"] is False
     assert daten["student_subjects_opt_in"] is True
+
+
+# ── Ende einer Gruppe (BT, 0118) ─────────────────────────────────────────────
+
+def test_beendete_gruppe_ist_ab_dem_folgetag_frueher():
+    """Das Ende schlägt jeden Beleg — sonst hielten die Stunden des 1. Halbjahres sie bis Juli."""
+    from app.groups.aktualitaet import ist_aktuell as regel
+
+    g = _gruppe(id=7, endet_am=date(2027, 2, 7))
+    assert regel(g, {7}, JAHR, {7}, heute=date(2027, 2, 7)) is True
+    assert regel(g, {7}, JAHR, {7}, heute=date(2027, 2, 8)) is False
+
+
+def test_ende_gilt_auch_fuer_gruppen_aus_dem_schulkonto():
+    from app.groups.aktualitaet import ist_aktuell as regel
+
+    g = _gruppe(sso_group_id="kurs.m9c", endet_am=date(2027, 2, 7))
+    assert regel(g, set(), JAHR, set(), heute=date(2027, 3, 1)) is False
+
+
+def test_ohne_ende_bleibt_alles_wie_gehabt():
+    assert _aktuell(_gruppe(id=7, endet_am=None), {7}) is True

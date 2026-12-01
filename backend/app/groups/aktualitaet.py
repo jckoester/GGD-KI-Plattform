@@ -8,6 +8,8 @@ als Fehler.
 """
 from __future__ import annotations
 
+from datetime import date
+
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -15,10 +17,21 @@ from app.db.models import ContextNode, GroupSourceClass, LessonSlot
 from app.planning.calendar import SchoolYearConfig, load_school_year
 
 
+def beendet(gruppe, heute: date | None = None) -> bool:
+    """Ob die Gruppe ihr Ende (`endet_am`, BT) schon hinter sich hat — am Tag selbst läuft sie noch."""
+    ende = getattr(gruppe, "endet_am", None)
+    return ende is not None and (heute or date.today()) > ende
+
+
 def ist_aktuell(
-    gruppe, mit_beleg: set[int], cfg: SchoolYearConfig, mit_quellklasse: set[int]
+    gruppe, mit_beleg: set[int], cfg: SchoolYearConfig, mit_quellklasse: set[int],
+    *, heute: date | None = None,
 ) -> bool:
     """Ob eine Gruppe zum laufenden Schuljahr gehört.
+
+    **Zuerst das Ende** (BT, 0118): Eine Gruppe, die die Lehrkraft zum Halbjahr beendet hat,
+    ist ab dem Tag nach `endet_am` früher — vor allen Regeln unten, auch mit `sso_group_id`.
+    Ohne diese Angabe hielten die Stunden des 1. Halbjahres sie bis Juli für aktuell.
 
     Drei Fälle brauchen keine Ableitung:
 
@@ -63,6 +76,8 @@ def ist_aktuell(
     """
     if gruppe.type != "teaching_group":
         return True
+    if beendet(gruppe, heute):
+        return False
     if gruppe.sso_group_id:
         return True
     if gruppe.id not in mit_quellklasse:
@@ -115,7 +130,11 @@ def schuljahr_des_knotens():
 
 async def gruppe_ist_aktuell(db: AsyncSession, gruppe) -> bool:
     """`ist_aktuell` für **eine** Gruppe — mit den beiden Abfragen, die die Regel braucht."""
-    if gruppe.type != "teaching_group" or gruppe.sso_group_id:
+    if gruppe.type != "teaching_group":
+        return True
+    if beendet(gruppe):
+        return False
+    if gruppe.sso_group_id:
         return True
     cfg = load_school_year()
     beleg = await gruppen_mit_beleg(db, [gruppe.id], cfg)

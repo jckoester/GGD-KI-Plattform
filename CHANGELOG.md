@@ -12,6 +12,15 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Halbjahr neu erzeugen: Leere Termine, die der Stundenplan-Abgleich auf einer Stunde des neuen Wochenmusters
   angelegt hat, werden ersetzt. Die umgehängte Planung beginnt damit wieder auf dem ersten Termin.
 
+### Neu
+
+- Unterrichtsgruppen lassen sich zu einem Datum beenden, etwa zum Halbjahr. Ab dem Tag danach gilt die Gruppe als
+  früher, auch wenn sie aus dem Schulkonto stammt.
+
+### Nach dem Update
+
+- Migration `0118` (`alembic upgrade head`).
+
 ## [0.77.2] – 2026-12-01
 
 ### Behoben

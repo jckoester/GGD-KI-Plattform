@@ -174,6 +174,10 @@ class Group(Base):
     erbt_mitglieder: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false"), default=False
     )
+    # Letzter Tag der Gruppe (Alembic 0118, BT). Leer heißt: läuft. Ab dem Tag danach gilt sie
+    # als früher — vor allen anderen Regeln, auch mit `sso_group_id` (`app/groups/aktualitaet.py`).
+    # Gesetzt wird er „zum Halbjahr“: der Tag vor `halbjahreswechsel`.
+    endet_am: Mapped[Optional[date]] = mapped_column(nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
     )
@@ -1874,7 +1878,8 @@ class SlotPlanSnapshot(Base):
 
     __table_args__ = (
         CheckConstraint(
-            "reason IN ('manual','edit','swap','regeneration','restore','assistant','reflow','mcp')",
+            "reason IN ('manual','edit','swap','regeneration','restore','assistant','reflow','mcp',"
+            "'gruppe_beendet')",
             name="check_sps_reason",
         ),
         Index("idx_slot_snapshots_group", "group_id", "created_at"),
@@ -1999,6 +2004,11 @@ class CalendarSyncStatus(Base):
     changed: Mapped[int] = mapped_column(nullable=False, server_default=text("0"))
     conflicts: Mapped[int] = mapped_column(nullable=False, server_default=text("0"))
     shifts: Mapped[int] = mapped_column(nullable=False, server_default=text("0"))
+    # Gruppen mit vorläufigem Halbjahr, die der Stundenplan nicht mehr trägt (Alembic 0118, BT):
+    # `[{group_id, halbjahr, stunden, ab}]` aus dem letzten Abgleich. Jeder Lauf ersetzt die Liste.
+    neu_erzeugen: Mapped[list] = mapped_column(
+        JSONB, nullable=False, server_default=text("'[]'")
+    )
     updated_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
     )
