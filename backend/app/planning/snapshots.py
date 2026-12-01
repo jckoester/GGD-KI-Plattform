@@ -83,6 +83,17 @@ async def create_snapshot(
                 "thema": s.thema,
                 "pinned": s.pinned,
                 "anpassung_noetig": s.anpassung_noetig,
+                # Seit BT (0118): alles, was es braucht, um einen **gelöschten** Termin wieder
+                # anzulegen (`app/planning/gruppe_ende.py`). Ältere Snapshots haben das nicht;
+                # „Rückgängig“ (`restore_snapshot`) liest es nicht und braucht es nicht.
+                "start_period": s.start_period,
+                "periods": s.periods,
+                "halbjahr": s.halbjahr,
+                "source": s.source,
+                "vorlaeufig": s.vorlaeufig,
+                "geteilt": s.geteilt,
+                "note": s.note,
+                "external_uid": s.external_uid,
             }
             for s in slots
         ],
@@ -101,14 +112,19 @@ async def create_snapshot(
     db.add(snapshot)
     await db.flush()
 
-    # Pruning: älteste Einträge über Limit löschen
+    # Pruning: älteste Einträge über Limit löschen.
+    #
+    # ⚠️ **Außer `gruppe_beendet`** (BT): Nur aus ihm lassen sich die beim Beenden gelöschten
+    # Termine zurückholen. Beendet wird oft Wochen vor dem Wechsel, und bis dahin wird weiter
+    # geplant — 50 Snapshots sind schnell erreicht.
+    geschuetzt = SlotPlanSnapshot.reason != "gruppe_beendet"
     count_result = await db.scalar(
-        sa.select(sa.func.count()).where(SlotPlanSnapshot.group_id == group_id)
+        sa.select(sa.func.count()).where(SlotPlanSnapshot.group_id == group_id, geschuetzt)
     )
     if count_result and count_result > SNAPSHOT_LIMIT:
         oldest = await db.execute(
             sa.select(SlotPlanSnapshot.id)
-            .where(SlotPlanSnapshot.group_id == group_id)
+            .where(SlotPlanSnapshot.group_id == group_id, geschuetzt)
             .order_by(SlotPlanSnapshot.created_at.asc())
             .limit(count_result - SNAPSHOT_LIMIT)
         )

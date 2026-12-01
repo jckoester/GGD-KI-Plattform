@@ -15,7 +15,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Neu
 
 - Unterrichtsgruppen lassen sich zu einem Datum beenden, etwa zum Halbjahr. Ab dem Tag danach gilt die Gruppe als
-  früher, auch wenn sie aus dem Schulkonto stammt.
+  früher, auch wenn sie aus dem Schulkonto stammt. Ihre Termine nach dem Ende werden gesichert und entfernt;
+  wer das Ende zurücknimmt, bekommt sie zurück.
 
 ### Nach dem Update
 

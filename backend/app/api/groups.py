@@ -548,7 +548,14 @@ class EndeRequest(BaseModel):
     endet_am: Optional[date] = None
 
 
-@router.patch("/teaching/{group_id}/ende", response_model=TeachingGroupOut)
+class EndeOut(TeachingGroupOut):
+    #: Termine nach dem Ende, die gelöscht wurden (gesichert im Snapshot `gruppe_beendet`).
+    termine_entfernt: int = 0
+    #: Termine, die die Rücknahme aus diesem Snapshot wieder angelegt hat.
+    termine_zurueck: int = 0
+
+
+@router.patch("/teaching/{group_id}/ende", response_model=EndeOut)
 async def set_ende(
     group_id: int,
     body: EndeRequest,
@@ -566,8 +573,13 @@ async def set_ende(
 
     Setzen darf, wer in der Gruppe als Lehrkraft eingetragen ist. Das Datum muss im laufenden
     Schuljahr liegen.
+
+    **Termine** (Plan F6/F8, `app/planning/gruppe_ende.py`): Beim Beenden werden die Termine
+    nach dem Ende gesichert und gelöscht; beim Zurücknehmen kommen sie aus dieser Sicherung
+    zurück. Ein verschobenes Ende nimmt erst zurück und beendet dann neu.
     """
     from app.planning.calendar import load_school_year
+    from app.planning.gruppe_ende import termine_entfernen, termine_zurueckholen
     from app.planning.permissions import require_group_teacher
 
     group = await require_group_teacher(group_id, current_user, db)
@@ -575,10 +587,22 @@ async def set_ende(
         cfg = load_school_year()
         if not (cfg.beginn <= body.endet_am <= cfg.ende):
             raise HTTPException(422, "Das Ende muss im laufenden Schuljahr liegen.")
+    bisher = group.endet_am
+    if bisher == body.endet_am:
+        return EndeOut.model_validate(group, from_attributes=True)
+
+    zurueck = await termine_zurueckholen(db, group_id, bisher) if bisher else 0
     group.endet_am = body.endet_am
     await db.commit()
+    entfernt = 0
+    if body.endet_am is not None:
+        entfernt = await termine_entfernen(db, group_id, body.endet_am, created_by=current_user.sub)
+        await db.commit()
     await db.refresh(group)
-    return group
+    antwort = EndeOut.model_validate(group, from_attributes=True)
+    antwort.termine_entfernt = entfernt
+    antwort.termine_zurueck = zurueck
+    return antwort
 
 
 class JahrgangRequest(BaseModel):
