@@ -156,15 +156,29 @@ class TestNeuaufbau:
         assert _existiert(sync_conn, sid)
 
     async def test_belegter_termin_erzeugt_keine_dublette(self, sync_conn, erzeuge):
-        """F4: Auf demselben Termin entfällt die Musterzeile, nicht der verschonte Slot."""
+        """F4: Auf demselben Termin entfällt die Musterzeile, nicht der verschonte Slot.
+
+        Verschont ist ein Import-Slot **mit Inhalt** — ein leerer auf einer Stunde des Musters
+        wird seit BT ersetzt (nächster Test).
+        """
         # Montag, 1. Stunde — genau die Zeile des Wochenmusters.
-        sid = _slot(sync_conn, datum=date(2026, 1, 5), source="import")
+        sid = _slot(sync_conn, datum=date(2026, 1, 5), source="import", thema="Eigenes")
         await erzeuge(regenerate=True)
 
         zeilen = _slots(sync_conn)
         assert len(zeilen) == 1, f"Dublette: {zeilen}"
         assert zeilen[0][0] == sid
         assert zeilen[0][3] == "import"
+
+    async def test_leerer_platzhalter_auf_dem_muster_wird_ersetzt(self, sync_conn, erzeuge):
+        """BT: Er belegte sonst den Termin, auf den die umgehängte Planung gehört."""
+        sid = _slot(sync_conn, datum=date(2026, 1, 5), source="import")
+        await erzeuge(regenerate=True)
+
+        zeilen = _slots(sync_conn)
+        assert len(zeilen) == 1, f"Dublette: {zeilen}"
+        assert zeilen[0][0] != sid
+        assert zeilen[0][3] == "pattern"
 
 
 class TestVorlaeufig:

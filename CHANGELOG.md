@@ -9,6 +9,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Stundenplan-Abgleich: In einem Halbjahr mit vorläufigen Terminen legt er keine neuen Termine mehr an, sondern
   meldet, dass das Halbjahr neu zu erzeugen ist. Entfall und Vertretung trägt er dort weiter ein.
+- Halbjahr neu erzeugen: Leere Termine, die der Stundenplan-Abgleich auf einer Stunde des neuen Wochenmusters
+  angelegt hat, werden ersetzt. Die umgehängte Planung beginnt damit wieder auf dem ersten Termin.
 
 ## [0.77.2] – 2026-12-01
 

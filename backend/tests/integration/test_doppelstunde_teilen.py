@@ -165,7 +165,22 @@ class TestNeuaufbau:
         assert stats.verschont == 2
 
     async def test_importierte_zweite_stunde_verhindert_die_doppelstunde(self, conn, erzeuge):
-        """Dieselbe Regel ohne Teilen: eine importierte Einzelstunde in der 2. Stunde."""
+        """Dieselbe Regel ohne Teilen: eine importierte Einzelstunde **mit Inhalt** in der 2. Stunde.
+
+        Mit Inhalt, weil ein leerer Import-Platzhalter auf einer Stunde des Musters seit BT
+        ersetzt wird (nächster Test).
+        """
+        with conn.cursor() as cur:
+            cur.execute("INSERT INTO lesson_slots (group_id, date, start_period, periods, halbjahr, "
+                        "kategorie, source, thema) VALUES (%s, %s, 2, 1, 1, 'unterricht', 'import', 'Eigenes')",
+                        (GRUPPE, MONTAG))
+        conn.commit()
+        await erzeuge(regenerate=True)
+        montag = [s for s in _slots(conn) if s["sp"] in (1, 2)]
+        assert not any(s["periods"] == 2 and s["sp"] == 1 for s in montag[:1]), montag
+
+    async def test_leerer_platzhalter_in_der_zweiten_stunde_weicht_der_doppelstunde(self, conn, erzeuge):
+        """BT: Ein leerer Import-Platzhalter auf einer Stunde des Musters blockiert nichts mehr."""
         with conn.cursor() as cur:
             cur.execute("INSERT INTO lesson_slots (group_id, date, start_period, periods, halbjahr, "
                         "kategorie, source) VALUES (%s, %s, 2, 1, 1, 'unterricht', 'import')",
@@ -173,7 +188,7 @@ class TestNeuaufbau:
         conn.commit()
         await erzeuge(regenerate=True)
         montag = [s for s in _slots(conn) if s["sp"] in (1, 2)]
-        assert not any(s["periods"] == 2 and s["sp"] == 1 for s in montag[:1]), montag
+        assert [(s["sp"], s["periods"], s["source"]) for s in montag] == [(1, 2, "pattern")], montag
 
 
 class TestZusammenlegen:

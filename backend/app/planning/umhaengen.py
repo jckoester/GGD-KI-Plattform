@@ -29,8 +29,9 @@ Regeln ohne Datenbank prüfbar.
    (`ParkedLessonContent`).
 
 ⚠️ **Wer hier hineingegeben wird, entscheidet der Aufrufer.** `plane_umhaengen` bekommt nur
-die Slots, die tatsächlich verschwinden — also `source='pattern'`. Slots aus dem
-Stundenplan oder von Hand überleben den Neuaufbau (AP1) und behalten ihren Inhalt dort, wo
+die Slots, die tatsächlich verschwinden — also `source='pattern'` und seit BT leere
+Import-Platzhalter auf einer Stunde des neuen Musters (`slot_generator._ersetzbar`). Slots aus dem Stundenplan mit Inhalt oder
+von Hand überleben den Neuaufbau (AP1) und behalten ihren Inhalt dort, wo
 er liegt. Gäbe man sie mit, würde ihr Inhalt kopiert und der Originalslot bliebe stehen:
 eine Dublette.
 """

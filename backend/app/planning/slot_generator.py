@@ -10,6 +10,7 @@ import sqlalchemy as sa
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.calendar.sync import eigener_teil
 from app.db.models import GroupWeekPattern, LessonSlot
 from app.planning.calendar import (
     A_WOCHE,
@@ -94,6 +95,35 @@ def _raster(patterns, start, end, phasen, calendar, belegt) -> list[tuple]:
     return termine
 
 
+def _ersetzbar(slot, im_raster: set[tuple[date, int]]) -> bool:
+    """Ob der Neuaufbau den Slot ersetzt — Muster-Slots und leere Import-Platzhalter,
+    die auf einer Stunde des neuen Musters liegen (`im_raster`).
+
+    Leer heißt: gewöhnlicher Unterricht, nicht festgehalten, nicht geteilt, ohne Thema,
+    Einheit oder Stundenentwurf und ohne eigene Notiz (die `[Stundenplan]`-Zeile zählt nicht,
+    sie schreibt der nächste Abgleich wieder). Ein Import-Slot mit Inhalt oder mit Entfall
+    trägt eine Entscheidung oder eine Auskunft und bleibt.
+    """
+    if slot.geteilt:
+        return False
+    if slot.source == "pattern":
+        return True
+    if slot.source != "import":
+        return False
+    if slot.start_period is None or not any(
+        (slot.date, slot.start_period + k) in im_raster for k in range(max(1, slot.periods or 1))
+    ):
+        return False
+    return (
+        slot.kategorie == "unterricht"
+        and not slot.pinned
+        and slot.ue_node_id is None
+        and slot.stunde_node_id is None
+        and not (slot.thema or "").strip()
+        and not eigener_teil(slot.note)
+    )
+
+
 async def generate_slots(
     db: AsyncSession,
     group_id: int,
@@ -114,7 +144,8 @@ async def generate_slots(
     Ohne Muster für HJ2 wird das HJ1-Muster als Fallback verwendet (vorläufig).
 
     **Der Neuaufbau verschont, was kein Muster reproduziert.** Gelöscht wird nur
-    `source='pattern'`. Ein Slot mit `source='import'` trägt eine Quellangabe aus dem
+    `source='pattern'` — und seit BT leere Import-Platzhalter auf einer Stunde des neuen
+    Musters (`_ersetzbar`). Ein Slot mit `source='import'` trägt eine Quellangabe aus dem
     Stundenplan, einer mit `source='manual'` eine Entscheidung von Hand — beides entsteht
     beim Neuaufbau nicht wieder. Bis zum 22.09.2026 fiel das ganze Halbjahr; ein vom
     Abgleich angelegter Termin verschwand damit beim nächsten Erzeugen wieder.
@@ -198,8 +229,22 @@ async def generate_slots(
         # Nur Muster-Slots verschwinden; alles andere trägt eine Quellangabe oder eine
         # Entscheidung von Hand und überlebt (AP1). Eine geteilte Doppelstunde ist eine
         # solche Entscheidung, auch wenn ihre Herkunft das Muster ist (0.19).
-        aus_muster = [s for s in vorhanden if s.source == "pattern" and not s.geteilt]
-        verschont = [s for s in vorhanden if s.source != "pattern" or s.geteilt]
+        #
+        # **Leere Import-Slots zählen wie Muster-Slots** (BT, 01.12.2026): Der Abgleich legt
+        # sie als Platzhalter an, wo der Stundenplan Unterricht kennt und die Planung nicht.
+        # Verschont belegten sie ihre Termine im neuen Raster, und die umgehängte Planung
+        # rutschte um diese Termine nach hinten — zum Halbjahreswechsel um Wochen.
+        #
+        # **Nur auf einer Stunde des neuen Musters** (Jan, 01.12.2026): Ein leerer Platzhalter
+        # abseits des Musters ist meist das Ziel einer Verlegung — der Verschiebe-Dialog
+        # braucht ihn, und kein Muster legt ihn wieder an.
+        im_raster = {
+            (d, sp + k)
+            for d, sp, pp in _raster(patterns, start, end, phasen, calendar, set())
+            for k in range(max(1, pp))
+        }
+        aus_muster = [s for s in vorhanden if _ersetzbar(s, im_raster)]
+        verschont = [s for s in vorhanden if not _ersetzbar(s, im_raster)]
         umzuhaengen = [
             AlterSlot(
                 id=s.id,

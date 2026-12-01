@@ -602,7 +602,10 @@ async def apply_sync(db, plan: SyncPlan) -> int:
     Angelegte Termine tragen `source='import'`. Das ist keine Formalie: Der Neuaufbau
     eines Halbjahres löscht nur Muster-Slots, ein importierter überlebt ihn also
     (`app/planning/slot_generator.py`). Ohne diese Herkunft wäre er beim nächsten
-    „Stunden erzeugen" wieder weg.
+    „Stunden erzeugen" wieder weg. **Ausnahme seit BT:** Ist er noch leer und liegt auf
+    einer Stunde des neuen Musters, ersetzt ihn der Neuaufbau wie einen Muster-Slot
+    (`_ersetzbar`) — sonst belegte der Platzhalter einen Termin, auf den die umgehängte
+    Planung gehört.
     """
     from sqlalchemy import text
 
