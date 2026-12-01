@@ -10,8 +10,9 @@ Zwei Dinge sind dabei nicht offensichtlich:
 * **`system-titel` muss allowlistet bleiben.** Die Titelgenerierung läuft über den
   persönlichen Virtual Key, nicht über den Master-Key — LiteLLM prüft also die Team-Allowlist.
   Der Filter ist deshalb rein kosmetisch und darf keine Berechtigung anfassen.
-* **Der Admin-Zweig umgeht die Allowlist-Filterung.** Ohne ausdrückliche Behandlung sähe
-  ausgerechnet der Admin die volle Liste inklusive Embedding- und Bildmodellen.
+* **Ist das Team unbekannt, bleibt die Liste ungefiltert.** Ohne ausdrückliche Behandlung
+  stünden dann Embedding- und Bildmodelle im Wähler. (Bis 0.77.1 umging auch der Admin die
+  Allowlist; die Tests mit Admin und ohne Team-Info prüfen jetzt diesen Zweig.)
 """
 import os
 from unittest.mock import AsyncMock, patch
@@ -76,7 +77,7 @@ def test_student_sees_only_chat_stages():
 
 
 def test_admin_bypass_is_also_filtered():
-    """Der Admin umgeht die Allowlist — der kosmetische Filter greift trotzdem."""
+    """Ohne Team-Info bleibt die Liste ungefiltert — der kosmetische Filter greift trotzdem."""
     ids = _get_models(_fake_admin_payload())
 
     assert "system-titel" not in ids

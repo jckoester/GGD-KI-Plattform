@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.77.2] – 2026-12-01
+
+### Behoben
+
+- Modellwahl im Chat: Admins sahen auch Modelle, die für Lehrkräfte nicht freigegeben sind. Sie wählen jetzt aus
+  denselben Freigaben wie Lehrkräfte.
+
+### Nach dem Update
+
+- Keine Migration, keine Änderung an Config oder `.env`.
+
 ## [0.77.1] – 2026-12-01
 
 ### Behoben

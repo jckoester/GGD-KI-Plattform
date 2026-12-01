@@ -24,6 +24,7 @@ from app.auth.dependencies import get_current_user
 from app.auth.jwt import JwtPayload
 from app.chat.router import router as chat_router
 from app.litellm.client import LiteLLMClient
+from app.litellm.teams import TEACHER_TEAM_ID
 
 
 def _fake_student_payload(grade: int = 10) -> JwtPayload:
@@ -129,13 +130,18 @@ async def test_list_models_returns_empty_for_empty_allowlist():
 
 
 @pytest.mark.asyncio
-async def test_list_models_returns_all_for_admin():
-    """Test: Admin erhält alle Modelle (kein Filter)."""
+async def test_list_models_admin_sieht_die_freigaben_der_lehrkraefte():
+    """Admins wählen im Chat wie Lehrkräfte — nur aus der Allowlist des Teams `lehrkraefte`.
+
+    Bis 0.77.1 sah ein Admin alle Modelle des Proxys, auch nicht freigegebene, die der Proxy
+    über seinen Schlüssel dann ablehnte.
+    """
     app = _make_app(_fake_admin_payload())
 
     with patch("app.chat.router.LiteLLMClient") as client_cls:
         client = AsyncMock()
         client.list_models.return_value = ["gpt-4o-mini", "gpt-4o", "gpt-4"]
+        client.get_team_info.return_value = {"models": ["gpt-4o-mini"]}
         client.close.return_value = None
         client_cls.return_value = client
 
@@ -144,7 +150,8 @@ async def test_list_models_returns_all_for_admin():
 
     assert response.status_code == 200
     model_ids = [m["id"] for m in response.json()["models"]]
-    assert model_ids == ["gpt-4o-mini", "gpt-4o", "gpt-4"]
+    assert model_ids == ["gpt-4o-mini"]
+    client.get_team_info.assert_awaited_once_with(TEACHER_TEAM_ID)
 
 
 @pytest.mark.asyncio
@@ -217,6 +224,7 @@ async def test_list_models_preserves_default_model():
         mock_settings.chat_default_model = "openai/gpt-4o-mini"
         client = AsyncMock()
         client.list_models.return_value = []
+        client.get_team_info.return_value = None
         client.close.return_value = None
         client_cls.return_value = client
 

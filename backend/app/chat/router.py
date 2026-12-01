@@ -3327,9 +3327,10 @@ async def list_models(
         logger.error("LiteLLM /models nicht erreichbar (%s): %s", type(exc).__name__, exc)
         raise HTTPException(status_code=502, detail="LiteLLM Proxy nicht erreichbar")
 
+    # Admins wählen aus den Freigaben der Lehrkräfte — im Chat sind sie Lehrkräfte, und der
+    # Proxy lässt über ihren Schlüssel ohnehin nur diese Modelle zu (bis 0.77.1 sahen sie alle).
     team_id = _team_id_for_user(current_user)
-    is_admin = "admin" in current_user.roles
-    if team_id is not None and not is_admin:
+    if team_id is not None:
         try:
             info = await client.get_team_info(team_id)
         except Exception:
@@ -3348,9 +3349,9 @@ async def list_models(
     else:
         filtered_models = all_models
 
-    # Interne Modelle ausblenden — NACH der Allowlist-Filterung und bewusst auch auf dem
-    # Admin-Zweig, sonst sieht ausgerechnet der Admin Embedding- und Bildmodelle im
-    # Chat-Wähler. Rein kosmetisch: Berechtigungen bleiben unberührt, `system-titel` ist
+    # Interne Modelle ausblenden — NACH der Allowlist-Filterung und bewusst auch auf den
+    # ungefilterten Zweigen (Team unbekannt, Proxy-Fehler), sonst stünden Embedding- und
+    # Bildmodelle im Chat-Wähler. Rein kosmetisch: Berechtigungen bleiben unberührt, `system-titel` ist
     # weiterhin über den Virtual Key aufrufbar und muss in der Team-Allowlist stehen
     # bleiben. Die Admin-Freischaltungsmatrix (`/admin/models/matrix`) filtert NICHT —
     # dort muss der Admin genau diese Modelle ja freischalten können.
