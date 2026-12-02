@@ -4,7 +4,7 @@
     import StufenHinweis from '$lib/components/StufenHinweis.svelte'
     import { visibleSidebarSubjectSections } from "$lib/stores/sidebarSections.js";
     import { conversationCountsBySubject } from "$lib/stores/conversationCounts.js";
-    import { myTeachingGroups } from "$lib/stores/myGroups.js";
+    import { aktuelleTeachingGroups } from "$lib/stores/myGroups.js";
     import { gruppenImFach, fachZielSchueler } from "$lib/gruppenseite.js";
     import SubjectIcon from "$lib/components/SubjectIcon.svelte";
     import { LayoutGrid, List } from "@lucide/svelte";
@@ -44,9 +44,11 @@
      */
     function ziel(section) {
         if (section.type === "teacher") return `/subjects/${section.slug}`;
+        // Nur aktuelle Gruppen (BT, F7): Eine beendete Gruppe desselben Fachs ließe sonst
+        // die Weiche fragen, welche gemeint ist.
         return fachZielSchueler(
             section.slug,
-            gruppenImFach($myTeachingGroups, section.subjectId),
+            gruppenImFach($aktuelleTeachingGroups, section.subjectId),
         );
     }
 

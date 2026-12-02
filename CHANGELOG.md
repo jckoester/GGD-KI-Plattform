@@ -13,6 +13,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   angelegt hat, werden ersetzt. Die umgehängte Planung beginnt damit wieder auf dem ersten Termin.
 - Unterricht: Jahrgang, Ende und Sichtbarkeit einer Gruppe stehen in einer Zeile, das Fachsymbol ist größer; das
   leere Jahrgangsfeld zeigt „auto“.
+- Fächer (Schüler:innen): Die Fachübersicht und die Fachseite führen nur noch in aktuelle Gruppen. Eine beendete
+  oder frühere Gruppe ist dort kein Ziel mehr; ihre Chats bleiben im Verlauf.
+- Fachseite (Lehrkräfte): „Meine Gruppen“ zeigt nur aktuelle Gruppen; beendete und frühere stehen im Archiv.
 
 ### Neu
 

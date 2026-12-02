@@ -23,7 +23,7 @@
     import { subjects } from "$lib/stores/subjects.js";
     import { BP_CURRICULUM_CONTENT_TYPES } from "$lib/taxonomy.js";
     import { assistants } from "$lib/stores/assistants.js";
-    import { myGroups, myTeachingGroups, myGroupsGeladen } from "$lib/stores/myGroups.js";
+    import { myGroups, aktuelleTeachingGroups, myGroupsGeladen } from "$lib/stores/myGroups.js";
     import { conversationCountsByGroup, refreshConversationCounts } from "$lib/stores/conversationCounts.js";
     import { user } from "$lib/stores/user.js";
     import { getConversations, getFormerGroups } from "$lib/api.js";
@@ -46,8 +46,10 @@
     const isTeacher = $derived($user?.roles?.includes("teacher") ?? false);
 
     // ── Schüler-Weiche ────────────────────────────────────────────────────────
+    // Nur aktuelle Gruppen (BT, F7): Eine beendete oder frühere Gruppe ist hier kein Ziel
+    // mehr — ihre Chats bleiben im Verlauf lesbar.
     const weiche = $derived(
-        isTeacher ? null : schuelerWeiche($myTeachingGroups, subject?.id),
+        isTeacher ? null : schuelerWeiche($aktuelleTeachingGroups, subject?.id),
     );
 
     $effect(() => {
@@ -70,7 +72,8 @@
     let importOffen = $state(false);
 
     const myGroupsForSubject = $derived(
-        isTeacher ? gruppenImFach($myTeachingGroups, subject?.id) : [],
+        // Nur aktuelle (BT): Beendete und frühere Gruppen nennt der Archiv-Hinweis darunter.
+        isTeacher ? gruppenImFach($aktuelleTeachingGroups, subject?.id) : [],
     );
 
     const subjectAssistants = $derived(
@@ -250,15 +253,18 @@
                     <!-- Ohne diesen Hinweis fände den Archiv-Reiter niemand: Er sitzt
                          auf der Gruppenseite, und wer dorthin will, hat die alte
                          Gruppe gerade nicht mehr in der Navigation. -->
-                    {#if fruehereGruppen > 0 && myGroupsForSubject.length > 0}
+                    {#if fruehereGruppen > 0}
+                        <!-- Ohne aktuelle Gruppe gibt es keine Gruppenseite mit Archiv-Reiter;
+                             dann führt der Link ins Archiv der Planung. -->
                         <p class="mt-3 text-sm text-light-tx-2 dark:text-dark-tx-2">
-                            Aus vergangenen Schuljahren
                             {fruehereGruppen === 1
-                                ? "liegt eine Gruppe"
-                                : `liegen ${fruehereGruppen} Gruppen`}
+                                ? "Eine beendete oder frühere Gruppe liegt"
+                                : `${fruehereGruppen} beendete oder frühere Gruppen liegen`}
                             im
                             <a
-                                href="/subjects/{subject.slug}/groups/{myGroupsForSubject[0].id}?tab=archiv"
+                                href={myGroupsForSubject.length > 0
+                                    ? `/subjects/${subject.slug}/groups/${myGroupsForSubject[0].id}?tab=archiv`
+                                    : "/planning/archive"}
                                 class="text-light-bl dark:text-dark-bl hover:underline"
                             >
                                 Archiv
