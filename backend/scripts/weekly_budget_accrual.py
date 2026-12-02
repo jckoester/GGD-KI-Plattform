@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select
 
-from app.budget import wochenstatistik
+from app.budget import topf, wochenstatistik
 from app.budget.accrual import merke, plane
 from app.budget.sperre import sperre
 from app.budget.exchange import get_current_rate
@@ -87,6 +87,7 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                 stichtag, cfg.schuljahr, cfg.beginn, cfg.ende,
             )
 
+        montag = wochenstatistik.montag_von(stichtag)
         client = LiteLLMClient()
         try:
             for user in users:
@@ -131,10 +132,10 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
 
                     if dry_run:
                         logger.info(
-                            "[dry-run] %s: %.4f → %.4f (%d Woche(n), bis KW-Index %s)%s",
+                            "[dry-run] %s: %.4f → %.4f (%d Woche(n), bis KW-Index %s, Verfall %.4f)%s",
                             user.pseudonym, info.get("max_budget") or 0.0,
                             zuteilung.neue_grenze_usd, zuteilung.gebuchte_wochen,
-                            zuteilung.bis_woche,
+                            zuteilung.bis_woche, zuteilung.verfall_usd,
                             "  ⟲ Schuljahreswechsel, Verbrauch wird genullt"
                             if zuteilung.jahreswechsel else "",
                         )
@@ -160,6 +161,19 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                         db, user.pseudonym,
                         bis_woche=zuteilung.bis_woche, schuljahr=cfg.schuljahr,
                     )
+                    # Verfall in den Schultopf und die Wochenstatistik — in derselben
+                    # Transaktion wie der Merkposten: kein Verlust bei Abbruch, kein
+                    # doppelter Verfall bei Wiederholung („diese Woche bereits gebucht“).
+                    if zuteilung.verfall_usd > 0:
+                        await topf.verfall_buchen(
+                            db, schuljahr=cfg.schuljahr, topf=topf.topf_von(user.role),
+                            montag=montag, betrag_usd=zuteilung.verfall_usd,
+                        )
+                        await wochenstatistik.verfall_addieren(
+                            db, montag, wochenstatistik.gruppe_von(user.role, user.grade),
+                            zuteilung.verfall_usd,
+                        )
+                        counters["verfall_cent"] += round(zuteilung.verfall_usd * 100)
                     counters["gebucht"] += 1
                     if zuteilung.jahreswechsel:
                         counters["jahreswechsel"] += 1

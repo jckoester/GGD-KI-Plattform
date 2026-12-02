@@ -45,6 +45,9 @@ class Zuteilung:
     #: zurückgesetzt — sonst zählte der des Vorjahres gegen das neue Budget, und die
     #: angezeigte Obergrenze wüchse über die Jahre ins Sinnlose.
     jahreswechsel: bool = False
+    #: Was die Kappung abschneidet — der Betrag, der in den Schultopf fließt (Päckchen AI).
+    #: Null beim Jahreswechsel und beim Neuaufbau: Dort wird nichts gekappt, sondern neu gesetzt.
+    verfall_usd: float = 0.0
 
     @property
     def zu_tun(self) -> bool:
@@ -78,6 +81,19 @@ def berechne(
     # Nie unter die bestehende Grenze: Eine Kürzung wäre für die Nutzerin ein plötzlich
     # verschwundenes Guthaben, und der Deckel soll bremsen, nicht wegnehmen.
     return round(max(min(gewachsen, gedeckelt), aktuelle_grenze_usd or 0.0), 4)
+
+
+def verfall(
+    *, wochenbetrag_usd: float, aktuelle_grenze_usd: Optional[float],
+    fehlende_wochen: int, neue_grenze_usd: float,
+) -> float:
+    """Was die Kappung abschneidet: gewachsen − neue Grenze, nie negativ.
+
+    Liegt die Grenze schon über dem Deckel, verfällt der ganze Zuwachs dieser Wochen —
+    die Person bekommt ihn nicht, also gehört er in den Topf.
+    """
+    gewachsen = (aktuelle_grenze_usd or 0.0) + fehlende_wochen * wochenbetrag_usd
+    return round(max(0.0, gewachsen - neue_grenze_usd), 6)
 
 
 async def zuschlag_usd(db: AsyncSession, pseudonym: str, schuljahr: str) -> float:
@@ -207,7 +223,11 @@ async def plane(
         vorsprung=vorsprung_wochen(),
         zusatz_usd=zusatz,
     )
-    return Zuteilung(neue, fehlende, woche.index)
+    weg = verfall(
+        wochenbetrag_usd=wochenbetrag_usd, aktuelle_grenze_usd=aktuelle_grenze_usd,
+        fehlende_wochen=fehlende, neue_grenze_usd=neue,
+    )
+    return Zuteilung(neue, fehlende, woche.index, verfall_usd=weg)
 
 
 async def merke(

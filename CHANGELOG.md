@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Budget: Schultopf je Schüler:innen und Lehrkräfte. Was ungenutzt verfällt, fließt hinein; eine Reserve bucht die
+  Verwaltung mit `scripts/budget_topf.py`.
+
 ### Behoben
 
 - Budget-Übersicht (`/budget`): Hochrechnung und Verlauf behalten den Verbrauch von Wochen, deren Chats schon
@@ -18,10 +23,12 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Nach dem Update
 
-- Migration 0119 (`alembic upgrade head`).
+- Migrationen 0119 und 0120 (`alembic upgrade head`).
 - `config/budget_tiers.yaml`: `vorsprung_wochen: 5` setzen (steht dort ein Wert, gilt er statt der neuen Vorgabe).
 - **Einmalig, vor dem 16.12.2026:** `python scripts/budget_wochenstatistik.py` — schreibt die Wochen seit
   Schuljahresbeginn fest, bevor die ersten Chats gelöscht werden.
+- Reserve für die Schultöpfe buchen: `python scripts/budget_topf.py stand` zeigt den Vorschlag nach der Formel,
+  `python scripts/budget_topf.py reserve --topf schueler --betrag-eur … --grund …` bucht ihn.
 
 ## [0.80.0] – 2026-12-02
 

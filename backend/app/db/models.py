@@ -1178,6 +1178,50 @@ class SystemSpend(Base):
     anfragen: Mapped[int] = mapped_column(nullable=False, server_default=text("0"))
 
 
+class BudgetTopf(Base):
+    """Eine Buchung im Schultopf — **ohne Pseudonym** (Päckchen AI, 0120).
+
+    Der Schultopf ist die nicht garantierte Schicht über dem Wochenbetrag: Was die Kappung
+    im Montagslauf abschneidet (`verfall`), fließt hinein; eine Reserve füllt ihn zu Beginn
+    (`reserve`); Nachschläge entnehmen daraus (`nachschlag`, negativ). Zwei Töpfe:
+    `schueler` und `lehrkraefte` (E3). Der Stand ist die Summe der Zeilen des Schuljahres
+    (`app/budget/topf.py`); mit dem Schuljahr verfällt er wie die Reste.
+
+    Verfall steht als **eine Zeile je Woche und Topf** da (Teilindex `uq_budget_topf_verfall`),
+    die der Montagslauf je Person in derselben Transaktion wie den Merkposten aufaddiert — ein
+    abgebrochener Lauf verliert so nichts und bucht nichts doppelt.
+
+    `betrag_usd` führt wie `budget_grants` die Währung des Proxys.
+    """
+
+    __tablename__ = "budget_topf"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    schuljahr: Mapped[str] = mapped_column(Text, nullable=False)
+    topf: Mapped[str] = mapped_column(Text, nullable=False)
+    art: Mapped[str] = mapped_column(Text, nullable=False)
+    betrag_usd: Mapped[float] = mapped_column(Numeric(12, 6), nullable=False)
+    montag: Mapped[Optional[date]] = mapped_column(nullable=True)
+    grund: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # Kein `erstellt_von`: Das wäre eine Pseudonym-Spalte mit Lösch- und Exportpflicht.
+    # Reserve und Korrektur bucht heute ein Skript; die Oberfläche (Teil B) schreibt ins Audit-Log.
+    erstellt_am: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint("topf IN ('schueler','lehrkraefte')", name="check_budget_topf_topf"),
+        CheckConstraint(
+            "art IN ('reserve','verfall','nachschlag','korrektur')", name="check_budget_topf_art"
+        ),
+        Index("ix_budget_topf_schuljahr_topf", "schuljahr", "topf"),
+        Index(
+            "uq_budget_topf_verfall", "schuljahr", "topf", "montag",
+            unique=True, postgresql_where=text("art = 'verfall'"),
+        ),
+    )
+
+
 class BudgetWoche(Base):
     """Verbrauch je Kalenderwoche und Gruppe — **ohne Pseudonym** (Päckchen AI, 0119).
 

@@ -624,3 +624,72 @@ async def test_neuaufbau_verwirft_den_zuschlag_nicht():
     )
     # Auf Verbrauch + Zuschlag aufgesetzt, plus ein Wochenbetrag.
     assert zuteilung.neue_grenze_usd == 8.0
+
+
+# ── Verfall in den Schultopf (Päckchen AI, Schritt 3) ─────────────────────────
+
+
+def test_verfall_ist_was_die_kappung_abschneidet():
+    from app.budget.accrual import berechne, verfall
+
+    # Grenze 5, Verbrauch 0, Wochenbetrag 1, Vorsprung 5: gewachsen 6, Deckel 5 → 1 verfällt
+    neu = berechne(wochenbetrag_usd=1.0, aktuelle_grenze_usd=5.0, verbrauch_usd=0.0,
+                   fehlende_wochen=1, vorsprung=5)
+    assert neu == 5.0
+    assert verfall(wochenbetrag_usd=1.0, aktuelle_grenze_usd=5.0, fehlende_wochen=1,
+                   neue_grenze_usd=neu) == 1.0
+
+
+def test_ohne_kappung_verfaellt_nichts():
+    from app.budget.accrual import berechne, verfall
+
+    neu = berechne(wochenbetrag_usd=1.0, aktuelle_grenze_usd=5.0, verbrauch_usd=3.0,
+                   fehlende_wochen=1, vorsprung=5)
+    assert neu == 6.0
+    assert verfall(wochenbetrag_usd=1.0, aktuelle_grenze_usd=5.0, fehlende_wochen=1,
+                   neue_grenze_usd=neu) == 0.0
+
+
+def test_ueber_dem_deckel_verfaellt_der_ganze_zuwachs():
+    """Die Grenze sinkt nie; liegt sie schon über dem Deckel, bekommt die Person diese
+    Woche nichts — der Wochenbetrag gehört in den Topf."""
+    from app.budget.accrual import berechne, verfall
+
+    neu = berechne(wochenbetrag_usd=1.0, aktuelle_grenze_usd=9.0, verbrauch_usd=0.0,
+                   fehlende_wochen=2, vorsprung=5)
+    assert neu == 9.0
+    assert verfall(wochenbetrag_usd=1.0, aktuelle_grenze_usd=9.0, fehlende_wochen=2,
+                   neue_grenze_usd=neu) == 2.0
+
+
+@pytest.mark.asyncio
+async def test_plane_liefert_den_verfall():
+    from unittest.mock import patch
+
+    from app.budget.accrual import plane
+    from app.db.models import BudgetAccrual
+
+    stand = BudgetAccrual(pseudonym="p", schuljahr="2026/27", letzte_woche=1)
+    with patch("app.budget.accrual.vorsprung_wochen", return_value=3):
+        zuteilung = await plane(
+            _FakeDb(stand), "p",
+            wochenbetrag_usd=1.0, aktuelle_grenze_usd=3.0, verbrauch_usd=0.0,
+            stichtag=date(2026, 9, 22), cfg=_schuljahr(),
+        )
+    assert zuteilung.neue_grenze_usd == 3.0
+    assert zuteilung.verfall_usd == 1.0
+
+
+@pytest.mark.asyncio
+async def test_jahreswechsel_ohne_verfall():
+    from app.budget.accrual import plane
+    from app.db.models import BudgetAccrual
+
+    alt = BudgetAccrual(pseudonym="p", schuljahr="2025/26", letzte_woche=38)
+    zuteilung = await plane(
+        _FakeDb(alt), "p",
+        wochenbetrag_usd=1.0, aktuelle_grenze_usd=40.0, verbrauch_usd=0.0,
+        stichtag=date(2026, 9, 22), cfg=_schuljahr(),
+    )
+    assert zuteilung.jahreswechsel
+    assert zuteilung.verfall_usd == 0.0

@@ -108,3 +108,18 @@ async def verbrauch_je_woche(db: AsyncSession, beginn: date) -> dict[date, float
         .group_by(BudgetWoche.montag)
     )).all()
     return {montag: float(summe) for montag, summe in zeilen}
+
+
+async def verfall_addieren(db: AsyncSession, montag: date, gruppe: str, betrag_usd: float) -> None:
+    """Addiert Verfall auf Woche und Gruppe (Montagslauf, je Person). Committet nicht."""
+    if betrag_usd <= 0:
+        return
+    neu = insert(BudgetWoche).values(montag=montag, gruppe=gruppe, verfall_usd=betrag_usd)
+    neu = neu.on_conflict_do_update(
+        index_elements=[BudgetWoche.montag, BudgetWoche.gruppe],
+        set_={
+            "verfall_usd": BudgetWoche.verfall_usd + neu.excluded.verfall_usd,
+            "aktualisiert_am": func.now(),
+        },
+    )
+    await db.execute(neu)
