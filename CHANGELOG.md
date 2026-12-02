@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.78.0] – 2026-12-02
+
 ### Geändert
 
 - Stundenplan-Abgleich: In einem Halbjahr mit vorläufigen Terminen legt er keine neuen Termine mehr an, sondern
@@ -28,7 +30,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Nach dem Update
 
-- Migration `0118` (`alembic upgrade head`).
+- Migration `0118` (`alembic upgrade head`). Keine Änderung an Config oder `.env`.
 
 ## [0.77.2] – 2026-12-01
 

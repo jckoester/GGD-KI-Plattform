@@ -228,6 +228,17 @@ Zwei Grenzen halten das eng:
   jemand bestellt hat. Es bleibt bei der Meldung `kein_slot`.
 - **Kein Inhalt.** Der Slot ist leer. Was auf der verlegten Stunde geplant war, bringt nur
   die Lehrkraft über den Verschiebe-Dialog dorthin.
+- **Nicht in einem vorläufigen Halbjahr.** Hat die Gruppe im betroffenen Halbjahr vorläufige
+  Slots (`lesson_slots.vorlaeufig`), legt der Abgleich dort nichts an. Er trägt die Gruppe in
+  `calendar_sync_status.neu_erzeugen` ein; Planer und Startseite fordern die Lehrkraft dann
+  auf, das Halbjahr neu zu erzeugen. Entfall und Vertretung trägt er weiter ein.
+
+**Er schlägt das Beenden vor.** Liegen im Abrufzeitraum Stunden nach dem Halbjahreswechsel
+und nennt der Stundenplan eine aktuelle Gruppe ab dem 2. Halbjahr nicht mehr, landet sie in
+`calendar_sync_status.beenden_vorschlag`. Beendet wird nur durch die Lehrkraft.
+
+Beide Listen ersetzt jeder Lauf. Erzeugt die Lehrkraft das Halbjahr endgültig neu oder
+beendet sie die Gruppe, nimmt der Server den Eintrag sofort heraus.
 
 **Er ändert nie:**
 
@@ -249,7 +260,7 @@ Spalte `lesson_slots.source` — sie sagt, **woher** ein Termin stammt:
 | `source` | Herkunft | Beim Neuaufbau |
 |---|---|---|
 | `pattern` | aus dem Wochenmuster erzeugt | wird gelöscht und neu erzeugt |
-| `import` | vom Stundenplan-Abgleich angelegt | bleibt stehen |
+| `import` | vom Stundenplan-Abgleich angelegt | bleibt stehen; ein **leerer** Termin auf einer Stunde des neuen Musters wird ersetzt |
 | `manual` | von Hand angelegt | bleibt stehen |
 
 Ein verschonter Termin auf demselben Datum und derselben Stunde wie eine Musterzeile
@@ -262,8 +273,22 @@ Lehrkraft im Jahresplan sieht. Details in der
 [Anwender-Doku](../user/unterrichtsplanung.md#das-ganze-jahr-planen).
 
 > **Für den Abgleich heißt das:** Slots, die er selbst angelegt hat (`import`), überstehen
-> einen Neuaufbau. Er muss sie nicht erneut anlegen, und ein Neuaufbau macht seine Arbeit
-> nicht rückgängig.
+> einen Neuaufbau, solange sie Inhalt tragen oder neben dem neuen Raster liegen (das Ziel
+> einer Verlegung). Leere Platzhalter auf dem neuen Raster ersetzt der Neuaufbau, damit die
+> umgehängte Planung wieder auf dem ersten Termin beginnt.
+
+### Gruppe zum Halbjahr beenden
+
+Lehrkräfte beenden eine Gruppe unter *Unterricht* oder über den Vorschlag im Planer. Das
+setzt `groups.endet_am` auf den letzten Tag des 1. Halbjahres (Migration `0118`). Ab dem
+Folgetag gilt die Gruppe als nicht mehr aktuell, auch wenn sie aus dem SSO-Provider stammt:
+Sie steht im Archiv, ihre Planung ist nur noch lesbar, und Schüler:innen sehen sie nicht
+mehr in Fachliste und Chat-Auswahl. Mitgliedschaften und Chats bleiben unverändert.
+
+Die Slots nach dem Ende werden vorher in einem Wiederherstellungspunkt mit dem Anlass
+`gruppe_beendet` gesichert und dann gelöscht. Diese Wiederherstellungspunkte fallen nicht
+unter die Begrenzung auf 50 je Gruppe. Nimmt die Lehrkraft das Ende zurück, legt die
+Plattform genau diese Slots samt Inhalt wieder an.
 
 ---
 

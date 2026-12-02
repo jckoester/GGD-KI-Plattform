@@ -766,3 +766,18 @@
     „3.2.1.1“ oder „2.1“. Der YAML-Import übernimmt solche Verweise jetzt als Bereich. In der
     Abdeckung zählen sie nicht als verknüpft, sondern stehen als „über den Bereich“.
   link: /help/curriculum#ganze-bereiche
+
+- id: "0.78-halbjahreswechsel"
+  version: "0.78.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-12-02
+  # Bis kurz nach dem Halbjahreswechsel — dann wird der Hinweis gebraucht.
+  bis: 2027-02-28
+  rollen: [teacher]
+  titel: "Gruppen zum Halbjahr beenden"
+  text: >-
+    Läuft eine Gruppe nur ein Halbjahr, beendest du sie unter „Unterricht“ mit „Zum Halbjahr
+    beenden“. Sie wandert dann ins Archiv, und deine Schüler:innen sehen sie nicht mehr; ihre
+    Chats bleiben lesbar. Steht der neue Stundenplan, sagen dir Planer und Startseite, welche
+    Gruppen du neu erzeugen oder beenden solltest.
+  link: /help/unterrichtsplanung#eine-gruppe-zum-halbjahr-beenden

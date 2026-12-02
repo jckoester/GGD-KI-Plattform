@@ -140,6 +140,19 @@ Das kann zwei Gründe haben: Die Gruppe läuft nicht mehr, oder sie liegt gerade
 des Abrufzeitraums (die Plattform sieht vier Wochen). Welcher zutrifft, weißt nur du —
 deshalb wird nichts archiviert und nichts gelöscht.
 
+**Zum Halbjahreswechsel** wird daraus ein Vorschlag: Steht der neue Stundenplan und nennt er
+eine Gruppe ab dem 2. Halbjahr nicht mehr, zeigt ihr Planer **„Zum Halbjahr beenden“**. Ab
+Anzeigestufe 3 steht der Hinweis auch auf der Startseite. Was beim Beenden geschieht, steht
+unter [Eine Gruppe zum Halbjahr beenden](unterrichtsplanung.md#eine-gruppe-zum-halbjahr-beenden).
+Auch hier entscheidest du; von selbst beendet die Plattform nichts.
+
+## Wenn das 2. Halbjahr noch vorläufig ist
+
+Hast du die Termine des 2. Halbjahres vorläufig angelegt, trägt der Abgleich dort Ausfall und
+Vertretung ein, legt aber **keine neuen Termine** an. Sie lägen nach dem neuen Stundenplan,
+deine Planung aber nach dem alten. Stattdessen sagt dir der Planer, dass du das Halbjahr neu
+erzeugen sollst — siehe [Was im Februar passiert](unterrichtsplanung.md#was-im-februar-passiert).
+
 ---
 
 

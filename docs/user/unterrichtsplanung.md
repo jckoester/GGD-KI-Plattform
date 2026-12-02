@@ -222,6 +222,37 @@ Bevor es losgeht, sagt dir die Rückfrage, was passieren wird — wie viele Stun
 und wie viele übrig bleiben. Ein Wiederherstellungspunkt wird vorher angelegt; über
 **Verlauf** kommst du jederzeit zurück.
 
+**Woran du merkst, dass es so weit ist:** Solange deine Termine im 2. Halbjahr vorläufig
+sind, legt der [Stundenplan-Abgleich](stundenplan.md) dort keine neuen Termine an. Findet er
+Unterricht nach dem neuen Stundenplan, zeigt der Planer der Gruppe die Leiste **„Neuer
+Stundenplan ab …“**. Ihr Knopf **„Wochenmuster öffnen“** öffnet das Wochenmuster gleich für
+das 2. Halbjahr. Ab Anzeigestufe 3 steht derselbe Hinweis auch auf der Startseite unter
+**„Neues Halbjahr“**. Nach dem Neuerzeugen verschwindet er.
+
+Leere Termine, die der Abgleich vorher angelegt hat, ersetzt das Neuerzeugen durch die
+Termine des neuen Musters. Deine Planung beginnt damit wieder auf dem ersten Termin.
+
+### Eine Gruppe zum Halbjahr beenden
+
+Manche Fächer laufen nur ein Halbjahr. Unter **Unterricht** steht deshalb bei jeder
+aktuellen Gruppe **„Zum Halbjahr beenden“**. Nennt der Stundenplan eine Gruppe ab dem 2.
+Halbjahr nicht mehr, schlägt der Planer das auch selbst vor.
+
+Die Gruppe läuft dann bis zum letzten Tag des 1. Halbjahres. Danach:
+
+- steht sie unter den **früheren Gruppen**. Ihre Planung findest du im
+  [Archiv](#das-archiv), lesen und exportieren geht weiter.
+- sehen deine Schüler:innen sie nicht mehr in Fachliste, Seitenleiste und Chat-Auswahl.
+  Ihre Chats bleiben im Verlauf lesbar.
+- sind ihre Termine im 2. Halbjahr entfernt. Vorher werden sie gesichert. Einheiten und
+  Stundenentwürfe bleiben.
+
+**Zurücknehmen** steht unter *Unterricht* neben dem Enddatum. Die gesicherten Termine kommen
+dabei zurück, samt der Planung, die auf ihnen lag.
+
+> Das gilt auch für Gruppen aus deinem Schulkonto: Sie bleiben dort bestehen, die Plattform
+> behandelt sie nach dem Ende aber wie eine frühere Gruppe.
+
 ### Der Parkplatz
 
 Hat der neue Stundenplan **weniger** Termine als der alte, bleibt Planung übrig. Sie
@@ -577,7 +608,8 @@ Was das Programm ändert, steht im **Verlauf** des Planers als „Über KI-Progr
 
 ### Das Archiv
 
-Zum Schuljahresende wandern Einheiten und Stunden ins Archiv. Weg sind sie damit nicht: Unter
+Zum Schuljahresende wandern Einheiten und Stunden ins Archiv, ebenso bei einer Gruppe, die du
+[zum Halbjahr beendet](#eine-gruppe-zum-halbjahr-beenden) hast. Weg sind sie damit nicht: Unter
 **Planung → Archiv** findest du jede frühere Gruppe, in der du noch eingetragen bist oder eigene
 Planung hast — mit Fach, Schuljahr und der Zahl ihrer Einheiten und Stunden. Ein Klick öffnet die
 Einheiten der Gruppe, ein weiterer die Stunden einer Einheit in ihrer Reihenfolge, mit
