@@ -19,7 +19,9 @@
   import WarningBanner from '$lib/components/WarningBanner.svelte'
   import Dialog from '$lib/components/Dialog.svelte'
 
-  const { open = false, groupId, patterns = [], onSaved, onGenerated, onClose } = $props()
+  // `startHalbjahr`: Halbjahr, mit dem der Dialog öffnet (BT: aus dem Hinweis „Neuer
+  // Stundenplan“). Ohne Angabe bleibt das zuletzt gewählte.
+  const { open = false, groupId, patterns = [], startHalbjahr = null, onSaved, onGenerated, onClose } = $props()
 
   const WEEKDAYS = ['Mo', 'Di', 'Mi', 'Do', 'Fr']
   // Stundenraster der Schule — schulspezifisch, via Umgebungsvariable konfigurierbar.
@@ -40,6 +42,12 @@
   // Nur im 1. Halbjahr: Das 2. vorläufig mit anlegen, damit die Jahresplanung Termine hat.
   let bisSchuljahresende = $state(true)
   const heute = new Date().toISOString().slice(0, 10)
+
+  // Eigener Effekt, der nur `open` und `startHalbjahr` liest: Im Effekt darunter würde jeder
+  // Wechsel des Halbjahres im Dialog die Vorgabe wieder herstellen.
+  $effect(() => {
+    if (open && startHalbjahr) halbjahr = startHalbjahr
+  })
 
   // Lokalen State mit aktuellen Mustern für gewähltes Halbjahr befüllen
   $effect(() => {

@@ -11,6 +11,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   meldet, dass das Halbjahr neu zu erzeugen ist. Entfall und Vertretung trägt er dort weiter ein.
 - Halbjahr neu erzeugen: Leere Termine, die der Stundenplan-Abgleich auf einer Stunde des neuen Wochenmusters
   angelegt hat, werden ersetzt. Die umgehängte Planung beginnt damit wieder auf dem ersten Termin.
+- Unterricht: Jahrgang, Ende und Sichtbarkeit einer Gruppe stehen in einer Zeile, das Fachsymbol ist größer; das
+  leere Jahrgangsfeld zeigt „auto“.
 
 ### Neu
 

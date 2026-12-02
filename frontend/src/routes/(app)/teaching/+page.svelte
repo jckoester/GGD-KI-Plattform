@@ -338,7 +338,7 @@
                             {#if $subjectMap[excl.subject_id]}
                                 <SubjectIcon
                                     name={$subjectMap[excl.subject_id]?.icon}
-                                    size={20}
+                                    size={28}
                                     color={$subjectMap[excl.subject_id]?.color}
                                 />
                             {/if}
@@ -404,7 +404,7 @@
             {#if subj}
                 <SubjectIcon
                     name={subj.icon}
-                    size={20}
+                    size={28}
                     color={subj.color}
                 />
             {/if}
@@ -477,59 +477,62 @@
                         </span>
                     </p>
                 {/if}
-                <label
-                    class="mt-1.5 flex items-center gap-2 text-xs text-light-tx-2 dark:text-dark-tx-2"
+                <!-- Einstellungen der Gruppe in EINER Zeile: Name, Fach und diese Zeile — mehr
+                     Zeilen wirken neben dem kleinen Fachsymbol unausgewogen. -->
+                <div
+                    class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-light-tx-2 dark:text-dark-tx-2"
                 >
-                    Jahrgang
-                    <input
-                        type="number"
-                        min="1"
-                        max="13"
-                        value={group.jahrgang ?? ""}
-                        placeholder="wird abgeleitet"
-                        onchange={(e) => jahrgangSetzen(group.id, e.currentTarget.value)}
-                        class="w-28 rounded border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-bg dark:bg-dark-bg px-1.5 py-0.5
-                               text-light-tx dark:text-dark-tx"
-                    />
-                </label>
-                <!-- Ende der Gruppe (BT): Stand und Rücknahme, sonst „Zum Halbjahr beenden“. -->
-                {#if group.endet_am}
-                    <p class="mt-1.5 flex items-center gap-2 text-xs text-light-tx-2 dark:text-dark-tx-2">
-                        {endeText(group.endet_am, heute)}
-                        <button
-                            onclick={() => endeZuruecknehmen(group)}
-                            class="underline hover:text-light-tx dark:hover:text-dark-tx"
-                        >Zurücknehmen</button>
-                    </p>
-                {:else if mitFreigabe && beendenMoeglich(group, $schoolYear)}
-                    <button
-                        onclick={() => (beendenGruppe = group)}
-                        class="mt-1.5 text-xs text-light-tx-2 dark:text-dark-tx-2 underline
-                               hover:text-light-tx dark:hover:text-dark-tx"
-                    >Zum Halbjahr beenden</button>
-                {/if}
-                {#if mitFreigabe && $groupsConfig.student_subjects_opt_in}
-                    <label
-                        class="mt-1.5 flex items-center gap-2 text-xs text-light-tx-2 dark:text-dark-tx-2
-                               {group.subject_id == null
-                            ? 'opacity-50'
-                            : 'cursor-pointer'}"
-                    >
+                    <label class="flex items-center gap-2">
+                        Jahrgang
                         <input
-                            type="checkbox"
-                            checked={group.student_visible}
-                            disabled={group.subject_id == null}
-                            onchange={(e) =>
-                                sichtbarkeitSetzen(
-                                    group.id,
-                                    e.currentTarget.checked,
-                                )}
-                            class="rounded border-light-ui-3 dark:border-dark-ui-3 text-primary"
+                            type="number"
+                            min="1"
+                            max="13"
+                            value={group.jahrgang ?? ""}
+                            placeholder="auto"
+                            title="Leer lassen: Der Jahrgang wird aus dem Gruppennamen abgeleitet."
+                            onchange={(e) => jahrgangSetzen(group.id, e.currentTarget.value)}
+                            class="w-16 rounded border border-light-ui-3 dark:border-dark-ui-3
+                                   bg-light-bg dark:bg-dark-bg px-1.5 py-0.5
+                                   text-light-tx dark:text-dark-tx"
                         />
-                        Für Schüler:innen sichtbar
                     </label>
-                {/if}
+                    <!-- Ende der Gruppe (BT): Stand und Rücknahme, sonst „Zum Halbjahr beenden“. -->
+                    {#if group.endet_am}
+                        <span class="flex items-center gap-2">
+                            {endeText(group.endet_am, heute)}
+                            <button
+                                onclick={() => endeZuruecknehmen(group)}
+                                class="underline hover:text-light-tx dark:hover:text-dark-tx"
+                            >Zurücknehmen</button>
+                        </span>
+                    {:else if mitFreigabe && beendenMoeglich(group, $schoolYear)}
+                        <button
+                            onclick={() => (beendenGruppe = group)}
+                            class="underline hover:text-light-tx dark:hover:text-dark-tx"
+                        >Zum Halbjahr beenden</button>
+                    {/if}
+                    {#if mitFreigabe && $groupsConfig.student_subjects_opt_in}
+                        <label
+                            class="flex items-center gap-2 {group.subject_id == null
+                                ? 'opacity-50'
+                                : 'cursor-pointer'}"
+                        >
+                            <input
+                                type="checkbox"
+                                checked={group.student_visible}
+                                disabled={group.subject_id == null}
+                                onchange={(e) =>
+                                    sichtbarkeitSetzen(
+                                        group.id,
+                                        e.currentTarget.checked,
+                                    )}
+                                class="rounded border-light-ui-3 dark:border-dark-ui-3 text-primary"
+                            />
+                            Für Schüler:innen sichtbar
+                        </label>
+                    {/if}
+                </div>
             </div>
         </div>
         <div class="flex items-center gap-2 shrink-0">

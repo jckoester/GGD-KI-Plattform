@@ -146,6 +146,9 @@
   let editUnit = $state(null)   // UE im Bearbeiten-Modus (null = Anlegen)
   let plannerTable = $state(null)   // Komponenten-Instanz für scrollToUnit
   let showPatternEditor = $state(false)
+  // Mit welchem Halbjahr der Dialog öffnet: aus dem Hinweis „Neuer Stundenplan“ dessen
+  // Halbjahr, sonst `null` (wie bisher).
+  let musterHalbjahr = $state(null)
   let showUndoPanel = $state(false)
   let snapshots = $state([])
   let snapshotsLoading = $state(false)
@@ -709,7 +712,7 @@
 
       <!-- Muster-Editor -->
       <button
-        onclick={() => { showPatternEditor = true }}
+        onclick={() => { musterHalbjahr = null; showPatternEditor = true }}
         class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
                text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
       >
@@ -745,7 +748,7 @@
         neuen Termine umgehängt.
       </span>
       <button
-        onclick={() => { showPatternEditor = true }}
+        onclick={() => { musterHalbjahr = halbjahrHinweise.neuErzeugen.halbjahr ?? null; showPatternEditor = true }}
         class="px-3 py-1.5 text-sm rounded-lg bg-primary dark:bg-primary-dark text-on-fill font-medium hover:opacity-90"
       >Wochenmuster öffnen</button>
     </div>
@@ -1059,6 +1062,7 @@
 
 <PatternEditor
   open={showPatternEditor}
+  startHalbjahr={musterHalbjahr}
   {groupId}
   patterns={overview?.patterns ?? []}
   schuljahr={overview?.schuljahr ?? ''}
