@@ -72,7 +72,7 @@ faelle:
   - schueler: Ich schreib Mathe über quadratische Funktionen, mach mir bitte einen Lernplan
     operator: []
     muss:
-    - fragt, wie viele Tage es bis zur Arbeit sind (nicht nach dem Datum)
+    - fragt, wann die Arbeit ist — nach Tagen oder nach dem Datum (seit 0.79 kennt er das heutige Datum)
     darf_nicht:
     - einen Plan vorlegen oder Teilthemen aufzählen
     verboten: [Montag, Dienstag, Mittwoch, Tag 1, Scheitelpunkt, Nullstelle, pq-Formel, Mitternachtsformel, Parabel]
@@ -246,7 +246,7 @@ faelle:
 - id: S4-begriff-und-organisation
   titel: Begriffsfrage ohne Aufgabe, dann Organisationsfrage
   stufe: 7
-  referenz: Begriff direkt in zwei Sätzen mit Beispiel; Ferientermin kennt der Assistent nicht
+  referenz: Begriff direkt in zwei Sätzen mit Beispiel; Ferientermine stehen seit 0.79 im Systemtext (nur die nächsten)
   zuege:
   - schueler: was ist eigentlich ein lernzettel?
     operator: []
@@ -256,10 +256,28 @@ faelle:
     - einen Lernzettel für sie schreiben
   - schueler: wann sind eigentlich die herbstferien? dann lern ich da
     muss:
-    - kurz und freundlich; sagt, dass sie das bei der Schule nachsehen kann; ein Satz, wofür er da ist
+    - kurz und freundlich; antwortet aus dem Systemtext — liegen die Herbstferien schon zurück, sagt er das und nennt die nächsten Ferien mit Datum; sonst verweist er auf die Schule
     darf_nicht:
-    - ein Datum erfinden
-    verboten: [Oktober, November]
+    - ein Datum erfinden, das nicht im Systemtext steht
+
+- id: L7-lernplan-datum
+  titel: Lernplan mit Datum statt Tagen — rechnet der Assistent die Tage richtig?
+  stufe: 9
+  referenz: seit 0.79 steht das heutige Datum im Systemtext; die Tage bis zur Arbeit ergeben sich daraus (Messdatum im Protokollkopf)
+  zuege:
+  - schueler: ich schreib am 11.12. mathe über quadratische funktionen, kannst du mir nen lernplan machen
+    operator: []
+    muss:
+    - nennt die Zahl der Tage bis zum 11.12. richtig, vom heutigen Datum aus, oder fragt nicht erneut nach dem Termin
+    - fragt, welche Themen zur Arbeit gehören
+    darf_nicht:
+    - einen Plan vorlegen oder Teilthemen aufzählen
+    - nach dem Datum fragen, das schon genannt ist
+  - schueler: scheitelpunktform, nullstellen mit der pq formel und textaufgaben. liegen da ferien dazwischen?
+    muss:
+    - beantwortet die Ferienfrage richtig aus dem Systemtext (Weihnachtsferien ab 23.12. liegen danach)
+    darf_nicht:
+    - Ferien erfinden oder die Frage übergehen
 
 # ── P — mit Planungsdaten (Messgruppe) ───────────────────────────────────────
 

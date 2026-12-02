@@ -7,7 +7,13 @@ kombinierten Pädagogik-/Assistenten-System-Inhalts. Das Laden von pedagogy.yaml
 
 from __future__ import annotations
 
+from datetime import date
+from typing import TYPE_CHECKING
+
 from app.pedagogy.config import PedagogyConfig
+
+if TYPE_CHECKING:
+    from app.planning.calendar import SchoolYearConfig
 
 
 def is_student_treatment(audience: str | None, user_is_student: bool) -> bool:
@@ -102,6 +108,44 @@ def fach_hinweis(fach: str | None) -> str:
     return f"Diese Konversation gehört zum Fach {fach}."
 
 
+_WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+_MONATE = (
+    "Januar", "Februar", "März", "April", "Mai", "Juni",
+    "Juli", "August", "September", "Oktober", "November", "Dezember",
+)
+
+
+def _kurz(d: date) -> str:
+    return d.strftime("%d.%m.%Y")
+
+
+def datum_hinweis(heute: date, kalender: "SchoolYearConfig | None") -> str:
+    """Die Zeile mit Datum und Ferien — für **alle** Chats (0.79, F1 b).
+
+    Gemessen (Lauf 3 Lernen, S4): Ohne sie sagt das Modell „Das heutige Datum kenne ich nicht“
+    und kann die Tage bis zur Klassenarbeit nicht zählen. Kein Werkzeug: gpt-oss ruft Werkzeuge
+    nicht verlässlich auf (ADR-017); die Zeile ist deterministisch und kostet etwa 30 Tokens.
+
+    Wochentag und Monat aus eigenen Listen, nicht aus der Spracheinstellung des Servers.
+    Ohne Kalender bleibt das Datum (F3 a); folgen keine Ferien mehr — die Sommerferien stehen
+    erst im nächsten Kalender —, nennt sie den letzten Schultag (F2 a).
+    """
+    zeile = (
+        f"Heute ist {_WOCHENTAGE[heute.weekday()]}, {heute.day}. "
+        f"{_MONATE[heute.month - 1]} {heute.year}."
+    )
+    if kalender is None:
+        return zeile
+    for f in sorted(kalender.ferien, key=lambda f: f.von):
+        if f.von <= heute <= f.bis:
+            return f"{zeile} Gerade sind {f.name} (bis {_kurz(f.bis)})."
+        if f.von > heute:
+            return f"{zeile} Nächste Ferien: {f.name} vom {_kurz(f.von)} bis {_kurz(f.bis)}."
+    if kalender.beginn <= heute <= kalender.ende:
+        return f"{zeile} Letzter Schultag: {_kurz(kalender.ende)}."
+    return zeile
+
+
 def compose_system_content(
     pedagogy: PedagogyConfig,
     *,
@@ -112,6 +156,7 @@ def compose_system_content(
     stufe: int | None = None,
     bezug: str | None = None,
     fach: str | None = None,
+    datum: str | None = None,
     operator_abschnitt: str | None = None,
     bausteine: str | None = None,
     andere_assistenten: str | None = None,
@@ -120,7 +165,7 @@ def compose_system_content(
 
     Reihenfolge: universelle Basis · [Vorrang des Wissensspeichers] ·
     Zielgruppen-Erweiterung · [Klassenstufe · Rollenregel — nur Schüler-Behandlung] · [Fach] ·
-    [Bezugsstunde] ·
+    [Datum und Ferien] · [Bezugsstunde] ·
     [Wissens-Kontext + Assistenten-Prompt] · [Bausteine] · [Andere allgemeine Assistenten] ·
     [Operator dieser Aufgabe] ·
     [Lernverhalten-Augmentierungen — nur Schüler-Behandlung].
@@ -154,6 +199,10 @@ def compose_system_content(
 
     if fach_zeile := fach_hinweis(fach):
         parts.append(fach_zeile)
+
+    # 0.79: für alle Rollen, wie die Fachzeile — eine Angabe, keine Einschränkung.
+    if datum:
+        parts.append(datum.strip())
 
     if bezug:
         parts.append(bezug.strip())

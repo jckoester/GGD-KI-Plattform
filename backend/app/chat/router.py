@@ -913,6 +913,19 @@ register_tool(ChatTool(
 ))
 
 
+def _datum_zeile() -> str:
+    """Datum und Ferien für den Systemtext (0.79). Ein unlesbarer Kalender kostet nur die
+    Ferien, nie die Antwort (F3 a)."""
+    from app.pedagogy.compose import datum_hinweis
+    from app.planning.calendar import load_school_year
+
+    try:
+        kalender = load_school_year()
+    except Exception:
+        kalender = None
+    return datum_hinweis(date.today(), kalender)
+
+
 # Zeiträume, die das Werkzeug versteht — **serverseitig** aufgelöst.
 #
 # ⚠️ Nicht das Modell rechnen lassen. „Letzte Woche" verlangt das heutige Datum, und das
@@ -2464,6 +2477,7 @@ async def chat(
             student_treatment=student_treatment,
             stufe=_stufe,
             fach=await _fach_name(db, conversation_id),
+            datum=_datum_zeile(),
             bezug="\n".join(z for z in (
                 await bezugszeile(
                     db, conversation_stunde_id, current_user,
