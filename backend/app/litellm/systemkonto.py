@@ -1,8 +1,10 @@
 """Das Systemkonto: Modellaufrufe, die keiner Person gehören (0.12, AP3).
 
-Heute ist das genau eine Stelle — die Einbettungen in `context/embedding.py`, also Suche,
-Import und Backfill. Bild und Titel laufen über den Virtual Key der Nutzerin; die übrigen
-Master-Key-Aufrufe in `client.py` sind Verwaltung und kosten nichts.
+Drei Stellen (Stand 0.80): die Einbettungen in `context/embedding.py` (Suche, Import,
+Backfill), der Assistenten-Vorschlag (`assistants/vorschlag.py`) und der
+Aufgaben-Klassifikator (`chat/aufgabe.py`, jeder Zug im freien Schüler-Chat). Bild und Titel
+laufen über den Virtual Key der Nutzerin; die übrigen Master-Key-Aufrufe in `client.py` sind
+Verwaltung und kosten nichts.
 
 Zwei Dinge gehören dazu:
 
@@ -10,11 +12,13 @@ Zwei Dinge gehören dazu:
   bestehende Installation darf davon nicht stehenbleiben. Der Rückfall meldet sich beim
   Start. Mit eigenem Schlüssel trägt keine Suche mehr den Schlüssel, der alles darf, und
   LiteLLM führt die Ausgaben getrennt.
-* **Der Betrag.** Aus dem Antwortkopf `x-litellm-response-cost`, je Tag aufsummiert in
-  `system_spend`. Gezählt wird unabhängig vom Schlüssel, also auch im Rückfall.
+* **Der Betrag.** Aus dem Antwortkopf `x-litellm-response-cost`, je Tag und **Zweck**
+  aufsummiert in `system_spend`. Gezählt wird unabhängig vom Schlüssel, also auch im Rückfall.
 
-Der Betrag ist winzig (gemessen 01.09.: rund 0,0000005 USD je Suche). Gezeigt wird er
-nicht zur Kostenkontrolle, sondern damit „klein" gewusst und nicht angenommen wird.
+Eine Suche kostet fast nichts (gemessen 01.09.: rund 0,0000005 USD). Die beiden
+Klassifikatoren sind dagegen ein spürbarer Zuschlag auf den Schülerverbrauch — geschätzt
+15 % des Schüleransatzes (Budget-Schultopf-Plan, E22). Der Zweck je Zeile macht daraus
+nach einem Jahr eine Messung.
 """
 from __future__ import annotations
 
@@ -71,8 +75,16 @@ def kosten_aus_antwort(antwort) -> float | None:
     return betrag
 
 
-async def verbuche(antwort, *, sitzungen=None) -> None:
-    """Addiert den Betrag einer Antwort zur Summe des heutigen (Berliner) Tages.
+#: Die erlaubten Zwecke. `messung` für Mess-Skripte, damit sie den Zuschlag nicht verfälschen.
+ZWECKE = frozenset({"einbettung", "vorschlag", "aufgabe", "messung"})
+
+
+async def verbuche(antwort, *, zweck: str, sitzungen=None) -> None:
+    """Addiert den Betrag einer Antwort zur Summe des heutigen (Berliner) Tages und Zwecks.
+
+    ``zweck`` ist Pflicht: Eine Vorgabe sähe aus wie eine Angabe und verwischte genau die
+    Aufteilung, für die es die Spalte gibt. Ein unbekannter Zweck wird als `unbekannt`
+    gebucht und geloggt — die Abrechnung selbst darf daran nicht scheitern.
 
     Ohne Kostenkopf wird nichts gebucht — auch nicht die Anfrage: Eine Zahl Anfragen
     ohne Betrag sähe aus wie „kostet nichts".
@@ -89,11 +101,15 @@ async def verbuche(antwort, *, sitzungen=None) -> None:
     if sitzungen is None:
         from app.db.session import AsyncSessionLocal as sitzungen
 
+    if zweck not in ZWECKE:
+        logger.error("Systemkosten mit unbekanntem Zweck %r — gebucht als 'unbekannt'", zweck)
+        zweck = "unbekannt"
+
     neu = insert(SystemSpend).values(
-        tag=datetime.now(BERLIN).date(), kosten_usd=betrag, anfragen=1
+        tag=datetime.now(BERLIN).date(), zweck=zweck, kosten_usd=betrag, anfragen=1
     )
     neu = neu.on_conflict_do_update(
-        index_elements=[SystemSpend.tag],
+        index_elements=[SystemSpend.tag, SystemSpend.zweck],
         set_={
             "kosten_usd": SystemSpend.kosten_usd + neu.excluded.kosten_usd,
             "anfragen": SystemSpend.anfragen + 1,

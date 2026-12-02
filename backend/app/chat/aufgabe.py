@@ -175,7 +175,7 @@ async def _aufruf(inhalt: str, modell: str) -> str:
         antwort = await client.post(f"{settings.litellm_proxy_url}/chat/completions", json=rumpf,
                                     headers={"Authorization": f"Bearer {systemkonto.schluessel()}"})
         antwort.raise_for_status()
-        await systemkonto.verbuche(antwort)
+        await systemkonto.verbuche(antwort, zweck="aufgabe")
         return antwort.json()["choices"][0]["message"].get("content") or ""
 
 

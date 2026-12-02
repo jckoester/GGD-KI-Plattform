@@ -491,7 +491,7 @@ async def generate_embeddings(texts: list[str]) -> EmbeddingStapel:
         data = response.json()
 
     # Vor jeder Prüfung der Antwort: Bezahlt ist die Anfrage auch, wenn sie unbrauchbar ist.
-    await systemkonto.verbuche(response)
+    await systemkonto.verbuche(response, zweck="einbettung")
 
     eintraege = data.get("data") or []
     if len(eintraege) != len(gekuerzt):

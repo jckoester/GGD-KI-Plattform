@@ -5,6 +5,21 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Behoben
+
+- Budget-Übersicht (`/budget`): Hochrechnung und Verlauf behalten den Verbrauch von Wochen, deren Chats schon
+  gelöscht sind. Der Montagslauf hält dafür den Verbrauch je Woche und Stufe fest, ohne Pseudonym.
+
+### Geändert
+
+- Systemkosten werden je Zweck gezählt (Einbettung, Assistenten-Vorschlag, Aufgaben-Erkennung).
+
+### Nach dem Update
+
+- Migration 0119 (`alembic upgrade head`).
+- **Einmalig, vor dem 16.12.2026:** `python scripts/budget_wochenstatistik.py` — schreibt die Wochen seit
+  Schuljahresbeginn fest, bevor die ersten Chats gelöscht werden.
+
 ## [0.80.0] – 2026-12-02
 
 ### Neu

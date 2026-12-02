@@ -42,8 +42,8 @@ async def sitzungen(async_engine):
 
 
 async def test_zwei_aufrufe_eines_tages_sind_eine_zeile(sitzungen):
-    await systemkonto.verbuche(_antwort("1e-07"), sitzungen=sitzungen)
-    await systemkonto.verbuche(_antwort("3e-07"), sitzungen=sitzungen)
+    await systemkonto.verbuche(_antwort("1e-07"), zweck="einbettung", sitzungen=sitzungen)
+    await systemkonto.verbuche(_antwort("3e-07"), zweck="einbettung", sitzungen=sitzungen)
 
     async with sitzungen() as db:
         zeilen = (await db.execute(select(SystemSpend))).scalars().all()

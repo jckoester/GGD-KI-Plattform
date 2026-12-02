@@ -14,6 +14,7 @@ from app.auth.dependencies import require_any_role
 from app.auth.jwt import JwtPayload
 from app.budget.exchange import get_current_rate
 from app.budget.forecast import Hochrechnung, hochrechnen, verlauf
+from app.budget import wochenstatistik
 from app.budget.schulwochen import anzahl_unterrichtswochen, unterrichtswochen, wochen_bis
 from app.budget.tiers import (
     _load_budget_tiers,
@@ -190,6 +191,12 @@ async def _wochenverbrauch(db: AsyncSession, beginn: date, eur_usd: float) -> di
     summiert genau diese Wochen, der Verlauf kumuliert sie — der letzte Punkt der
     Ist-Linie ist damit die Zahl „bisher verbraucht", per Konstruktion und nicht, weil
     zwei Abfragen zufällig übereinstimmen.
+
+    **Zwei Quellen, je Woche die größere** (seit 0119): die Nachrichten (aktuell, auch für
+    die laufende Woche) und die Wochenstatistik (`app/budget/wochenstatistik.py`), die
+    Wochen festhält, deren Chats schon gelöscht sind. Weniger als dort kann in den
+    Nachrichten nur stehen, weil gelöscht wurde — mehr nur, weil der Montagslauf die
+    Woche noch nicht abgeschlossen hat.
     """
     zeilen = (await db.execute(
         text(
@@ -200,7 +207,10 @@ async def _wochenverbrauch(db: AsyncSession, beginn: date, eur_usd: float) -> di
         ),
         {"beginn": beginn},
     )).all()
-    return {z.montag: z.summe / eur_usd for z in zeilen}
+    je_woche = {z.montag: z.summe for z in zeilen}
+    for montag, summe in (await wochenstatistik.verbrauch_je_woche(db, beginn)).items():
+        je_woche[montag] = max(je_woche.get(montag, 0.0), summe)
+    return {montag: summe / eur_usd for montag, summe in je_woche.items()}
 
 
 async def _hochrechnung(

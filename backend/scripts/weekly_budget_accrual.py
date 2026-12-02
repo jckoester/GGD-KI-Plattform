@@ -10,7 +10,10 @@ Der Lauf ist **idempotent**: Zweimal in derselben Unterrichtswoche ausgeführt b
 einmal. Fällt er aus, holt der nächste Lauf die fehlenden Wochen nach — begrenzt durch
 denselben Vorsprung, ein ausgefallener Cron ist also kein Freibrief.
 
-In Ferienwochen tut er nichts.
+In Ferienwochen teilt er nichts zu.
+
+Danach schließt er die Wochenstatistik der letzten Wochen ab (Verbrauch je Woche und Stufe,
+ohne Pseudonym; `app/budget/wochenstatistik.py`) — auch in den Ferien.
 
 **Zum Schuljahreswechsel** beginnt die Zählung von vorn: Beim ersten Lauf eines neuen
 Schuljahres (erkannt am `schuljahr`-Feld des Merkpostens) werden Obergrenze **und
@@ -30,13 +33,14 @@ import asyncio
 import logging
 import sys
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select
 
+from app.budget import wochenstatistik
 from app.budget.accrual import merke, plane
 from app.budget.exchange import get_current_rate
 from app.budget.tiers import get_budget_for, vorsprung_wochen
@@ -156,6 +160,23 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
 
         if not dry_run:
             await db.commit()
+
+        # Wochenstatistik (Päckchen AI): unabhängig davon, ob in dieser Woche zugeteilt
+        # wurde — auch in den Ferien wird verbraucht. Nur im vollen Lauf; ein Lauf für
+        # eine einzelne Person ist ein Eingriff, kein Abschluss.
+        if not dry_run and not pseudonym_filter:
+            try:
+                zeilen = await wochenstatistik.abschliessen(
+                    db,
+                    stichtag - timedelta(weeks=wochenstatistik.NACHLAUF_WOCHEN),
+                    stichtag,
+                )
+                await db.commit()
+                counters["wochenstatistik_zeilen"] = zeilen
+            except Exception:
+                await db.rollback()
+                logger.exception("Wochenstatistik nicht abgeschlossen")
+                counters["fehler"] += 1
 
     logger.info(
         "weekly_budget_accrual done total=%d gebucht=%d ohne_budget=%d fehler=%d %s",

@@ -1169,8 +1169,47 @@ class SystemSpend(Base):
     __tablename__ = "system_spend"
 
     tag: Mapped[date] = mapped_column(primary_key=True)
+    # Wofür (seit 0119): `einbettung`, `vorschlag`, `aufgabe`, `messung`; Bestand `unbekannt`.
+    # Daraus wird der Systemzuschlag gemessen, der die Schätzung von 15 % ablöst (E22).
+    zweck: Mapped[str] = mapped_column(
+        Text, primary_key=True, server_default=text("'unbekannt'")
+    )
     kosten_usd: Mapped[float] = mapped_column(nullable=False, server_default=text("0"))
     anfragen: Mapped[int] = mapped_column(nullable=False, server_default=text("0"))
+
+
+class BudgetWoche(Base):
+    """Verbrauch je Kalenderwoche und Gruppe — **ohne Pseudonym** (Päckchen AI, 0119).
+
+    `/budget` las Hochrechnung und Verlauf aus `messages.cost_usd`. Die Nachrichten
+    verschwinden aber mit den Chats nach 93 Tagen und mit den Konten nach 90 Tagen ohne
+    Login — die Hochrechnung sänke still. Diese Tabelle hält die Wochensummen fest, solange
+    die Nachrichten noch vollständig sind (`app/budget/wochenstatistik.py`).
+
+    `gruppe`: `stufe_5` … `stufe_12`, `lehrkraefte`, `unbekannt` (kein Eintrag in
+    `pseudonym_audit` mehr). `verbrauch_usd` führt wie `messages.cost_usd` die Währung der
+    LiteLLM-Preise. Verfall und Nachschläge schreiben spätere Schritte (Schultopf).
+    Kein Personenbezug, deshalb kein Eintrag in der Kontolöschung.
+    """
+
+    __tablename__ = "budget_wochen"
+
+    montag: Mapped[date] = mapped_column(primary_key=True)
+    gruppe: Mapped[str] = mapped_column(Text, primary_key=True)
+    verbrauch_usd: Mapped[float] = mapped_column(
+        Numeric(12, 6), nullable=False, server_default=text("0")
+    )
+    nachrichten: Mapped[int] = mapped_column(nullable=False, server_default=text("0"))
+    verfall_usd: Mapped[float] = mapped_column(
+        Numeric(12, 6), nullable=False, server_default=text("0")
+    )
+    nachschlag_usd: Mapped[float] = mapped_column(
+        Numeric(12, 6), nullable=False, server_default=text("0")
+    )
+    nachschlaege: Mapped[int] = mapped_column(nullable=False, server_default=text("0"))
+    aktualisiert_am: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
+    )
 
 
 # 8. pseudonym_audit

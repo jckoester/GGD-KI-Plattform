@@ -260,7 +260,7 @@ async def klassifiziere(client, modell: str, e: dict) -> dict:
     dauer = time.monotonic() - beginn
     if antwort.status_code != 200:
         return {"roh": "", "dauer": dauer, "usd": None, "fehler": f"HTTP {antwort.status_code}: {antwort.text[:160]}"}
-    await systemkonto.verbuche(antwort)
+    await systemkonto.verbuche(antwort, zweck="messung")
     daten = antwort.json()
     return {"roh": daten["choices"][0]["message"].get("content") or "", "dauer": dauer,
             "usd": kosten_aus_antwort(antwort)}

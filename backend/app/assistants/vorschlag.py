@@ -328,7 +328,7 @@ async def _aufruf(system: str, inhalt: str, *, modell: str, client, marke=None) 
         if antwort.status_code < 500:
             break
     antwort.raise_for_status()
-    await systemkonto.verbuche(antwort)
+    await systemkonto.verbuche(antwort, zweck="vorschlag")
     if marke:
         marke("verbucht")
     return {"roh": antwort.json()["choices"][0]["message"].get("content") or "",

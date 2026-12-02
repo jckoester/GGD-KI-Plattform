@@ -141,7 +141,7 @@ async def test_jede_antwort_wird_verbucht(schluessel):
     with patch("httpx.AsyncClient", return_value=cm), \
          patch.object(systemkonto, "verbuche", AsyncMock()) as verbuche:
         await generate_embeddings(["Suche"])
-    verbuche.assert_awaited_once_with(antwort)
+    verbuche.assert_awaited_once_with(antwort, zweck="einbettung")
 
 
 @pytest.mark.asyncio
@@ -163,7 +163,7 @@ async def test_verbuchen_wirft_nie(caplog):
         raise RuntimeError("Datenbank weg")
 
     with caplog.at_level(logging.ERROR, logger="app.litellm.systemkonto"):
-        await systemkonto.verbuche(_antwort(), sitzungen=kaputt)
+        await systemkonto.verbuche(_antwort(), zweck="einbettung", sitzungen=kaputt)
     assert "nicht verbucht" in caplog.text
 
 
@@ -171,5 +171,5 @@ async def test_verbuchen_wirft_nie(caplog):
 async def test_ohne_kostenkopf_keine_sitzung():
     """Kein Betrag → keine Buchung, auch keine gezählte Anfrage."""
     sitzungen = MagicMock()
-    await systemkonto.verbuche(_antwort(kosten=None), sitzungen=sitzungen)
+    await systemkonto.verbuche(_antwort(kosten=None), zweck="einbettung", sitzungen=sitzungen)
     sitzungen.assert_not_called()
