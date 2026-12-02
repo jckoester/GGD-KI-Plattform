@@ -16,7 +16,7 @@
    * abgeglichen“ stimmt (F2). `groupId` (im Planer) stellt die Zeilen dieser Gruppe nach
    * oben; gezeigt werden alle, weil auch alle übernommen werden (F5).
    */
-  import { RefreshCw } from "@lucide/svelte";
+  import { RefreshCw, X } from "@lucide/svelte";
   import { getSyncPreview, getSyncStatus, runTimetableSync } from "$lib/api.js";
   import {
     abgleichZusammenfassung,
@@ -46,10 +46,24 @@
   let uebernommen = $state(false);
   let dialogOffen = $state(false);
 
+  // Nur kompakt: die schwebende Meldung. Ein Erfolg verschwindet von selbst, ein Fehler
+  // bleibt, bis man ihn schließt — er verlangt, dass man etwas tut.
+  let meldungOffen = $state(false);
+  let ausblenden = null;
+  $effect(() => {
+    if (!kompakt) return;
+    clearTimeout(ausblenden);
+    if (ergebnis && !fehler && !fehlendesRaster(ergebnis) && meldungOffen && !dialogOffen) {
+      ausblenden = setTimeout(() => (meldungOffen = false), 8000);
+    }
+    return () => clearTimeout(ausblenden);
+  });
+
   async function abgleichen() {
     laeuft = true;
     fehler = "";
     ergebnis = null;
+    meldungOffen = true;
     try {
       const v = await getSyncPreview(1);
       if (v.hinweis) {
@@ -167,14 +181,40 @@
     </div>
   {/if}
 
-  {#if fehler}
-    <div class="mt-3"><ErrorBanner message={fehler} /></div>
-  {:else if stoerung && !ergebnis}
-    <div class="mt-3"><WarningBanner message={stoerung} /></div>
-  {:else if ergebnis && fehlendesRaster(ergebnis)}
-    <div class="mt-3"><WarningBanner message={fehlendesRaster(ergebnis)} /></div>
-  {:else if ergebnis}
-    <div class="mt-3"><SuccessBanner message={zusammenfassung(ergebnis)} /></div>
+  {#snippet meldung()}
+    {#if fehler}
+      <ErrorBanner message={fehler} />
+    {:else if stoerung && !ergebnis && !kompakt}
+      <WarningBanner message={stoerung} />
+    {:else if ergebnis && fehlendesRaster(ergebnis)}
+      <WarningBanner message={fehlendesRaster(ergebnis)} />
+    {:else if ergebnis}
+      <SuccessBanner message={zusammenfassung(ergebnis)} />
+    {/if}
+  {/snippet}
+
+  {#if kompakt}
+    <!-- In der Werkzeugleiste des Planers stünde die Meldung rechts neben dem Knopf und damit
+         meist außerhalb des Bildschirms (Jan, 02.12.2026) — deshalb schwebend unten rechts.
+         Die Störung des letzten Laufs steht dort nicht: Sie ist kein Ergebnis dieses Klicks. -->
+    {#if meldungOffen && (fehler || ergebnis)}
+      <div class="fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))] shadow-lg rounded-lg"
+           role="status" aria-live="polite">
+        <!-- Die Banner bringen ihren Abstand nach unten mit; hier stört er, und rechts braucht
+             das Schließen Platz. -->
+        <div class="relative [&>div]:mb-0 [&>div]:pr-10">
+          {@render meldung()}
+          <button
+            onclick={() => (meldungOffen = false)}
+            class="absolute top-2 right-2 p-1 rounded text-light-tx-2 dark:text-dark-tx-2
+                   hover:bg-light-bg-2 dark:hover:bg-dark-bg-2"
+            aria-label="Meldung schließen"
+          ><X size={14} /></button>
+        </div>
+      </div>
+    {/if}
+  {:else if fehler || (stoerung && !ergebnis) || ergebnis}
+    <div class="mt-3">{@render meldung()}</div>
   {/if}
 
   <AbgleichVorschauDialog

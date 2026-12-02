@@ -16,6 +16,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Geändert
 
 - Stundenplan-Abgleich: Hinweise nennen den Zustand auf Deutsch („meldet Entfall“ statt „meldet cancelled“).
+- Planer: Die Meldung nach „Stundenplan“ erscheint unten rechts im Bild statt neben dem Knopf.
 
 ### Nach dem Update
 
