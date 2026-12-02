@@ -190,6 +190,37 @@ async def run_calendar_sync(
     return stats
 
 
+async def hinweise_erledigt(
+    db: AsyncSession, group_id: int, *, halbjahr: int | None = None, beenden: bool = False
+) -> None:
+    """Hinweise zu einer Gruppe aus allen Status-Zeilen nehmen, sobald sie erledigt sind (BT).
+
+    Sonst stünde „Halbjahr neu erzeugen“ nach dem Neuerzeugen noch bis zum nächsten Abgleich
+    auf Startseite und im Planer. `halbjahr` nimmt den Hinweis zum Neuerzeugen dieses Halbjahres
+    heraus, `beenden=True` beide Hinweise der Gruppe (sie endet ja). Committet nicht.
+    """
+    if halbjahr is not None or beenden:
+        await db.execute(
+            text(
+                "UPDATE calendar_sync_status SET neu_erzeugen = COALESCE((SELECT jsonb_agg(e) "
+                "FROM jsonb_array_elements(neu_erzeugen) e WHERE NOT ((e->>'group_id')::int = CAST(:g AS int) "
+                "AND (CAST(:alle AS boolean) OR (e->>'halbjahr')::int IS NOT DISTINCT FROM CAST(:hj AS int)))), "
+                "'[]'::jsonb) "
+                "WHERE neu_erzeugen @> jsonb_build_array(jsonb_build_object('group_id', CAST(:g AS int)))"
+            ),
+            {"g": group_id, "hj": halbjahr, "alle": beenden},
+        )
+    if beenden:
+        await db.execute(
+            text(
+                "UPDATE calendar_sync_status SET beenden_vorschlag = COALESCE((SELECT jsonb_agg(e) "
+                "FROM jsonb_array_elements(beenden_vorschlag) e WHERE e::int <> CAST(:g AS int)), '[]'::jsonb) "
+                "WHERE beenden_vorschlag @> jsonb_build_array(CAST(:g AS int))"
+            ),
+            {"g": group_id},
+        )
+
+
 def neu_erzeugen_als_json(plan) -> list[dict]:
     """`SyncPlan.neu_erzeugen` so, wie es in `calendar_sync_status` und in der Antwort steht."""
     return [

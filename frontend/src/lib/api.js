@@ -2976,6 +2976,21 @@ export async function setGruppenJahrgang(groupId, jahrgang) {
     return res.json()
 }
 
+/**
+ * Gruppe beenden (`endetAm` als ISO-Datum) oder das Ende zurücknehmen (`null`) — BT.
+ * Antwort mit `termine_entfernt` / `termine_zurueck`.
+ */
+export async function setGruppenEnde(groupId, endetAm) {
+    const res = await fetch(`${BASE}/groups/teaching/${groupId}/ende`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endet_am: endetAm }),
+    })
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Das Ende konnte nicht gespeichert werden')
+    return res.json()
+}
+
 export async function setGruppenSchuelerSichtbarkeit(groupId, sichtbar) {
     const res = await fetch(`${BASE}/groups/teaching/${groupId}/student-visible`, {
         method: 'PATCH',

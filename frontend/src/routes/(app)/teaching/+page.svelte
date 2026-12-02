@@ -33,6 +33,10 @@
     import KuerzelWahl from "$lib/components/KuerzelWahl.svelte";
     import GruppenVorschlaege from "$lib/components/GruppenVorschlaege.svelte";
     import EinrichtungEintrag from "$lib/components/EinrichtungEintrag.svelte";
+    import GruppeBeendenDialog from "$lib/components/GruppeBeendenDialog.svelte";
+    import { setGruppenEnde } from "$lib/api.js";
+    import { ladeSchuljahr, schoolYear } from "$lib/stores/schoolYear.js";
+    import { beendenMoeglich, endeText, heuteIso } from "$lib/gruppe_ende.js";
 
     let exclusions = $state([]);
     let loading = $state(true);
@@ -119,6 +123,32 @@
         }
     }
 
+    // ── Zum Halbjahr beenden (BT) ────────────────────────────────────────────
+    //
+    // Hier, weil hier auch Name, Jahrgang und Sichtbarkeit der Gruppe stehen. Den Vorschlag
+    // dazu macht der Abgleich im Planer und auf der Startseite.
+    let beendenGruppe = $state(null);
+    let endeMeldung = $state(null);
+    const heute = heuteIso();
+
+    async function endeZuruecknehmen(group) {
+        try {
+            const antwort = await setGruppenEnde(group.id, null);
+            await refreshMyGroups();
+            endeMeldung = antwort.termine_zurueck
+                ? `„${group.name}“ läuft weiter. ${antwort.termine_zurueck} Termine sind zurück.`
+                : `„${group.name}“ läuft weiter.`;
+        } catch (err) {
+            error = err.message || "Das Ende konnte nicht zurückgenommen werden";
+        }
+    }
+
+    function nachDemBeenden(group, antwort) {
+        endeMeldung = antwort.termine_entfernt
+            ? `„${group.name}“ endet zum Halbjahr. ${antwort.termine_entfernt} Termine des 2. Halbjahres sind gesichert und entfernt.`
+            : `„${group.name}“ endet zum Halbjahr.`;
+    }
+
     async function handleDeleteGroup(groupId) {
         try {
             await deleteTeachingGroup(groupId);
@@ -131,6 +161,7 @@
 
     onMount(async () => {
         loadData();
+        ladeSchuljahr();
         refreshPotentialTeachingGroups();
         refreshGroupsConfig();
         try {
@@ -232,6 +263,10 @@
             />
         {/if}
 
+        {#if endeMeldung}
+            <div class="mb-3"><InfoBanner message={endeMeldung} /></div>
+        {/if}
+
         {#if loading}
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">
                 Wird geladen...
@@ -264,7 +299,7 @@
                         size={16}
                         class="transition-transform group-open:rotate-90"
                     />
-                    Aus früheren Schuljahren ({$fruehereTeachingGroups.length})
+                    Beendet oder aus früheren Schuljahren ({$fruehereTeachingGroups.length})
                 </summary>
                 <div class="space-y-3 mt-3">
                     {#each $fruehereTeachingGroups as group (group.id)}
@@ -350,6 +385,12 @@
         </p>
     </section>
 
+    <GruppeBeendenDialog
+        open={beendenGruppe !== null}
+        gruppe={beendenGruppe}
+        onClose={() => (beendenGruppe = null)}
+        onFertig={(antwort) => nachDemBeenden(beendenGruppe, antwort)}
+    />
 </PageBody>
 
 {#snippet gruppenzeile(group, mitFreigabe = false)}
@@ -452,6 +493,22 @@
                                text-light-tx dark:text-dark-tx"
                     />
                 </label>
+                <!-- Ende der Gruppe (BT): Stand und Rücknahme, sonst „Zum Halbjahr beenden“. -->
+                {#if group.endet_am}
+                    <p class="mt-1.5 flex items-center gap-2 text-xs text-light-tx-2 dark:text-dark-tx-2">
+                        {endeText(group.endet_am, heute)}
+                        <button
+                            onclick={() => endeZuruecknehmen(group)}
+                            class="underline hover:text-light-tx dark:hover:text-dark-tx"
+                        >Zurücknehmen</button>
+                    </p>
+                {:else if mitFreigabe && beendenMoeglich(group, $schoolYear)}
+                    <button
+                        onclick={() => (beendenGruppe = group)}
+                        class="mt-1.5 text-xs text-light-tx-2 dark:text-dark-tx-2 underline
+                               hover:text-light-tx dark:hover:text-dark-tx"
+                    >Zum Halbjahr beenden</button>
+                {/if}
                 {#if mitFreigabe && $groupsConfig.student_subjects_opt_in}
                     <label
                         class="mt-1.5 flex items-center gap-2 text-xs text-light-tx-2 dark:text-dark-tx-2

@@ -2,7 +2,11 @@
     import { goto } from '$app/navigation'
     import { MessageSquare } from '@lucide/svelte'
     import { user } from '$lib/stores/user.js'
-    import { getAssistants, getMeinTag, getMeinTagSchueler, getNeuigkeiten } from '$lib/api.js'
+    import { getAssistants, getMeinTag, getMeinTagSchueler, getNeuigkeiten, getSyncStatus } from '$lib/api.js'
+    import { uiStufe } from '$lib/stores/uiLevel.js'
+    import { myTeachingGroups } from '$lib/stores/myGroups.js'
+    import { subjectMap } from '$lib/stores/subjects.js'
+    import { startseitenHinweise } from '$lib/gruppe_ende.js'
     import { alleSchliessen, aufteilen, schliessen } from '$lib/neuigkeiten.js'
     import InfoBanner from '$lib/components/InfoBanner.svelte'
     import { einrichtung, einrichtungAbwaehlen, oeffneEinrichtung } from '$lib/stores/einrichtung.js'
@@ -51,6 +55,23 @@
     }
 
     const isTeacher = $derived($user?.roles?.includes('teacher') ?? false)
+
+    // Halbjahreswechsel (BT, F2): Hinweise aus dem letzten Abgleich — für Lehrkräfte, die
+    // planen (ab Stufe 3 „Unterricht planen“). Ohne Stundenplanquelle bleibt der Status leer.
+    let syncStatus = $state(null)
+    $effect(() => {
+        if (!isTeacher) return
+        getSyncStatus()
+            .then((d) => (syncStatus = d?.letzter_lauf ?? null))
+            .catch(() => {})
+    })
+    const halbjahrHinweise = $derived(
+        startseitenHinweise({ status: syncStatus, gruppen: $myTeachingGroups, stufe: $uiStufe }),
+    )
+    function planerLink(g) {
+        const slug = $subjectMap[g.subject_id]?.slug
+        return slug ? `/subjects/${slug}/groups/${g.id}/planner` : '/teaching'
+    }
 
     // Zwei Rollen, zwei Endpunkte. Die Schüler:innen-Antwort trägt Thema, Einheit und
     // Entwurf gar nicht erst — sie werden nicht ausgeblendet, sie stehen nicht drin.
@@ -224,6 +245,25 @@
 
         {#if kacheln.fehler}
             <ErrorBanner message={tagFehler} />
+        {/if}
+
+        {#if isTeacher && halbjahrHinweise.length > 0}
+            <!-- Halbjahreswechsel (BT): je Gruppe ein Verweis in ihren Planer -->
+            <div class="rounded-lg border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg-2 dark:bg-dark-bg-2
+                        px-4 py-3 text-sm text-light-tx dark:text-dark-tx">
+                <p class="font-medium">Neues Halbjahr</p>
+                <ul class="mt-1 space-y-1 text-light-tx-2 dark:text-dark-tx-2">
+                    {#each halbjahrHinweise as h (h.art + h.gruppe.id)}
+                        <li>
+                            <a href={planerLink(h.gruppe)}
+                               class="text-light-bl dark:text-dark-bl hover:underline">{h.gruppe.name}</a>:
+                            {h.art === 'neu_erzeugen'
+                                ? 'Der neue Stundenplan ist da — erzeuge das Halbjahr neu.'
+                                : 'Nicht mehr im Stundenplan — läuft sie aus, beende sie zum Halbjahr.'}
+                        </li>
+                    {/each}
+                </ul>
+            </div>
         {/if}
 
         {#if isTeacher}

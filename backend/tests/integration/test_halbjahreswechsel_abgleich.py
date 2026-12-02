@@ -218,3 +218,36 @@ async def test_ohne_neuen_stundenplan_kein_vorschlag(db_session, monkeypatch):
     plan, _k, _h = await _stundenplan_abgleich(db_session, LEHRKRAFT, 4, bis)
 
     assert plan.beenden_vorschlag == []
+
+
+@pytest.mark.asyncio
+async def test_erledigte_hinweise_verschwinden_sofort(async_engine):
+    """Neu erzeugt oder beendet: Der Hinweis soll nicht bis zum nächsten Abgleich stehen bleiben."""
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+    from app.crons.calendar_sync_service import _status_schreiben, hinweise_erledigt, letzter_status
+
+    fabrik = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
+    eintraege = [
+        {"group_id": GRUPPE, "halbjahr": 2, "stunden": 3, "ab": "2027-02-01"},
+        {"group_id": ZWEITE, "halbjahr": 2, "stunden": 1, "ab": "2027-02-01"},
+    ]
+    try:
+        async with fabrik() as db:
+            await _status_schreiben(db, LEHRKRAFT, "ok", neu_erzeugen=eintraege, beenden_vorschlag=[GRUPPE, ZWEITE])
+            await hinweise_erledigt(db, GRUPPE, halbjahr=1)   # anderes Halbjahr: bleibt
+            await hinweise_erledigt(db, GRUPPE, halbjahr=2)
+            await db.commit()
+            stand = await letzter_status(db, LEHRKRAFT)
+            assert stand["neu_erzeugen"] == eintraege[1:]
+            assert stand["beenden_vorschlag"] == [GRUPPE, ZWEITE]
+
+            await hinweise_erledigt(db, ZWEITE, beenden=True)
+            await db.commit()
+            stand = await letzter_status(db, LEHRKRAFT)
+            assert stand["neu_erzeugen"] == []
+            assert stand["beenden_vorschlag"] == [GRUPPE]
+    finally:
+        async with fabrik() as db:
+            await db.execute(text("DELETE FROM calendar_sync_status WHERE pseudonym = :p"), {"p": LEHRKRAFT})
+            await db.commit()

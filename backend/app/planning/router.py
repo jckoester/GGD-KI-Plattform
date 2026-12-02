@@ -458,6 +458,12 @@ async def generate_group_slots(
         dry_run=payload.dry_run,
         created_by=user.sub,
     )
+    if not payload.dry_run and not payload.vorlaeufig:
+        # BT: Das Halbjahr steht jetzt auf dem Stundenplan — der Hinweis ist erledigt.
+        from app.crons.calendar_sync_service import hinweise_erledigt
+
+        await hinweise_erledigt(db, group_id, halbjahr=payload.halbjahr)
+        await db.commit()
     return SlotGenStatsRead(
         created=stats.created,
         halbjahr=stats.halbjahr,

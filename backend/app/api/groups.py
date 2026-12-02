@@ -597,6 +597,9 @@ async def set_ende(
     entfernt = 0
     if body.endet_am is not None:
         entfernt = await termine_entfernen(db, group_id, body.endet_am, created_by=current_user.sub)
+        from app.crons.calendar_sync_service import hinweise_erledigt
+
+        await hinweise_erledigt(db, group_id, beenden=True)
         await db.commit()
     await db.refresh(group)
     antwort = EndeOut.model_validate(group, from_attributes=True)

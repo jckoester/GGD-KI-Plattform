@@ -37,6 +37,10 @@
   import ReflowAssistbar from '$lib/components/planner/ReflowAssistbar.svelte'
   import Parkplatz from '$lib/components/planner/Parkplatz.svelte'
   import { getParkplatz, unparkEintrag } from '$lib/api.js'
+  import { getSyncStatus } from '$lib/api.js'
+  import GruppeBeendenDialog from '$lib/components/GruppeBeendenDialog.svelte'
+  import { planerHinweise } from '$lib/gruppe_ende.js'
+  import { datumKurz } from '$lib/planung_archiv.js'
   import { umhaengeErgebnis } from '$lib/jahresraster.js'
   // Einheitenansicht (0.42.3): Einheiten mit Stunden, auch ohne Termin — etwa Kopien.
   import { getGruppenAbsprachen, getGruppenInhalt, getPreferences, patchPreferences } from '$lib/api.js'
@@ -223,9 +227,26 @@
     }
   }
 
+  // ── Halbjahreswechsel (BT): Hinweise aus dem letzten Abgleich ─────────────
+  //
+  // Der Abgleich legt in einem vorläufigen Halbjahr keine Termine an, sondern meldet es; er
+  // schlägt auch vor, eine Gruppe zu beenden, die der neue Stundenplan nicht mehr nennt. Beides
+  // steht in `calendar_sync_status`. Ob das Neuerzeugen noch aussteht, entscheiden die Termine
+  // hier (`planerHinweise`) — der Status kennt den Stand erst nach dem nächsten Lauf.
+  let syncStatus = $state(null)
+  let beendenOffen = $state(false)
+  const halbjahrHinweise = $derived(planerHinweise({
+    status: syncStatus, groupId, slots, endetAm: group?.endet_am ?? null,
+  }))
+
+  function ladeSyncStatus() {
+    getSyncStatus().then((d) => { syncStatus = d?.letzter_lauf ?? null }).catch(() => { syncStatus = null })
+  }
+
   async function loadOverview() {
     loading = true
     error = null
+    ladeSyncStatus()
     try {
       const data = await getPlanningOverview(groupId)
       overview = data
@@ -580,6 +601,7 @@
     assistant: 'Assistent',
     reflow: 'Umstrukturierung',
     mcp: 'Über KI-Programm',   // 0.75 (BC): Änderung über die MCP-Schnittstelle, Label = Programm
+    gruppe_beendet: 'Gruppe beendet',   // BT: Sicherung der Termine nach dem Ende
   }
 </script>
 
@@ -710,6 +732,47 @@
 <div class="px-6 pt-4">
   <StufenHinweis eintrag="planner" />
 </div>
+
+<!-- Halbjahreswechsel (BT): neu erzeugen bzw. beenden — aus dem letzten Abgleich -->
+{#if halbjahrHinweise.neuErzeugen}
+  <div class="px-4 pt-2">
+    <div class="flex flex-wrap items-center gap-3 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
+                bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2 text-sm">
+      <span class="flex-1 min-w-0 text-light-tx dark:text-dark-tx">
+        Neuer Stundenplan ab {datumKurz(halbjahrHinweise.neuErzeugen.ab)}: Deine Termine im
+        {halbjahrHinweise.neuErzeugen.halbjahr ? `${halbjahrHinweise.neuErzeugen.halbjahr}. Halbjahr` : 'Halbjahr'}
+        sind noch vorläufig. Erzeuge das Halbjahr im Wochenmuster neu, dann wird deine Planung auf die
+        neuen Termine umgehängt.
+      </span>
+      <button
+        onclick={() => { showPatternEditor = true }}
+        class="px-3 py-1.5 text-sm rounded-lg bg-primary dark:bg-primary-dark text-on-fill font-medium hover:opacity-90"
+      >Wochenmuster öffnen</button>
+    </div>
+  </div>
+{/if}
+{#if halbjahrHinweise.beenden}
+  <div class="px-4 pt-2">
+    <div class="flex flex-wrap items-center gap-3 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
+                bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2 text-sm">
+      <span class="flex-1 min-w-0 text-light-tx dark:text-dark-tx">
+        Der Stundenplan nennt diese Gruppe ab dem 2. Halbjahr nicht mehr. Läuft sie aus, beende sie
+        zum Halbjahr.
+      </span>
+      <button
+        onclick={() => { beendenOffen = true }}
+        class="px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
+               text-light-tx dark:text-dark-tx hover:bg-light-bg dark:hover:bg-dark-bg"
+      >Zum Halbjahr beenden</button>
+    </div>
+  </div>
+{/if}
+<GruppeBeendenDialog
+  open={beendenOffen}
+  gruppe={group}
+  onClose={() => { beendenOffen = false }}
+  onFertig={() => { ladeSyncStatus(); loadOverview() }}
+/>
 
 {#if dragReflow}
   <div class="px-4 pt-2">
