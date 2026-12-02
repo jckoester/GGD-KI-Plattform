@@ -9,6 +9,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Budget: Schultopf je Schüler:innen und Lehrkräfte. Was ungenutzt verfällt, fließt hinein; eine Reserve bucht die
   Verwaltung mit `scripts/budget_topf.py`.
+- Budget: Nachschlag aus dem Schultopf. Wer fast nichts mehr hat, holt sich einen Wochenbetrag dazu — höchstens
+  einmal je Woche und fünfmal je Halbjahr, solange der Topf reicht.
 
 ### Behoben
 
@@ -23,7 +25,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Nach dem Update
 
-- Migrationen 0119 und 0120 (`alembic upgrade head`).
+- Migrationen 0119 bis 0121 (`alembic upgrade head`).
+- `config/budget_tiers.yaml`: optional Block `nachschlag` (`kontingent_je_halbjahr`, Vorgabe 5; `schwelle_anteil`,
+  Vorgabe 0.15), siehe `budget_tiers.example.yaml`.
 - `config/budget_tiers.yaml`: `vorsprung_wochen: 5` setzen (steht dort ein Wert, gilt er statt der neuen Vorgabe).
 - **Einmalig, vor dem 16.12.2026:** `python scripts/budget_wochenstatistik.py` — schreibt die Wochen seit
   Schuljahresbeginn fest, bevor die ersten Chats gelöscht werden.

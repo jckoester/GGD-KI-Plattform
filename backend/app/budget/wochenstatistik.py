@@ -123,3 +123,19 @@ async def verfall_addieren(db: AsyncSession, montag: date, gruppe: str, betrag_u
         },
     )
     await db.execute(neu)
+
+
+async def nachschlag_addieren(db: AsyncSession, montag: date, gruppe: str, betrag_usd: float) -> None:
+    """Zählt einen Nachschlag auf Woche und Gruppe. Committet nicht."""
+    neu = insert(BudgetWoche).values(
+        montag=montag, gruppe=gruppe, nachschlag_usd=betrag_usd, nachschlaege=1
+    )
+    neu = neu.on_conflict_do_update(
+        index_elements=[BudgetWoche.montag, BudgetWoche.gruppe],
+        set_={
+            "nachschlag_usd": BudgetWoche.nachschlag_usd + neu.excluded.nachschlag_usd,
+            "nachschlaege": BudgetWoche.nachschlaege + 1,
+            "aktualisiert_am": func.now(),
+        },
+    )
+    await db.execute(neu)

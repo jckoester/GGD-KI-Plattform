@@ -41,6 +41,13 @@ einheiten_je_euro: 10000
 
 vorsprung_wochen: 5
 
+# Nachschlag aus dem Schultopf (seit 0.81): Wer fast leer ist, holt sich einen Wochenbetrag
+# der eigenen Stufe aus dem Topf — höchstens einmal je Woche und so oft je Halbjahr.
+# Der Knopf erscheint, wenn das Guthaben unter `schwelle_anteil` des Wochenbetrags fällt.
+nachschlag:
+  kontingent_je_halbjahr: 5
+  schwelle_anteil: 0.15
+
 # Die Beträge unten sind ein BEISPIEL. Der eigene Wert ergibt sich aus dem Jahrestopf der
 # Schule, geteilt durch die Unterrichtswochen und verteilt auf die Stufen — nicht
 # umgekehrt. Die Oberfläche rechnet die Jahressumme beim Eintragen vor.

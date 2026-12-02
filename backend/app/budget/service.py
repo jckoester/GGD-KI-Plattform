@@ -5,6 +5,8 @@ from typing import Optional
 from fastapi import HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.audit import get_primary_role
+from app.budget import nachschlag
 from app.budget.accrual import zuschlag_usd
 from app.budget.exchange import get_current_rate
 from app.budget.schulwochen import naechste_woche_nach
@@ -155,16 +157,38 @@ async def get_budget_info(
     finally:
         await client.close()
 
+    nachschlag = await _nachschlag(db, pseudonym, roles or [], grade, user_info, eur_usd)
+
     if user_info is None:
         return _empty_budget(eur_usd) | {
             "wochenbetrag_eur": wochenbetrag,
             "naechste_aufstockung": naechste,
             "vorsprung_wochen": vorsprung,
             "zuschlag_usd": zuschlag,
+            "nachschlag": nachschlag,
         }
 
     return _build_response(
         user_info, eur_usd,
         wochenbetrag_eur=wochenbetrag, naechste_aufstockung=naechste,
         vorsprung=vorsprung,
-    ) | {"zuschlag_usd": zuschlag}
+    ) | {"zuschlag_usd": zuschlag, "nachschlag": nachschlag}
+
+
+async def _nachschlag(
+    db: AsyncSession, pseudonym: str, roles: list[str], grade: Optional[int],
+    user_info: Optional[dict], eur_usd: float,
+) -> Optional[dict]:
+    """Stand des Nachschlags (Päckchen AI) — `None`, wenn er sich nicht ermitteln lässt.
+
+    Wie Wochenbetrag und Zuschlag: Die Budget-Anzeige darf daran nicht scheitern.
+    """
+    try:
+        lage = await nachschlag.lage(
+            db, pseudonym=pseudonym, role=get_primary_role(roles), roles=roles, grade=grade,
+            user_info=user_info, eur_usd=eur_usd, cfg=load_school_year(), heute=date.today(),
+        )
+        return lage.als_dict()
+    except Exception:
+        logger.warning("Nachschlag nicht ermittelbar pseudonym=%s", pseudonym, exc_info=True)
+        return None

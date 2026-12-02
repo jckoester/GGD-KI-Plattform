@@ -114,6 +114,12 @@ und der neuen Grenze in Höhe **eines** Wochenbetrags.
 Steht dort stattdessen „keine Unterrichtswoche", liegt der Stichtag noch in den Ferien —
 das ist vor dem ersten Schultag richtig so.
 
+⚠️ **Der erste echte Lauf muss in der ersten Schulwoche stattfinden.** Der Wechsel setzt den
+Verbrauch auf null und rechnet die Zuschläge des neuen Schuljahres wieder hinzu. Kommt der
+erste Lauf später, gilt alles bis dahin als nicht verbraucht: der Verbrauch der ersten Wochen
+und Zuschläge, die in dieser Zeit schon aufgebraucht wurden. Ob der Lauf stattfand, zeigt
+`/operations/status`.
+
 ---
 
 ## Prüfen, dass es gewirkt hat
@@ -136,6 +142,7 @@ gekennzeichnet sein (unter vier vergangenen Wochen).
 |---|---|---|
 | Zu viele Unterrichtswochen | Ferienzeitraum fehlt in `school_year.yaml` | Ergänzen; die Zahl auf `/budget` prüfen. Bereits gebuchte Wochen bleiben — die Grenze wird nie gekürzt |
 | Nutzer:innen ohne Budget | `budget_tiers.yaml` führt noch `max_budget_eur` | Auf `wochenbudget_eur` umstellen, Fehler steht im Log |
+| Grenzen nach dem ersten Lauf viel zu hoch | Erster Lauf erst Wochen nach Schulbeginn; Zuschläge des neuen Jahres waren schon verbraucht | Betroffene Konten am Proxy auf Verbrauch + ein Wochenbetrag setzen (Zuschläge in `budget_grants` bleiben als Protokoll) |
 | Verbrauch nicht zurückgesetzt | Erster Lauf lief noch mit dem alten `school_year.yaml` | `school_year.yaml` korrigieren; der nächste Lauf erkennt den Wechsel dann |
 | „keine Unterrichtswoche" bei allen | Stichtag in den Ferien oder außerhalb des Schuljahres | Kein Fehler — vor dem ersten Schultag erwartet. **Aber prüfen, welches Schuljahr die Datei führt:** Steht dort noch das vergangene, findet der Lauf *nie* eine Unterrichtswoche |
 | Ferienimport: „Die Quelle kennt kein Schuljahr …" | Das neue Jahr ist in der Stundenplanquelle noch nicht veröffentlicht | Warten oder Grenzen von Hand eintragen, Ferien später ergänzen (Schritt 1) |

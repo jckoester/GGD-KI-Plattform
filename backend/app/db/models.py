@@ -1145,9 +1145,13 @@ class BudgetGrant(Base):
     quelle_gruppe_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("groups.id", ondelete="SET NULL"), nullable=True
     )
+    # `zuschlag` (Verwaltung) oder `nachschlag` (selbst aus dem Schultopf, Päckchen AI, 0121).
+    # Beide heben den Deckel gleich an; die Art zählt für Kontingent und „einmal je Woche“.
+    art: Mapped[str] = mapped_column(Text, nullable=False, server_default=text("'zuschlag'"))
 
     __table_args__ = (
         CheckConstraint("betrag_usd > 0", name="check_budget_grants_positiv"),
+        CheckConstraint("art IN ('zuschlag','nachschlag')", name="check_budget_grants_art"),
         Index("ix_budget_grants_pseudonym_schuljahr", "pseudonym", "schuljahr"),
     )
 

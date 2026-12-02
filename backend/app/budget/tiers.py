@@ -58,6 +58,42 @@ def vorsprung_wochen() -> int:
         return VORSPRUNG_WOCHEN_DEFAULT
 
 
+#: Nachschlag aus dem Schultopf (Päckchen AI): höchstens so viele je Halbjahr (E5) …
+NACHSCHLAG_KONTINGENT_DEFAULT = 5
+#: … und erst, wenn das Guthaben unter diesen Anteil des eigenen Wochenbetrags fällt (E28).
+NACHSCHLAG_SCHWELLE_DEFAULT = 0.15
+
+
+def _nachschlag_cfg() -> dict:
+    wert = _load_budget_tiers().get("nachschlag") or {}
+    return wert if isinstance(wert, dict) else {}
+
+
+def nachschlag_kontingent() -> int:
+    """Nachschläge je Person und Halbjahr. Schulentscheidung, alle Stufen gleich (E5)."""
+    wert = _nachschlag_cfg().get("kontingent_je_halbjahr", NACHSCHLAG_KONTINGENT_DEFAULT)
+    try:
+        return max(0, int(wert))
+    except (TypeError, ValueError):
+        logger.warning("nachschlag.kontingent_je_halbjahr=%r unbrauchbar, nutze %d",
+                       wert, NACHSCHLAG_KONTINGENT_DEFAULT)
+        return NACHSCHLAG_KONTINGENT_DEFAULT
+
+
+def nachschlag_schwelle() -> float:
+    """Anteil des eigenen Wochenbetrags, unter dem der Knopf erscheint (E28)."""
+    wert = _nachschlag_cfg().get("schwelle_anteil", NACHSCHLAG_SCHWELLE_DEFAULT)
+    try:
+        zahl = float(wert)
+    except (TypeError, ValueError):
+        zahl = -1.0
+    if not 0 < zahl <= 1:
+        logger.warning("nachschlag.schwelle_anteil=%r unbrauchbar, nutze %s",
+                       wert, NACHSCHLAG_SCHWELLE_DEFAULT)
+        return NACHSCHLAG_SCHWELLE_DEFAULT
+    return zahl
+
+
 def einheiten_je_euro() -> int:
     """Wie viele **Einheiten** ein Euro sind. Vorgabe 10 000 — ein Hundertstelcent.
 

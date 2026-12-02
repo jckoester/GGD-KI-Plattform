@@ -39,3 +39,13 @@ async def sperre_alle(db: AsyncSession, pseudonyme: list[str]) -> None:
     """Mehrere Personen, in fester Reihenfolge (nach Schlüssel) — kein Deadlock."""
     for k in sorted({schluessel(p) for p in pseudonyme}):
         await db.execute(text("SELECT pg_advisory_xact_lock(:k)"), {"k": k})
+
+
+async def sperre_topf(db: AsyncSession, topf: str) -> None:
+    """Ein Topf auf einmal: Zwei gleichzeitige Nachschläge verschiedener Personen dürfen den
+    Topf nicht gemeinsam überziehen. Immer **nach** der Personensperre nehmen."""
+    digest = hashlib.sha256(f"budget-topf:{topf}".encode()).digest()
+    await db.execute(
+        text("SELECT pg_advisory_xact_lock(:k)"),
+        {"k": int.from_bytes(digest[:8], "big", signed=True)},
+    )
