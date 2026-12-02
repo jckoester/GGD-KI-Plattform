@@ -727,7 +727,7 @@
       <!-- Handabgleich mit dem Stundenplan (UP-8, Schritt 10b). Hier, weil hier
            auffällt, dass etwas nicht stimmt: Der nächtliche Cron sieht die morgens
            eingetragenen Änderungen erst am Folgetag. -->
-      <TimetableSyncButton kompakt onFertig={loadOverview} />
+      <TimetableSyncButton kompakt onFertig={loadOverview} {groupId} />
     </div>
   </div>
 </div>

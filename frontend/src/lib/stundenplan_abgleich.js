@@ -236,3 +236,99 @@ export function wahlWirkung(g, erbt) {
         ? `Mitglieder aus ${listeMitUnd(klassen)} kommen automatisch dazu`
         : "Teilgruppe — Schüler:innen treten über einen Code bei"
 }
+
+// ── Vorschau vor dem Übernehmen (F, 0.80) ───────────────────────────────────
+
+const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
+
+/** `2026-12-08` → „Di 08.12.“ */
+export function tagKurz(iso) {
+    if (!iso) return ""
+    const [j, m, t] = iso.split("-").map(Number)
+    const d = new Date(Date.UTC(j, m - 1, t))
+    return `${WOCHENTAG[d.getUTCDay()]} ${String(t).padStart(2, "0")}.${String(m).padStart(2, "0")}.`
+}
+
+const NACH = {
+    ausfall: "Entfall",
+    vertretung: "Vertretung",
+    pruefung: "Prüfung",
+    unterricht: "wieder Unterricht",
+    puffer: "Puffer",
+}
+
+/** Was mit einer Stunde geschieht, in Worten. */
+export function aenderungText(a) {
+    let text = a.von === a.nach ? "Hinweis aus dem Stundenplan" : (NACH[a.nach] ?? a.nach)
+    const notiz = (a.notiz ?? "").replace(/^\[Stundenplan\]\s*/, "").trim()
+    if (notiz && a.von === a.nach) text += `: ${notiz}`
+    else if (notiz) text += ` (${notiz})`
+    if (a.anpassung_noetig) text += " – Planung anpassen"
+    return text
+}
+
+/**
+ * Die Vorschau eines Abgleichs als Zeilen für den Dialog.
+ *
+ * Nach Gruppe des Planers (F5: die eigene oben, die übrigen darunter — übernommen wird
+ * immer alles, und was man nicht gesehen hat, soll nicht unbemerkt mitgehen), dann nach
+ * Datum und Stunde.
+ *
+ * @param {object} ergebnis  Antwort von `GET /calendar/sync/preview` oder `POST /calendar/sync`
+ * @param {{name?: (id:number)=>string, eigeneGruppe?: number|null}} [optionen]
+ */
+export function vorschauZeilen(ergebnis, { name = (id) => `Gruppe ${id}`, eigeneGruppe = null } = {}) {
+    const zeile = (group_id, datum, stunde, text) => ({
+        group_id,
+        gruppe: group_id != null ? name(group_id) : "",
+        eigene: eigeneGruppe != null && group_id === eigeneGruppe,
+        tag: tagKurz(datum),
+        datum,
+        stunde,
+        text,
+    })
+    const ordnen = (zeilen) =>
+        zeilen.sort(
+            (a, b) =>
+                Number(b.eigene) - Number(a.eigene) ||
+                (a.datum ?? "").localeCompare(b.datum ?? "") ||
+                (a.stunde ?? 0) - (b.stunde ?? 0),
+        )
+    const aenderungen = [
+        ...(ergebnis?.aenderungen ?? []).map((a) => zeile(a.group_id, a.datum, a.stunde, aenderungText(a))),
+        ...(ergebnis?.angelegte ?? []).map((n) => zeile(n.group_id, n.datum, n.stunde, "neue Stunde")),
+    ]
+    const verlegungen = (ergebnis?.verlegungen ?? []).map((v) =>
+        zeile(
+            v.group_id,
+            v.von_datum,
+            v.von_stunde,
+            `${v.vorgezogen ? "vorgezogen" : "verlegt"} auf ${tagKurz(v.nach_datum)}` +
+                (v.nach_stunde ? `, ${v.nach_stunde}. Std.` : ""),
+        ),
+    )
+    const nichtAngefasst = (ergebnis?.konflikte ?? []).map((k) => zeile(k.group_id, k.datum, k.stunde, k.beschreibung))
+    const halbjahr = [
+        ...(ergebnis?.neu_erzeugen ?? []).map((e) => ({
+            ...zeile(e.group_id, e.ab, null, `neuer Stundenplan ab ${tagKurz(e.ab)}: Halbjahr neu erzeugen`),
+        })),
+        ...(ergebnis?.beenden_vorschlag ?? []).map((id) =>
+            zeile(id, null, null, "steht ab dem 2. Halbjahr nicht mehr im Stundenplan: zum Halbjahr beenden?"),
+        ),
+    ]
+    return {
+        aenderungen: ordnen(aenderungen),
+        verlegungen: ordnen(verlegungen),
+        nichtAngefasst: ordnen(nichtAngefasst),
+        halbjahr: ordnen(halbjahr),
+    }
+}
+
+/**
+ * Ob die Vorschau etwas zu übernehmen hat (F2): Nur geänderte und angelegte Stunden werden
+ * geschrieben. Verlegungen sind Vorschläge, Hinweise sind das, was **nicht** geschieht —
+ * dafür braucht es keine Bestätigung.
+ */
+export function vorschauHatAenderungen(ergebnis) {
+    return (ergebnis?.aenderungen?.length ?? 0) + (ergebnis?.angelegte?.length ?? 0) > 0
+}

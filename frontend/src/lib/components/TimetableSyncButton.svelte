@@ -9,16 +9,27 @@
    * Eine Komponente für beide Orte (Jahresplan und Profil), damit Aussehen und Verhalten
    * nicht auseinanderlaufen. `kompakt` schaltet auf die schmale Fassung für die
    * Werkzeugleiste des Jahresplans.
+   *
+   * **Seit 0.80 (F) erst die Vorschau:** Der Knopf fragt `GET /calendar/sync/preview` und
+   * zeigt im Dialog, was sich ändern würde; übernommen wird erst auf „Übernehmen“. Findet
+   * die Vorschau nichts zu schreiben, gleicht er ohne Dialog ab — damit „zuletzt
+   * abgeglichen“ stimmt (F2). `groupId` (im Planer) stellt die Zeilen dieser Gruppe nach
+   * oben; gezeigt werden alle, weil auch alle übernommen werden (F5).
    */
   import { RefreshCw } from "@lucide/svelte";
-  import { getSyncStatus, runTimetableSync } from "$lib/api.js";
-  import { abgleichZusammenfassung, fehlendesRaster } from "$lib/stundenplan_abgleich.js";
+  import { getSyncPreview, getSyncStatus, runTimetableSync } from "$lib/api.js";
+  import {
+    abgleichZusammenfassung,
+    fehlendesRaster,
+    vorschauHatAenderungen,
+  } from "$lib/stundenplan_abgleich.js";
+  import AbgleichVorschauDialog from "./AbgleichVorschauDialog.svelte";
   import { onMount } from "svelte";
   import ErrorBanner from "./ErrorBanner.svelte";
   import SuccessBanner from "./SuccessBanner.svelte";
   import WarningBanner from "./WarningBanner.svelte";
 
-  let { kompakt = false, onFertig = null } = $props();
+  let { kompakt = false, onFertig = null, groupId = null } = $props();
 
   let status = $state({ configured: false, kuerzel: null, letzter_lauf: null });
   let laeuft = $state(false);
@@ -29,21 +40,61 @@
     status = await getSyncStatus();
   });
 
+  // Vorschau im Dialog (F): `vorschau` ist die Antwort der Vorschau, nach dem Übernehmen
+  // die des Abgleichs — dann mit `uebernommen`.
+  let vorschau = $state(null);
+  let uebernommen = $state(false);
+  let dialogOffen = $state(false);
+
   async function abgleichen() {
     laeuft = true;
     fehler = "";
     ergebnis = null;
     try {
-      ergebnis = await runTimetableSync(1);
-      status = await getSyncStatus();
-      // Der Jahresplan muss sich neu laden — die Slot-Kategorien können sich geändert
-      // haben, und eine Anzeige, die den alten Stand zeigt, ist schlimmer als keine.
-      onFertig?.(ergebnis);
+      const v = await getSyncPreview(1);
+      if (v.hinweis) {
+        fehler = v.hinweis;
+        return;
+      }
+      if (!vorschauHatAenderungen(v)) {
+        // F2: nichts zu schreiben — ohne Rückfrage abgleichen, damit der Zeitpunkt stimmt.
+        await uebernehmen();
+        return;
+      }
+      vorschau = v;
+      uebernommen = false;
+      dialogOffen = true;
     } catch (err) {
       fehler = err.message;
     } finally {
       laeuft = false;
     }
+  }
+
+  async function uebernehmen() {
+    laeuft = true;
+    fehler = "";
+    try {
+      ergebnis = await runTimetableSync(1);
+      status = await getSyncStatus();
+      if (dialogOffen) {
+        vorschau = ergebnis;
+        uebernommen = true;
+      }
+      // Der Jahresplan muss sich neu laden — die Slot-Kategorien können sich geändert
+      // haben, und eine Anzeige, die den alten Stand zeigt, ist schlimmer als keine.
+      onFertig?.(ergebnis);
+    } catch (err) {
+      fehler = err.message;
+      dialogOffen = false;
+    } finally {
+      laeuft = false;
+    }
+  }
+
+  function schliessen() {
+    dialogOffen = false;
+    vorschau = null;
   }
 
   function zeitpunkt(iso) {
@@ -125,4 +176,14 @@
   {:else if ergebnis}
     <div class="mt-3"><SuccessBanner message={zusammenfassung(ergebnis)} /></div>
   {/if}
+
+  <AbgleichVorschauDialog
+    open={dialogOffen}
+    ergebnis={vorschau}
+    {uebernommen}
+    {laeuft}
+    eigeneGruppe={groupId}
+    onUebernehmen={uebernehmen}
+    onClose={schliessen}
+  />
 {/if}

@@ -3370,6 +3370,16 @@ export async function getSyncStatus() {
   return res.json();
 }
 
+// Was der Abgleich ändern würde, ohne zu schreiben (F, 0.80).
+export async function getSyncPreview(wochen = 1) {
+  const res = await fetch(`${BASE}/calendar/sync/preview?wochen=${wochen}`, { credentials: "include" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body?.detail || `Vorschau fehlgeschlagen (${res.status})`);
+  }
+  return body;
+}
+
 export async function runTimetableSync(wochen = 1) {
   const res = await fetch(`${BASE}/calendar/sync?wochen=${wochen}`, {
     method: "POST",

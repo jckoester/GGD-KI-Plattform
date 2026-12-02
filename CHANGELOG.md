@@ -5,6 +5,22 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.80.0] – 2026-12-02
+
+### Neu
+
+- Stundenplan-Abgleich von Hand: „Jetzt abgleichen“ und „Stundenplan“ im Planer zeigen zuerst eine Vorschau, was sich
+  ändern würde (je Gruppe, Datum und Stunde, dazu Verlegungen und nicht angefasste Stunden). Übernommen wird erst
+  auf „Übernehmen“. Gibt es nichts zu übernehmen, wird ohne Rückfrage abgeglichen.
+
+### Geändert
+
+- Stundenplan-Abgleich: Hinweise nennen den Zustand auf Deutsch („meldet Entfall“ statt „meldet cancelled“).
+
+### Nach dem Update
+
+- Keine Migration, keine Änderung an Config oder `.env`.
+
 ## [0.79.0] – 2026-12-02
 
 ### Neu

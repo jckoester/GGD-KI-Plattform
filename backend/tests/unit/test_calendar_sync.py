@@ -113,6 +113,16 @@ def test_pinned_slot_bleibt_unveraendert_und_wird_gemeldet():
     assert "geändert wurde nichts" in plan.conflicts[0].beschreibung
 
 
+def test_hinweis_nennt_gruppe_und_zustand_auf_deutsch():
+    """Seit der Vorschau (0.80) lesen Lehrkräfte die Hinweise: Ohne Gruppe ist „3. Stunde“
+    bei mehreren Gruppen nicht zuzuordnen, und „meldet cancelled“ versteht niemand."""
+    plan = plan_sync([(7, stunde(3, LessonState.CANCELLED))], [slot(3, gruppe=7, pinned=True)])
+    hinweis = plan.conflicts[0]
+    assert hinweis.group_id == 7
+    assert "meldet Entfall" in hinweis.beschreibung
+    assert "cancelled" not in hinweis.beschreibung
+
+
 def test_manuell_gesetzter_slot_bleibt_unveraendert():
     plan = plan_sync(
         [(1, stunde(3, LessonState.CANCELLED))], [slot(3, source="manual")]

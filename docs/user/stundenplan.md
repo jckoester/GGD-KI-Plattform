@@ -177,8 +177,16 @@ wenige Minuten vor Unterrichtsbeginn gepflegt, und über den Vormittag kommt Wei
 Der morgendliche Lauf sieht das erst am nächsten Tag. Wenn du weißt, dass sich etwas
 geändert hat — insbesondere bei einer **Verlegung** —, holst du es dir mit einem Klick.
 
-Danach steht dort, was sich geändert hat, sowie wann zuletzt abgeglichen wurde. War der
-letzte automatische Lauf gestört, siehst du auch das.
+**Erst siehst du, was sich ändern würde.** Der Knopf zeigt eine Vorschau, nach Datum
+geordnet: welche Stunden entfallen, vertreten werden oder neu dazukommen, welche Verlegungen
+der Stundenplan meldet und was er **nicht** anfasst (festgehaltene oder von Hand gesetzte
+Stunden). Im Jahresplan stehen die Stunden der Gruppe, die du gerade planst, oben; die
+anderen Gruppen siehst du darunter, denn übernommen wird für alle. Erst mit **„Übernehmen“**
+ändert sich deine Planung — danach zeigt der Dialog, was tatsächlich geändert wurde. Gibt es
+nichts zu übernehmen, kommt kein Dialog, nur die Meldung.
+
+Darunter steht, wann zuletzt abgeglichen wurde. War der letzte automatische Lauf gestört,
+siehst du auch das.
 
 ---
 
@@ -187,7 +195,7 @@ letzte automatische Lauf gestört, siehst du auch das.
 Das ist der wichtigere Teil dieser Seite.
 
 **Sie überschreibt deine Entscheidungen nicht.**
-Stunden, die du festgehalten (`pinned`) oder von Hand gesetzt haben, bleiben unangetastet.
+Stunden, die du festgehalten (`pinned`) oder von Hand gesetzt hast, bleiben unangetastet.
 Weicht der Stundenplan davon ab, wird das gemeldet — geändert wird nichts.
 
 **Sie überschreibt deine Notizen nicht.**
@@ -235,8 +243,9 @@ verlegte Doppelstunde bleibt eine Meldung.
 Fehlt der Zieltermin in deiner Jahresplanung, wird er angelegt — leer. So bleibt die
 Stundenzahl stimmig; den Stoff verschiebst du selbst.
 
-Von dort öffnest du den gewohnten Verschiebe-Assistenten und entscheidest, was mit dem Stoff
-geschieht.
+In der Vorschau des Abgleichs steht die Verlegung als „verlegt auf …“. Was mit dem Stoff
+geschieht, entscheidest du im Jahresplan mit dem Verschiebe-Assistenten; von der Vorschau
+aus öffnet er sich nicht.
 
 ---
 

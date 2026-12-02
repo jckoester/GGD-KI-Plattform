@@ -717,6 +717,7 @@ def _plan_als_json(plan, kontext) -> dict:
         "gruppen": len(kontext["gruppen"]),
         "aenderungen": [
             {
+                "group_id": c.group_id,
                 "datum": c.datum.isoformat(),
                 "stunde": c.start_period,
                 "von": c.von_kategorie,
@@ -742,6 +743,7 @@ def _plan_als_json(plan, kontext) -> dict:
         ],
         "konflikte": [
             {
+                "group_id": k.group_id,
                 "datum": k.datum.isoformat(),
                 "stunde": k.start_period,
                 "grund": k.grund,

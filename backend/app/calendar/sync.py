@@ -55,6 +55,16 @@ logger = logging.getLogger(__name__)
 # so bleibt eine selbstgeschriebene Notiz erhalten und der Import trotzdem idempotent.
 NOTIZ_MARKER = "[Stundenplan]"
 
+# Wie ein Zustand in Hinweisen heißt — seit der Vorschau (F, 0.80) lesen Lehrkräfte sie. Bis
+# dahin stand dort der Wert der Aufzählung („meldet cancelled“).
+_ZUSTAND = {
+    LessonState.REGULAR: "Unterricht",
+    LessonState.EXAM: "Prüfung",
+    LessonState.CANCELLED: "Entfall",
+    LessonState.SUBSTITUTION: "Vertretung",
+    LessonState.SHIFTED: "Verlegung",
+}
+
 # Ab wie vielen ausgefallenen Stunden an einem Tag zusammengefasst gemeldet wird. Zwei
 # Ausfälle sind zwei Ereignisse; ab drei ist es erkennbar ein Tag, an dem etwas anderes
 # stattfand (Wandertag, Projekttag) — und sechs Einzelmeldungen wären dann nur Lärm.
@@ -89,6 +99,9 @@ class SyncConflict:
     start_period: int | None
     grund: str            # 'pinned' | 'manual' | 'kein_slot' | 'eigener_ausfall'
     beschreibung: str
+    # Für die Vorschau (F, 0.80): Ohne Gruppe ist „Di 08.12., 3. Std.“ bei mehreren Gruppen
+    # nicht zuzuordnen. Mit Vorgabe, damit vorhandene Aufrufe weiter passen.
+    group_id: int | None = None
 
 
 @dataclass(frozen=True)
@@ -331,6 +344,7 @@ def plan_sync(
                     # daraus zur Einrichtung (`fehlendesRaster`).
                     plan.conflicts.append(
                         SyncConflict(
+                            group_id=group_id,
                             datum=lesson.date,
                             start_period=lesson.start_period + versatz,
                             grund="kein_slot",
@@ -367,12 +381,14 @@ def plan_sync(
                 warum = "festgehalten" if slot.pinned else "von Hand gesetzt"
                 plan.conflicts.append(
                     SyncConflict(
+                        group_id=group_id,
                         datum=slot.datum,
                         start_period=slot.start_period,
                         grund=grund,
                         beschreibung=(
-                            f"Slot ist {warum} — Stundenplan meldet "
-                            f"{lesson.state.value}, geändert wurde nichts."
+                            f"Termin ist {warum} — der Stundenplan meldet "
+                            f"{_ZUSTAND.get(lesson.state, lesson.state.value)}, "
+                            "geändert wurde nichts."
                         ),
                     )
                 )
@@ -401,12 +417,14 @@ def plan_sync(
             if eigener_ausfall and ziel != slot.kategorie:
                 plan.conflicts.append(
                     SyncConflict(
+                        group_id=group_id,
                         datum=slot.datum,
                         start_period=slot.start_period,
                         grund="eigener_ausfall",
                         beschreibung=(
                             "Selbst eingetragener Ausfall — der Stundenplan meldet "
-                            f"{lesson.state.value}, die Kategorie blieb unverändert."
+                            f"{_ZUSTAND.get(lesson.state, lesson.state.value)}, "
+                            "die Kategorie blieb unverändert."
                         ),
                     )
                 )
