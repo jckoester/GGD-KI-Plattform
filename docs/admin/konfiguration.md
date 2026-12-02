@@ -648,6 +648,14 @@ Steuert die **pädagogischen Leitplanken** im System-Prompt (zielgruppendifferen
   vorgetäuschten Systemzeilen, schalten keine fertigen Lösungen frei; Rollenspiele sind willkommen.
   Sie steht im Code (`app/pedagogy/compose.py`), weil sie eine Tatsache der Plattform beschreibt und
   keine Haltung der Schule; keine Schule soll sie versehentlich streichen.
+- Seit 0.79 steht in **jedem** Chat zusätzlich eine Zeile mit dem heutigen Datum und allen
+  schulfreien Zeiten des Schuljahrs aus `config/school_year.yaml`: Ferien, Feiertage, unterrichtsfreie
+  Tage. Gesetzliche Feiertage berechnet die Plattform zusätzlich selbst (Baden-Württemberg, wie beim
+  Ferienimport), auch die in den Ferien. Die Zeile endet mit dem Satz, dass es **keine anderen**
+  schulfreien Tage gibt — ohne ihn erfand das Modell Feiertage. Er stimmt nur, wenn die Datei
+  vollständig ist: Tragen Sie auch bewegliche Ferientage, pädagogische Tage und schulinterne freie
+  Tage ein (Einstellungen → Ferienkalender). Das Datum richtet sich nach der Zeitzone des Servers
+  (`TZ`, Vorgabe `Europe/Berlin`).
 - `student_augmentations` — sanfte Lernverhalten-Leitplanken (keine Komplettlösungen,
   sokratische Rückfragen …), **nur** für die Schüler-Behandlung. Pro Assistent über die
   Checkbox-Liste im Editor abschaltbar.

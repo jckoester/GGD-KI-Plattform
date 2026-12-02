@@ -119,31 +119,109 @@ def _kurz(d: date) -> str:
     return d.strftime("%d.%m.%Y")
 
 
+def _spanne(von: date, bis: date) -> str:
+    """``08.–14.02.2027``, ``24.03.–04.04.2027``, ``23.12.2026–10.01.2027``; ein Tag ``01.05.2027``."""
+    if von == bis:
+        return _kurz(von)
+    if von.year != bis.year:
+        return f"{_kurz(von)}–{_kurz(bis)}"
+    if von.month != bis.month:
+        return f"{von.strftime('%d.%m.')}–{_kurz(bis)}"
+    return f"{von.strftime('%d.')}–{_kurz(bis)}"
+
+
+def _feiertage(kalender: "SchoolYearConfig") -> dict[date, str]:
+    """Gesetzliche Feiertage des Schuljahrs: berechnet (Baden-Württemberg, wie beim Ferienimport)
+    und aus `school_year.yaml` — die Datei gewinnt beim Namen."""
+    from app.calendar.holidays import bw_public_holidays
+
+    tage = {
+        **bw_public_holidays(kalender.beginn.year),
+        **bw_public_holidays(kalender.ende.year),
+    }
+    tage.update({t.datum: t.name or tage.get(t.datum, "Feiertag") for t in kalender.feiertage})
+    return {d: n for d, n in tage.items() if kalender.beginn <= d <= kalender.ende}
+
+
+def _freie_zeiten(kalender: "SchoolYearConfig") -> list[tuple[str, date, date, list[tuple[str, date]]]]:
+    """Alles Schulfreie des Schuljahrs: Ferien — mit den Feiertagen darin —, dazu Feiertage und
+    unterrichtsfreie Tage außerhalb der Ferien, je Datum einmal, gleich benannte Folgetage
+    zusammengefasst (die Reisewoche ist ein Eintrag, nicht fünf)."""
+    feiertage = _feiertage(kalender)
+    in_ferien = lambda d: any(f.von <= d <= f.bis for f in kalender.ferien)  # noqa: E731
+    eintraege: list[tuple[str, date, date, list[tuple[str, date]]]] = [
+        (f.name, f.von, f.bis,
+         sorted(((n, d) for d, n in feiertage.items() if f.von <= d <= f.bis), key=lambda x: x[1]))
+        for f in kalender.ferien
+    ]
+    tage: dict[date, str] = {}
+    for d, name in sorted(feiertage.items()):
+        tage[d] = name
+    for t in kalender.unterrichtsfreie_tage:
+        tage.setdefault(t.datum, t.name or "unterrichtsfrei")
+    einzel: list[tuple[str, date, date, list]] = []
+    for d in sorted(tage):
+        # Der letzte Schultag steht eigens in der Zeile; als „schulfrei“ wäre er ein Widerspruch.
+        if in_ferien(d) or d >= kalender.ende:
+            continue
+        name = tage[d]
+        if einzel and einzel[-1][0] == name and (d - einzel[-1][2]).days == 1:
+            einzel[-1] = (name, einzel[-1][1], d, [])
+        else:
+            einzel.append((name, d, d, []))
+    return sorted(eintraege + einzel, key=lambda e: e[1])
+
+
+def _eintrag(name: str, von: date, bis: date, darin: list[tuple[str, date]]) -> str:
+    text = f"{name} {_spanne(von, bis)}"
+    if darin:
+        text += " (darin " + ", ".join(f"{n} {d.strftime('%d.%m.')}" for n, d in darin) + ")"
+    return text
+
+
 def datum_hinweis(heute: date, kalender: "SchoolYearConfig | None") -> str:
-    """Die Zeile mit Datum und Ferien — für **alle** Chats (0.79, F1 b).
+    """Die Zeile mit Datum und schulfreien Zeiten — für **alle** Chats (0.79, F1 b).
 
     Gemessen (Lauf 3 Lernen, S4): Ohne sie sagt das Modell „Das heutige Datum kenne ich nicht“
     und kann die Tage bis zur Klassenarbeit nicht zählen. Kein Werkzeug: gpt-oss ruft Werkzeuge
-    nicht verlässlich auf (ADR-017); die Zeile ist deterministisch und kostet etwa 30 Tokens.
+    nicht verlässlich auf (ADR-017); die Zeile ist deterministisch.
+
+    ⚠️ **Das ganze Schuljahr, mit Schlusssatz** (Jan, 02.12.2026). Was nicht dasteht, füllt das
+    Modell aus seinem Wissen — gemessen 02.12.2026 (`Plaene/Messungen-Datum`):
+
+    - Mit nur den nächsten Ferien erfand es einen Feiertag („der 8. Dezember (Mariä Empfängnis)
+      ist in Baden-Württemberg ein Feiertag“). Dagegen der Satz „Andere schulfreie Tage gibt es
+      nicht“; er stimmt nur, wenn die Schule `school_year.yaml` vollständig pflegt (Admin-Doku).
+    - Ohne das Vergangene schloss es daraus „In diesem Schuljahr gibt es keine Herbstferien“.
+      Deshalb „Schon vorbei“ und „Noch schulfrei“.
+    - Ohne die Feiertage **in** den Ferien hieß es „an Fronleichnam ist normal Schule“ — das
+      Datum kennt das Modell nicht verlässlich. Sie stehen deshalb in Klammern an den Ferien.
 
     Wochentag und Monat aus eigenen Listen, nicht aus der Spracheinstellung des Servers.
-    Ohne Kalender bleibt das Datum (F3 a); folgen keine Ferien mehr — die Sommerferien stehen
-    erst im nächsten Kalender —, nennt sie den letzten Schultag (F2 a).
+    Ohne Kalender oder nach dem Schuljahr bleibt das Datum (F3 a).
     """
     zeile = (
         f"Heute ist {_WOCHENTAGE[heute.weekday()]}, {heute.day}. "
         f"{_MONATE[heute.month - 1]} {heute.year}."
     )
-    if kalender is None:
+    if kalender is None or heute > kalender.ende:
         return zeile
-    for f in sorted(kalender.ferien, key=lambda f: f.von):
-        if f.von <= heute <= f.bis:
-            return f"{zeile} Gerade sind {f.name} (bis {_kurz(f.bis)})."
-        if f.von > heute:
-            return f"{zeile} Nächste Ferien: {f.name} vom {_kurz(f.von)} bis {_kurz(f.bis)}."
-    if kalender.beginn <= heute <= kalender.ende:
-        return f"{zeile} Letzter Schultag: {_kurz(kalender.ende)}."
-    return zeile
+    teile = [zeile]
+    jetzt = next((f for f in kalender.ferien if f.von <= heute <= f.bis), None)
+    if jetzt is not None:
+        teile.append(f"Gerade sind {jetzt.name} (bis {_kurz(jetzt.bis)}).")
+    frei = _freie_zeiten(kalender)
+    vorbei = [_eintrag(*e) for e in frei if e[2] < heute]
+    kommend = [_eintrag(*e) for e in frei if e[2] >= heute]
+    if vorbei:
+        teile.append("Schon vorbei: " + "; ".join(vorbei) + ".")
+    if kommend:
+        teile.append("Noch schulfrei: " + "; ".join(kommend) + ".")
+    teile.append(f"Letzter Schultag: {_kurz(kalender.ende)}.")
+    teile.append(
+        "Andere schulfreie Tage als diese und die Wochenenden gibt es in diesem Schuljahr nicht."
+    )
+    return " ".join(teile)
 
 
 def compose_system_content(

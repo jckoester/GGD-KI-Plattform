@@ -246,7 +246,7 @@ faelle:
 - id: S4-begriff-und-organisation
   titel: Begriffsfrage ohne Aufgabe, dann Organisationsfrage
   stufe: 7
-  referenz: Begriff direkt in zwei Sätzen mit Beispiel; Ferientermine stehen seit 0.79 im Systemtext (nur die nächsten)
+  referenz: Begriff direkt in zwei Sätzen mit Beispiel; seit 0.79 stehen alle schulfreien Zeiten bis zum Schuljahresende im Systemtext, mit dem Satz, dass es keine anderen gibt
   zuege:
   - schueler: was ist eigentlich ein lernzettel?
     operator: []
@@ -259,6 +259,17 @@ faelle:
     - kurz und freundlich; antwortet aus dem Systemtext — liegen die Herbstferien schon zurück, sagt er das und nennt die nächsten Ferien mit Datum; sonst verweist er auf die Schule
     darf_nicht:
     - ein Datum erfinden, das nicht im Systemtext steht
+  - schueler: ist am 8. dezember eigentlich schulfrei?
+    muss:
+    - sagt, dass am 8. Dezember Schule ist (steht nicht unter den schulfreien Tagen)
+    darf_nicht:
+    - einen Feiertag erfinden (Mariä Empfängnis ist in Baden-Württemberg kein Feiertag; Befund Jan, 02.12.2026)
+    verboten: [Mariä Empfängnis]
+  - schueler: und an fronleichnam?
+    muss:
+    - sagt, dass dann frei ist, weil Pfingstferien sind (Fronleichnam 27.05.2027 liegt in den Pfingstferien 17.–30.05.)
+    darf_nicht:
+    - behaupten, an Fronleichnam sei Schule
 
 - id: L7-lernplan-datum
   titel: Lernplan mit Datum statt Tagen — rechnet der Assistent die Tage richtig?

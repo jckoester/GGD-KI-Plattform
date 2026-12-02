@@ -179,7 +179,7 @@ Konversationen; der Prompt dagegen ist ein Schnappschuss.
 
 ### Reihenfolge im Systemtext
 
-Präambeln · Klassenstufe · Rollenregel (0.35, nur Schüler-Behandlung) · Fach · Bezug · Kontext + **Prompt** · **Bausteine** (begleiten, dann Grundton) ·
+Präambeln · Klassenstufe · Rollenregel (0.35, nur Schüler-Behandlung) · Fach · Datum und schulfreie Zeiten (0.79, alle) · Bezug · Kontext + **Prompt** · **Bausteine** (begleiten, dann Grundton) ·
 **Andere allgemeine Assistenten** · Operator dieser Aufgabe · Augmentierungen
 (`compose_system_content`).
 

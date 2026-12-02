@@ -107,6 +107,13 @@ Du bekommst dabei nur, was für dich gilt: Schüler:innen erhalten keine Anleitu
 Funktionen, die es nur für Lehrkräfte gibt. Einen Assistenten schlägt der Chat bei Fragen zur
 Plattform nicht vor, denn der hülfe dabei nicht weiter.
 
+## Datum und Ferien
+
+Der Chat kennt das heutige Datum und alle Ferien, Feiertage und freien Tage deiner Schule in
+diesem Schuljahr. Du kannst also fragen „Wann sind die nächsten Ferien?“ oder „Ist an
+Fronleichnam Schule?“ oder sagen „Ich schreibe am 11.12.“ – er rechnet dann selbst aus, wie
+viele Tage dir bleiben.
+
 ## Kontext unter der Antwort
 
 Unter einer Antwort steht oft **„Kontext (n)“**. Aufgeklappt zeigt die Zeile die Bausteine

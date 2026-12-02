@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.79.0] – 2026-12-02
+
+### Neu
+
+- Chat: Jeder Chat kennt das heutige Datum und alle Ferien, Feiertage und freien Tage des Schuljahrs aus dem
+  Schulkalender.
+
+### Nach dem Update
+
+- Keine Migration, keine Änderung an Config oder `.env`.
+
 ## [0.78.0] – 2026-12-02
 
 ### Geändert
