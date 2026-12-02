@@ -581,12 +581,17 @@ async def test_plane_holt_den_zuschlag_selbst():
     from app.budget.accrual import plane
     from app.db.models import BudgetAccrual
 
+    from unittest.mock import patch
+
     stand = BudgetAccrual(pseudonym="p", schuljahr="2026/27", letzte_woche=1)
-    zuteilung = await plane(
-        _FakeDb(stand, zuschlag=5.0), "p",
-        wochenbetrag_usd=1.0, aktuelle_grenze_usd=8.0, verbrauch_usd=0.5,
-        stichtag=date(2026, 9, 22), cfg=_schuljahr(),
-    )
+    # Vorsprung fest auf 3 — mit dem Vorgabewert 5 läge der Deckel auch ohne Zuschlag
+    # über der gewachsenen Grenze, und der Test prüfte nichts mehr.
+    with patch("app.budget.accrual.vorsprung_wochen", return_value=3):
+        zuteilung = await plane(
+            _FakeDb(stand, zuschlag=5.0), "p",
+            wochenbetrag_usd=1.0, aktuelle_grenze_usd=8.0, verbrauch_usd=0.5,
+            stichtag=date(2026, 9, 22), cfg=_schuljahr(),
+        )
     assert zuteilung.neue_grenze_usd == 8.5, "ohne Zuschlag im Deckel bliebe es bei 8,0"
 
 

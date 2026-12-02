@@ -39,7 +39,7 @@
 # Der Euro bleibt die Einheit für Verwaltung und Schulleitung (/budget, /statistics).
 einheiten_je_euro: 10000
 
-vorsprung_wochen: 3
+vorsprung_wochen: 5
 
 # Die Beträge unten sind ein BEISPIEL. Der eigene Wert ergibt sich aus dem Jahrestopf der
 # Schule, geteilt durch die Unterrichtswochen und verteilt auf die Stufen — nicht

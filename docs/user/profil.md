@@ -23,7 +23,7 @@ Jede Nutzerin und jeder Nutzer hat ein Budget für KI-Anfragen, das die tatsäch
 
 **Angezeigt wird es in Einheiten, nicht in Euro.** Eine Nachricht kostet nur Bruchteile eines Cents — in Euro stünde bei fast jeder Antwort dasselbe „weniger als ein Cent". Eine Einheit ist ein Hundertstelcent (10.000 Einheiten = 1 €; der Kurs steht auch im Profil). Eine gewöhnliche Nachricht kostet damit einige Einheiten, ein teures Modell deutlich mehr — im Modellwähler steht die Schätzung neben jedem Modell („~7 🪙").
 
-**Das Budget wächst jede Unterrichtswoche.** Es wird nicht zurückgesetzt: Was du in einer ruhigen Woche nicht verbrauchst, bleibt dir für dichtere Wochen erhalten. Ansammeln lässt sich allerdings höchstens der Betrag einiger Wochen — wie vieler, legt die Schule fest (`vorsprung_wochen`, Vorgabe drei); die Profilseite nennt die Zahl und den Betrag. In den Ferien kommt nichts dazu.
+**Das Budget wächst jede Unterrichtswoche.** Es wird nicht zurückgesetzt: Was du in einer ruhigen Woche nicht verbrauchst, bleibt dir für dichtere Wochen erhalten. Ansammeln lässt sich allerdings höchstens der Betrag einiger Wochen — wie vieler, legt die Schule fest (`vorsprung_wochen`, Vorgabe fünf); die Profilseite nennt die Zahl und den Betrag. In den Ferien kommt nichts dazu.
 
 Auf der Profilseite siehst du:
 - Wie viel Budget noch übrig ist

@@ -13,8 +13,10 @@ _budget_tiers_cache: Optional[dict] = None
 
 #: Wie viele Wochenbeträge die Obergrenze dem Verbrauch vorauseilen darf.
 #: Deckt Ferien (2 Wochen) plus eine dichte Klassenarbeitsphase; größer wäre auch die
-#: Menge, die an einem Nachmittag verbraucht werden kann.
-VORSPRUNG_WOCHEN_DEFAULT = 3
+#: Menge, die an einem Nachmittag verbraucht werden kann. Seit Päckchen AI 5 statt 3
+#: (Budget-Schultopf-Plan, E18): Der Schultopf fängt den Verfall auf, ein größerer Vorsprung
+#: lässt weniger verfallen und den Nachschlag seltener nötig werden.
+VORSPRUNG_WOCHEN_DEFAULT = 5
 
 #: 1 Einheit = 1/10 000 € = ein Hundertstelcent. Siehe einheiten_je_euro().
 EINHEITEN_JE_EURO_DEFAULT = 10_000

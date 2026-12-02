@@ -42,6 +42,7 @@ from sqlalchemy import select
 
 from app.budget import wochenstatistik
 from app.budget.accrual import merke, plane
+from app.budget.sperre import sperre
 from app.budget.exchange import get_current_rate
 from app.budget.tiers import get_budget_for, vorsprung_wochen
 from app.db.models import BudgetAccrual, PseudonymAudit
@@ -97,64 +98,74 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                     continue
                 betrag_usd = betrag_eur * eur_usd
 
+                # Sperre je Person (E24): Ein Nachschlag oder Zuschlag zwischen Lesen und
+                # Setzen der Grenze ginge sonst verloren. Sie fällt mit dem Commit am Ende
+                # dieser Person — deshalb wird je Person committet, nicht erst am Ende des
+                # Laufs; ein Klick auf „Nachschlag“ wartete sonst Minuten.
+                if not dry_run:
+                    await sperre(db, user.pseudonym)
                 try:
-                    # Der Ist-Stand kommt vom Proxy, nicht aus unserer DB: Er ist die
-                    # Quelle für Verbrauch UND Grenze, und beide können sich zwischen
-                    # zwei Läufen geändert haben (Admin-Eingriff, Bild-Aufrufe).
-                    info = await client.get_user(user.pseudonym) or {}
-                    zuteilung = await plane(
-                        db,
-                        user.pseudonym,
-                        wochenbetrag_usd=betrag_usd,
-                        aktuelle_grenze_usd=info.get("max_budget"),
-                        verbrauch_usd=info.get("spend") or 0.0,
-                        stichtag=stichtag,
-                        cfg=cfg,
-                        neuaufbau=neuaufbau,
-                    )
-                except Exception:
-                    logger.exception("Zuteilung nicht planbar pseudonym=%s", user.pseudonym)
-                    counters["fehler"] += 1
-                    continue
+                    try:
+                        # Der Ist-Stand kommt vom Proxy, nicht aus unserer DB: Er ist die
+                        # Quelle für Verbrauch UND Grenze, und beide können sich zwischen
+                        # zwei Läufen geändert haben (Admin-Eingriff, Bild-Aufrufe).
+                        info = await client.get_user(user.pseudonym) or {}
+                        zuteilung = await plane(
+                            db,
+                            user.pseudonym,
+                            wochenbetrag_usd=betrag_usd,
+                            aktuelle_grenze_usd=info.get("max_budget"),
+                            verbrauch_usd=info.get("spend") or 0.0,
+                            stichtag=stichtag,
+                            cfg=cfg,
+                            neuaufbau=neuaufbau,
+                        )
+                    except Exception:
+                        logger.exception("Zuteilung nicht planbar pseudonym=%s", user.pseudonym)
+                        counters["fehler"] += 1
+                        continue
 
-                if not zuteilung.zu_tun:
-                    counters[zuteilung.grund or "nichts zu tun"] += 1
-                    continue
+                    if not zuteilung.zu_tun:
+                        counters[zuteilung.grund or "nichts zu tun"] += 1
+                        continue
 
-                if dry_run:
-                    logger.info(
-                        "[dry-run] %s: %.4f → %.4f (%d Woche(n), bis KW-Index %s)%s",
-                        user.pseudonym, info.get("max_budget") or 0.0,
-                        zuteilung.neue_grenze_usd, zuteilung.gebuchte_wochen,
-                        zuteilung.bis_woche,
-                        "  ⟲ Schuljahreswechsel, Verbrauch wird genullt"
-                        if zuteilung.jahreswechsel else "",
+                    if dry_run:
+                        logger.info(
+                            "[dry-run] %s: %.4f → %.4f (%d Woche(n), bis KW-Index %s)%s",
+                            user.pseudonym, info.get("max_budget") or 0.0,
+                            zuteilung.neue_grenze_usd, zuteilung.gebuchte_wochen,
+                            zuteilung.bis_woche,
+                            "  ⟲ Schuljahreswechsel, Verbrauch wird genullt"
+                            if zuteilung.jahreswechsel else "",
+                        )
+                        counters["gebucht"] += 1
+                        if zuteilung.jahreswechsel:
+                            counters["jahreswechsel"] += 1
+                        continue
+
+                    try:
+                        await client.update_user_budget(
+                            user.pseudonym, zuteilung.neue_grenze_usd,
+                            # Der einzige Anlass, den Verbrauchszähler anzufassen.
+                            spend=0.0 if zuteilung.jahreswechsel else None,
+                        )
+                    except Exception:
+                        # Merkposten NICHT fortschreiben — sonst gilt die Woche als gebucht,
+                        # obwohl die Grenze unverändert ist, und niemand holt sie nach.
+                        logger.exception("Aufstockung fehlgeschlagen pseudonym=%s", user.pseudonym)
+                        counters["fehler"] += 1
+                        continue
+
+                    await merke(
+                        db, user.pseudonym,
+                        bis_woche=zuteilung.bis_woche, schuljahr=cfg.schuljahr,
                     )
                     counters["gebucht"] += 1
                     if zuteilung.jahreswechsel:
                         counters["jahreswechsel"] += 1
-                    continue
-
-                try:
-                    await client.update_user_budget(
-                        user.pseudonym, zuteilung.neue_grenze_usd,
-                        # Der einzige Anlass, den Verbrauchszähler anzufassen.
-                        spend=0.0 if zuteilung.jahreswechsel else None,
-                    )
-                except Exception:
-                    # Merkposten NICHT fortschreiben — sonst gilt die Woche als gebucht,
-                    # obwohl die Grenze unverändert ist, und niemand holt sie nach.
-                    logger.exception("Aufstockung fehlgeschlagen pseudonym=%s", user.pseudonym)
-                    counters["fehler"] += 1
-                    continue
-
-                await merke(
-                    db, user.pseudonym,
-                    bis_woche=zuteilung.bis_woche, schuljahr=cfg.schuljahr,
-                )
-                counters["gebucht"] += 1
-                if zuteilung.jahreswechsel:
-                    counters["jahreswechsel"] += 1
+                finally:
+                    if not dry_run:
+                        await db.commit()
         finally:
             await client.close()
 

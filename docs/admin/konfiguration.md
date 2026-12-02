@@ -556,8 +556,8 @@ eine Nachricht beim günstigsten sichtbaren Modell unter eine Einheit fällt.
 
 ```yaml
 # Wie viele Wochenbeträge die Obergrenze dem Verbrauch vorauseilen darf.
-# Nur hier global, nicht je Stufe. Vorgabe: 3.
-vorsprung_wochen: 3
+# Nur hier global, nicht je Stufe. Vorgabe: 5 (bis 0.80: 3).
+vorsprung_wochen: 5
 
 # Anzeige-Einheit für Kosten. 1 Einheit = 1/10 000 € (ein Hundertstelcent).
 einheiten_je_euro: 10000

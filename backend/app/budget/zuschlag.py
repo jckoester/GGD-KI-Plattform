@@ -29,6 +29,7 @@ from typing import Callable, Optional
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.budget.sperre import sperre_alle
 from app.db.models import BudgetGrant
 from app.litellm.client import LiteLLMClient
 
@@ -70,6 +71,10 @@ async def buche_auf(
     # Eindeutig und stabil: Ein Pseudonym zweimal in der Liste (Gruppe + Einzelperson)
     # bekäme sonst den doppelten Betrag.
     ziele = list(dict.fromkeys(pseudonyme))
+    # Sperre je Person (E24), bis zum Commit unten: Läuft der Montagslauf gerade für eine
+    # dieser Personen, setzte er sonst seine vorher gelesene Grenze und der Zuschlag wäre
+    # am Proxy weg — die Zeile stünde trotzdem da.
+    await sperre_alle(db, ziele)
 
     async def eins(pseudonym: str) -> tuple[str, str]:
         async with sem:

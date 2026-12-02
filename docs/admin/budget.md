@@ -11,7 +11,7 @@ um den eingetragenen Betrag, der Verbrauch läuft das Schuljahr durch. Was in ru
 Klassenarbeitsphasen gleichen sich dadurch von selbst aus.
 
 Damit daraus kein Ansparkonto wird, eilt die Obergrenze dem Verbrauch höchstens
-`vorsprung_wochen` Wochenbeträge voraus (Vorgabe: 3). Wer ein halbes Jahr nichts nutzt,
+`vorsprung_wochen` Wochenbeträge voraus (Vorgabe: 5, bis 0.80: 3). Wer ein halbes Jahr nichts nutzt,
 sammelt kein halbes Jahr an. Das ist die Tempobegrenzung, die früher die monatliche
 Rücksetzung übernommen hat.
 

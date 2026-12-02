@@ -13,10 +13,13 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Geändert
 
 - Systemkosten werden je Zweck gezählt (Einbettung, Assistenten-Vorschlag, Aufgaben-Erkennung).
+- Budget: Angespart werden können jetzt fünf Wochenbeträge statt drei (`vorsprung_wochen`, Vorgabe 5).
+- Budget: Wochenaufstockung und Zuschlag können sich bei derselben Person nicht mehr gegenseitig überschreiben.
 
 ### Nach dem Update
 
 - Migration 0119 (`alembic upgrade head`).
+- `config/budget_tiers.yaml`: `vorsprung_wochen: 5` setzen (steht dort ein Wert, gilt er statt der neuen Vorgabe).
 - **Einmalig, vor dem 16.12.2026:** `python scripts/budget_wochenstatistik.py` — schreibt die Wochen seit
   Schuljahresbeginn fest, bevor die ersten Chats gelöscht werden.
 
