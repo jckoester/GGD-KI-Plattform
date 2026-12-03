@@ -1702,6 +1702,46 @@ async def remove_chat_context_node(
     await db.commit()
 
 
+# ── Hilfesuche nach Sinn (0.82, Päckchen BN, E6) ───────────────────────
+
+
+class HilfeTreffer(BaseModel):
+    titel: str
+    pfad: str
+
+
+class HilfeSucheAntwort(BaseModel):
+    treffer: list[HilfeTreffer]
+
+
+@router.get("/hilfe-suche", response_model=HilfeSucheAntwort)
+async def hilfe_suche(
+    q: str = Query(..., min_length=3, max_length=200),
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(get_current_user),
+):
+    """Hilfe-Abschnitte nach Sinn — der zweite Teil der Suche in der Hilfe.
+
+    Die Textsuche läuft im Browser; dieser Endpunkt kommt mit Enter oder bei wenigen
+    Treffern dazu („Passt vielleicht auch“). Eine Einbettung je Anfrage auf das
+    Systemkonto, Zweck ``hilfesuche``. Gefiltert nach Rolle wie die Hilfe im Chat; in der
+    Vorschau gilt die simulierte Rolle. Ist das Einbettungsmodell nicht erreichbar: 503 —
+    die Oberfläche zeigt dann nur die Textsuche.
+    """
+    from app.context.embedding import generate_embedding
+    from app.context.search import Suchprofil, hilfe_nach_sinn
+
+    try:
+        vektor = await generate_embedding(q.strip(), zweck="hilfesuche")
+    except Exception:
+        logger.warning("Hilfesuche: Einbettung fehlgeschlagen", exc_info=True)
+        raise HTTPException(status_code=503,
+                            detail="Die Suche nach Sinn ist gerade nicht verfügbar.")
+    profil = Suchprofil(pseudonym=user.sub, rollen=user.roles)
+    treffer = await hilfe_nach_sinn(vektor, profil, db)
+    return HilfeSucheAntwort(treffer=[HilfeTreffer(titel=t["titel"], pfad=t["pfad"]) for t in treffer])
+
+
 # ── KS-Phase-5 Semantic Search ──────────────────────────────────────────
 
 

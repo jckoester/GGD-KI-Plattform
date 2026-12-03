@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest"
-import { zerlege, suche, suchbestand, falte, ausschnitt } from "./hilfe_suche.js"
+import { zerlege, suche, suchbestand, falte, ausschnitt, sinnTreffer } from "./hilfe_suche.js"
 import { helpNav, sichtbareHilfe } from "./help-nav.js"
 
 const SEITE = `# Profil
@@ -73,5 +73,19 @@ describe("die echte Hilfe", () => {
         const lehrkraft = helpNav.filter((e) => e.fuer).map((e) => e.path)
         const t = suche(suchbestand(sichtbareHilfe(["student"])), "Curriculum", 200)
         expect(t.some((x) => lehrkraft.some((p) => x.href.startsWith(p + "#") || x.href === p))).toBe(false)
+    })
+})
+
+describe("sinnTreffer", () => {
+    it("ohne Doppelte, Seite und Abschnitt aus dem Titel", () => {
+        const liste = [
+            { titel: "Profil & Einstellungen › Budget › Mehr Budget bekommen", pfad: "/help/profil#mehr-budget-bekommen" },
+            { titel: "Profil & Einstellungen › Budget", pfad: "/help/profil#budget" },
+            { titel: "Chat", pfad: "/help/chat" },
+        ]
+        expect(sinnTreffer(liste, [{ href: "/help/profil#budget" }])).toEqual([
+            { seite: "Profil & Einstellungen", titel: "Budget › Mehr Budget bekommen", href: "/help/profil#mehr-budget-bekommen" },
+            { seite: "Chat", titel: "Chat", href: "/help/chat" },
+        ])
     })
 })

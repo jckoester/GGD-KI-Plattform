@@ -1625,3 +1625,36 @@ async def _hilfe_vorab(vektor, fach_naechster: float | None, profil: Suchprofil,
                ContextNode.embedding.is_not(None))
     )).scalar()
     return treffer, (None if naechster is None else float(naechster))
+
+
+#: Hilfesuche nach Sinn (0.82, Päckchen BN, E6): so viele Treffer, höchstens so weit entfernt.
+#: Großzügiger als der Vorab-Zweig (0,36) — hier hat jemand ausdrücklich gesucht, und die
+#: Treffer stehen als „Passt vielleicht auch“ unter der Textsuche, nicht im Prompt.
+HILFESUCHE_MAX = 5
+HILFESUCHE_SCHWELLE = 0.55
+
+
+async def hilfe_nach_sinn(vektor, profil: Suchprofil, db: AsyncSession) -> list[dict]:
+    """Die nächsten Hilfe-Abschnitte zum Vektor einer Suchanfrage, gefiltert nach Rolle.
+
+    Nur Vektor, keine Titelstufe: Genaue Wörter findet schon die Textsuche im Browser
+    (`frontend/src/lib/hilfe_suche.js`). Liefert ``titel`` („Seite › Abschnitt“), ``pfad``
+    (`/help/…#…`) und ``distanz``.
+    """
+    roh = ContextNode.embedding.cosine_distance(vektor)
+    zeilen = (await db.execute(
+        _grundabfrage(profil)
+        .add_columns(roh.label("distanz"))
+        .where(ContextNode.content_type == HILFE_TYP)
+        .where(ContextNode.embedding.is_not(None))
+        .order_by(roh)
+        .limit(HILFESUCHE_MAX)
+    )).mappings().all()
+    treffer = []
+    for z in zeilen:
+        d = float(z["distanz"])
+        pfad = (z["metadata"] or {}).get("pfad")
+        if d > HILFESUCHE_SCHWELLE or not pfad:
+            continue
+        treffer.append({"titel": z["title"], "pfad": pfad, "distanz": round(d, 3)})
+    return treffer

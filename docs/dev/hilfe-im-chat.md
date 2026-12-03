@@ -36,6 +36,11 @@ der Bedienungsfragen an die Hilfe bindet.
 - **Suche im Verzeichnis** (seit 0.82): `lib/hilfe_suche.js`, ganz im Browser über die Seiten der
   Rolle, je Abschnitt `##`/`###`. Alle Wörter müssen vorkommen, Überschrift zählt mehr als Text,
   Umlaute und ß gefaltet. Höchstens 20 Treffer.
+- **Suche nach Sinn** (seit 0.82): `GET /context/hilfe-suche?q=` → `search.hilfe_nach_sinn`, nur
+  Vektor über `hilfe_abschnitt`, Rolle wie im Chat, höchstens `HILFESUCHE_MAX` (5) bis
+  `HILFESUCHE_SCHWELLE` (0,55). Einbettung auf dem Systemkonto, Zweck `hilfesuche`. Das Frontend
+  fragt mit Enter oder von selbst bei weniger als 3 Texttreffern (700 ms Pause); ohne Proxy 503,
+  dann bleibt die Textsuche.
 - **Sprungmarken im Verzeichnis** (seit 0.82): `lib/help-abschnitte.js` liest die `##` einer Seite
   (`abschnitteAus`, ohne Codeblöcke) und bildet die Anker mit `ueberschriftId`. Wächter:
   `help_abschnitte.test.js` vergleicht sie für jede Seite mit den Überschriften, die `marked` erkennt.

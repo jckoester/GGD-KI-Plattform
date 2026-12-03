@@ -145,3 +145,20 @@ export function suche(bestand, frage, max = 20) {
         ausschnitt: ausschnitt(a.text, frage),
     }))
 }
+
+/** Ab so wenigen Texttreffern kommt die Suche nach Sinn von selbst dazu. */
+export const SINN_AB_WENIGER_ALS = 3
+
+/**
+ * Treffer nach Sinn für die Anzeige: ohne die, die schon die Textsuche zeigt, und mit
+ * `seite` / `titel` aus dem Titel des Abschnitts („Seite › Abschnitt › Unterabschnitt“).
+ */
+export function sinnTreffer(liste, textTreffer) {
+    const schon = new Set((textTreffer ?? []).map((t) => t.href))
+    return (liste ?? [])
+        .filter((t) => !schon.has(t.pfad))
+        .map((t) => {
+            const [seite, ...rest] = String(t.titel).split(' › ')
+            return { seite, titel: rest.join(' › ') || seite, href: t.pfad }
+        })
+}

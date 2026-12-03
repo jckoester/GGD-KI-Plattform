@@ -235,3 +235,31 @@ class TestBedienungsfrage:
         e = await vorab("egal", _profil("student"), db_session, vektor=FRAGE)
         assert e.hilfe == []
         assert sieht_nach_hilfe(e.hilfe_naechster, e.hilfe_abstand_fach)
+
+
+class TestHilfeNachSinn:
+    """Suche nach Sinn in der Hilfe (0.82, Päckchen BN, E6)."""
+
+    async def test_reihenfolge_schwelle_und_nur_hilfe(self, db_session, bestand):
+        from app.context.search import HILFESUCHE_SCHWELLE, hilfe_nach_sinn
+        hilfe, begriff = bestand
+        db_session.add_all([
+            hilfe("Weiter", 0.50), hilfe("Nah", 0.20),
+            hilfe("Zu weit", HILFESUCHE_SCHWELLE + 0.05), begriff("Mol", 0.01),
+        ])
+        await db_session.flush()
+        treffer = await hilfe_nach_sinn(FRAGE, _profil(), db_session)
+        titel = [t["titel"] for t in treffer]
+        assert titel[:2] == ["Nah", "Weiter"]
+        assert "Zu weit" not in titel and "Mol" not in titel
+        assert treffer[0]["pfad"] == "/help/test#nah"
+
+    async def test_rolle(self, db_session, bestand):
+        from app.context.search import hilfe_nach_sinn
+        hilfe, _ = bestand
+        db_session.add(hilfe("Curriculum anlegen", 0.10, rolle="teacher"))
+        await db_session.flush()
+        schueler = [t["titel"] for t in await hilfe_nach_sinn(FRAGE, _profil(), db_session)]
+        lehrkraft = [t["titel"] for t in await hilfe_nach_sinn(FRAGE, _profil("teacher"), db_session)]
+        assert "Curriculum anlegen" not in schueler
+        assert "Curriculum anlegen" in lehrkraft

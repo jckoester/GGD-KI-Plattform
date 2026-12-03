@@ -145,6 +145,19 @@ async def test_jede_antwort_wird_verbucht(schluessel):
 
 
 @pytest.mark.asyncio
+async def test_hilfesuche_bucht_auf_ihren_zweck(schluessel):
+    """Die Suche nach Sinn in der Hilfe (0.82, BN) zählt getrennt von den Einbettungen."""
+    schluessel()
+    antwort = _antwort()
+    cm, _ = _client(antwort)
+    with patch("httpx.AsyncClient", return_value=cm), \
+         patch.object(systemkonto, "verbuche", AsyncMock()) as verbuche:
+        await generate_embeddings(["Wie bekomme ich mehr Budget?"], zweck="hilfesuche")
+    verbuche.assert_awaited_once_with(antwort, zweck="hilfesuche")
+    assert "hilfesuche" in systemkonto.ZWECKE
+
+
+@pytest.mark.asyncio
 async def test_auch_eine_unbrauchbare_antwort_ist_bezahlt(schluessel):
     """Zwei Texte, ein Vektor: verworfen — der Proxy hat trotzdem abgerechnet."""
     schluessel()

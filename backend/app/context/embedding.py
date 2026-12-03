@@ -458,7 +458,7 @@ class EmbeddingStapel:
 _ZEICHEN_JE_TOKEN = 3
 
 
-async def generate_embeddings(texts: list[str]) -> EmbeddingStapel:
+async def generate_embeddings(texts: list[str], *, zweck: str = "einbettung") -> EmbeddingStapel:
     """Bettet mehrere Texte in EINER Anfrage ein — Rueckgabe in Eingabereihenfolge.
 
     Die OpenAI-kompatible API nimmt eine Liste entgegen. Ein Aufruf je Knoten macht aus
@@ -491,7 +491,7 @@ async def generate_embeddings(texts: list[str]) -> EmbeddingStapel:
         data = response.json()
 
     # Vor jeder Prüfung der Antwort: Bezahlt ist die Anfrage auch, wenn sie unbrauchbar ist.
-    await systemkonto.verbuche(response, zweck="einbettung")
+    await systemkonto.verbuche(response, zweck=zweck)
 
     eintraege = data.get("data") or []
     if len(eintraege) != len(gekuerzt):
@@ -544,7 +544,7 @@ async def generate_embeddings(texts: list[str]) -> EmbeddingStapel:
     return EmbeddingStapel(vektoren=vektoren, tokens=int(tokens))
 
 
-async def generate_embedding(text: str) -> list[float]:
+async def generate_embedding(text: str, *, zweck: str = "einbettung") -> list[float]:
     """Ruft das konfigurierte Embedding-Modell ueber den LiteLLM-Proxy auf.
 
     Konsistent mit dem Chat-Pfad: Das Backend spricht den LiteLLM-Proxy ausschliesslich
@@ -554,7 +554,7 @@ async def generate_embedding(text: str) -> list[float]:
 
     Einzelaufruf — fuer mehrere Texte ``generate_embeddings`` verwenden.
     """
-    return (await generate_embeddings([text])).vektoren[0]
+    return (await generate_embeddings([text], zweck=zweck)).vektoren[0]
 
 
 async def enqueue_embedding_job(node_id: UUID, db: AsyncSession) -> None:

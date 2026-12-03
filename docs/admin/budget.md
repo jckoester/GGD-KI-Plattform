@@ -359,7 +359,8 @@ docker compose exec backend python scripts/budget_wochenstatistik.py
 ```
 
 Die Systemkosten (Zeile „System“) werden seit 0.81 zusätzlich je **Zweck** gezählt
-(`einbettung`, `vorschlag`, `aufgabe`, `messung`).
+(`einbettung`, `vorschlag`, `aufgabe`, `messung`; seit 0.82 auch `hilfesuche` — die Suche nach Sinn in
+der Hilfe, eine Einbettung je Suche, Bruchteile eines Cents am Tag).
 
 ## Persönliche Statistik im Profil *(seit 0.81)*
 

@@ -278,6 +278,18 @@ export async function holeVerbrauchStatistik() {
 }
 
 /**
+ * Hilfe-Abschnitte nach Sinn (Päckchen BN, Schritt 6): `[{ titel, pfad }]`. Eine Einbettung je
+ * Anfrage auf dem Systemkonto; die Textsuche läuft davor im Browser.
+ */
+export async function holeHilfeNachSinn(frage) {
+  const res = await fetch(`${BASE}/context/hilfe-suche?q=${encodeURIComponent(frage)}`, {
+    credentials: "include",
+  });
+  if (!res.ok) throw new ApiError(res.status, "Die Suche nach Sinn ist gerade nicht verfügbar.");
+  return (await res.json()).treffer ?? [];
+}
+
+/**
  * Nachschlag aus dem Schultopf holen (Päckchen AI). Gibt die neue Budget-Auskunft zurück;
  * 409 mit lesbarem Grund, wenn es gerade keinen gibt.
  */

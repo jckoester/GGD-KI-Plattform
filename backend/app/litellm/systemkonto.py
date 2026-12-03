@@ -76,7 +76,8 @@ def kosten_aus_antwort(antwort) -> float | None:
 
 
 #: Die erlaubten Zwecke. `messung` für Mess-Skripte, damit sie den Zuschlag nicht verfälschen.
-ZWECKE = frozenset({"einbettung", "vorschlag", "aufgabe", "messung"})
+#: `hilfesuche` (0.82, BN): die Suche nach Sinn in der Hilfe — eine Einbettung je Suche.
+ZWECKE = frozenset({"einbettung", "vorschlag", "aufgabe", "messung", "hilfesuche"})
 
 
 async def verbuche(antwort, *, zweck: str, sitzungen=None) -> None:

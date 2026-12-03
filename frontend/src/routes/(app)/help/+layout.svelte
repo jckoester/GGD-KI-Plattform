@@ -3,7 +3,8 @@
     import { sichtbareHilfe, inGruppen } from '$lib/help-nav.js';
     import { user } from '$lib/stores/user.js';
     import { ArrowUp, ChevronDown, ChevronRight, ListTree, Menu, Search } from '@lucide/svelte';
-    import { suchbestand, suche } from '$lib/hilfe_suche.js';
+    import { suchbestand, suche, sinnTreffer, SINN_AB_WENIGER_ALS } from '$lib/hilfe_suche.js';
+    import { holeHilfeNachSinn } from '$lib/api.js';
     import { goto } from '$app/navigation';
     import { tick } from 'svelte';
     import { abschnitteDerSeite } from '$lib/help-abschnitte.js';
@@ -83,8 +84,40 @@
     const bestand = $derived(suchbestand(verzeichnis));
     const treffer = $derived(suche(bestand, frage));
 
+    // Zweiter Teil (E6): Treffer nach Sinn vom Backend — mit Enter oder von selbst, wenn die
+    // Textsuche wenig findet. Gilt nur für die Frage, zu der sie geholt wurden.
+    let sinn = $state({ fuer: '', liste: [], status: '' }); // status: '' | 'laedt' | 'fehler' | 'da'
+    const sinnAnzeige = $derived(
+        sinn.fuer === frage.trim() && sinn.status === 'da' ? sinnTreffer(sinn.liste, treffer) : [],
+    );
+    const sinnStatus = $derived(sinn.fuer === frage.trim() ? sinn.status : '');
+
+    async function sucheNachSinn() {
+        const f = frage.trim();
+        if (f.length < 3 || (sinn.fuer === f && sinn.status)) return;
+        sinn = { fuer: f, liste: [], status: 'laedt' };
+        try {
+            const liste = await holeHilfeNachSinn(f);
+            if (sinn.fuer === f) sinn = { fuer: f, liste, status: 'da' };
+        } catch {
+            if (sinn.fuer === f) sinn = { fuer: f, liste: [], status: 'fehler' };
+        }
+    }
+
+    // Von selbst: wenig Texttreffer und eine Pause im Tippen.
+    $effect(() => {
+        const f = frage.trim();
+        if (!treffer || f.length < 3 || treffer.length >= SINN_AB_WENIGER_ALS) return;
+        const t = setTimeout(sucheNachSinn, 700);
+        return () => clearTimeout(t);
+    });
+
     function sucheTaste(e) {
         if (e.key === 'Escape') frage = '';
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            sucheNachSinn();
+        }
     }
 
     function toggleToc() {
@@ -149,6 +182,9 @@
     <p class="px-1 mb-2 text-xs text-light-tx-2 dark:text-dark-tx-2" aria-live="polite">
         {#if treffer.length}
             {treffer.length === 20 ? 'Die ersten 20 Treffer' : `${treffer.length} Treffer`}
+            {#if !sinnStatus}· Enter sucht auch nach Sinn{/if}
+        {:else if sinnStatus === 'laedt' || sinnAnzeige.length}
+            Kein Treffer im Wortlaut.
         {:else}
             Nichts gefunden. Versuch ein anderes Wort — oder frag den Chat.
         {/if}
@@ -172,6 +208,33 @@
             </li>
         {/each}
     </ul>
+    {#if sinnStatus === 'laedt'}
+        <p class="px-1 mt-3 text-xs text-light-tx-2 dark:text-dark-tx-2" aria-live="polite">Suche nach Sinn …</p>
+    {:else if sinnStatus === 'fehler'}
+        <p class="px-1 mt-3 text-xs text-light-tx-2 dark:text-dark-tx-2" aria-live="polite">
+            Die Suche nach Sinn ist gerade nicht verfügbar.
+        </p>
+    {:else if sinnAnzeige.length}
+        <h3 class="px-1 mt-4 mb-1 text-xs font-semibold uppercase tracking-wide text-light-tx-2 dark:text-dark-tx-2">
+            Passt vielleicht auch
+        </h3>
+        <ul class="space-y-1" aria-live="polite">
+            {#each sinnAnzeige as t (t.href)}
+                <li>
+                    <a
+                        href={t.href}
+                        onclick={mobil ? () => (frage = '') : undefined}
+                        class="block px-2 py-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                    >
+                        <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">{t.seite}</span>
+                        <span class="block text-sm font-medium text-light-tx dark:text-dark-tx leading-snug">{t.titel}</span>
+                    </a>
+                </li>
+            {/each}
+        </ul>
+    {:else if sinnStatus === 'da' && !treffer.length}
+        <p class="px-1 mt-3 text-xs text-light-tx-2 dark:text-dark-tx-2">Auch nach Sinn nichts Passendes.</p>
+    {/if}
 {/snippet}
 
 <!-- Verzeichnis in Gruppen — einmal für die Leiste, einmal fürs Klappmenü auf schmalen Bildschirmen. -->
