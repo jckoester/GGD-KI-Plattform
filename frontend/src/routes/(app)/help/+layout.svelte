@@ -2,7 +2,7 @@
     import { page } from '$app/stores';
     import { sichtbareHilfe, inGruppen } from '$lib/help-nav.js';
     import { user } from '$lib/stores/user.js';
-    import { ChevronRight, Menu } from '@lucide/svelte';
+    import { ArrowUp, ChevronDown, ChevronRight, ListTree, Menu } from '@lucide/svelte';
     import { goto } from '$app/navigation';
     import { tick } from 'svelte';
     import { abschnitteDerSeite } from '$lib/help-abschnitte.js';
@@ -41,7 +41,19 @@
         const unten = hauptteil.scrollTop + hauptteil.clientHeight >= hauptteil.scrollHeight - 4;
         if (unten && hauptteil.scrollTop > 0 && koepfe.length) id = koepfe.at(-1).id;
         aktiv = id;
+        // „nach oben“ erst, wenn mehr als eine Bildschirmhöhe gescrollt ist (BN Schritt 4).
+        nachObenZeigen = hauptteil.scrollTop > hauptteil.clientHeight;
     }
+
+    let nachObenZeigen = $state(false);
+
+    function nachOben() {
+        const ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        hauptteil?.scrollTo({ top: 0, behavior: ruhig ? 'auto' : 'smooth' });
+    }
+
+    // Schmale Bildschirme: zwei Klappmenüs nebeneinander, höchstens eins offen.
+    let abschnitteOffen = $state(false);
 
     let geplant = false;
     function beimScrollen() {
@@ -61,8 +73,42 @@
 
     function toggleToc() {
         tocOpen = !tocOpen;
+        if (tocOpen) abschnitteOffen = false;
     }
+
+    function toggleAbschnitte() {
+        abschnitteOffen = !abschnitteOffen;
+        if (abschnitteOffen) tocOpen = false;
+    }
+
+    // Seitenwechsel schließt das Abschnittsmenü — es gehört zur alten Seite.
+    $effect(() => {
+        void $page.url.pathname;
+        abschnitteOffen = false;
+    });
 </script>
+
+<!-- Sprungmarken der aktuellen Seite: in der Leiste unter dem aktiven Eintrag, auf schmalen
+     Bildschirmen im Klappmenü „Auf dieser Seite“. -->
+{#snippet sprungmarken(pfad, mobil)}
+    <ul class="{mobil ? '' : 'mt-1 mb-2 ml-3'} border-l border-light-ui-3 dark:border-dark-ui-3" aria-label="Auf dieser Seite">
+        {#each abschnitte as a, i (i)}
+            <li>
+                <a
+                    href="{pfad}#{a.id}"
+                    onclick={mobil ? () => (abschnitteOffen = false) : undefined}
+                    aria-current={aktiv === a.id ? 'location' : undefined}
+                    class="block -ml-px pl-3 pr-2 {mobil ? 'py-2 text-sm' : 'py-1 text-xs'} leading-snug border-l-2 transition-colors
+                        {aktiv === a.id
+                            ? 'border-primary dark:border-primary-dark text-light-tx dark:text-dark-tx font-medium'
+                            : 'border-transparent text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx'}"
+                >
+                    {a.titel}
+                </a>
+            </li>
+        {/each}
+    </ul>
+{/snippet}
 
 <!-- Verzeichnis in Gruppen — einmal für die Leiste, einmal fürs Klappmenü auf schmalen Bildschirmen. -->
 {#snippet liste(mobil)}
@@ -97,22 +143,7 @@
                                 <span>{item.label}</span>
                             </a>
                             {#if !mobil && item === aktuell && abschnitte.length}
-                                <ul class="mt-1 mb-2 ml-3 border-l border-light-ui-3 dark:border-dark-ui-3" aria-label="Auf dieser Seite">
-                                    {#each abschnitte as a, i (i)}
-                                        <li>
-                                            <a
-                                                href="{item.path}#{a.id}"
-                                                aria-current={aktiv === a.id ? 'location' : undefined}
-                                                class="block -ml-px pl-3 pr-2 py-1 text-xs leading-snug border-l-2 transition-colors
-                                                    {aktiv === a.id
-                                                        ? 'border-primary dark:border-primary-dark text-light-tx dark:text-dark-tx font-medium'
-                                                        : 'border-transparent text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx'}"
-                                            >
-                                                {a.titel}
-                                            </a>
-                                        </li>
-                                    {/each}
-                                </ul>
+                                {@render sprungmarken(item.path, false)}
                             {/if}
                         </li>
                     {/each}
@@ -134,25 +165,58 @@
     </aside>
 
     <!-- Mobile TOC - Aufklappbar -->
-    <div class="md:hidden">
-        <button
-            onclick={toggleToc}
-            class="w-full flex items-center justify-between p-4 border-b border-light-ui-3 dark:border-dark-ui-3 text-left"
-        >
-            <span class="font-medium text-light-tx dark:text-dark-tx">
-                Inhaltsverzeichnis
-            </span>
-            <Menu class="w-5 h-5 text-light-tx-2 dark:text-dark-tx-2" />
-        </button>
+    <div class="md:hidden border-b border-light-ui-3 dark:border-dark-ui-3">
+        <div class="flex divide-x divide-light-ui-3 dark:divide-dark-ui-3">
+            <button
+                onclick={toggleToc}
+                aria-expanded={tocOpen}
+                class="flex-1 flex items-center justify-between gap-2 px-4 py-3 text-left"
+            >
+                <span class="font-medium text-light-tx dark:text-dark-tx">Inhaltsverzeichnis</span>
+                <Menu class="w-5 h-5 text-light-tx-2 dark:text-dark-tx-2" />
+            </button>
+            {#if abschnitte.length}
+                <button
+                    onclick={toggleAbschnitte}
+                    aria-expanded={abschnitteOffen}
+                    class="flex-1 flex items-center justify-between gap-2 px-4 py-3 text-left"
+                >
+                    <span class="font-medium text-light-tx dark:text-dark-tx">Auf dieser Seite</span>
+                    {#if abschnitteOffen}
+                        <ChevronDown class="w-5 h-5 text-light-tx-2 dark:text-dark-tx-2" />
+                    {:else}
+                        <ListTree class="w-5 h-5 text-light-tx-2 dark:text-dark-tx-2" />
+                    {/if}
+                </button>
+            {/if}
+        </div>
         {#if tocOpen}
-            <nav class="p-4 border-b border-light-ui-3 dark:border-dark-ui-3">
+            <nav class="p-4 border-t border-light-ui-3 dark:border-dark-ui-3 max-h-[60vh] overflow-y-auto">
                 {@render liste(true)}
+            </nav>
+        {:else if abschnitteOffen}
+            <nav class="p-4 border-t border-light-ui-3 dark:border-dark-ui-3 max-h-[60vh] overflow-y-auto">
+                {@render sprungmarken($page.url.pathname, true)}
             </nav>
         {/if}
     </div>
 
-    <!-- Main Content -->
-    <main class="flex-1 overflow-y-auto" bind:this={hauptteil} onscroll={beimScrollen}>
-        {@render children()}
-    </main>
+    <!-- Main Content; „nach oben“ schwebt unten rechts über dem Text. -->
+    <div class="relative flex-1 min-h-0 min-w-0 flex">
+        <main class="flex-1 overflow-y-auto" bind:this={hauptteil} onscroll={beimScrollen}>
+            {@render children()}
+        </main>
+        {#if nachObenZeigen}
+            <button
+                onclick={nachOben}
+                title="Nach oben"
+                aria-label="Nach oben"
+                class="absolute bottom-4 right-4 p-2 rounded-full shadow-md border border-light-ui-3 dark:border-dark-ui-3
+                       bg-light-bg dark:bg-dark-bg text-light-tx-2 dark:text-dark-tx-2
+                       hover:text-light-tx dark:hover:text-dark-tx"
+            >
+                <ArrowUp class="w-5 h-5" />
+            </button>
+        {/if}
+    </div>
 </div>
