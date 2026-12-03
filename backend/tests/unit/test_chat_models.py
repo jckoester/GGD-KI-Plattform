@@ -540,7 +540,8 @@ async def test_erschoepftes_budget_wird_verstaendlich_gemeldet(status):
 
     assert fehler.status_code == 429
     assert "aufgebraucht" in fehler.detail
-    assert "nächsten Abrechnungszeitraum" in fehler.detail
+    assert "Budget" in fehler.detail, "daran erkennt die Oberfläche die Meldung (Nachschlag)"
+    assert "Unterrichtswoche" in fehler.detail
 
 
 @pytest.mark.asyncio

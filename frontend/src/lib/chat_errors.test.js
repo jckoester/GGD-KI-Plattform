@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { chatFehlertext, istLeereAntwort, leereAntwortText } from "./chat_errors.js";
+import { chatFehlertext, istBudgetFehler, istLeereAntwort, leereAntwortText } from "./chat_errors.js";
 import { ApiError } from "./api.js";
 
 describe("chatFehlertext", () => {
@@ -104,5 +104,15 @@ describe("leereAntwortText", () => {
 
     it("erfindet keine Kosten, wenn keine bekannt sind", () => {
         expect(leereAntwortText(null)).not.toContain("berechnet");
+    });
+});
+
+describe("istBudgetFehler", () => {
+    it("erkennt die Budget-Meldung des Backends", () => {
+        expect(istBudgetFehler("Dein Budget ist aufgebraucht. Mit der nächsten Unterrichtswoche …")).toBe(true);
+    });
+    it("nicht die Drosselung und nichts Leeres", () => {
+        expect(istBudgetFehler("Zu viele Anfragen. Bitte kurz warten.")).toBe(false);
+        expect(istBudgetFehler(null)).toBe(false);
     });
 });

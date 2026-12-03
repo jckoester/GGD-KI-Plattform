@@ -200,3 +200,18 @@ def test_topf_stufe():
     assert nachschlag.topf_stufe(0.5, 0.06, 0.06) == "knapp"   # < 10 × 0,06
     assert nachschlag.topf_stufe(0.6, 0.06, 0.06) == "gut"
     assert nachschlag.topf_stufe(5.0, 0.06, None) == "gut"
+
+
+async def test_anzeige_trennt_zuschlag_und_nachschlag(fabrik):
+    """Der Deckel zählt beide Arten; die Zeile „als Zuschlag“ im Profil nur die Zuschläge."""
+    from app.budget.accrual import zuschlag_usd
+
+    jahr = load_school_year().schuljahr
+    async with fabrik() as db:
+        db.add_all([
+            BudgetGrant(pseudonym=P, schuljahr=jahr, betrag_usd=1.0, grund="t"),
+            BudgetGrant(pseudonym=P, schuljahr=jahr, betrag_usd=0.06, grund="t", art="nachschlag"),
+        ])
+        await db.commit()
+        assert await zuschlag_usd(db, P, jahr) == pytest.approx(1.06)
+        assert await zuschlag_usd(db, P, jahr, art="zuschlag") == pytest.approx(1.0)

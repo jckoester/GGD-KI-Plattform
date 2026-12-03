@@ -37,6 +37,19 @@ export function chatFehlertext(err) {
         : "Ein unbekannter Fehler ist aufgetreten.";
 }
 
+/**
+ * Meldet der Fehler ein aufgebrauchtes Budget? Dann bietet die Blase den Nachschlag an.
+ *
+ * Am Text, nicht am Status: Mitten im Strom kommt die Meldung ohne 429 (Ereignis `fehler`).
+ * Der Satz steht in `backend/app/litellm/errors.py` (`BUDGET_MELDUNG`) — „Budget“ und
+ * „aufgebraucht“ müssen dort bleiben; ein Backend-Test hält das fest.
+ *
+ * @param {string|null|undefined} text
+ */
+export function istBudgetFehler(text) {
+    return typeof text === "string" && /Budget/.test(text) && /aufgebraucht/.test(text);
+}
+
 // ── Antwort ohne Inhalt ─────────────────────────────────────────────────────
 
 /**

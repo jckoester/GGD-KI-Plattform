@@ -146,35 +146,55 @@ export function kostenErklaerung(status) {
 }
 
 /**
- * Der Budgetbalken: Rest gemessen am **erreichbaren Höchststand** (0.28.2).
+ * Der Budgetbalken in **Wochen-Segmenten** (Päckchen AI, E29).
  *
- * ⚠️ Bis 0.28.1 maß der Balken den Rest an der Obergrenze des Proxys. Die wächst im
- * Wochenmodell das ganze Schuljahr — wer viel nutzte, sah gleich nach der Aufbuchung
- * einen fast leeren roten Balken (Woche 8, alles verbraucht: 1 von 8 Wochenbeträgen), wer
- * wenig nutzte, sah nie eine Bewegung. Beides las sich wie eine ausgefallene Aufbuchung.
+ * Ein Segment ist ein Wochenbetrag; es gibt so viele, wie sich höchstens ansammeln
+ * (`vorsprung_wochen`). Wer diese Woche noch nichts verbraucht hat, sieht **ein volles
+ * Segment** — nicht „ein Drittel“ wie beim Balken bis 0.80, der am Höchststand maß und
+ * jedes volle Wochenguthaben wie einen Rest aussehen ließ. Angespartes füllt weitere
+ * Segmente; mehr als alle (Zuschlag, Nachschlag) zeigt `ueber`.
  *
- * Höchststand ist, was die Aufbuchung zulässt: `vorsprung_wochen` Wochenbeträge. Ein
- * Zuschlag geht bewusst nicht ein — wer einen hat, liegt darüber und sieht einen vollen
- * Balken; ein verbrauchter Zuschlag vom September hielte den Balken sonst das ganze Jahr
- * unter voll.
+ * **Rot erst unter der Nachschlag-Schwelle** (E28) — genau dann, wenn der Knopf erscheint.
+ * Rot heißt damit immer: Du kannst etwas tun. Fehlt die Angabe, gilt 15 % eines Wochenbetrags.
  *
- * Fehlen Wochenbetrag oder Vorsprung, gilt wie bisher die Obergrenze — halb ist besser als
- * kein Balken.
- *
- * @returns {{ anteil: number, knapp: boolean } | null} `anteil` in Prozent, 0–100
+ * @returns {{ segmente: number[], knapp: boolean, ueber: boolean } | null}
+ *   `segmente`: Füllstand je Segment, 0–1.
  */
-export function budgetBalken(b) {
+export function budgetSegmente(b) {
     const rest = b?.remaining_usd;
     if (typeof rest !== "number") return null;
+    if (!(b?.wochenbetrag_eur > 0) || !(b?.eur_usd_rate > 0)) return null;
+    const anzahl = Number.isFinite(b?.vorsprung_wochen) && b.vorsprung_wochen >= 1
+        ? Math.round(b.vorsprung_wochen) : 1;
 
-    let hoechst = null;
-    if (b?.wochenbetrag_eur > 0 && b?.vorsprung_wochen >= 1 && b?.eur_usd_rate > 0) {
-        hoechst = b.wochenbetrag_eur * b.vorsprung_wochen * b.eur_usd_rate;
-    } else if (b?.max_budget_usd > 0) {
-        hoechst = b.max_budget_usd;
-    }
-    if (!hoechst) return null;
+    const woche = b.wochenbetrag_eur * b.eur_usd_rate;
+    const wochen = Math.max(0, rest) / woche;
+    const segmente = Array.from({ length: anzahl }, (_, i) =>
+        Math.round(Math.max(0, Math.min(1, wochen - i)) * 100) / 100,
+    );
+    const schwelle = b?.nachschlag?.schwelle_usd ?? woche * 0.15;
+    return { segmente, knapp: rest < schwelle, ueber: wochen > anzahl + 0.005 };
+}
 
-    const anteil = Math.max(0, Math.min(100, Math.round((rest / hoechst) * 100)));
-    return { anteil, knapp: anteil <= 20 };
+/** Schultopf in Worten (E17, E30). */
+const TOPF = { gut: "gut gefüllt", knapp: "knapp", leer: "leer" };
+
+/**
+ * Die Zeilen zum Nachschlag im Profil — oder `null`, wenn es keine Angaben gibt.
+ *
+ * @returns {{ genutzt: string, topf: string|null, knopf: string|null, hinweis: string|null } | null}
+ *   `knopf`: Beschriftung, wenn ein Nachschlag jetzt möglich ist. `hinweis`: warum nicht —
+ *   nur, wenn das Guthaben knapp ist; „du hast noch genug“ muss niemand lesen.
+ */
+export function nachschlagAngaben(b) {
+    const n = b?.nachschlag;
+    if (!n || !Number.isFinite(n.kontingent)) return null;
+    const genutzt = `Nachschläge: ${n.genutzt} von ${n.kontingent} in diesem Halbjahr genutzt`;
+    const topf = TOPF[n.topf] ? `Schultopf: ${TOPF[n.topf]}` : null;
+    const betrag = typeof n.betrag_usd === "number"
+        ? einheitenText(ausUsd(n.betrag_usd, b?.eur_usd_rate, b?.einheiten_je_euro))
+        : null;
+    const knopf = n.moeglich ? `Nachschlag holen${betrag ? ` (+${betrag})` : ""}` : null;
+    const hinweis = !n.moeglich && n.grund && n.grund !== "genug" ? n.grund_text : null;
+    return { genutzt, topf, knopf, hinweis };
 }

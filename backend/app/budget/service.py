@@ -124,7 +124,8 @@ async def _zuschlag(db: AsyncSession, pseudonym: str) -> Optional[float]:
     die Schuljahres-Konfiguration, bleibt die Zeile weg, statt die Seite zu brechen.
     """
     try:
-        return await zuschlag_usd(db, pseudonym, load_school_year().schuljahr)
+        # Nur Zuschläge der Verwaltung — Nachschläge stehen in der eigenen Zeile.
+        return await zuschlag_usd(db, pseudonym, load_school_year().schuljahr, art="zuschlag")
     except Exception:
         logger.warning("Zuschlag nicht ermittelbar pseudonym=%s", pseudonym, exc_info=True)
         return None

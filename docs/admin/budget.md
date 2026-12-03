@@ -108,11 +108,11 @@ docker compose exec backend python scripts/monthly_team_reconcile.py
 ## Bildgenerierung
 
 Bildgenerierung hat **kein separates Kontingent** — der Bild-Aufruf läuft über den
-Virtual Key der Nutzer:in und zählt gegen **dasselbe** monatliche USD-Budget wie
+Virtual Key der Nutzer:in und zählt gegen **dasselbe** Budget wie
 Chat-Nachrichten. Ein Bild ist dabei in der Regel **teurer** als eine Textnachricht,
 verbraucht das Budget also schneller (bewusst so). Ist das Budget erschöpft, lehnt
 LiteLLM auch den Bild-Aufruf ab, und der Assistent formuliert eine Absage — mit dem
-Hinweis auf den nächsten Abrechnungszeitraum, nicht als technischer Fehler.
+Hinweis auf die nächste Unterrichtswoche und den Nachschlag, nicht als technischer Fehler.
 
 Die Bild-Kosten werden mitgebucht: Das Backend liest den `x-litellm-response-cost`-Header
 des Bild-Aufrufs und addiert ihn zu `messages.cost_usd` / `total_cost_usd`. Für bekannte

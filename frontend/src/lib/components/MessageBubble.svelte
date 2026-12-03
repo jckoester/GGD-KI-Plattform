@@ -1,6 +1,8 @@
 <script>
     import { AlertCircle, BookOpen, Check, FileText, Image, Info, Copy, Pencil, ThumbsUp, ThumbsDown } from '@lucide/svelte';
     import { goto } from '$app/navigation';
+    import { istBudgetFehler } from '$lib/chat_errors.js';
+    import NachschlagKnopf from './NachschlagKnopf.svelte';
     import { renderInlineMath, renderMarkdown } from '$lib/markdown.js';
     import { renderDiagrams } from '$lib/diagrams.js';
     import { diagrammQuelleKopieren, diagrammSvgHerunterladen, formelKnopf } from '$lib/kopieren.js';
@@ -640,6 +642,13 @@
             <AlertCircle class="w-4 h-4 mt-0.5 shrink-0" />
             <p class="text-sm whitespace-pre-wrap">{message.content}</p>
         </div>
+        {#if istBudgetFehler(message.content)}
+            <!-- Budget aufgebraucht: Nachschlag aus dem Schultopf, wenn es gerade einen gibt
+                 (Päckchen AI). Der Knopf erscheint nur, wenn der Server ihn erlaubt. -->
+            <div class="mt-2">
+                <NachschlagKnopf />
+            </div>
+        {/if}
     </div>
 {:else if message.role === 'change'}
     <div class="w-full">

@@ -69,8 +69,12 @@ def ist_budget_erschoepft(body: Any) -> bool:
 
 #: Was Nutzer:innen bei erschöpftem Budget lesen. Bewusst ohne Zahlen: Der Betrag steht
 #: im Profil, und „Current cost: 2.6e-05" hilft niemandem weiter.
+#:
+#: ⚠️ Die Oberfläche erkennt die Meldung an „Budget“ und „aufgebraucht“
+#: (`frontend/src/lib/chat_errors.js`, `istBudgetFehler`) und bietet dann den Nachschlag an —
+#: auch mitten im Strom, wo kein 429 ankommt. Beide Wörter müssen bleiben.
 BUDGET_MELDUNG = (
-    "Dein Budget für diesen Zeitraum ist aufgebraucht. "
-    "Es wird zum nächsten Abrechnungszeitraum wieder aufgefüllt — "
+    "Dein Budget ist aufgebraucht. "
+    "Mit der nächsten Unterrichtswoche kommt dein Wochenbetrag dazu — "
     "deine bisherigen Chats bleiben erhalten."
 )

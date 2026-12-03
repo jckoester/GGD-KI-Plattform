@@ -270,6 +270,22 @@ export async function getBudget() {
   }
 }
 
+/**
+ * Nachschlag aus dem Schultopf holen (Päckchen AI). Gibt die neue Budget-Auskunft zurück;
+ * 409 mit lesbarem Grund, wenn es gerade keinen gibt.
+ */
+export async function holeNachschlag() {
+  const res = await fetch(`${BASE}/budget/me/nachschlag`, {
+    method: "POST",
+    credentials: "include",
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new ApiError(res.status, data.detail ?? "Der Nachschlag hat nicht geklappt.");
+  }
+  return res.json();
+}
+
 export async function renameConversation(conversationId, title) {
   const res = await fetch(`${BASE}/conversations/${conversationId}`, {
     method: "PATCH",

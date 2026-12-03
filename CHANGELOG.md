@@ -11,6 +11,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Verwaltung mit `scripts/budget_topf.py`.
 - Budget: Nachschlag aus dem Schultopf. Wer fast nichts mehr hat, holt sich einen Wochenbetrag dazu — höchstens
   einmal je Woche und fünfmal je Halbjahr, solange der Topf reicht.
+- Budget: Den Nachschlag gibt es im Profil, in der Seitenleiste und in der Meldung „Budget aufgebraucht“ im Chat.
 
 ### Behoben
 
@@ -20,6 +21,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Geändert
 
 - Systemkosten werden je Zweck gezählt (Einbettung, Assistenten-Vorschlag, Aufgaben-Erkennung).
+- Budget: Der Balken zeigt Wochen — ein Abschnitt ist ein Wochenbetrag. Rot wird er erst, wenn ein Nachschlag
+  möglich ist. Das Profil nennt genutzte Nachschläge und den Stand des Schultopfs.
+- Chat: Die Meldung „Budget aufgebraucht“ nennt die nächste Unterrichtswoche statt eines Abrechnungszeitraums.
 - Budget: Angespart werden können jetzt fünf Wochenbeträge statt drei (`vorsprung_wochen`, Vorgabe 5).
 - Budget: Wochenaufstockung und Zuschlag können sich bei derselben Person nicht mehr gegenseitig überschreiben.
 

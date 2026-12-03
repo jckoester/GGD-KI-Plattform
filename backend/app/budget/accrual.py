@@ -96,17 +96,21 @@ def verfall(
     return round(max(0.0, gewachsen - neue_grenze_usd), 6)
 
 
-async def zuschlag_usd(db: AsyncSession, pseudonym: str, schuljahr: str) -> float:
-    """Summe der von Hand aufgebuchten Zuschläge in **diesem** Schuljahr (F2).
+async def zuschlag_usd(
+    db: AsyncSession, pseudonym: str, schuljahr: str, *, art: Optional[str] = None
+) -> float:
+    """Summe der Zuschläge **und Nachschläge** in **diesem** Schuljahr (F2).
 
     Zeilen eines früheren Schuljahres zählen nicht — ein Zuschlag endet mit dem Jahr.
+    Für den Deckel zählen beide Arten (``art=None``); die Anzeige fragt nur ``zuschlag`` ab.
     """
-    summe = await db.scalar(
-        select(func.coalesce(func.sum(BudgetGrant.betrag_usd), 0.0)).where(
-            BudgetGrant.pseudonym == pseudonym,
-            BudgetGrant.schuljahr == schuljahr,
-        )
+    abfrage = select(func.coalesce(func.sum(BudgetGrant.betrag_usd), 0.0)).where(
+        BudgetGrant.pseudonym == pseudonym,
+        BudgetGrant.schuljahr == schuljahr,
     )
+    if art is not None:
+        abfrage = abfrage.where(BudgetGrant.art == art)
+    summe = await db.scalar(abfrage)
     return float(summe or 0.0)
 
 

@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
-    budgetBalken,
+    budgetSegmente,
+    nachschlagAngaben,
     zuwachsText,
     zuwachsKurz,
     uebertragText,
@@ -158,33 +159,68 @@ describe("zuschlagText", () => {
     });
 });
 
-describe("budgetBalken", () => {
-    // Wochenbetrag 1 €, drei Wochen Vorsprung, Kurs 1,1 → Höchststand 3,30 $.
-    const basis = { wochenbetrag_eur: 1, vorsprung_wochen: 3, eur_usd_rate: 1.1 };
+describe("budgetSegmente", () => {
+    // Wochenbetrag 0,10 € bei Kurs 1 → 0,10 je Segment, fünf Segmente
+    const basis = { wochenbetrag_eur: 0.1, eur_usd_rate: 1, vorsprung_wochen: 5 };
 
-    it("ist voll, wer den Höchststand hat — egal, wie hoch die Jahresgrenze ist", () => {
-        expect(budgetBalken({ ...basis, remaining_usd: 3.3, max_budget_usd: 30 }))
-            .toEqual({ anteil: 100, knapp: false });
+    it("ein volles Wochenguthaben ist ein volles Segment", () => {
+        const s = budgetSegmente({ ...basis, remaining_usd: 0.1 });
+        expect(s.segmente).toEqual([1, 0, 0, 0, 0]);
+        expect(s.knapp).toBe(false);
     });
 
-    it("zeigt nach der Aufbuchung ein Drittel, wer alles verbraucht hatte", () => {
-        // Bis 0.28.1: 1 von 8 Wochenbeträgen → 12 % in Rot.
-        expect(budgetBalken({ ...basis, remaining_usd: 1.1, max_budget_usd: 8.8 }).anteil)
-            .toBe(33);
+    it("Angespartes füllt weitere Segmente, das letzte anteilig", () => {
+        expect(budgetSegmente({ ...basis, remaining_usd: 0.25 }).segmente).toEqual([1, 1, 0.5, 0, 0]);
     });
 
-    it("deckelt bei 100 % — ein Zuschlag hebt den Rest über den Höchststand", () => {
-        expect(budgetBalken({ ...basis, remaining_usd: 5.5 }).anteil).toBe(100);
+    it("mehr als alle Segmente zeigt `ueber`", () => {
+        const s = budgetSegmente({ ...basis, remaining_usd: 0.8 });
+        expect(s.segmente).toEqual([1, 1, 1, 1, 1]);
+        expect(s.ueber).toBe(true);
     });
 
-    it("wird knapp ab einem Fünftel und nie negativ", () => {
-        expect(budgetBalken({ ...basis, remaining_usd: 0.66 }).knapp).toBe(true);
-        expect(budgetBalken({ ...basis, remaining_usd: -0.1 }).anteil).toBe(0);
+    it("rot erst unter der Nachschlag-Schwelle", () => {
+        const mit = { ...basis, nachschlag: { schwelle_usd: 0.015 } };
+        expect(budgetSegmente({ ...mit, remaining_usd: 0.02 }).knapp).toBe(false);
+        expect(budgetSegmente({ ...mit, remaining_usd: 0.01 }).knapp).toBe(true);
+        // ohne Angabe: 15 % eines Wochenbetrags
+        expect(budgetSegmente({ ...basis, remaining_usd: 0.014 }).knapp).toBe(true);
     });
 
-    it("fällt ohne Wochenbetrag auf die Obergrenze zurück", () => {
-        expect(budgetBalken({ remaining_usd: 2, max_budget_usd: 4 }).anteil).toBe(50);
-        expect(budgetBalken({ remaining_usd: 2 })).toBe(null);
-        expect(budgetBalken({})).toBe(null);
+    it("negativer Rest ist leer, nicht negativ", () => {
+        const s = budgetSegmente({ ...basis, remaining_usd: -0.1 });
+        expect(s.segmente).toEqual([0, 0, 0, 0, 0]);
+        expect(s.knapp).toBe(true);
+    });
+
+    it("ohne Wochenbetrag kein Balken", () => {
+        expect(budgetSegmente({ remaining_usd: 2, max_budget_usd: 4 })).toBe(null);
+        expect(budgetSegmente({})).toBe(null);
+    });
+});
+
+describe("nachschlagAngaben", () => {
+    const b = (n) => ({ eur_usd_rate: 1, einheiten_je_euro: 10000, nachschlag: n });
+    const basis = { genutzt: 1, kontingent: 5, topf: "gut", betrag_usd: 0.04, moeglich: false, grund: "genug" };
+
+    it("nennt Kontingent und Topf", () => {
+        const a = nachschlagAngaben(b(basis));
+        expect(a.genutzt).toBe("Nachschläge: 1 von 5 in diesem Halbjahr genutzt");
+        expect(a.topf).toBe("Schultopf: gut gefüllt");
+    });
+
+    it("Knopf mit Betrag, wenn möglich", () => {
+        expect(nachschlagAngaben(b({ ...basis, moeglich: true, grund: null })).knopf)
+            .toBe("Nachschlag holen (+400 Einheiten)");
+    });
+
+    it("„genug“ wird nicht erklärt, andere Gründe schon", () => {
+        expect(nachschlagAngaben(b(basis)).hinweis).toBe(null);
+        expect(nachschlagAngaben(b({ ...basis, grund: "topf_leer", grund_text: "Topf leer." })).hinweis)
+            .toBe("Topf leer.");
+    });
+
+    it("ohne Angaben nichts", () => {
+        expect(nachschlagAngaben({})).toBe(null);
     });
 });

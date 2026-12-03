@@ -1498,9 +1498,10 @@ def _bild_fehlertext(
     """
     if budget:
         return (
-            "Das Budget für diesen Zeitraum ist aufgebraucht — es wird zum nächsten "
-            "Abrechnungszeitraum wieder aufgefüllt. Sag das der Nutzerin oder dem Nutzer "
-            "und biete an, ohne Bild weiterzuarbeiten."
+            "Das Budget ist aufgebraucht — mit der nächsten Unterrichtswoche kommt der "
+            "Wochenbetrag dazu; wenn im Schultopf etwas liegt, gibt es im Profil einen "
+            "Nachschlag. Sag das der Nutzerin oder dem Nutzer und biete an, ohne Bild "
+            "weiterzuarbeiten."
         )
     if status_code in (401, 403):
         return (

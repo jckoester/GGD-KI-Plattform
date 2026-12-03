@@ -10,7 +10,9 @@
         text as einheitenText,
         kurshinweis,
     } from "$lib/einheiten.js";
-    import { budgetBalken, zuwachsText, uebertragText, zuschlagText } from "$lib/budget_text.js";
+    import { zuwachsText, uebertragText, zuschlagText, nachschlagAngaben } from "$lib/budget_text.js";
+    import BudgetSegmente from "$lib/components/BudgetSegmente.svelte";
+    import NachschlagKnopf from "$lib/components/NachschlagKnopf.svelte";
     import { eigeneKennung } from "$lib/zuschlag.js";
     import { myGroups, refreshMyGroups } from "$lib/stores/myGroups.js";
     import { subjectMap } from "$lib/stores/subjects.js";
@@ -141,9 +143,8 @@
     let restEinheiten = $derived(
         ausUsd($budget?.remaining_usd, $budget?.eur_usd_rate, $budget?.einheiten_je_euro),
     );
-    // Gemessen am erreichbaren Höchststand, nicht an der Jahresgrenze (0.28.2) — siehe
-    // `budgetBalken`. Wie viel das höchstens ist, sagt `uebertragText` darunter.
-    let balken = $derived(budgetBalken($budget));
+    // Nachschlag aus dem Schultopf (Päckchen AI): Kontingent, Topf, Grund.
+    let nachschlag = $derived(nachschlagAngaben($budget));
 
     // „Wann kommt wieder etwas dazu?" — ohne die Antwort wirkt ein leeres Budget
     // endgültig, obwohl am Montag wieder Guthaben da ist.
@@ -176,20 +177,8 @@
                 Budget
             </h2>
             {#if $budget && $budget.max_budget_eur != null}
-                <div>
-                    {#if balken}
-                        <div
-                            class="w-full h-1 rounded bg-light-ui-3 dark:bg-dark-ui-3 mb-3"
-                            title="Gemessen an dem, was sich höchstens ansammelt"
-                        >
-                            <div
-                                class="h-1 rounded transition-all {balken.knapp
-                                    ? 'bg-light-re dark:bg-dark-re'
-                                    : 'bg-primary dark:bg-primary-dark'}"
-                                style="width: {balken.anteil}%"
-                            ></div>
-                        </div>
-                    {/if}
+                <div class="mb-3 max-w-md">
+                    <BudgetSegmente b={$budget} hoch />
                 </div>
 
                 <div class="flex items-center text-sm mb-2">
@@ -206,6 +195,17 @@
                     {/if}
                     {#if zuschlag}
                         <p>{zuschlag}</p>
+                    {/if}
+                    {#if nachschlag}
+                        <p>
+                            {nachschlag.genutzt}{#if nachschlag.topf}&nbsp;· {nachschlag.topf}{/if}
+                        </p>
+                        {#if nachschlag.hinweis}
+                            <p>{nachschlag.hinweis}</p>
+                        {/if}
+                        <div class="my-2">
+                            <NachschlagKnopf />
+                        </div>
                     {/if}
                     {#if kennungAnzeige}
                         <!-- Die Brücke über das Pseudonymisierungsprinzip: Der Server

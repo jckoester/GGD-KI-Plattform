@@ -1,7 +1,9 @@
 <script>
     import { user } from "$lib/stores/user.js";
     import { budget } from "$lib/stores/budget.js";
-    import { budgetBalken, zuwachsKurz } from "$lib/budget_text.js";
+    import { zuwachsKurz } from "$lib/budget_text.js";
+    import BudgetSegmente from "./BudgetSegmente.svelte";
+    import NachschlagKnopf from "./NachschlagKnopf.svelte";
     import { ausUsd, text as einheitenText } from "$lib/einheiten.js";
     import { crisisAlertTotal } from "$lib/stores/crisisAlerts.js";
     import { Coins, HelpCircle, Info, AlertTriangle } from "@lucide/svelte";
@@ -34,10 +36,8 @@
     let restEinheiten = $derived(
         ausUsd($budget?.remaining_usd, $budget?.eur_usd_rate, $budget?.einheiten_je_euro),
     );
-    // Gemessen am erreichbaren Höchststand, nicht an der Jahresgrenze (0.28.2) — siehe
-    // `budgetBalken`. Die Jahresgrenze steht auch nicht mehr im Text: Sie wächst das ganze
-    // Schuljahr und sagt niemandem etwas.
-    let balken = $derived(budgetBalken($budget));
+    // Balken in Wochen-Segmenten (Päckchen AI): ein Abschnitt = ein Wochenbetrag. Die
+    // Jahresgrenze steht nicht im Text — sie wächst das ganze Schuljahr und sagt niemandem etwas.
 </script>
 
 <div
@@ -50,22 +50,15 @@
             >Noch {einheitenText(restEinheiten)}</span
         >
     </div>
-    {#if balken}
-        <div
-            class="w-full h-1 rounded bg-light-ui-3 dark:bg-dark-ui-3 {zuwachs ? 'mb-1' : 'mb-3'}"
-            title="Gemessen an dem, was sich höchstens ansammelt"
-        >
-            <div
-                class="h-1 rounded transition-all {balken.knapp
-                    ? 'bg-light-re dark:bg-dark-re'
-                    : 'bg-primary dark:bg-primary-dark'}"
-                style="width: {balken.anteil}%"
-            ></div>
-        </div>
-    {/if}
+    <div class={zuwachs ? "mb-1" : "mb-3"}>
+        <BudgetSegmente b={$budget} />
+    </div>
     {#if zuwachs}
-        <div class="text-xs mb-3 text-light-tx-3 dark:text-dark-tx-3">{zuwachs}</div>
+        <div class="text-xs mb-2 text-light-tx-3 dark:text-dark-tx-3">{zuwachs}</div>
     {/if}
+    <div class="mb-2 empty:hidden">
+        <NachschlagKnopf klein />
+    </div>
 
     <!-- Benutzerbereich -->
     <div class="relative">
