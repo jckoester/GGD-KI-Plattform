@@ -12,6 +12,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Budget: Nachschlag aus dem Schultopf. Wer fast nichts mehr hat, holt sich einen Wochenbetrag dazu — höchstens
   einmal je Woche und fünfmal je Halbjahr, solange der Topf reicht.
 - Budget: Den Nachschlag gibt es im Profil, in der Seitenleiste und in der Meldung „Budget aufgebraucht“ im Chat.
+- Profil: „Dein Verbrauch“ zeigt den eigenen Verbrauch je Woche (bis 13 Wochen) und je Modell und Assistent im
+  Schuljahr, dazu den Teil in Chats, die es nicht mehr gibt. Nur die eigenen Zahlen, keine Vergleiche.
 
 ### Behoben
 

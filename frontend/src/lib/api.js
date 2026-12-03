@@ -270,6 +270,13 @@ export async function getBudget() {
   }
 }
 
+/** Eigener Verbrauch aus den eigenen Chats (Päckchen AI, E29): Wochen, Modelle, Assistenten. */
+export async function holeVerbrauchStatistik() {
+  const res = await fetch(`${BASE}/budget/me/statistik`, { credentials: "include" });
+  if (!res.ok) throw new ApiError(res.status, "Die Statistik ist gerade nicht verfügbar.");
+  return res.json();
+}
+
 /**
  * Nachschlag aus dem Schultopf holen (Päckchen AI). Gibt die neue Budget-Auskunft zurück;
  * 409 mit lesbarem Grund, wenn es gerade keinen gibt.

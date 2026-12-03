@@ -13,6 +13,7 @@
     import { naechsteAufbuchung, zuwachsRegel, uebertragText, zuschlagText, nachschlagAngaben } from "$lib/budget_text.js";
     import BudgetSegmente from "$lib/components/BudgetSegmente.svelte";
     import NachschlagKnopf from "$lib/components/NachschlagKnopf.svelte";
+    import BudgetStatistik from "$lib/components/BudgetStatistik.svelte";
     import { eigeneKennung } from "$lib/zuschlag.js";
     import { myGroups, refreshMyGroups } from "$lib/stores/myGroups.js";
     import { subjectMap } from "$lib/stores/subjects.js";
@@ -187,14 +188,14 @@
                     <Info class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
                     <div class="space-y-1">
                     <p>
-                        {#if regel}{regel}{" "}{/if}In den Ferien kommt nichts dazu.
+                        {#if regel}{regel} {/if}In den Ferien kommt nichts dazu.
                     </p>
                     {#if uebertrag}
                         <p>{uebertrag}</p>
                     {/if}
                     {#if nachschlag}
                         <p>
-                            {nachschlag.regel}{#if nachschlag.topf}{" "}{nachschlag.topf}{/if}
+                            {nachschlag.regel}{#if nachschlag.topf} {nachschlag.topf}{/if}
                         </p>
                     {/if}
                     <!-- Der Kurs gehört sichtbar in die Oberfläche: Die Einheit ist
@@ -247,6 +248,10 @@
                         </p>
                     </div>
                 {/if}
+
+                <div class="mt-4">
+                    <BudgetStatistik />
+                </div>
             {:else}
                 <div class="text-sm mb-2 text-light-tx-2 dark:text-dark-tx-2">
                     Budgetdaten können derzeit nicht angezeigt werden.
