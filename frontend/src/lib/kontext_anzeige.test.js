@@ -77,7 +77,7 @@ describe("kontextEintraege", () => {
             fach: null, herkunft: "vorab", aehnlichkeit: 0.7, pfad: "/help/chat#modell-wechseln",
         };
         const [e] = kontextEintraege({ role: "assistant", kontext: [hilfe] }, "ausfuehrlich", false, "/chat?id=k-1");
-        expect(e.href).toBe("/help/chat#modell-wechseln");
+        expect(e.href).toBe("/help/chat?von=chat#modell-wechseln");
         expect(e.details[0]).toBe("aus der Hilfe");
     });
 

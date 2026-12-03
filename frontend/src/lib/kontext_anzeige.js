@@ -6,6 +6,7 @@
  * jede Person im Profil (`kontext_anzeige`), nicht die Rolle — wie bei der Kostenanzeige.
  */
 import { getContextNode } from "./api.js";
+import { hilfeAusChat } from "./hilfe_link.js";
 import { HUELLE, alleAbbildungen, fuelleAbbildungen } from "./abbildungen.js";
 
 export const KONTEXT_VORGABE = "kurz";
@@ -58,7 +59,7 @@ export function kontextEintraege(message, stufe, isStreaming = false, zurueck = 
  * der Bibliothek — das Backend liefert dann `pfad` (`/help/chat#modell-wechseln`).
  */
 function ziel(b, zurueck) {
-    if (b.pfad) return b.pfad;
+    if (b.pfad) return hilfeAusChat(b.pfad);
     return zurueck
         ? `/knowledge/${b.node_id}?back=${encodeURIComponent(zurueck)}`
         : `/knowledge/${b.node_id}`;

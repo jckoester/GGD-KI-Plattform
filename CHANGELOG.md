@@ -16,6 +16,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   markiert.
 - Hilfe: Auf schmalen Bildschirmen führt das Klappmenü „Auf dieser Seite“ zu den Abschnitten; auf langen Seiten
   bringt ein Knopf zurück nach oben.
+- Hilfe: Kommst du über einen Link aus dem Chat, erinnert ein Hinweis daran, dass der Chat im anderen Tab offen ist.
 - Hilfe: Die Hilfe nennt die Plattform mit ihrem Namen aus `PUBLIC_SCHOOL_NAME`, auch in Antworten des Chats.
 
 ## [0.81.0] – 2026-12-03

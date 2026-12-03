@@ -1,5 +1,6 @@
 import { marked } from 'marked';
 import markedFootnote from 'marked-footnote';
+import { hilfeAusChat } from './hilfe_link.js';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/core';
 import katex from 'katex';
@@ -68,6 +69,9 @@ renderer.heading = ({ text, depth, tokens }) => {
  */
 let _dokuLinks = false;
 
+/** Chat-Antwort: Hilfe-Links bekommen `?von=chat` (BN Schritt 5, `hilfe_link.js`). */
+let _ausChat = false;
+
 /**
  * `erste-schritte.md` → `/help/erste-schritte`, `faecher.md#archiv` → `/help/faecher#archiv`.
  *
@@ -93,7 +97,8 @@ renderer.link = ({ href, title, text }) => {
     // weiter.
     const intern = hilfepfad !== null || String(href || '').startsWith('#');
     const ziel = intern ? '' : ' target="_blank" rel="noopener noreferrer"';
-    return `<a href="${hilfepfad ?? href}"${titleAttr}${ziel}>${text}</a>`;
+    const adresse = hilfepfad ?? (_ausChat ? hilfeAusChat(href) : href);
+    return `<a href="${adresse}"${titleAttr}${ziel}>${text}</a>`;
 };
 
 /**
@@ -397,9 +402,10 @@ function escapeAttr(s) {
 // Anführungszeichen, `"[^"]*"` deckt sie deshalb ab.
 const TAG = '<(?:[^>"]|"[^"]*")*>';
 
-export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieImExport = false, ohneBildPlatzhalter = false } = {}) {
+export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieImExport = false, ohneBildPlatzhalter = false, ausChat = false } = {}) {
     if (!text) return '';
     _dokuLinks = dokuLinks;
+    _ausChat = ausChat;
     _ohneBildPlatzhalter = ohneBildPlatzhalter;
     _ohneFett = ohneFett;
     _wieImExport = wieImExport;

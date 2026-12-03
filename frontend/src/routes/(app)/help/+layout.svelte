@@ -6,6 +6,7 @@
     import { goto } from '$app/navigation';
     import { tick } from 'svelte';
     import { abschnitteDerSeite } from '$lib/help-abschnitte.js';
+    import InfoBanner from '$lib/components/InfoBanner.svelte';
 
     let { children } = $props();
 
@@ -70,6 +71,11 @@
         void $page.url.hash;
         tick().then(markiere);
     });
+
+    // Aus einer Chat-Antwort gekommen (BN Schritt 5, Variante a): Der Chat ist im anderen Tab.
+    // Wer innerhalb der Hilfe weitergeht, verliert den Parameter — und damit den Hinweis.
+    let chatHinweisWeg = $state(false);
+    const ausChat = $derived($page.url.searchParams.get('von') === 'chat' && !chatHinweisWeg);
 
     function toggleToc() {
         tocOpen = !tocOpen;
@@ -204,6 +210,16 @@
     <!-- Main Content; „nach oben“ schwebt unten rechts über dem Text. -->
     <div class="relative flex-1 min-h-0 min-w-0 flex">
         <main class="flex-1 overflow-y-auto" bind:this={hauptteil} onscroll={beimScrollen}>
+            {#if ausChat}
+                <div class="max-w-4xl mx-auto px-6 pt-6 -mb-4">
+                    <div class="max-w-prose">
+                        <InfoBanner
+                            message="Dein Chat ist im anderen Tab noch offen — dort geht es weiter."
+                            onclose={() => (chatHinweisWeg = true)}
+                        />
+                    </div>
+                </div>
+            {/if}
             {@render children()}
         </main>
         {#if nachObenZeigen}

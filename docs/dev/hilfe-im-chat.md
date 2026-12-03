@@ -140,7 +140,9 @@ Seit 0.69 baut Compose Backend und Cron aus der **Repo-Wurzel**
   - Die Abschnitte hängen als `vorab` an der Nachricht.
   - `KontextBaustein.pfad` trägt das Linkziel, nur bei `hilfe_abschnitt`.
   - `kontext_anzeige.js` verlinkt dann `/help/…` statt `/knowledge/…`.
-- **Link im Chat:** `/help/…` öffnet in einem neuen Tab (Regel in `markdown.js`).
+- **Link im Chat:** `/help/…` öffnet in einem neuen Tab (Regel in `markdown.js`). Seit 0.82 tragen
+  Hilfe-Links aus Antworten und Quellen `?von=chat` (`lib/hilfe_link.js`, `renderMarkdown(…, { ausChat })`);
+  die Hilfe zeigt dann „Dein Chat ist im anderen Tab noch offen“.
 
 ## Messen
 
