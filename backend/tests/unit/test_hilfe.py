@@ -32,6 +32,13 @@ def test_hilfe_yaml_und_dateien_passen_in_beide_richtungen():
     assert eingetragen - vorhanden == set(), "Eintrag ohne Datei"
 
 
+def test_jede_seite_hat_eine_gruppe_und_gruppen_stehen_zusammen():
+    gruppen = [s.gruppe for s in hilfe.seiten(DOCS)]
+    assert all(gruppen)
+    folge = [g for i, g in enumerate(gruppen) if i == 0 or gruppen[i - 1] != g]
+    assert len(folge) == len(set(folge)), f"Gruppe zerrissen: {folge}"
+
+
 def test_rollen_der_seiten():
     s = {x.slug: x for x in hilfe.seiten(DOCS)}
     assert s["curriculum"].fuer == "teacher"

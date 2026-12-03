@@ -17,28 +17,35 @@
 #   Chat, wer die Abschnitte bekommt. Die Seite selbst bleibt erreichbar: Sie ist nicht geheim,
 #   nur unpassend. Fehlt das Feld, gilt die Seite für alle.
 # - geschuetzt: Die Seite weist Nicht-Admins ab. Der Chat übernimmt sie nicht.
+# - gruppe: Zwischenüberschrift im Verzeichnis (seit 0.82, Päckchen BN). Pflicht. Die Einträge einer
+#   Gruppe stehen zusammen; die Reihenfolge der Gruppen ist die ihres ersten Eintrags. Sieht jemand
+#   keinen Eintrag einer Gruppe, fällt ihre Überschrift weg.
 
-- {label: Übersicht,              slug: '',                   file: README}
-- {label: Erste Schritte,         slug: erste-schritte,       file: erste-schritte}
-- {label: Die ersten 30 Minuten,  slug: erste-30-minuten,     file: erste-30-minuten,     fuer: teacher}
-- {label: 'Für Schüler:innen',    slug: schueler,             file: schueler}
-- {label: Chat nutzen,            slug: chat,                 file: chat}
-- {label: Assistenten,            slug: assistenten,          file: assistenten}
-- {label: Bilder erzeugen,        slug: bilder-erzeugen,      file: bilder-erzeugen}
-- {label: Diagramme & Graphen,    slug: diagramme,            file: diagramme}
-- {label: Werkstatt,              slug: werkstatt,            file: werkstatt}
-- {label: KI-Ergebnisse zitieren, slug: zitieren,             file: zitieren}
-- {label: Fächer und Gruppen,     slug: faecher,              file: faecher}
-- {label: Bibliothek,             slug: bibliothek,           file: bibliothek}
-- {label: Fachbegriffe pflegen,   slug: fachbegriffe-pflegen, file: fachbegriffe-pflegen, fuer: teacher}
-- {label: Bessere Antworten,      slug: bessere-antworten,    file: bessere-antworten,    fuer: teacher}
-- {label: 'Als Schüler:in ansehen', slug: vorschau,           file: vorschau,             fuer: teacher}
-- {label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher}
-- {label: Jahresverlaufsplan,     slug: jahresverlaufsplan,   file: jahresverlaufsplan,   fuer: teacher}
-- {label: Vernetzung der Fächer,  slug: vernetzung,           file: vernetzung,           fuer: teacher}
-- {label: Unterrichtsplanung,     slug: unterrichtsplanung,   file: unterrichtsplanung,   fuer: teacher}
-- {label: Stundenplan übernehmen, slug: stundenplan,          file: stundenplan,          fuer: teacher}
-- {label: Profil & Budget,        slug: profil,               file: profil}
-- {label: Feedback geben,         slug: feedback,             file: feedback}
-- {label: Datenschutz,            slug: datenschutz,          file: datenschutz}
-- {label: Inhaltsrichtlinien,     slug: guardrails,           file: guardrails,           fuer: admin, geschuetzt: true}
+- {gruppe: Einstieg, label: Übersicht,              slug: '',                   file: README}
+- {gruppe: Einstieg, label: Erste Schritte,         slug: erste-schritte,       file: erste-schritte}
+- {gruppe: Einstieg, label: Die ersten 30 Minuten,  slug: erste-30-minuten,     file: erste-30-minuten,     fuer: teacher}
+- {gruppe: Einstieg, label: 'Für Schüler:innen',    slug: schueler,             file: schueler}
+
+- {gruppe: Chat und Assistenten, label: Chat nutzen,            slug: chat,                 file: chat}
+- {gruppe: Chat und Assistenten, label: Bessere Antworten,      slug: bessere-antworten,    file: bessere-antworten,    fuer: teacher}
+- {gruppe: Chat und Assistenten, label: Assistenten,            slug: assistenten,          file: assistenten}
+- {gruppe: Chat und Assistenten, label: Bilder erzeugen,        slug: bilder-erzeugen,      file: bilder-erzeugen}
+- {gruppe: Chat und Assistenten, label: Diagramme & Graphen,    slug: diagramme,            file: diagramme}
+- {gruppe: Chat und Assistenten, label: KI-Ergebnisse zitieren, slug: zitieren,             file: zitieren}
+- {gruppe: Chat und Assistenten, label: Feedback geben,         slug: feedback,             file: feedback}
+
+- {gruppe: Planung, label: Unterrichtsplanung,     slug: unterrichtsplanung,   file: unterrichtsplanung,   fuer: teacher}
+- {gruppe: Planung, label: Stundenplan übernehmen, slug: stundenplan,          file: stundenplan,          fuer: teacher}
+- {gruppe: Planung, label: Jahresverlaufsplan,     slug: jahresverlaufsplan,   file: jahresverlaufsplan,   fuer: teacher}
+- {gruppe: Planung, label: Vernetzung der Fächer,  slug: vernetzung,           file: vernetzung,           fuer: teacher}
+
+- {gruppe: Curricula und Bibliothek, label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher}
+- {gruppe: Curricula und Bibliothek, label: Bibliothek,             slug: bibliothek,           file: bibliothek}
+- {gruppe: Curricula und Bibliothek, label: Fachbegriffe pflegen,   slug: fachbegriffe-pflegen, file: fachbegriffe-pflegen, fuer: teacher}
+- {gruppe: Curricula und Bibliothek, label: Fächer und Gruppen,     slug: faecher,              file: faecher}
+- {gruppe: Curricula und Bibliothek, label: Werkstatt,              slug: werkstatt,            file: werkstatt}
+
+- {gruppe: Konto und Datenschutz, label: Profil & Budget,        slug: profil,               file: profil}
+- {gruppe: Konto und Datenschutz, label: Datenschutz,            slug: datenschutz,          file: datenschutz}
+- {gruppe: Konto und Datenschutz, label: 'Als Schüler:in ansehen', slug: vorschau,           file: vorschau,             fuer: teacher}
+- {gruppe: Konto und Datenschutz, label: Inhaltsrichtlinien,     slug: guardrails,           file: guardrails,           fuer: admin, geschuetzt: true}

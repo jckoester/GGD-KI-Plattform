@@ -1,6 +1,6 @@
 <script>
     import { page } from '$app/stores';
-    import { sichtbareHilfe } from '$lib/help-nav.js';
+    import { sichtbareHilfe, inGruppen } from '$lib/help-nav.js';
     import { user } from '$lib/stores/user.js';
     import { ChevronRight, Menu } from '@lucide/svelte';
     import { goto } from '$app/navigation';
@@ -14,11 +14,53 @@
     // nach Funktionen, die es für sie nicht gibt. Wer den Pfad kennt, liest die Seite
     // trotzdem — die eine Ausnahme steht in `help-nav.js` als `geschuetzt`.
     const verzeichnis = $derived(sichtbareHilfe($user?.roles));
+    // Zwischenüberschriften (BN, 0.82); leere Gruppen fallen durch den Filter weg.
+    const gruppen = $derived(inGruppen(verzeichnis));
 
     function toggleToc() {
         tocOpen = !tocOpen;
     }
 </script>
+
+<!-- Verzeichnis in Gruppen — einmal für die Leiste, einmal fürs Klappmenü auf schmalen Bildschirmen. -->
+{#snippet liste(mobil)}
+    <div class="space-y-4">
+        {#each gruppen as g (g.gruppe)}
+            <section>
+                <h3 class="px-3 mb-1 text-xs font-semibold uppercase tracking-wide text-light-tx-2 dark:text-dark-tx-2">
+                    {g.gruppe}
+                </h3>
+                <ul class="space-y-1">
+                    {#each g.eintraege as item (item.path)}
+                        <li>
+                            <a
+                                href={item.path}
+                                onclick={mobil
+                                    ? (e) => {
+                                          e.preventDefault();
+                                          goto(item.path);
+                                          tocOpen = false;
+                                      }
+                                    : undefined}
+                                aria-current={$page.url.pathname === item.path ? 'page' : undefined}
+                                class="flex items-center gap-2 px-3 py-2 rounded text-sm transition-colors
+                                    {$page.url.pathname === item.path
+                                        ? 'bg-primary text-on-fill dark:bg-primary-dark'
+                                        : 'text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'
+                                    }"
+                            >
+                                {#if $page.url.pathname === item.path}
+                                    <ChevronRight class="w-4 h-4" />
+                                {/if}
+                                <span>{item.label}</span>
+                            </a>
+                        </li>
+                    {/each}
+                </ul>
+            </section>
+        {/each}
+    </div>
+{/snippet}
 
 <div class="flex flex-col md:flex-row h-full">
     <!-- TOC Sidebar - Desktop -->
@@ -27,25 +69,7 @@
             <h2 class="text-sm font-semibold text-light-tx-2 dark:text-dark-tx-2 mb-3">
                 Inhaltsverzeichnis
             </h2>
-            <ul class="space-y-1">
-                {#each verzeichnis as item (item.path)}
-                    <li>
-                        <a
-                            href={item.path}
-                            class="flex items-center gap-2 px-3 py-2 rounded text-sm transition-colors
-                                {$page.url.pathname === item.path
-                                    ? 'bg-primary text-on-fill dark:bg-primary-dark'
-                                    : 'text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'
-                                }"
-                        >
-                            {#if $page.url.pathname === item.path}
-                                <ChevronRight class="w-4 h-4" />
-                            {/if}
-                            <span>{item.label}</span>
-                        </a>
-                    </li>
-                {/each}
-            </ul>
+            {@render liste(false)}
         </nav>
     </aside>
 
@@ -62,30 +86,7 @@
         </button>
         {#if tocOpen}
             <nav class="p-4 border-b border-light-ui-3 dark:border-dark-ui-3">
-                <ul class="space-y-1">
-                    {#each verzeichnis as item (item.path)}
-                        <li>
-                            <a
-                                href={item.path}
-                                onclick={(e) => {
-                                    e.preventDefault();
-                                    goto(item.path);
-                                    tocOpen = false;
-                                }}
-                                class="flex items-center gap-2 px-3 py-2 rounded text-sm transition-colors
-                                    {$page.url.pathname === item.path
-                                        ? 'bg-primary text-on-fill dark:bg-primary-dark'
-                                        : 'text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'
-                                    }"
-                            >
-                                {#if $page.url.pathname === item.path}
-                                    <ChevronRight class="w-4 h-4" />
-                                {/if}
-                                <span>{item.label}</span>
-                            </a>
-                        </li>
-                    {/each}
-                </ul>
+                {@render liste(true)}
             </nav>
         {/if}
     </div>

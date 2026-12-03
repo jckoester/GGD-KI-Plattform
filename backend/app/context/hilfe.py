@@ -111,6 +111,7 @@ class Seite:
     file: str
     fuer: str = "alle"            # alle | teacher | admin
     geschuetzt: bool = False
+    gruppe: str = ""              # Zwischenüberschrift im Verzeichnis (BN, 0.82)
 
     @property
     def uebernommen(self) -> bool:
@@ -127,9 +128,12 @@ def seiten(verzeichnis: Path | None = None) -> list[Seite]:
         fuer = e.get("fuer") or "alle"
         if fuer not in ("alle", "teacher", "admin"):
             raise ValueError(f"hilfe.yaml: unbekannte Rolle {fuer!r} bei {e.get('file')!r}")
+        if not str(e.get("gruppe") or "").strip():
+            raise ValueError(f"hilfe.yaml: Gruppe fehlt bei {e.get('file')!r}")
         ergebnis.append(Seite(label=str(e["label"]), slug=str(e.get("slug") or ""),
                               file=str(e["file"]), fuer=fuer,
-                              geschuetzt=bool(e.get("geschuetzt", False))))
+                              geschuetzt=bool(e.get("geschuetzt", False)),
+                              gruppe=str(e["gruppe"]).strip()))
     return ergebnis
 
 

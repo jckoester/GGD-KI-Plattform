@@ -16,7 +16,7 @@ import { describe, it, expect } from "vitest"
 import { readdirSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { helpNav, helpEintrag, sichtbareHilfe, mitPlattformname, PLATZHALTER_PLATTFORM } from "./help-nav.js"
+import { helpNav, helpEintrag, sichtbareHilfe, inGruppen, mitPlattformname, PLATZHALTER_PLATTFORM } from "./help-nav.js"
 
 const SRC = dirname(dirname(fileURLToPath(import.meta.url)))
 const DOCS = join(SRC, "../../docs/user")
@@ -120,5 +120,21 @@ describe("Name der Plattform", () => {
     })
     it("leerer Text bleibt leer", () => {
         expect(mitPlattformname(undefined, "x")).toBe("")
+    })
+})
+
+describe("Gruppen im Verzeichnis", () => {
+    it("⚠️ jeder Eintrag hat eine Gruppe, und jede Gruppe steht zusammen", () => {
+        expect(helpNav.every((e) => typeof e.gruppe === "string" && e.gruppe.trim())).toBe(true)
+        const namen = inGruppen(helpNav).map((g) => g.gruppe)
+        expect(new Set(namen).size).toBe(namen.length)
+    })
+    it("Schüler:innen sehen keine leere Gruppe", () => {
+        const g = inGruppen(sichtbareHilfe(["student"]))
+        expect(g.map((x) => x.gruppe)).not.toContain("Planung")
+        expect(g.every((x) => x.eintraege.length > 0)).toBe(true)
+    })
+    it("Lehrkräfte sehen alle Gruppen", () => {
+        expect(inGruppen(sichtbareHilfe(["teacher"])).length).toBe(inGruppen(helpNav).length)
     })
 })

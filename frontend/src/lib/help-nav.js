@@ -15,7 +15,7 @@ import yaml from 'js-yaml'
 import roh from '$docs/hilfe.yaml?raw'
 import { branding } from '$lib/branding.js'
 
-/** @type {{ label: string, slug: string, file: string, fuer?: 'teacher'|'admin', geschuetzt?: boolean, path: string }[]} */
+/** @type {{ label: string, slug: string, file: string, gruppe: string, fuer?: 'teacher'|'admin', geschuetzt?: boolean, path: string }[]} */
 export const helpNav = /** @type {any[]} */ (yaml.load(roh))
     .map((e) => ({ ...e, path: e.slug ? `/help/${e.slug}` : '/help' }))
 
@@ -46,6 +46,21 @@ export function sichtbareHilfe(rollen) {
         if (e.fuer === 'teacher') return hat('teacher') || hat('admin')
         return true
     })
+}
+
+/**
+ * Das Verzeichnis in Gruppen (BN, 0.82): `[{ gruppe, eintraege }]` in der Reihenfolge der
+ * Einträge. Gruppen ohne Eintrag gibt es nicht — wer gefiltert hat, verliert leere
+ * Überschriften von selbst.
+ */
+export function inGruppen(eintraege) {
+    const gruppen = []
+    for (const e of eintraege) {
+        const letzte = gruppen.at(-1)
+        if (letzte?.gruppe === e.gruppe) letzte.eintraege.push(e)
+        else gruppen.push({ gruppe: e.gruppe, eintraege: [e] })
+    }
+    return gruppen
 }
 
 /**

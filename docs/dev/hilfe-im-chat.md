@@ -31,7 +31,8 @@ der Bedienungsfragen an die Hilfe bindet.
 
 - **Seitenliste:** `docs/user/hilfe.yaml`. Frontend (`help-nav.js`, über `?raw` und js-yaml)
   und Backend lesen dieselbe Datei. Felder: `label`, `slug`, `file`, `fuer` (`teacher` |
-  `admin`, fehlt = alle), `geschuetzt`.
+  `admin`, fehlt = alle), `geschuetzt`, `gruppe` (seit 0.82, Pflicht: Zwischenüberschrift im
+  Verzeichnis; Einträge einer Gruppe stehen zusammen, `inGruppen` in `help-nav.js`).
 - **Ein Abschnitt je `##`**, samt Unterabschnitten. Der Text vor der ersten `##` ist ein eigener
   Abschnitt ohne Anker. Über `MAX_ZEICHEN` (4.000) wird an den `###` geteilt.
 - **Nicht übernommen:** Seiten mit `geschuetzt` oder `fuer: admin` (`guardrails`) und das
