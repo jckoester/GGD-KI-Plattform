@@ -1,7 +1,7 @@
 <script>
     import { renderMarkdown } from '$lib/markdown.js';
     import { getSiteText } from '$lib/api.js';
-    import { hilfeText } from '$lib/help-abschnitte.js';
+    import { hilfeText, HILFE_TEXT } from '$lib/help-abschnitte.js';
     import { onMount } from 'svelte';
 
     // Text der Schule (Site-Text `hilfe`, BN E1). Leer oder nicht angelegt: kein Kasten.
@@ -29,7 +29,7 @@
             </div>
         </section>
     {/if}
-    <div class="prose dark:prose-invert max-w-prose">
+    <div class={HILFE_TEXT}>
         {@html renderMarkdown(hilfeText('README'), { dokuLinks: true })}
     </div>
 </div>

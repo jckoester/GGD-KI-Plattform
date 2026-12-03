@@ -29,6 +29,16 @@ export function hilfeText(file) {
     return file in nachDatei ? mitPlattformname(nachDatei[file]) : null
 }
 
+/**
+ * Klassen für den Text einer Hilfeseite (BN Schritt 8). Die Überschriften der Hilfe waren mit
+ * den Vorgaben von `prose` deutlich größer als auf allen anderen Seiten (Jan, 03.12.2026):
+ * `h1` jetzt wie ein Seitentitel (`text-2xl`), `h2` wie ein Abschnittskopf (`text-lg`),
+ * `h3` in Textgröße, fett.
+ */
+export const HILFE_TEXT =
+    'prose dark:prose-invert max-w-prose prose-h1:text-2xl prose-h1:font-semibold ' +
+    'prose-h2:text-lg prose-h2:font-semibold prose-h3:text-base prose-h3:font-semibold'
+
 const ZAUN = /^\s*(```|~~~)/
 
 /** Die `##`-Überschriften eines Markdown-Texts als `{ id, titel }`, ohne Codeblöcke. */

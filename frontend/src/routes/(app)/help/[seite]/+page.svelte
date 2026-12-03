@@ -1,7 +1,7 @@
 <script>
     import { renderMarkdown } from '$lib/markdown.js';
     import ErrorBanner from '$lib/components/ErrorBanner.svelte';
-    import { hilfeText } from '$lib/help-abschnitte.js';
+    import { hilfeText, HILFE_TEXT } from '$lib/help-abschnitte.js';
 
     let { data } = $props();
 
@@ -11,7 +11,7 @@
 <!-- Rahmen schmal wie alle Leseseiten (0.48), die Textspalte bleibt auf Lesebreite (G8 a). -->
 <div class="max-w-4xl mx-auto px-6 py-6">
     {#if inhalt}
-        <div class="prose dark:prose-invert max-w-prose">
+        <div class={HILFE_TEXT}>
             {@html renderMarkdown(inhalt, { dokuLinks: true })}
         </div>
     {:else}

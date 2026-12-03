@@ -62,8 +62,12 @@ describe('Seitenbreiten', () => {
     })
 
     it('Hilfe und Infoseiten halten die Textspalte auf Lesebreite (G8 a)', () => {
-        for (const rel of ['(app)/help/+page.svelte', '(app)/help/[seite]/+page.svelte', 'info/[key]/+page.svelte']) {
-            expect(readFileSync(join(ROUTES, rel), 'utf8'), rel).toContain('prose dark:prose-invert max-w-prose')
+        expect(readFileSync(join(ROUTES, 'info/[key]/+page.svelte'), 'utf8')).toContain('prose dark:prose-invert max-w-prose')
+        // Die Hilfe holt ihre Klassen seit 0.82 aus `HILFE_TEXT` (Überschriften angeglichen, BN Schritt 8).
+        const klassen = readFileSync(join(ROUTES, '..', 'lib', 'help-abschnitte.js'), 'utf8')
+        expect(klassen).toContain("'prose dark:prose-invert max-w-prose ")
+        for (const rel of ['(app)/help/+page.svelte', '(app)/help/[seite]/+page.svelte']) {
+            expect(readFileSync(join(ROUTES, rel), 'utf8'), rel).toContain('class={HILFE_TEXT}')
         }
     })
 

@@ -250,7 +250,40 @@
     --color-dark-gr-bg: var(--color-green-950);
     --color-light-bl-bg: var(--color-blue-50);
     --color-dark-bl-bg: var(--color-blue-950);
+    --color-light-pu-bg: var(--color-purple-50);
+    --color-dark-pu-bg: var(--color-purple-950);
 }
+
+/* ── Hinweiskästen (Päckchen BN, Schritt 8): `> [!NOTE]` usw. aus `markdown.js` ──────────
+ * Farbe nur an Rand und Symbol; Name und Text bleiben in Textfarbe (lesbar auf jedem Grund). */
+.hinweis {
+    --hw-farbe: var(--color-light-bl);
+    --hw-grund: var(--color-light-bl-bg);
+    border-left: 4px solid var(--hw-farbe);
+    background: var(--hw-grund);
+    border-radius: 0.375rem;
+    padding: 0.75rem 1rem;
+    margin: 1.25em 0;
+}
+.hinweis > :first-child { margin-top: 0; }
+.hinweis > :last-child { margin-bottom: 0; }
+.hinweis .hinweis-titel {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0 0 0.35em;
+    font-weight: 600;
+}
+.hinweis .hinweis-titel svg { width: 1.1em; height: 1.1em; flex: none; color: var(--hw-farbe); }
+.hinweis-tip { --hw-farbe: var(--color-light-gr); --hw-grund: var(--color-light-gr-bg); }
+.hinweis-important { --hw-farbe: var(--color-light-pu); --hw-grund: var(--color-light-pu-bg); }
+.hinweis-warning { --hw-farbe: var(--color-light-ye); --hw-grund: var(--color-light-ye-bg); }
+.hinweis-caution { --hw-farbe: var(--color-light-re); --hw-grund: var(--color-light-re-bg); }
+.dark .hinweis { --hw-farbe: var(--color-dark-bl); --hw-grund: var(--color-dark-bl-bg); }
+.dark .hinweis-tip { --hw-farbe: var(--color-dark-gr); --hw-grund: var(--color-dark-gr-bg); }
+.dark .hinweis-important { --hw-farbe: var(--color-dark-pu); --hw-grund: var(--color-dark-pu-bg); }
+.dark .hinweis-warning { --hw-farbe: var(--color-dark-ye); --hw-grund: var(--color-dark-ye-bg); }
+.dark .hinweis-caution { --hw-farbe: var(--color-dark-re); --hw-grund: var(--color-dark-re-bg); }
 
 /* ── Unterrichtsplaner: schulintern überschreibbar via CSS-Variablen ─────── */
 /* Ferien- und Feiertags-Bänder; Schulen können --planner-ferien-* in ihrer   */

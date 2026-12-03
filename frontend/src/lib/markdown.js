@@ -191,6 +191,36 @@ renderer.code = function({ text, lang }) {
         `</div>`;
 };
 
+/**
+ * Hinweiskästen in der Schreibweise der GitHub-Hinweise (Päckchen BN, Schritt 8, E7):
+ * `> [!NOTE]` allein in der ersten Zeile des Zitats, darunter der Text. Obsidian liest
+ * dieselbe Form. Fünf Arten, je mit Symbol und deutschem Namen — die Farbe ist nie die
+ * einzige Auskunft. Ein Zitat ohne Marke bleibt ein Zitat.
+ *
+ * ⚠️ Titel hinter der Marke (`> [!NOTE] Titel`, Obsidian) kennt GitHub nicht; der Wächter
+ * `hinweiskaesten.test.js` hält die Hilfe davon frei. Den Titel schreibt man fett an den Textanfang.
+ */
+const _SVG = (pfad) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" ` +
+    `stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pfad}</svg>`;
+export const HINWEIS_ARTEN = {
+    NOTE: { name: 'Hinweis', symbol: _SVG('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>') },
+    TIP: { name: 'Tipp', symbol: _SVG('<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>') },
+    IMPORTANT: { name: 'Wichtig', symbol: _SVG('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/>') },
+    WARNING: { name: 'Achtung', symbol: _SVG('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>') },
+    CAUTION: { name: 'Vorsicht', symbol: _SVG('<path d="M12 16h.01"/><path d="M12 8v4"/><path d="M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z"/>') },
+};
+const _HINWEIS = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*\n([\s\S]*)$/;
+
+renderer.blockquote = function (token) {
+    const m = _HINWEIS.exec(String(token.text ?? '').replace(/^\s+/, ''));
+    if (!m) return `<blockquote>\n${this.parser.parse(token.tokens)}</blockquote>\n`;
+    const art = HINWEIS_ARTEN[m[1]];
+    const inhalt = this.parser.parse(marked.lexer(m[2]));
+    return `<div class="hinweis hinweis-${m[1].toLowerCase()}" role="note">` +
+        `<p class="hinweis-titel">${art.symbol}<span>${art.name}</span></p>${inhalt}</div>\n`;
+};
+
 marked.use({ renderer });
 
 // ── KaTeX (Mathe + Chemie via mhchem) ───────────────────────────────────────
