@@ -2,7 +2,8 @@
     import { page } from '$app/stores';
     import { sichtbareHilfe, inGruppen } from '$lib/help-nav.js';
     import { user } from '$lib/stores/user.js';
-    import { ArrowUp, ChevronDown, ChevronRight, ListTree, Menu } from '@lucide/svelte';
+    import { ArrowUp, ChevronDown, ChevronRight, ListTree, Menu, Search } from '@lucide/svelte';
+    import { suchbestand, suche } from '$lib/hilfe_suche.js';
     import { goto } from '$app/navigation';
     import { tick } from 'svelte';
     import { abschnitteDerSeite } from '$lib/help-abschnitte.js';
@@ -77,6 +78,15 @@
     let chatHinweisWeg = $state(false);
     const ausChat = $derived($page.url.searchParams.get('von') === 'chat' && !chatHinweisWeg);
 
+    // Suche (BN Schritt 6, E6 erster Teil): im Browser, über die Seiten des Verzeichnisses.
+    let frage = $state('');
+    const bestand = $derived(suchbestand(verzeichnis));
+    const treffer = $derived(suche(bestand, frage));
+
+    function sucheTaste(e) {
+        if (e.key === 'Escape') frage = '';
+    }
+
     function toggleToc() {
         tocOpen = !tocOpen;
         if (tocOpen) abschnitteOffen = false;
@@ -110,6 +120,54 @@
                             : 'border-transparent text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx'}"
                 >
                     {a.titel}
+                </a>
+            </li>
+        {/each}
+    </ul>
+{/snippet}
+
+<!-- Suchfeld — in der Leiste und auf schmalen Bildschirmen über den Klappmenüs. -->
+{#snippet suchfeld(mobil)}
+    <label class="relative block">
+        <span class="sr-only">Hilfe durchsuchen</span>
+        <Search class="absolute left-2.5 top-1/2 -translate-y-1/2 w-4 h-4 text-light-tx-2 dark:text-dark-tx-2 pointer-events-none" />
+        <input
+            type="search"
+            bind:value={frage}
+            onkeydown={sucheTaste}
+            placeholder="Hilfe durchsuchen"
+            autocomplete="off"
+            class="w-full pl-8 pr-2 {mobil ? 'py-2' : 'py-1.5'} text-sm rounded border border-light-ui-3 dark:border-dark-ui-3
+                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
+                   placeholder:text-light-tx-2 dark:placeholder:text-dark-tx-2"
+        />
+    </label>
+{/snippet}
+
+<!-- Treffer der Suche: „Seite › Abschnitt“, darunter ein Ausschnitt mit den Suchwörtern. -->
+{#snippet trefferliste(mobil)}
+    <p class="px-1 mb-2 text-xs text-light-tx-2 dark:text-dark-tx-2" aria-live="polite">
+        {#if treffer.length}
+            {treffer.length === 20 ? 'Die ersten 20 Treffer' : `${treffer.length} Treffer`}
+        {:else}
+            Nichts gefunden. Versuch ein anderes Wort — oder frag den Chat.
+        {/if}
+    </p>
+    <ul class="space-y-1">
+        {#each treffer as t (t.href)}
+            <li>
+                <a
+                    href={t.href}
+                    onclick={mobil ? () => (frage = '') : undefined}
+                    class="block px-2 py-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                >
+                    <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">{t.seite}</span>
+                    <span class="block text-sm font-medium text-light-tx dark:text-dark-tx leading-snug">{t.titel}</span>
+                    {#if t.ausschnitt.length}
+                        <span class="block mt-0.5 text-xs leading-snug text-light-tx-2 dark:text-dark-tx-2">
+                            {#each t.ausschnitt as teil, i (i)}{#if teil.treffer}<mark class="bg-light-ye/30 dark:bg-dark-ye/30 text-inherit rounded-sm">{teil.text}</mark>{:else}{teil.text}{/if}{/each}
+                        </span>
+                    {/if}
                 </a>
             </li>
         {/each}
@@ -163,15 +221,26 @@
     <!-- TOC Sidebar - Desktop -->
     <aside class="hidden md:flex md:flex-col w-60 flex-shrink-0 border-r border-light-ui-3 dark:border-dark-ui-3 bg-light-bg-2 dark:bg-dark-bg-2 overflow-y-auto">
         <nav class="p-4">
-            <h2 class="text-sm font-semibold text-light-tx-2 dark:text-dark-tx-2 mb-3">
-                Inhaltsverzeichnis
-            </h2>
-            {@render liste(false)}
+            <div class="mb-4">{@render suchfeld(false)}</div>
+            {#if treffer}
+                {@render trefferliste(false)}
+            {:else}
+                <h2 class="text-sm font-semibold text-light-tx-2 dark:text-dark-tx-2 mb-3">
+                    Inhaltsverzeichnis
+                </h2>
+                {@render liste(false)}
+            {/if}
         </nav>
     </aside>
 
     <!-- Mobile TOC - Aufklappbar -->
     <div class="md:hidden border-b border-light-ui-3 dark:border-dark-ui-3">
+        <div class="px-4 pt-3 pb-1">{@render suchfeld(true)}</div>
+        {#if treffer}
+            <nav class="p-4 max-h-[60vh] overflow-y-auto" aria-label="Treffer der Suche">
+                {@render trefferliste(true)}
+            </nav>
+        {/if}
         <div class="flex divide-x divide-light-ui-3 dark:divide-dark-ui-3">
             <button
                 onclick={toggleToc}

@@ -18,6 +18,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   bringt ein Knopf zurück nach oben.
 - Hilfe: Kommst du über einen Link aus dem Chat, erinnert ein Hinweis daran, dass der Chat im anderen Tab offen ist.
 - Hilfe: Abschnitt „Mehr Budget bekommen“ im Profil; der Chat findet ihn bei Fragen nach mehr Budget.
+- Hilfe: Suchfeld über dem Verzeichnis; Treffer erscheinen beim Tippen als „Seite › Abschnitt“ und springen an die Stelle.
 - Hilfe: Die Hilfe nennt die Plattform mit ihrem Namen aus `PUBLIC_SCHOOL_NAME`, auch in Antworten des Chats.
 
 ## [0.81.0] – 2026-12-03
