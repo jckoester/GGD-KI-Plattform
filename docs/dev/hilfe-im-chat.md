@@ -33,6 +33,9 @@ der Bedienungsfragen an die Hilfe bindet.
   und Backend lesen dieselbe Datei. Felder: `label`, `slug`, `file`, `fuer` (`teacher` |
   `admin`, fehlt = alle), `geschuetzt`, `gruppe` (seit 0.82, Pflicht: Zwischenüberschrift im
   Verzeichnis; Einträge einer Gruppe stehen zusammen, `inGruppen` in `help-nav.js`).
+- **„?“ an Ort und Stelle** (seit 0.82): `lib/components/HilfeLink.svelte`, `ziel="seite#anker"`
+  immer als fester Text; öffnet in neuem Tab. Wächter `hilfe_link_ziele.test.js` liest alle
+  Verwendungen aus dem Quelltext und prüft Seite und Anker (`##`/`###`).
 - **Suche im Verzeichnis** (seit 0.82): `lib/hilfe_suche.js`, ganz im Browser über die Seiten der
   Rolle, je Abschnitt `##`/`###`. Alle Wörter müssen vorkommen, Überschrift zählt mehr als Text,
   Umlaute und ß gefaltet. Höchstens 20 Treffer.

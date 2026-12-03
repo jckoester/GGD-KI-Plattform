@@ -17,6 +17,7 @@
      * knapp; die Kosten eines Assistenten stehen dort am Assistenten selbst.
      */
     import { budget } from "$lib/stores/budget.js";
+    import HilfeLink from "./HilfeLink.svelte";
     import { kurshinweis } from "$lib/einheiten.js";
     import { angaben, eintragsText } from "$lib/modellangaben.js";
 
@@ -49,6 +50,7 @@
         <label for={id} class="text-xs text-light-tx-2 dark:text-dark-tx-2 whitespace-nowrap">
             Modell
         </label>
+        <HilfeLink ziel="chat#modell-wechseln" titel="Hilfe zur Modellwahl" />
         <select
             {id}
             bind:value={wert}
@@ -77,9 +79,12 @@
         </select>
     </div>
 {:else}
-    <label for={id} class="block text-sm font-medium text-light-tx dark:text-dark-tx">
-        Modell
-    </label>
+    <div class="flex items-center gap-1.5">
+        <label for={id} class="block text-sm font-medium text-light-tx dark:text-dark-tx">
+            Modell
+        </label>
+        <HilfeLink ziel="chat#modell-wechseln" titel="Hilfe zur Modellwahl" />
+    </div>
     {#if modelle.length > 0}
         <select
             {id}

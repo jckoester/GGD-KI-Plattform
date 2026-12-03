@@ -1,5 +1,6 @@
 <script>
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
+    import HilfeLink from "$lib/components/HilfeLink.svelte";
     import PageBody from '$lib/components/PageBody.svelte'
     import { User, Sun, Moon, Monitor, Check, ChevronRight, Eye, Database, Info } from "@lucide/svelte";
     import { themePref } from "$lib/stores/theme.js";
@@ -174,9 +175,10 @@
         <!-- Budget-Abschnitt -->
         <section class="mb-8">
             <h2
-                class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
+                class="flex items-center gap-1.5 text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
             >
                 Budget
+                <HilfeLink ziel="profil#budget" titel="Hilfe zum Budget" />
             </h2>
             {#if $budget && $budget.max_budget_eur != null}
                 <!-- Oben im grauen Kasten, was für alle gilt (Regeln, Schultopf, Kurs);

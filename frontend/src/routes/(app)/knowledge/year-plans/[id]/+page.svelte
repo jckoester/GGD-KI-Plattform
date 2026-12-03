@@ -5,6 +5,7 @@
      * Lage im Kalender zurück. Rückgängig nimmt den vorigen gespeicherten Stand und speichert ihn.
      */
     import { goto } from '$app/navigation'
+    import HilfeLink from '$lib/components/HilfeLink.svelte'
     import AbsprachenAnzeige from '$lib/components/AbsprachenAnzeige.svelte'
     import { absprachenJeAbschnitt, hatAbsprachen } from '$lib/absprachen.js'
     import { page } from '$app/stores'
@@ -232,7 +233,10 @@
     {:else if plan}
         <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-                <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">{plan.titel}</h1>
+                <h1 class="flex items-center gap-2 text-2xl font-bold text-light-tx dark:text-dark-tx">
+                    {plan.titel}
+                    <HilfeLink ziel="jahresverlaufsplan#abschnitte" titel="Hilfe zum Jahresverlaufsplan" />
+                </h1>
                 {#if kopfzeile}
                     <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">{kopfzeile}</p>
                 {/if}

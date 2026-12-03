@@ -2,6 +2,7 @@
   // `eintragFrage` und `ruecknahmeWarnung` stehen jetzt im Dialog — hier bleibt nur
   // der Satz, mit dem der Assistent den Fall übernimmt.
   import { assistentFrage } from '$lib/ausfall.js'
+  import HilfeLink from '$lib/components/HilfeLink.svelte'
   import { neuerChatPfad } from '$lib/chatziel.js'
   import { page } from '$app/stores'
   import { goto, afterNavigate } from '$app/navigation'
@@ -655,6 +656,11 @@
           >{name}</button>
         {/each}
       </div>
+      {#if ansicht === EINHEITEN}
+        <HilfeLink ziel="unterrichtsplanung#einheiten-und-stunden" titel="Hilfe zu Einheiten und Stunden" />
+      {:else}
+        <HilfeLink ziel="unterrichtsplanung#jahresübersicht" titel="Hilfe zur Jahresübersicht" />
+      {/if}
 
       <!-- Einstieg in die Vernetzung der Fächer (BE, Schritt 6): Fach und Stufe der Gruppe -->
       {#if group?.subject_id}

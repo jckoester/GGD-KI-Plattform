@@ -20,6 +20,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Hilfe: Abschnitt „Mehr Budget bekommen“ im Profil; der Chat findet ihn bei Fragen nach mehr Budget.
 - Hilfe: Suchfeld über dem Verzeichnis; Treffer erscheinen beim Tippen als „Seite › Abschnitt“ und springen an die Stelle.
   Mit Enter, oder von selbst bei wenigen Treffern, kommen Abschnitte dazu, die dem Sinn nach passen.
+- Hilfe: Ein kleines „?“ führt an Budget (Profil), Planer, Curriculum-Editor, Jahresverlaufsplan und Modellwahl direkt in
+  den passenden Abschnitt der Hilfe.
 - Hilfe: Die Hilfe nennt die Plattform mit ihrem Namen aus `PUBLIC_SCHOOL_NAME`, auch in Antworten des Chats.
 
 ## [0.81.0] – 2026-12-03
