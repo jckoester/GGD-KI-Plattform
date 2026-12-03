@@ -4,6 +4,8 @@
     import { user } from '$lib/stores/user.js';
     import { ChevronRight, Menu } from '@lucide/svelte';
     import { goto } from '$app/navigation';
+    import { tick } from 'svelte';
+    import { abschnitteDerSeite } from '$lib/help-abschnitte.js';
 
     let { children } = $props();
 
@@ -16,6 +18,46 @@
     const verzeichnis = $derived(sichtbareHilfe($user?.roles));
     // Zwischenüberschriften (BN, 0.82); leere Gruppen fallen durch den Filter weg.
     const gruppen = $derived(inGruppen(verzeichnis));
+
+    // Sprungmarken der aktuellen Seite (BN Schritt 3, E3: nur `##`).
+    const aktuell = $derived(verzeichnis.find((e) => e.path === $page.url.pathname));
+    const abschnitte = $derived(aktuell ? abschnitteDerSeite(aktuell.file) : []);
+
+    // Markiert wird die letzte `##`, die oben schon durch ist. Ein Link aus dem Chat auf eine
+    // `###` landet so von selbst bei ihrer `##`. Ganz unten zählt die letzte, auch wenn sie
+    // zu kurz ist, um nach oben zu kommen.
+    let hauptteil = $state();
+    let aktiv = $state('');
+
+    function markiere() {
+        if (!hauptteil) return;
+        const koepfe = [...hauptteil.querySelectorAll('.prose h2[id]')];
+        const grenze = hauptteil.getBoundingClientRect().top + 96;
+        let id = '';
+        for (const h of koepfe) {
+            if (h.getBoundingClientRect().top > grenze) break;
+            id = h.id;
+        }
+        const unten = hauptteil.scrollTop + hauptteil.clientHeight >= hauptteil.scrollHeight - 4;
+        if (unten && hauptteil.scrollTop > 0 && koepfe.length) id = koepfe.at(-1).id;
+        aktiv = id;
+    }
+
+    let geplant = false;
+    function beimScrollen() {
+        if (geplant) return;
+        geplant = true;
+        requestAnimationFrame(() => {
+            geplant = false;
+            markiere();
+        });
+    }
+
+    $effect(() => {
+        void $page.url.pathname;
+        void $page.url.hash;
+        tick().then(markiere);
+    });
 
     function toggleToc() {
         tocOpen = !tocOpen;
@@ -54,6 +96,24 @@
                                 {/if}
                                 <span>{item.label}</span>
                             </a>
+                            {#if !mobil && item === aktuell && abschnitte.length}
+                                <ul class="mt-1 mb-2 ml-3 border-l border-light-ui-3 dark:border-dark-ui-3" aria-label="Auf dieser Seite">
+                                    {#each abschnitte as a, i (i)}
+                                        <li>
+                                            <a
+                                                href="{item.path}#{a.id}"
+                                                aria-current={aktiv === a.id ? 'location' : undefined}
+                                                class="block -ml-px pl-3 pr-2 py-1 text-xs leading-snug border-l-2 transition-colors
+                                                    {aktiv === a.id
+                                                        ? 'border-primary dark:border-primary-dark text-light-tx dark:text-dark-tx font-medium'
+                                                        : 'border-transparent text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx'}"
+                                            >
+                                                {a.titel}
+                                            </a>
+                                        </li>
+                                    {/each}
+                                </ul>
+                            {/if}
                         </li>
                     {/each}
                 </ul>
@@ -64,7 +124,7 @@
 
 <div class="flex flex-col md:flex-row h-full">
     <!-- TOC Sidebar - Desktop -->
-    <aside class="hidden md:flex md:flex-col w-52 flex-shrink-0 border-r border-light-ui-3 dark:border-dark-ui-3 bg-light-bg-2 dark:bg-dark-bg-2 overflow-y-auto">
+    <aside class="hidden md:flex md:flex-col w-60 flex-shrink-0 border-r border-light-ui-3 dark:border-dark-ui-3 bg-light-bg-2 dark:bg-dark-bg-2 overflow-y-auto">
         <nav class="p-4">
             <h2 class="text-sm font-semibold text-light-tx-2 dark:text-dark-tx-2 mb-3">
                 Inhaltsverzeichnis
@@ -92,7 +152,7 @@
     </div>
 
     <!-- Main Content -->
-    <main class="flex-1 overflow-y-auto">
+    <main class="flex-1 overflow-y-auto" bind:this={hauptteil} onscroll={beimScrollen}>
         {@render children()}
     </main>
 </div>

@@ -39,11 +39,11 @@
 - {gruppe: Planung, label: Jahresverlaufsplan,     slug: jahresverlaufsplan,   file: jahresverlaufsplan,   fuer: teacher}
 - {gruppe: Planung, label: Vernetzung der Fächer,  slug: vernetzung,           file: vernetzung,           fuer: teacher}
 
-- {gruppe: Curricula und Bibliothek, label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher}
-- {gruppe: Curricula und Bibliothek, label: Bibliothek,             slug: bibliothek,           file: bibliothek}
-- {gruppe: Curricula und Bibliothek, label: Fachbegriffe pflegen,   slug: fachbegriffe-pflegen, file: fachbegriffe-pflegen, fuer: teacher}
-- {gruppe: Curricula und Bibliothek, label: Fächer und Gruppen,     slug: faecher,              file: faecher}
-- {gruppe: Curricula und Bibliothek, label: Werkstatt,              slug: werkstatt,            file: werkstatt}
+- {gruppe: Bibliothek und Material, label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher}
+- {gruppe: Bibliothek und Material, label: Bibliothek,             slug: bibliothek,           file: bibliothek}
+- {gruppe: Bibliothek und Material, label: Fachbegriffe pflegen,   slug: fachbegriffe-pflegen, file: fachbegriffe-pflegen, fuer: teacher}
+- {gruppe: Bibliothek und Material, label: Fächer und Gruppen,     slug: faecher,              file: faecher}
+- {gruppe: Bibliothek und Material, label: Werkstatt,              slug: werkstatt,            file: werkstatt}
 
 - {gruppe: Konto und Datenschutz, label: Profil & Budget,        slug: profil,               file: profil}
 - {gruppe: Konto und Datenschutz, label: Datenschutz,            slug: datenschutz,          file: datenschutz}

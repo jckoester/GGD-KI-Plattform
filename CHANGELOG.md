@@ -10,8 +10,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Hilfe: Eintrag „Hilfe“ im Nutzermenü; „Hilfe“ in der Seitenleiste führt direkt zur Hilfe.
 - Hilfe: Die Schule kann unter Einstellungen → Texte („Hilfe“) einen Kasten „Von deiner Schule“ oben auf der
   Übersicht der Hilfe pflegen.
-- Hilfe: Das Verzeichnis ist in Gruppen geordnet (Einstieg, Chat und Assistenten, Planung, Curricula und Bibliothek,
+- Hilfe: Das Verzeichnis ist in Gruppen geordnet (Einstieg, Chat und Assistenten, Planung, Bibliothek und Material,
   Konto und Datenschutz).
+- Hilfe: Unter der geöffneten Seite stehen ihre Abschnitte als Sprungmarken; der Abschnitt, den du gerade liest, ist
+  markiert.
 - Hilfe: Die Hilfe nennt die Plattform mit ihrem Namen aus `PUBLIC_SCHOOL_NAME`, auch in Antworten des Chats.
 
 ## [0.81.0] – 2026-12-03

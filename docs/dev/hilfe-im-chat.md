@@ -33,6 +33,9 @@ der Bedienungsfragen an die Hilfe bindet.
   und Backend lesen dieselbe Datei. Felder: `label`, `slug`, `file`, `fuer` (`teacher` |
   `admin`, fehlt = alle), `geschuetzt`, `gruppe` (seit 0.82, Pflicht: Zwischenüberschrift im
   Verzeichnis; Einträge einer Gruppe stehen zusammen, `inGruppen` in `help-nav.js`).
+- **Sprungmarken im Verzeichnis** (seit 0.82): `lib/help-abschnitte.js` liest die `##` einer Seite
+  (`abschnitteAus`, ohne Codeblöcke) und bildet die Anker mit `ueberschriftId`. Wächter:
+  `help_abschnitte.test.js` vergleicht sie für jede Seite mit den Überschriften, die `marked` erkennt.
 - **Ein Abschnitt je `##`**, samt Unterabschnitten. Der Text vor der ersten `##` ist ein eigener
   Abschnitt ohne Anker. Über `MAX_ZEICHEN` (4.000) wird an den `###` geteilt.
 - **Nicht übernommen:** Seiten mit `geschuetzt` oder `fuer: admin` (`guardrails`) und das
