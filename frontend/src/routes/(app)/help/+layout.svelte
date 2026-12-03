@@ -208,18 +208,20 @@
     </div>
 
     <!-- Main Content; „nach oben“ schwebt unten rechts über dem Text. -->
-    <div class="relative flex-1 min-h-0 min-w-0 flex">
-        <main class="flex-1 overflow-y-auto" bind:this={hauptteil} onscroll={beimScrollen}>
-            {#if ausChat}
-                <div class="max-w-4xl mx-auto px-6 pt-6 -mb-4">
-                    <div class="max-w-prose">
-                        <InfoBanner
-                            message="Dein Chat ist im anderen Tab noch offen — dort geht es weiter."
-                            onclose={() => (chatHinweisWeg = true)}
-                        />
-                    </div>
-                </div>
-            {/if}
+    <div class="relative flex-1 min-h-0 min-w-0 flex flex-col">
+        {#if ausChat}
+            <!-- Fest über dem Text, nicht darin und nicht darüber gelegt: Ein Link aus dem Chat
+                 springt meist mitten in die Seite — am Seitenanfang bliebe der Hinweis ungesehen,
+                 als schwebende Leiste verdeckte er die Überschrift, zu der der Link springt
+                 (Jan, 03.12.2026). Der Sprung scrollt nur den Text darunter. -->
+            <div class="shrink-0 [&>div]:mb-0 [&>div]:rounded-none [&>div]:border-x-0 [&>div]:border-t-0">
+                <InfoBanner
+                    message="Dein Chat ist im anderen Tab noch offen — dort geht es weiter."
+                    onclose={() => (chatHinweisWeg = true)}
+                />
+            </div>
+        {/if}
+        <main class="flex-1 min-h-0 overflow-y-auto" bind:this={hauptteil} onscroll={beimScrollen}>
             {@render children()}
         </main>
         {#if nachObenZeigen}

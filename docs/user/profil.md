@@ -44,6 +44,16 @@ Das Budget wird von der Schule festgelegt und kann je nach Nutzergruppe (Schüle
 
 **Zuschlag für einen besonderen Anlass.** Für eine Projektwoche oder eine größere Aufgabe kann die Schule zusätzliches Budget aufbuchen — Schüler:innen über ihre Klasse oder Unterrichtsgruppe, Lehrkräften auch einzeln. Ein Zuschlag kommt **obendrauf**: Das wöchentliche Guthaben wächst danach normal weiter. Er gilt bis zum Ende des Schuljahres; das Profil nennt ihn als eigene Zeile („Darin enthalten: … als Zuschlag").
 
+### Mehr Budget bekommen
+
+Dein Guthaben ist alle, oder du brauchst mehr Einheiten, als du gerade hast? Es gibt drei Wege zu mehr Budget:
+
+1. **Warten:** Jede Unterrichtswoche kommt dein Wochenbetrag dazu. Wann das nächste Mal, steht im Profil und unten in der Seitenleiste.
+2. **Nachschlag holen:** Ist dein Guthaben fast aufgebraucht, holst du dir einen Wochenbetrag aus dem Schultopf — im Profil, in der Seitenleiste oder direkt in der Meldung im Chat. Wie das geht, steht unter [Nachschlag aus dem Schultopf](#nachschlag-aus-dem-schultopf).
+3. **Zuschlag:** Für ein Projekt oder eine größere Aufgabe kann die Schule zusätzliches Budget aufbuchen. Schüler:innen fragen ihre Lehrkraft; Lehrkräfte wenden sich an die Person, die das Budget verwaltet (siehe [Deine Kennung](#deine-kennung)).
+
+Länger reicht dein Budget mit einem günstigeren Modell und mit weniger Bildern.
+
 ### Nachschlag aus dem Schultopf
 
 Was bei anderen ungenutzt verfällt — mehr, als sich ansparen lässt —, landet in einem **Schultopf**: einem für Schüler:innen, einem für Lehrkräfte. Aus deinem Topf kannst du dir einen **Nachschlag** holen, wenn dein Guthaben fast aufgebraucht ist (weniger als 15 % eines Wochenbetrags). Ein Nachschlag ist ein Wochenbetrag deiner Stufe und kommt sofort dazu.
