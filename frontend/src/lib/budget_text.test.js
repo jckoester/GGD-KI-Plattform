@@ -3,6 +3,8 @@ import {
     budgetSegmente,
     nachschlagAngaben,
     zuwachsText,
+    zuwachsRegel,
+    naechsteAufbuchung,
     zuwachsKurz,
     uebertragText,
     kostenAnzeige,
@@ -44,6 +46,29 @@ describe("zuwachsText", () => {
         expect(
             zuwachsText({ wochenbetrag_eur: 0.04, naechste_aufstockung: "kein-datum" }),
         ).toBe("Bis zum Schuljahresende kommt kein Guthaben mehr dazu.");
+    });
+});
+
+describe("naechsteAufbuchung", () => {
+    it("Termin und Betrag, für die Zeile unter dem Balken", () => {
+        expect(naechsteAufbuchung({ wochenbetrag_eur: 0.04, naechste_aufstockung: "2026-09-21" }))
+            .toBe(`Nächste Aufbuchung: Mo., 21.09. (+${einheitenText(400)})`);
+    });
+
+    it("am Schuljahresende ehrlich, ohne Angaben nichts", () => {
+        expect(naechsteAufbuchung({ wochenbetrag_eur: 0.04, naechste_aufstockung: null }))
+            .toBe("Bis zum Schuljahresende kommt kein Guthaben mehr dazu.");
+        expect(naechsteAufbuchung({})).toBeNull();
+    });
+});
+
+describe("zuwachsRegel", () => {
+    it("allgemein, ohne Betrag; ohne Wochenbetrag nichts", () => {
+        expect(zuwachsRegel({ wochenbetrag_eur: 0.04 })).toBe(
+            "Jede Unterrichtswoche kommt ein Wochenbetrag dazu.",
+        );
+        expect(zuwachsRegel({ wochenbetrag_eur: 0 })).toBeNull();
+        expect(zuwachsRegel(null)).toBeNull();
     });
 });
 
@@ -212,8 +237,9 @@ describe("nachschlagAngaben", () => {
 
     it("nennt Kontingent und Topf", () => {
         const a = nachschlagAngaben(b(basis));
-        expect(a.genutzt).toBe("Nachschläge: 1 von 5 in diesem Halbjahr genutzt");
-        expect(a.topf).toBe("Schultopf: gut gefüllt");
+        expect(a.genutzt).toBe("Du hast 1 von 5 Nachschlägen in diesem Halbjahr genutzt.");
+        expect(a.topf).toBe("Der Schultopf ist gerade gut gefüllt.");
+        expect(a.regel).toMatch(/einmal je Woche und 5-mal je Halbjahr\.$/);
     });
 
     it("Knopf mit Betrag, wenn möglich", () => {

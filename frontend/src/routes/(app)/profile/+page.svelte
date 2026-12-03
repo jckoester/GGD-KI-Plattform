@@ -1,7 +1,7 @@
 <script>
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
     import PageBody from '$lib/components/PageBody.svelte'
-    import { User, Sun, Moon, Monitor, Check, ChevronRight, Eye, Database } from "@lucide/svelte";
+    import { User, Sun, Moon, Monitor, Check, ChevronRight, Eye, Database, Info } from "@lucide/svelte";
     import { themePref } from "$lib/stores/theme.js";
     import { user } from "$lib/stores/user.js";
     import { budget } from "$lib/stores/budget.js";
@@ -10,7 +10,7 @@
         text as einheitenText,
         kurshinweis,
     } from "$lib/einheiten.js";
-    import { zuwachsText, uebertragText, zuschlagText, nachschlagAngaben } from "$lib/budget_text.js";
+    import { naechsteAufbuchung, zuwachsRegel, uebertragText, zuschlagText, nachschlagAngaben } from "$lib/budget_text.js";
     import BudgetSegmente from "$lib/components/BudgetSegmente.svelte";
     import NachschlagKnopf from "$lib/components/NachschlagKnopf.svelte";
     import { eigeneKennung } from "$lib/zuschlag.js";
@@ -148,7 +148,8 @@
 
     // „Wann kommt wieder etwas dazu?" — ohne die Antwort wirkt ein leeres Budget
     // endgültig, obwohl am Montag wieder Guthaben da ist.
-    let zuwachs = $derived(zuwachsText($budget));
+    let zuwachs = $derived(naechsteAufbuchung($budget));
+    let regel = $derived(zuwachsRegel($budget));
     // Wie viel sich höchstens ansammelt — aus `vorsprung_wochen`, nicht geschätzt.
     let uebertrag = $derived(uebertragText($budget));
     let zuschlag = $derived(zuschlagText($budget));
@@ -177,51 +178,75 @@
                 Budget
             </h2>
             {#if $budget && $budget.max_budget_eur != null}
-                <div class="mb-3 max-w-md">
-                    <BudgetSegmente b={$budget} hoch />
-                </div>
-
-                <div class="flex items-center text-sm mb-2">
-                    <span class="text-light-tx-2 dark:text-dark-tx-2">
-                        Noch {einheitenText(restEinheiten)} verfügbar.
-                    </span>
-                </div>
-                <div class="text-sm mb-2 text-light-tx-2 dark:text-dark-tx-2">
-                    {#if zuwachs}
-                        <p>{zuwachs}</p>
-                    {/if}
+                <!-- Oben im grauen Kasten, was für alle gilt (Regeln, Schultopf, Kurs);
+                     unter dem Balken nur das eigene Budget. -->
+                <div
+                    class="mb-4 flex gap-3 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg-2 dark:bg-dark-bg-2
+                        px-4 py-3 text-sm text-light-tx-2 dark:text-dark-tx-2"
+                >
+                    <Info class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
+                    <div class="space-y-1">
+                    <p>
+                        {#if regel}{regel}{" "}{/if}In den Ferien kommt nichts dazu.
+                    </p>
                     {#if uebertrag}
                         <p>{uebertrag}</p>
                     {/if}
-                    {#if zuschlag}
-                        <p>{zuschlag}</p>
-                    {/if}
                     {#if nachschlag}
                         <p>
-                            {nachschlag.genutzt}{#if nachschlag.topf}&nbsp;· {nachschlag.topf}{/if}
-                        </p>
-                        {#if nachschlag.hinweis}
-                            <p>{nachschlag.hinweis}</p>
-                        {/if}
-                        <div class="my-2">
-                            <NachschlagKnopf />
-                        </div>
-                    {/if}
-                    {#if kennungAnzeige}
-                        <!-- Die Brücke über das Pseudonymisierungsprinzip: Der Server
-                             kennt keine Namen. Wer dir etwas aufbuchen soll, braucht
-                             diese Kennung von dir — den Namen erfährt nur der Mensch. -->
-                        <p class="text-xs">
-                            Deine Kennung: <span class="font-mono">{kennungAnzeige}</span>
-                            — nenne sie, wenn dir jemand Budget aufbuchen soll.
+                            {nachschlag.regel}{#if nachschlag.topf}{" "}{nachschlag.topf}{/if}
                         </p>
                     {/if}
-                    <p>In den Ferien kommt nichts dazu.</p>
                     <!-- Der Kurs gehört sichtbar in die Oberfläche: Die Einheit ist
                          keine erfundene Währung, sondern eine Unterteilung des Euro —
                          wer nachrechnen will, soll es können. -->
                     <p class="text-xs">{kurshinweis($budget?.einheiten_je_euro)}</p>
+                    </div>
                 </div>
+
+                <div class="mb-3">
+                    <BudgetSegmente b={$budget} hoch />
+                </div>
+
+                <div class="text-sm mb-4 text-light-tx-2 dark:text-dark-tx-2 space-y-1">
+                    <p class="text-light-tx dark:text-dark-tx">
+                        Noch {einheitenText(restEinheiten)} verfügbar.
+                    </p>
+                    {#if zuwachs}
+                        <p>{zuwachs}</p>
+                    {/if}
+                    {#if zuschlag}
+                        <p>{zuschlag}</p>
+                    {/if}
+                </div>
+
+                {#if nachschlag}
+                    <div class="text-sm mb-4 text-light-tx-2 dark:text-dark-tx-2 space-y-1">
+                        <h3 class="font-medium text-light-tx dark:text-dark-tx mb-1">Nachschlag</h3>
+                        <p>{nachschlag.genutzt}</p>
+                        {#if nachschlag.hinweis}
+                            <p>{nachschlag.hinweis}</p>
+                        {/if}
+                        <div class="pt-1 empty:hidden">
+                            <NachschlagKnopf />
+                        </div>
+                    </div>
+                {/if}
+
+                {#if kennungAnzeige}
+                    <!-- Die Brücke über das Pseudonymisierungsprinzip: Der Server
+                         kennt keine Namen. Wer dir etwas aufbuchen soll, braucht
+                         diese Kennung von dir — den Namen erfährt nur der Mensch. -->
+                    <div class="text-sm text-light-tx-2 dark:text-dark-tx-2">
+                        <h3 class="font-medium text-light-tx dark:text-dark-tx mb-1">
+                            Budget aufbuchen lassen
+                        </h3>
+                        <p>
+                            Deine Kennung: <span class="font-mono">{kennungAnzeige}</span>
+                            — nenne sie, wenn dir jemand Budget aufbuchen soll.
+                        </p>
+                    </div>
+                {/if}
             {:else}
                 <div class="text-sm mb-2 text-light-tx-2 dark:text-dark-tx-2">
                     Budgetdaten können derzeit nicht angezeigt werden.
@@ -706,5 +731,5 @@
             </details>
         </section>
 
-    
+
 </PageBody>

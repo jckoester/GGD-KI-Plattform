@@ -27,7 +27,17 @@ function einheiten(eur, faktor) {
 }
 
 /**
- * Ein Satz, der sagt, wann und wie viel dazukommt.
+ * Die Regel für den Infokasten über dem Balken — gilt für alle, deshalb ohne Betrag.
+ *
+ * @param {{ wochenbetrag_eur?: number|null }} b
+ * @returns {string|null}
+ */
+export function zuwachsRegel(b) {
+    return b?.wochenbetrag_eur > 0 ? "Jede Unterrichtswoche kommt ein Wochenbetrag dazu." : null;
+}
+
+/**
+ * Wann und wie viel als Nächstes dazukommt — unter dem Balken, beim eigenen Budget.
  *
  * Gibt `null` zurück, wenn die Angaben fehlen — dann lässt die Oberfläche den Hinweis
  * weg, statt etwas Halbes zu behaupten. Der verbleibende Betrag steht ohnehin daneben.
@@ -35,7 +45,7 @@ function einheiten(eur, faktor) {
  * @param {{ wochenbetrag_eur?: number|null, naechste_aufstockung?: string|null }} b
  * @returns {string|null}
  */
-export function zuwachsText(b) {
+export function naechsteAufbuchung(b) {
     const wochenbetrag = einheiten(b?.wochenbetrag_eur, b?.einheiten_je_euro);
     if (!wochenbetrag || b?.wochenbetrag_eur <= 0) return null;
 
@@ -45,10 +55,26 @@ export function zuwachsText(b) {
         // ehrlicher als „wächst jede Woche" — diesmal eben nicht mehr.
         return "Bis zum Schuljahresende kommt kein Guthaben mehr dazu.";
     }
+    return `Nächste Aufbuchung: ${tag} (+${wochenbetrag})`;
+}
+
+/**
+ * Ein Satz, der sagt, wann und wie viel dazukommt — für Fließtext (Einrichtung).
+ *
+ * @param {{ wochenbetrag_eur?: number|null, naechste_aufstockung?: string|null }} b
+ * @returns {string|null}
+ */
+export function zuwachsText(b) {
+    const wochenbetrag = einheiten(b?.wochenbetrag_eur, b?.einheiten_je_euro);
+    if (!wochenbetrag || b?.wochenbetrag_eur <= 0) return null;
+
+    const tag = b?.naechste_aufstockung ? wochentag(b.naechste_aufstockung) : null;
+    if (!tag) return "Bis zum Schuljahresende kommt kein Guthaben mehr dazu.";
     // Ohne Schlusspunkt: Das Datum endet in de-DE bereits auf einen („Mo., 21.09."),
     // ein zweiter ergäbe „21.09...".
     return `Jede Unterrichtswoche kommen ${wochenbetrag} dazu — das nächste Mal am ${tag}`;
 }
+
 
 /**
  * Wie viel sich höchstens ansammelt.
@@ -184,19 +210,24 @@ const TOPF = { gut: "gut gefüllt", knapp: "knapp", leer: "leer" };
 /**
  * Die Zeilen zum Nachschlag im Profil — oder `null`, wenn es keine Angaben gibt.
  *
- * @returns {{ genutzt: string, topf: string|null, knopf: string|null, hinweis: string|null } | null}
+ * `regel` und `topf` sind allgemein (Infokasten über dem Balken), `genutzt`, `knopf` und
+ * `hinweis` betreffen das eigene Budget (unter dem Balken).
+ *
+ * @returns {{ regel: string, genutzt: string, topf: string|null, knopf: string|null, hinweis: string|null } | null}
  *   `knopf`: Beschriftung, wenn ein Nachschlag jetzt möglich ist. `hinweis`: warum nicht —
  *   nur, wenn das Guthaben knapp ist; „du hast noch genug“ muss niemand lesen.
  */
 export function nachschlagAngaben(b) {
     const n = b?.nachschlag;
     if (!n || !Number.isFinite(n.kontingent)) return null;
-    const genutzt = `Nachschläge: ${n.genutzt} von ${n.kontingent} in diesem Halbjahr genutzt`;
-    const topf = TOPF[n.topf] ? `Schultopf: ${TOPF[n.topf]}` : null;
+    const regel = "Ist dein Guthaben fast aufgebraucht, kannst du dir aus dem Schultopf einen " +
+        `Wochenbetrag nachholen — höchstens einmal je Woche und ${n.kontingent}-mal je Halbjahr.`;
+    const genutzt = `Du hast ${n.genutzt} von ${n.kontingent} Nachschlägen in diesem Halbjahr genutzt.`;
+    const topf = TOPF[n.topf] ? `Der Schultopf ist gerade ${TOPF[n.topf]}.` : null;
     const betrag = typeof n.betrag_usd === "number"
         ? einheitenText(ausUsd(n.betrag_usd, b?.eur_usd_rate, b?.einheiten_je_euro))
         : null;
     const knopf = n.moeglich ? `Nachschlag holen${betrag ? ` (+${betrag})` : ""}` : null;
     const hinweis = !n.moeglich && n.grund && n.grund !== "genug" ? n.grund_text : null;
-    return { genutzt, topf, knopf, hinweis };
+    return { regel, genutzt, topf, knopf, hinweis };
 }
