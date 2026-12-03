@@ -148,11 +148,11 @@ export function kostenErklaerung(status) {
 /**
  * Der Budgetbalken in **Wochen-Segmenten** (Päckchen AI, E29).
  *
- * Ein Segment ist ein Wochenbetrag; es gibt so viele, wie sich höchstens ansammeln
- * (`vorsprung_wochen`). Wer diese Woche noch nichts verbraucht hat, sieht **ein volles
- * Segment** — nicht „ein Drittel“ wie beim Balken bis 0.80, der am Höchststand maß und
- * jedes volle Wochenguthaben wie einen Rest aussehen ließ. Angespartes füllt weitere
- * Segmente; mehr als alle (Zuschlag, Nachschlag) zeigt `ueber`.
+ * Ein Segment ist ein Wochenbetrag. **Gezeigt werden nur Segmente mit Guthaben**, gestreckt
+ * auf die ganze Breite: Ein volles Wochenguthaben füllt den Balken — so startet jedes Schuljahr,
+ * und das ist „voll“. Angespartes zeigt sich als Lücken (zwei, drei … Segmente), höchstens
+ * `vorsprung_wochen`; das letzte ist anteilig gefüllt. Mehr als alle (Zuschlag, Nachschlag)
+ * zeigt `ueber`. Ohne Guthaben bleibt ein leeres Segment stehen, damit der Balken nicht verschwindet.
  *
  * **Rot erst unter der Nachschlag-Schwelle** (E28) — genau dann, wenn der Knopf erscheint.
  * Rot heißt damit immer: Du kannst etwas tun. Fehlt die Angabe, gilt 15 % eines Wochenbetrags.
@@ -169,7 +169,9 @@ export function budgetSegmente(b) {
 
     const woche = b.wochenbetrag_eur * b.eur_usd_rate;
     const wochen = Math.max(0, rest) / woche;
-    const segmente = Array.from({ length: anzahl }, (_, i) =>
+    // Nur angebrochene Segmente; Rundungsreste (1,004 Wochen) machen kein zweites auf.
+    const sichtbar = Math.max(1, Math.min(anzahl, Math.ceil(wochen - 0.005)));
+    const segmente = Array.from({ length: sichtbar }, (_, i) =>
         Math.round(Math.max(0, Math.min(1, wochen - i)) * 100) / 100,
     );
     const schwelle = b?.nachschlag?.schwelle_usd ?? woche * 0.15;

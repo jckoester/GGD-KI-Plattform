@@ -1,5 +1,6 @@
 <script>
-    // Budgetbalken in Wochen-Segmenten (Päckchen AI, E29): ein Segment = ein Wochenbetrag.
+    // Budgetbalken in Wochen-Segmenten (Päckchen AI, E29): ein Segment = ein Wochenbetrag;
+    // nur Segmente mit Guthaben, gestreckt auf die ganze Breite.
     // Rechnung in `budgetSegmente` (budget_text.js).
     import { budgetSegmente } from "$lib/budget_text.js";
 
@@ -9,7 +10,7 @@
     let s = $derived(budgetSegmente(b));
     let titel = $derived(
         s
-            ? `Ein Abschnitt ist ein Wochenbetrag; höchstens ${s.segmente.length} sammeln sich an` +
+            ? "Ein Abschnitt ist ein Wochenbetrag; ein voller Balken ist eine volle Woche" +
                   (s.ueber ? " — dazu kommt ein Zuschlag oder Nachschlag" : "")
             : "",
     );

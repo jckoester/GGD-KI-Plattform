@@ -21,7 +21,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Geändert
 
 - Systemkosten werden je Zweck gezählt (Einbettung, Assistenten-Vorschlag, Aufgaben-Erkennung).
-- Budget: Der Balken zeigt Wochen — ein Abschnitt ist ein Wochenbetrag. Rot wird er erst, wenn ein Nachschlag
+- Budget: Der Balken zeigt Wochen — eine volle Woche füllt ihn, Angespartes teilt ihn in Abschnitte. Rot wird er erst, wenn ein Nachschlag
   möglich ist. Das Profil nennt genutzte Nachschläge und den Stand des Schultopfs.
 - Chat: Die Meldung „Budget aufgebraucht“ nennt die nächste Unterrichtswoche statt eines Abrechnungszeitraums.
 - Budget: Angespart werden können jetzt fünf Wochenbeträge statt drei (`vorsprung_wochen`, Vorgabe 5).

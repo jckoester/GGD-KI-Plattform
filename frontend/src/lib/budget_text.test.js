@@ -165,12 +165,19 @@ describe("budgetSegmente", () => {
 
     it("ein volles Wochenguthaben ist ein volles Segment", () => {
         const s = budgetSegmente({ ...basis, remaining_usd: 0.1 });
-        expect(s.segmente).toEqual([1, 0, 0, 0, 0]);
+        expect(s.segmente).toEqual([1]);
         expect(s.knapp).toBe(false);
     });
 
     it("Angespartes füllt weitere Segmente, das letzte anteilig", () => {
-        expect(budgetSegmente({ ...basis, remaining_usd: 0.25 }).segmente).toEqual([1, 1, 0.5, 0, 0]);
+        expect(budgetSegmente({ ...basis, remaining_usd: 0.25 }).segmente).toEqual([1, 1, 0.5]);
+    });
+
+    it("nur Segmente mit Guthaben — leere werden nicht gezeichnet", () => {
+        expect(budgetSegmente({ ...basis, remaining_usd: 0.04 }).segmente).toEqual([0.4]);
+        expect(budgetSegmente({ ...basis, remaining_usd: 0.2 }).segmente).toEqual([1, 1]);
+        // Rundungsrest öffnet kein weiteres Segment
+        expect(budgetSegmente({ ...basis, remaining_usd: 0.1004 }).segmente).toEqual([1]);
     });
 
     it("mehr als alle Segmente zeigt `ueber`", () => {
@@ -189,7 +196,7 @@ describe("budgetSegmente", () => {
 
     it("negativer Rest ist leer, nicht negativ", () => {
         const s = budgetSegmente({ ...basis, remaining_usd: -0.1 });
-        expect(s.segmente).toEqual([0, 0, 0, 0, 0]);
+        expect(s.segmente).toEqual([0]);
         expect(s.knapp).toBe(true);
     });
 
