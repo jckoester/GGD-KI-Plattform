@@ -3,7 +3,7 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
-## [Unreleased]
+## [0.81.0] – 2026-12-03
 
 ### Neu
 
@@ -37,7 +37,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - `config/budget_tiers.yaml`: `vorsprung_wochen: 5` setzen (steht dort ein Wert, gilt er statt der neuen Vorgabe).
 - **Einmalig, vor dem 16.12.2026:** `python scripts/budget_wochenstatistik.py` — schreibt die Wochen seit
   Schuljahresbeginn fest, bevor die ersten Chats gelöscht werden.
-- Reserve für die Schultöpfe buchen: `python scripts/budget_topf.py stand` zeigt den Vorschlag nach der Formel,
+- Die Schultöpfe beginnen jedes Schuljahr bei 0. Reserve buchen: `python scripts/budget_topf.py stand` zeigt den Vorschlag nach der Formel,
   `python scripts/budget_topf.py reserve --topf schueler --betrag-eur … --grund …` bucht ihn.
 
 ## [0.80.0] – 2026-12-02

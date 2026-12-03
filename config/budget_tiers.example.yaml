@@ -20,10 +20,9 @@
 
 # Wie viele Wochenbeträge die Obergrenze dem Verbrauch vorauseilen darf.
 #
-# Drei Wochen decken Ferien (zwei Wochen) plus eine dichte Klassenarbeitsphase. Größer
-# heißt auch: mehr, das an einem einzigen Nachmittag verbraucht werden kann — ein Bild
-# kostet rund vierzig Chat-Nachrichten. Wer ein halbes Jahr nichts nutzt, sammelt so
-# kein halbes Jahr an.
+# Fünf Wochen (seit 0.81, vorher drei) decken Ferien plus eine dichte Klassenarbeitsphase.
+# Größer heißt auch: mehr, das an einem einzigen Nachmittag verbraucht werden kann — ein Bild
+# kostet rund vierzig Chat-Nachrichten. Was darüber hinausginge, verfällt in den Schultopf.
 # ── Anzeige-Einheit ─────────────────────────────────────────────────────────────────
 #
 # Kosten werden Nutzer:innen in **Einheiten** gezeigt, nicht in Euro: Eine Nachricht

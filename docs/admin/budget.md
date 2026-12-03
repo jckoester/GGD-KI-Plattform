@@ -72,38 +72,36 @@ durchgängig in **USD** geführt wird (bei Mistral nachgeprüft).
 
 ## Budget-Tiers konfigurieren
 
-Die Datei `config/budget_tiers.yaml` legt fest, wie viel Budget welcher Gruppe
-pro Monat zusteht:
+Die Datei `config/budget_tiers.yaml` legt fest, wie viel Budget welcher Gruppe **je
+Unterrichtswoche** zusteht. Bearbeitet wird sie meist über `/budget`; die Oberfläche schreibt
+die Datei neu (Kommentare gehen dabei verloren).
 
 ```yaml
+einheiten_je_euro: 10000
+vorsprung_wochen: 5
+
+nachschlag:                    # seit 0.81, optional
+  kontingent_je_halbjahr: 5
+  schwelle_anteil: 0.15
+
 grades:
   5:
-    budget_duration: 1mo
-    max_budget_eur: 1.00
-  10:
-    budget_duration: 1mo
-    max_budget_eur: 2.00
+    wochenbudget_eur: 0.04
   12:
-    budget_duration: 1mo
-    max_budget_eur: 3.50
-
+    wochenbudget_eur: 0.14
 roles:
   teacher:
-    budget_duration: 1mo
-    max_budget_eur: 8.00
+    wochenbudget_eur: 0.31
 ```
 
 - `grades` gilt für Schüler:innen und wird über den Jahrgang zugeordnet.
 - `roles` gilt für alle anderen Rollen (z. B. `teacher`, `admin`).
 - Hat eine Schülerin sowohl einen Jahrgangs- als auch einen Rollen-Eintrag,
   hat der Jahrgangs-Eintrag Vorrang.
+- `vorsprung_wochen`: wie viele Wochenbeträge sich höchstens ansammeln.
+- `nachschlag`: siehe [Schultopf und Nachschlag](#schultopf-und-nachschlag-seit-081).
 
-Änderungen an der Datei werden **nicht sofort wirksam** — sie greifen erst
-beim nächsten Monats-Reconcile (1. des Monats). Um Änderungen sofort anzuwenden:
-
-```bash
-docker compose exec backend python scripts/monthly_team_reconcile.py
-```
+Eine Änderung der Wochenbeträge greift mit dem nächsten Zuteilungslauf (montags).
 
 ## Bildgenerierung
 
@@ -285,6 +283,91 @@ unter der vierten Nachkommastelle liegt, steht als „< 0,0001 €" da, nie als 
 Gezählt wird aus dem Kostenkopf jeder Proxy-Antwort, also auch, solange der eigene
 Schlüssel noch fehlt ([Installation, Systemschlüssel](installation.md#systemschlüssel)).
 
+## Schultopf und Nachschlag *(seit 0.81)*
+
+**Wozu.** Wer mehr als `vorsprung_wochen` Wochenbeträge im Voraus hätte, bekommt den Rest
+nicht — er **verfällt**. Bis 0.80 war er einfach weg. Jetzt fließt er in einen **Schultopf**,
+und wer in einer dichten Woche fast leer ist, holt sich daraus einen **Nachschlag**.
+
+**Zwei Töpfe**, `schueler` und `lehrkraefte` (Admins zählen zu den Lehrkräften). Ein Topf hilft
+nur der eigenen Gruppe; Lehrkräfte können Schüler:innen nichts wegnehmen und umgekehrt.
+
+**Was hineinfließt:**
+
+| Art | Woher |
+|---|---|
+| `verfall` | der Montagslauf, je Topf und Woche summiert |
+| `reserve` | von der Verwaltung gebucht, `scripts/budget_topf.py reserve` |
+| `korrektur` | von der Verwaltung, `scripts/budget_topf.py korrektur` (auch negativ) |
+| `nachschlag` | **heraus** — je geholtem Nachschlag ein Wochenbetrag |
+
+Der Stand ist die Summe aller Buchungen des Schuljahres (Tabelle `budget_topf`, ohne
+Pseudonym). ⚠️ **Mit dem neuen Schuljahr beginnt jeder Topf bei 0** — die Reserve ist
+jedes Schuljahr neu zu buchen.
+
+**Reserve buchen.** Bis die Oberfläche auf `/budget` kommt, über die Kommandozeile, Beträge
+in Euro:
+
+```bash
+docker compose exec backend python scripts/budget_topf.py stand
+docker compose exec backend python scripts/budget_topf.py reserve --topf schueler --betrag-eur 120 --grund "Haushalt 2027"
+docker compose exec backend python scripts/budget_topf.py korrektur --topf lehrkraefte --betrag-eur -5 --grund "Fehlbuchung"
+```
+
+`stand` zeigt je Topf den Stand, die Zahl der Konten und als Orientierung für die Reserve
+drei Wochensummen des Topfs.
+
+**Regeln für den Nachschlag:**
+
+- Betrag: ein Wochenbetrag der eigenen Stufe.
+- Erst, wenn das Guthaben unter `schwelle_anteil` (Vorgabe 15 %) des eigenen Wochenbetrags liegt.
+- Höchstens einer je Kalenderwoche, höchstens `kontingent_je_halbjahr` (Vorgabe 5) je Halbjahr;
+  das Halbjahr beginnt am `halbjahreswechsel` aus `school_year.yaml`.
+- Nur, solange der eigene Topf ihn deckt. Konten ohne Budgetgrenze bekommen keinen.
+- Ein Nachschlag hebt wie ein Zuschlag die Grenze an, bis zu der sich Guthaben ansammelt —
+  sonst hielte er die nächsten Aufstockungen an.
+
+Nutzer:innen sehen den Topf nur als **gut gefüllt**, **knapp** (weniger als zehn Nachschläge
+der durchschnittlichen Stufe des Topfs) oder **leer** (deckt den eigenen Nachschlag nicht
+mehr), nie einen Betrag.
+
+**Nachvollziehen.** Jeder Nachschlag ist eine Zeile in `budget_grants` mit `art =
+'nachschlag'` und eine negative Buchung im Topf. Die Wochenstatistik zählt ihn je Stufe mit.
+
+**Gleichzeitigkeit.** Montagslauf, Zuschlag und Nachschlag sperren je Person (PostgreSQL
+Advisory Lock), der Nachschlag zusätzlich den Topf. Ein Doppelklick bucht nicht zweimal,
+und ein Nachschlag während des Montagslaufs überschreibt keine Aufstockung.
+
+## Wochenstatistik *(seit 0.81)*
+
+Chats verschwinden 93 Tage nach der letzten Nachricht, Konten 90 Tage nach dem letzten Login.
+Hochrechnung und Verlauf auf `/budget` lasen bis 0.80 nur die Nachrichten — die ersten
+Schulwochen wären so nach und nach aus der Rechnung gefallen.
+
+Der Montagslauf schreibt deshalb je Woche und Stufe den Verbrauch, die Zahl der Nachrichten,
+den Verfall und die Nachschläge in die Tabelle `budget_wochen` — ohne Pseudonym. Er schließt
+jedes Mal die letzten vier Wochen (erneut) ab, damit nachgetragene Kosten hineinkommen; ein
+Wert wird dabei nie kleiner. `/budget` nimmt je Woche den größeren Wert aus Nachrichten und
+Statistik.
+
+**Einmalig nach dem Update auf 0.81** die Wochen seit Schuljahresbeginn festschreiben,
+**bevor** die ersten Chats des Schuljahres gelöscht werden (Mitte Dezember):
+
+```bash
+docker compose exec backend python scripts/budget_wochenstatistik.py --dry-run
+docker compose exec backend python scripts/budget_wochenstatistik.py
+```
+
+Die Systemkosten (Zeile „System“) werden seit 0.81 zusätzlich je **Zweck** gezählt
+(`einbettung`, `vorschlag`, `aufgabe`, `messung`).
+
+## Persönliche Statistik im Profil *(seit 0.81)*
+
+Jede Person sieht im Profil unter „Dein Verbrauch“ ihren eigenen Verbrauch je Woche (bis
+13 Wochen) und je Modell und Assistent im Schuljahr. Grundlage sind nur ihre eigenen Chats;
+die Summe des Schuljahres kommt vom Proxy, die Differenz erscheint als „in Chats, die nicht
+mehr da sind“. Es gibt keine Vergleiche mit anderen und keine neue Zählung je Person.
+
 ## Admin-Übersicht (`/budget`)
 
 Im Admin-Bereich zeigt `/budget` eine aggregierte Übersicht der Ausgaben —
@@ -307,7 +390,7 @@ aufbuchen lässt sich nur, wer eine Kennung nennen kann, und die zeigt das Profi
 nur Lehrkräften.
 
 **Der Betrag gilt je Person.** „Die 7b bekommt 0,50 €" heißt: jedes Mitglied bekommt
-0,50 €. Budgets hängen an der einzelnen Person, einen gemeinsamen Topf gibt es nicht.
+0,50 €. Budgets hängen an der einzelnen Person; ein Zuschlag kommt nicht aus dem Schultopf.
 
 **Erst prüfen, dann buchen.** „Prüfen" nennt Anzahl und Summe, getrennt nach Schüler:innen
 und Lehrkräften, bevor irgendetwas gebucht ist — etwa „28 Schüler:innen, 1 Lehrkraft:

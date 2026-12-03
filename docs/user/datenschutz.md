@@ -8,7 +8,7 @@ Gespeichert werden:
 - Die Inhalte deiner Gespräche (Fragen und Antworten)
 - Der Zeitpunkt der Nachrichten
 - Welches KI-Modell verwendet wurde
-- Die anfallenden Kosten pro Gespräch (für die Budgetübersicht)
+- Die anfallenden Kosten pro Gespräch (für die Budgetübersicht und „Dein Verbrauch“ im Profil, die nur du siehst)
 
 **Nicht** gespeichert werden:
 - Dein echter Name oder deine E-Mail-Adresse in Verbindung mit den Chat-Inhalten

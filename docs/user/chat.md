@@ -241,7 +241,7 @@ er wird überall verwendet.
 ## Wenn etwas schiefläuft
 
 **„Budget aufgebraucht"**
-Dein Budget für KI-Anfragen ist erschöpft. In der nächsten Unterrichtswoche kommt wieder Guthaben dazu; den Termin und den Betrag nennt deine [Profilseite](profil.md). Ein Ausweichen auf ein anderes Modell gibt es nicht. Ältere Gespräche kannst du weiterhin lesen.
+Dein Budget für KI-Anfragen ist erschöpft. In der nächsten Unterrichtswoche kommt wieder Guthaben dazu; den Termin und den Betrag nennt deine [Profilseite](profil.md). Ein Ausweichen auf ein anderes Modell gibt es nicht. Ist im Schultopf noch etwas übrig und hast du deine Nachschläge nicht aufgebraucht, steht unter der Meldung der Knopf „Nachschlag holen“ ([mehr dazu](profil.md#nachschlag-aus-dem-schultopf)). Ältere Gespräche kannst du weiterhin lesen.
 
 **Die Antwort kommt nicht / der Chat hängt**
 Lade die Seite neu. Dein Gespräch bleibt im Verlauf erhalten — du kannst dort weitermachen.

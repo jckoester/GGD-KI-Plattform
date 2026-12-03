@@ -26,19 +26,17 @@ Jede Nutzerin und jeder Nutzer hat ein Budget für KI-Anfragen, das die tatsäch
 **Das Budget wächst jede Unterrichtswoche.** Es wird nicht zurückgesetzt: Was du in einer ruhigen Woche nicht verbrauchst, bleibt dir für dichtere Wochen erhalten. Ansammeln lässt sich allerdings höchstens der Betrag einiger Wochen — wie vieler, legt die Schule fest (`vorsprung_wochen`, Vorgabe fünf); die Profilseite nennt die Zahl und den Betrag. In den Ferien kommt nichts dazu.
 
 Auf der Profilseite siehst du:
-- Wie viel Budget noch übrig ist
-- **Wann das nächste Mal etwas dazukommt und wie viel**
-- Wie viel sich höchstens ansammelt
-- Einen Balken: Voll ist er, wenn du so viel hast, wie sich höchstens ansammeln kann. Er
-  färbt sich rot, wenn weniger als ein Fünftel davon übrig ist
+- **Oben im grauen Kasten** die Regeln, die für alle gelten: wöchentlicher Zuwachs, Ferien, wie viel sich höchstens ansammelt, wann es einen Nachschlag gibt und wie voll der Schultopf ist.
+- **Den Balken.** Ein voller Balken ist ein volles Wochenguthaben — so startest du ins Schuljahr. Hast du mehr angespart, teilt er sich in Abschnitte, einen je Woche; der letzte ist anteilig gefüllt. Ein „+“ dahinter heißt: mehr, als sich durch Ansparen sammeln kann (Zuschlag oder Nachschlag). **Rot** wird der Balken erst, wenn du dir einen Nachschlag holen kannst.
+- **Unter dem Balken** dein eigenes Budget: wie viel noch verfügbar ist, wann das nächste Mal etwas dazukommt und wie viel, ein Zuschlag, falls du einen hast, und wie viele Nachschläge du in diesem Halbjahr genutzt hast.
 
-Dieselben Angaben stehen verkürzt unten in der Seitenleiste, damit du nicht extra ins Profil wechseln musst.
+Balken und nächste Aufbuchung stehen verkürzt auch unten in der Seitenleiste, damit du nicht extra ins Profil wechseln musst.
 
 > 📷 *Screenshot folgt: Budget-Anzeige mit Fortschrittsbalken auf der Profilseite.*
 <!-- Ersetzen durch: ![Budget-Anzeige](/help-images/profil/budget.png) -->
 
 **Was passiert, wenn das Budget aufgebraucht ist?**
-Neue Nachrichten werden abgelehnt. Ältere Gespräche kannst du weiterhin lesen. Zu Beginn der nächsten Unterrichtswoche kommt wieder Guthaben dazu — die Anzeige nennt den Termin. Ein Ausweichen auf ein anderes Modell gibt es nicht: Aufgebraucht ist aufgebraucht.
+Neue Nachrichten werden abgelehnt. Ältere Gespräche kannst du weiterhin lesen. Zu Beginn der nächsten Unterrichtswoche kommt wieder Guthaben dazu — die Anzeige nennt den Termin. Ein Ausweichen auf ein anderes Modell gibt es nicht. Wenn es aber noch geht, bietet dir die Meldung im Chat einen **Nachschlag** an (siehe unten).
 
 Ein Bild kostet dabei ungefähr so viel wie vierzig Chat-Nachrichten. Wer viel mit Bildern arbeitet, merkt das am Budget deutlich schneller.
 
@@ -46,7 +44,29 @@ Das Budget wird von der Schule festgelegt und kann je nach Nutzergruppe (Schüle
 
 **Zuschlag für einen besonderen Anlass.** Für eine Projektwoche oder eine größere Aufgabe kann die Schule zusätzliches Budget aufbuchen — Schüler:innen über ihre Klasse oder Unterrichtsgruppe, Lehrkräften auch einzeln. Ein Zuschlag kommt **obendrauf**: Das wöchentliche Guthaben wächst danach normal weiter. Er gilt bis zum Ende des Schuljahres; das Profil nennt ihn als eigene Zeile („Darin enthalten: … als Zuschlag").
 
-**Deine Kennung (nur für Lehrkräfte).** Für das Budget führt die Plattform dich nur unter einem Pseudonym. Soll dir jemand einzeln Budget aufbuchen, braucht diese Person deshalb deine **Kennung**: zwölf Zeichen, die im Profil unter „Budget" stehen (etwa `a3f9 c2b8 1e04`). Nenne sie der Person, die das Budget verwaltet.
+### Nachschlag aus dem Schultopf
+
+Was bei anderen ungenutzt verfällt — mehr, als sich ansparen lässt —, landet in einem **Schultopf**: einem für Schüler:innen, einem für Lehrkräfte. Aus deinem Topf kannst du dir einen **Nachschlag** holen, wenn dein Guthaben fast aufgebraucht ist (weniger als 15 % eines Wochenbetrags). Ein Nachschlag ist ein Wochenbetrag deiner Stufe und kommt sofort dazu.
+
+- Höchstens **einen je Woche** und **fünf je Halbjahr** (die Schule kann die Zahl ändern). Im neuen Halbjahr zählt es von vorn.
+- Nur, solange der Topf reicht. Ob er gut gefüllt, knapp oder leer ist, steht im grauen Kasten.
+- Den Knopf „Nachschlag holen“ siehst du im Profil, unten in der Seitenleiste und unter der Meldung „Budget aufgebraucht“ im Chat — aber nur, wenn ein Nachschlag gerade möglich ist. Sonst nennt das Profil den Grund.
+
+Ein Nachschlag kommt wie ein Zuschlag obendrauf: Dein Wochenbetrag wächst danach normal weiter.
+
+### Dein Verbrauch
+
+Ganz unten im Budget-Abschnitt klappt die Box **„Dein Verbrauch“** auf. Sie zeigt:
+
+- wie viel du in diesem Schuljahr verbraucht hast, und davon den Teil in Chats, die es nicht mehr gibt (gelöscht, von dir oder nach der Frist);
+- deinen Verbrauch je Woche, höchstens für die letzten 13 Wochen;
+- je Modell und je Assistent, was du in diesem Schuljahr verbraucht hast.
+
+Gezählt werden nur deine eigenen Chats, die es noch gibt. Diese Zahlen siehst nur du; es gibt keine Vergleiche mit anderen.
+
+### Deine Kennung
+
+*Nur für Lehrkräfte.* Für das Budget führt die Plattform dich nur unter einem Pseudonym. Soll dir jemand einzeln Budget aufbuchen, braucht diese Person deshalb deine **Kennung**: zwölf Zeichen, die im Profil unter „Budget aufbuchen lassen" stehen (etwa `a3f9 c2b8 1e04`). Nenne sie der Person, die das Budget verwaltet.
 
 ## Umfang der Oberfläche
 

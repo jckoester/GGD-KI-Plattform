@@ -80,8 +80,9 @@ Mehr dazu: [KI-Ergebnisse zitieren](zitieren.md)
 ## Warum geht auf einmal nichts mehr?
 
 Jede und jeder hat ein **Budget** für KI-Anfragen. Es wächst jede Unterrichtswoche
-wieder. Ist es aufgebraucht, musst du bis zur nächsten Woche warten — auf der
-[Profilseite](profil.md) steht, wann das ist.
+wieder. Ist es fast aufgebraucht, kannst du dir einmal in der Woche einen **Nachschlag**
+aus dem Schultopf holen, solange der reicht. Sonst musst du bis zur nächsten Woche
+warten — auf der [Profilseite](profil.md) steht, wann das ist.
 
 Und wenn etwas kaputt aussieht: Sag es über „Feedback geben" im Nutzermenü. Das hilft
 mehr, als es zu umgehen.

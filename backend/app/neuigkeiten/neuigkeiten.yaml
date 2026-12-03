@@ -781,3 +781,16 @@
     Chats bleiben lesbar. Steht der neue Stundenplan, sagen dir Planer und Startseite, welche
     Gruppen du neu erzeugen oder beenden solltest.
   link: /help/unterrichtsplanung#eine-gruppe-zum-halbjahr-beenden
+
+- id: "0.81-nachschlag"
+  version: "0.81.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-12-03
+  rollen: [student, teacher]
+  titel: "Nachschlag aus dem Schultopf"
+  text: >-
+    Was andere nicht verbrauchen, landet jetzt in einem Schultopf. Ist dein Guthaben fast
+    aufgebraucht, holst du dir daraus einen Wochenbetrag dazu — höchstens einmal in der Woche
+    und fünfmal im Halbjahr. Der Budgetbalken zeigt dafür jetzt Wochen: voll ist eine volle
+    Woche. Im Profil siehst du unter „Dein Verbrauch“, wofür dein Budget draufgeht.
+  link: /help/profil#nachschlag-aus-dem-schultopf
