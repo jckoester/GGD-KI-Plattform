@@ -2,7 +2,7 @@
 
 ## Was wird gespeichert?
 
-ki@schule speichert deine Chat-Verläufe auf dem Schulserver. Das ist notwendig, damit du frühere Gespräche wiederfinden kannst.
+{{plattform}} speichert deine Chat-Verläufe auf dem Schulserver. Das ist notwendig, damit du frühere Gespräche wiederfinden kannst.
 
 Gespeichert werden:
 - Die Inhalte deiner Gespräche (Fragen und Antworten)
@@ -130,11 +130,11 @@ Planungen anderer. Der Baustein bleibt, die Verbindung zu dir wird entfernt.
 > sichergestellt, dass Hilfe nicht an einer zu frühen Löschung scheitert.
 
 > **Denk daran:** Ergebnisse, die du aufbewahren möchtest, musst du
-> selbst kopieren — ki@schule ist kein dauerhafter Wissensspeicher.
+> selbst kopieren — {{plattform}} ist kein dauerhafter Wissensspeicher.
 
 ## Deine Daten ansehen, herunterladen, löschen
 
-Unter **Profil → Meine Daten** siehst du alles, was ki@schule zu dir speichert: je Art, wie
+Unter **Profil → Meine Daten** siehst du alles, was {{plattform}} zu dir speichert: je Art, wie
 viele Einträge es gibt, aus welcher Zeit und wann sie gelöscht werden. Die Liste ist
 vollständig, denn sie entsteht aus derselben Aufstellung, nach der dein Konto gelöscht wird.
 
@@ -158,9 +158,9 @@ In der Vorschau einer Lehrkraft zeigt die Seite nichts: Sie gehört zum eigenen 
 
 Du darfst der Verarbeitung deiner Daten widersprechen. Bei Schüler:innen entscheiden darüber
 meist die Erziehungsberechtigten. Der Widerspruch geht an die **Schule**, nicht an
-ki@schule. Die Schule trägt dich dann in eine Gruppe deines Schulkontos ein.
+{{plattform}}. Die Schule trägt dich dann in eine Gruppe deines Schulkontos ein.
 
-Bei der nächsten Anmeldung schaltet ki@schule sich für dich ab und löscht deine Daten. Nur ein
+Bei der nächsten Anmeldung schaltet {{plattform}} sich für dich ab und löscht deine Daten. Nur ein
 Gespräch, das die Schule wegen eines möglichen Krisen-Hinweises noch aufbewahren muss, bleibt bis
 zum Ende dieser Frist. Statt der Plattform siehst du dann eine Seite, auf der steht, wie du wieder
 Zugang bekommst.

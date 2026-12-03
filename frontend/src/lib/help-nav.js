@@ -13,6 +13,7 @@
  */
 import yaml from 'js-yaml'
 import roh from '$docs/hilfe.yaml?raw'
+import { branding } from '$lib/branding.js'
 
 /** @type {{ label: string, slug: string, file: string, fuer?: 'teacher'|'admin', geschuetzt?: boolean, path: string }[]} */
 export const helpNav = /** @type {any[]} */ (yaml.load(roh))
@@ -45,4 +46,16 @@ export function sichtbareHilfe(rollen) {
         if (e.fuer === 'teacher') return hat('teacher') || hat('admin')
         return true
     })
+}
+
+/**
+ * Platzhalter für den Namen der Plattform in `docs/user` (BN, 0.82). Der Name ist je Schule
+ * anders (`PUBLIC_SCHOOL_NAME`); fest „ki@schule“ in der Hilfe stimmte fast nirgends. Das
+ * Backend setzt beim Übernehmen in den Chat denselben Namen ein (`app/context/hilfe.py`).
+ */
+export const PLATZHALTER_PLATTFORM = '{{plattform}}'
+
+/** Hilfetext mit dem Namen der Plattform statt des Platzhalters. */
+export function mitPlattformname(text, name = branding.name) {
+    return (text ?? '').replaceAll(PLATZHALTER_PLATTFORM, name)
 }

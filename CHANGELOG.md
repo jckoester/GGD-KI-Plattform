@@ -3,6 +3,15 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
+## [Unreleased]
+
+### Neu
+
+- Hilfe: Eintrag „Hilfe“ im Nutzermenü; „Hilfe“ in der Seitenleiste führt direkt zur Hilfe.
+- Hilfe: Die Schule kann unter Einstellungen → Texte („Hilfe“) einen Kasten „Von deiner Schule“ oben auf der
+  Übersicht der Hilfe pflegen.
+- Hilfe: Die Hilfe nennt die Plattform mit ihrem Namen aus `PUBLIC_SCHOOL_NAME`, auch in Antworten des Chats.
+
 ## [0.81.0] – 2026-12-03
 
 ### Neu

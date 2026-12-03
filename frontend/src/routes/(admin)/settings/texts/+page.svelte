@@ -8,7 +8,7 @@
     import { renderMarkdown } from "$lib/markdown.js";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
 
-    const VALID_KEYS = ["impressum", "datenschutz", "regeln", "einrichtung_hinweis", "einrichtung_hinweis_schueler", "zugang_abgeschaltet", "nutzungsvereinbarung_mcp"];
+    const VALID_KEYS = ["impressum", "datenschutz", "regeln", "hilfe", "einrichtung_hinweis", "einrichtung_hinweis_schueler", "zugang_abgeschaltet", "nutzungsvereinbarung_mcp"];
     const LABELS = {
         impressum: "Impressum",
         datenschutz: "Datenschutzerklärung",
@@ -21,6 +21,8 @@
     };
     // Wo ein Text erscheint, wenn es nicht aus dem Namen hervorgeht.
     const ERKLAERUNG = {
+        hilfe:
+            "Ein Kasten „Von deiner Schule“ oben auf der Übersicht der Hilfe, für alle Rollen — etwa wer bei Fragen hilft und wie man den IT-Support erreicht. Leer: kein Kasten.",
         einrichtung_hinweis:
             "Ein Absatz „Von deiner Schule“ auf der Seite „Gut zu wissen“ der Einrichtung, die neue Lehrkräfte beim ersten Login durchgehen. Leer: kein Absatz.",
         einrichtung_hinweis_schueler:

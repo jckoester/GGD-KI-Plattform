@@ -26,7 +26,7 @@ Darunter liegt **„Angaben zum Zitieren kopieren"**. Das legt einen fertigen Te
 die Zwischenablage:
 
 ```
-ki@schule, Modell gpt-oss-120b, abgerufen am 29.08.2026, 07:31
+{{plattform}}, Modell gpt-oss-120b, abgerufen am 29.08.2026, 07:31
 Eigene Eingabe: „Erkläre mir bitte den Wasserkreislauf für eine Klassenarbeit in Klasse 7."
 ```
 
@@ -65,7 +65,7 @@ Exportiert deine Schule Arbeitsblätter mit **Herkunftszeile** (eine Einstellung
 Administration setzt), steht am Ende jedes PDF-, Word- oder ODT-Exports:
 
 ```
-Erstellt mit ki@schule · Modell gpt-oss-120b · 29.08.2026
+Erstellt mit {{plattform}} · Modell gpt-oss-120b · 29.08.2026
 ```
 
 Sie erscheint nur bei Dokumenten, die aus einer KI-Antwort entstanden sind — was du selbst

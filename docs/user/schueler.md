@@ -1,6 +1,6 @@
 # Für Schüler:innen
 
-Diese Seite erklärt in kurzen Worten, was ki@schule ist, was du damit tun kannst und was
+Diese Seite erklärt in kurzen Worten, was {{plattform}} ist, was du damit tun kannst und was
 dabei mit deinen Daten passiert.
 
 ---

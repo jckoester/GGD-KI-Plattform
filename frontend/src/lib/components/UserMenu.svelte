@@ -15,6 +15,7 @@
         Inbox,
         BookOpen,
         ServerCog,
+        HelpCircle,
     } from "@lucide/svelte";
     import { logout } from "$lib/api.js";
     import { oeffneFeedback } from "$lib/stores/feedbackDialog.js";
@@ -212,6 +213,16 @@
 
     <!-- Trenner -->
     <div class="border-t border-light-ui-3 dark:border-dark-ui-3 my-0"></div>
+
+    <!-- Hilfe (immer sichtbar, BN 0.82): der zweite Weg neben „Hilfe“ unten in der Seitenleiste -->
+    <a
+        href="/help"
+        onclick={onClose}
+        class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+    >
+        <HelpCircle class="w-4 h-4 mr-3" />
+        Hilfe
+    </a>
 
     <!-- Über diese Software (immer sichtbar) -->
     <a

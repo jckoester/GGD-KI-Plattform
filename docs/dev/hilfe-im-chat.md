@@ -162,3 +162,8 @@ Seit 0.69 baut Compose Backend und Cron aus der **Repo-Wurzel**
   Überschrift oder als erste Zeile `*(nur für Lehrkräfte)*` darunter.
 - **Eine Zeile, die mit ```` ``` ```` beginnt, öffnet einen Codeblock**, auch mitten im Satz.
   Den Fall hält `doku_anker.test.js` fest.
+- **Den Namen der Plattform nie ausschreiben**, sondern `{{plattform}}` (seit 0.82). Die
+  Hilfeseiten setzen `PUBLIC_SCHOOL_NAME` ein (`mitPlattformname` in `lib/help-nav.js`), der
+  Abgleich in den Chat `public_school_name` (`hilfe.abschnitte`), beide **vor** dem Rendern
+  bzw. Zerlegen, damit Anker übereinstimmen. Wächter: `test_kein_fester_plattformname_in_der_hilfe`.
+  Ein neuer Name ändert die Hashes; der nächste Abgleich bettet die betroffenen Abschnitte neu ein.

@@ -94,7 +94,7 @@
     <!-- Quick-Links -->
     <div class="space-y-1 mb-0 flex gap-3 text-xs ml-0">
         <a
-            href="/info/hilfe"
+            href="/help"
             class="flex items-center text-xs text-light-tx-2 dark:text-dark-tx-2
                    hover:text-primary dark:hover:text-primary-dark
                    hover:bg-light-ui dark:hover:bg-dark-ui rounded px-0 py-1"

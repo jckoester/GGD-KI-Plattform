@@ -260,7 +260,7 @@ Mehr dazu: [Datensicherung](updates-und-wartung.md#datensicherung-seit-073).
 | `PUBLIC_PERIODS` | Stundenraster der Schule (Wochenmuster-Editor); ausgelassene Stunden weglassen | `[1,2,3,4,5,6,8,9]` |
 | `SCHULART` | Schulart — steuert die Auswahl der Bildungspläne | `GYM` |
 | `EXPORT_SCHOOL_NAME` | Schulname in PDF-/DOCX-Exporten. Leer = `PUBLIC_SCHOOL_NAME` | `Beispielschule` |
-| `PUBLIC_SCHOOL_NAME` | Anzeigename der Plattform | `ki@beispielschule` |
+| `PUBLIC_SCHOOL_NAME` | Anzeigename der Plattform; auch in der Hilfe und in Antworten des Chats auf Fragen zur Plattform | `ki@beispielschule` |
 | `PUBLIC_SCHOOL_LOGO_URL` | Logo-URL (Fallback für beide Themes) | *(leer → Initialen)* |
 | `PUBLIC_SCHOOL_LOGO_URL_LIGHT` | Logo für helles Theme | `/static/logo-light.png` |
 | `PUBLIC_SCHOOL_LOGO_URL_DARK` | Logo für dunkles Theme | `/static/logo-dark.png` |

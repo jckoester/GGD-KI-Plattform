@@ -1,12 +1,14 @@
-# ki@schule — Anwender-Dokumentation
+# Hilfe zu {{plattform}}
 
-Willkommen bei **ki@schule**. Diese Plattform gibt dir Zugang zu Künstlicher Intelligenz direkt aus dem Schulnetz — sicher, datenschutzkonform und ohne eigenen Account bei einem KI-Anbieter.
+Willkommen bei **{{plattform}}**. Über diese Plattform gibt dir deine Schule Zugang zu Künstlicher Intelligenz — sicher, datenschutzkonform und ohne eigenes Konto bei einem KI-Anbieter.
+
+Diese Hilfe erklärt, wie alles funktioniert. Alle Seiten findest du im Verzeichnis der Hilfe; oft geht es schneller, den Chat zu fragen (siehe [Häufige Fragen](#häufige-fragen)). Hat deine Schule dir etwas mitzuteilen, steht es im Kasten „Von deiner Schule“ über diesem Text.
 
 ---
 
 > **Wichtig: Werkzeug, kein Wissensspeicher**
 >
-> ki@schule ist eine Werkzeugsammlung — kein dauerhafter Speicher für deine Arbeitsergebnisse.
+> {{plattform}} ist eine Werkzeugsammlung — kein dauerhafter Speicher für deine Arbeitsergebnisse.
 > **Chats werden nach 3 Monaten ohne neue Nachrichten automatisch und unwiederbringlich gelöscht.**
 > Ergebnisse, die du behalten möchtest, musst du selbst kopieren und anderweitig sichern
 > (z. B. in ein Dokument oder eine Notiz).

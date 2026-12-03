@@ -16,7 +16,7 @@ import { describe, it, expect } from "vitest"
 import { readdirSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { helpNav, helpEintrag, sichtbareHilfe } from "./help-nav.js"
+import { helpNav, helpEintrag, sichtbareHilfe, mitPlattformname, PLATZHALTER_PLATTFORM } from "./help-nav.js"
 
 const SRC = dirname(dirname(fileURLToPath(import.meta.url)))
 const DOCS = join(SRC, "../../docs/user")
@@ -108,5 +108,17 @@ describe("Die Route bedient alle Einträge", () => {
         // nebenbei aufheben.
         expect(ROUTE).toContain("geschuetzt")
         expect(ROUTE).toContain('includes(\'admin\')')
+    })
+})
+
+describe("Name der Plattform", () => {
+    it("ersetzt jeden Platzhalter", () => {
+        const t = `Willkommen bei **${PLATZHALTER_PLATTFORM}**. ${PLATZHALTER_PLATTFORM} speichert`
+        expect(mitPlattformname(t, "ki@beispielschule")).toBe(
+            "Willkommen bei **ki@beispielschule**. ki@beispielschule speichert",
+        )
+    })
+    it("leerer Text bleibt leer", () => {
+        expect(mitPlattformname(undefined, "x")).toBe("")
     })
 })

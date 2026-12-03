@@ -2,7 +2,7 @@
 
 ## Anmelden
 
-Die Anmeldung bei ki@schule erfolgt über dein Schulkonto. Klick auf der Startseite auf **„Anmelden"** — du wirst zur gewohnten Anmeldeseite deines Schulkontos weitergeleitet. Nach erfolgreicher Anmeldung kehrst du automatisch zur Plattform zurück.
+Die Anmeldung bei {{plattform}} erfolgt über dein Schulkonto. Klick auf der Startseite auf **„Anmelden"** — du wirst zur gewohnten Anmeldeseite deines Schulkontos weitergeleitet. Nach erfolgreicher Anmeldung kehrst du automatisch zur Plattform zurück.
 
 Ein separater Account ist nicht notwendig. Wer ein Schulkonto hat, kann sofort loslegen.
 
@@ -36,7 +36,7 @@ einzeln.
 Meldest du dich als Schüler:in zum ersten Mal an, öffnet sich ebenfalls die **Einrichtung**:
 fünf kurze Seiten, etwa drei Minuten.
 
-1. **Willkommen** — was ki@schule ist, und das Erscheinungsbild: Hell, Dunkel oder wie dein
+1. **Willkommen** — was {{plattform}} ist, und das Erscheinungsbild: Hell, Dunkel oder wie dein
    Gerät.
 2. **Gut zu wissen** — keine Namen in den Chat, wer deine Chats sehen kann, wann Chats und
    Konten gelöscht werden, wie dein Budget wächst. Pflegt deine Schule einen eigenen Hinweis,

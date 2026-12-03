@@ -1,6 +1,7 @@
 <script>
     import { renderMarkdown } from '$lib/markdown.js';
     import ErrorBanner from '$lib/components/ErrorBanner.svelte';
+    import { mitPlattformname } from '$lib/help-nav.js';
 
     let { data } = $props();
 
@@ -37,7 +38,7 @@
 <div class="max-w-4xl mx-auto px-6 py-6">
     {#if inhalt}
         <div class="prose dark:prose-invert max-w-prose">
-            {@html renderMarkdown(inhalt, { dokuLinks: true })}
+            {@html renderMarkdown(mitPlattformname(inhalt), { dokuLinks: true })}
         </div>
     {:else}
         <!-- Sichtbar scheitern statt leer bleiben: Eine Hilfeseite ohne Text sieht aus

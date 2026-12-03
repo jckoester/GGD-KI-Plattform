@@ -38,6 +38,17 @@ _LEHRKRAFT = re.compile(
 _ZAUN = re.compile(r"^\s*(```|~~~)")
 
 
+#: Platzhalter für den Namen der Plattform in ``docs/user`` (BN, 0.82); wie
+#: ``PLATZHALTER_PLATTFORM`` in ``frontend/src/lib/help-nav.js``.
+PLATZHALTER_PLATTFORM = "{{plattform}}"
+
+
+def plattformname() -> str:
+    """``PUBLIC_SCHOOL_NAME`` wie im Frontend, sonst dessen Vorgabe."""
+    from app.config import settings
+    return settings.public_school_name or "ki@schule"
+
+
 def standard_verzeichnis() -> Path:
     """``docs/user``: im Entwicklungsbaum neben ``backend/``, im Container ``/app/docs/user``.
 
@@ -231,16 +242,22 @@ def zerlege(markdown: str, seite: Seite, slugs: dict[str, str] | None = None) ->
     return ergebnis
 
 
-def abschnitte(verzeichnis: Path | None = None) -> list[Abschnitt]:
-    """Alle Abschnitte der Hilfe, die in den Chat kommen, in der Reihenfolge der Seiten."""
+def abschnitte(verzeichnis: Path | None = None, name: str | None = None) -> list[Abschnitt]:
+    """Alle Abschnitte der Hilfe, die in den Chat kommen, in der Reihenfolge der Seiten.
+
+    Der Platzhalter für den Plattformnamen wird **vor** dem Zerlegen ersetzt — so stimmen
+    Anker und Text mit der Seite im Browser überein.
+    """
     verzeichnis = verzeichnis or standard_verzeichnis()
+    name = name or plattformname()
     alle = seiten(verzeichnis)
     slugs = {s.file: s.slug for s in alle}
     ergebnis = []
     for s in alle:
         if not s.uebernommen:
             continue
-        ergebnis += zerlege((verzeichnis / f"{s.file}.md").read_text(encoding="utf-8"), s, slugs)
+        text = (verzeichnis / f"{s.file}.md").read_text(encoding="utf-8")
+        ergebnis += zerlege(text.replace(PLATZHALTER_PLATTFORM, name), s, slugs)
     return ergebnis
 
 

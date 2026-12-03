@@ -149,6 +149,19 @@ def test_die_echte_hilfe():
     assert rollen["/help/curriculum#ein-curriculum-anlegen"] == "teacher"
 
 
+def test_plattformname_statt_platzhalter_im_chat():
+    a = hilfe.abschnitte(DOCS, name="ki@beispielschule")
+    texte = " ".join(x.titel + x.text for x in a)
+    assert "ki@beispielschule" in texte
+    assert hilfe.PLATZHALTER_PLATTFORM not in texte
+
+
+def test_kein_fester_plattformname_in_der_hilfe():
+    """Der Name ist je Schule anders — in ``docs/user`` steht nur der Platzhalter (BN, 0.82)."""
+    fest = [p.name for p in DOCS.glob("*.md") if "ki@schule" in p.read_text(encoding="utf-8")]
+    assert not fest, f"„ki@schule“ fest in {fest} — {hilfe.PLATZHALTER_PLATTFORM} verwenden"
+
+
 def test_jeder_anker_der_echten_hilfe_ist_ein_ziel_im_frontend():
     """Der Anker steht so in der Seite: Er kommt aus derselben Überschrift."""
     for x in hilfe.abschnitte(DOCS):
