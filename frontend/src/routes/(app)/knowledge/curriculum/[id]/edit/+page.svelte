@@ -1,6 +1,5 @@
 <script>
     import { page } from "$app/stores";
-    import HilfeLink from "$lib/components/HilfeLink.svelte";
     import { goto } from "$app/navigation";
     import {
         getCurriculum,
@@ -562,7 +561,6 @@
                             Ungespeicherte Änderungen
                         </span>
                     {/if}
-                    <HilfeLink ziel="curriculum#aufbau-kapitel-lernsequenzen-einträge" titel="Hilfe zum Curriculum-Editor" />
                     <button
                         onclick={goBack}
                         title={closeTitle}
