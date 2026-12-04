@@ -37,7 +37,7 @@ der Bedienungsfragen an die Hilfe bindet.
   immer als fester Text; öffnet in neuem Tab. Wächter `hilfe_link_ziele.test.js` liest alle
   Verwendungen aus dem Quelltext und prüft Seite und Anker (`##`/`###`).
 - **Suche im Verzeichnis** (seit 0.82): `lib/hilfe_suche.js`, ganz im Browser über die Seiten der
-  Rolle, je Abschnitt `##`/`###`. Alle Wörter müssen vorkommen, Überschrift zählt mehr als Text,
+  Rolle, je Abschnitt `##` bis `####`. Alle Wörter müssen vorkommen, Überschrift zählt mehr als Text,
   Umlaute und ß gefaltet. Höchstens 20 Treffer.
 - **Suche nach Sinn** (seit 0.82): `GET /context/hilfe-suche?q=` → `search.hilfe_nach_sinn`, nur
   Vektor über `hilfe_abschnitt`, Rolle wie im Chat, höchstens `HILFESUCHE_MAX` (5) bis
@@ -48,7 +48,11 @@ der Bedienungsfragen an die Hilfe bindet.
   (`abschnitteAus`, ohne Codeblöcke) und bildet die Anker mit `ueberschriftId`. Wächter:
   `help_abschnitte.test.js` vergleicht sie für jede Seite mit den Überschriften, die `marked` erkennt.
 - **Ein Abschnitt je `##`**, samt Unterabschnitten. Der Text vor der ersten `##` ist ein eigener
-  Abschnitt ohne Anker. Über `MAX_ZEICHEN` (4.000) wird an den `###` geteilt.
+  Abschnitt ohne Anker. Über `MAX_ZEICHEN` (4.000) wird an der nächsten Ebene geteilt (`###`,
+  darunter `####`). Eine Seite mit `abschnitt_ebene: 3` in `hilfe.yaml` teilt jede `##` an den
+  `###`, auch kurz: Im Profil sind die `##` Gruppen und die `###` die Einstellungen; als ein
+  Abschnitt verlöre eine Einstellung „(nur Lehrkräfte)“ ihre Rolle. Ein Vorspann, der nur aus der
+  Marke `*(nur für Lehrkräfte)*` besteht, wird kein eigener Abschnitt.
 - **Nicht übernommen:** Seiten mit `geschuetzt` oder `fuer: admin` (`guardrails`) und das
   Inhaltsverzeichnis der Übersicht.
 - **Anker:** `ueberschrift_id()` bildet `ueberschriftId()` aus `frontend/src/lib/markdown.js`

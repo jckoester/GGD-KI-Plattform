@@ -1,6 +1,12 @@
 # Profil & Einstellungen
 
-Die Profilseite erreichst du über das User-Menü oben rechts → **„Profil"**.
+Die Profilseite erreichst du über das User-Menü oben rechts → **„Profil"**. Sie hat fünf
+Bereiche: [Budget und Kosten](#budget-und-kosten), [Darstellung](#darstellung), [Chat](#chat),
+[Verbindungen](#verbindungen) (nur Lehrkräfte) und [Daten und Konto](#daten-und-konto). Oben auf
+der Seite springst du mit einer Leiste direkt dorthin.
+
+Gespeichert wird sofort. Neben der Überschrift einer Einstellung steht dann kurz „✓ Gespeichert“.
+Einen Speichern-Knopf gibt es nicht, weil es keinen braucht.
 
 > [!NOTE]
 > **Einrichtung (Lehrkräfte).** Oben steht der Kasten „Einrichtung“: Er öffnet den Dialog vom
@@ -19,7 +25,9 @@ Die Profilseite erreichst du über das User-Menü oben rechts → **„Profil"**
 > Schuljahresbeginn einmal triffst — im Profil standen sie nur, weil sie irgendwo stehen
 > mussten.
 
-## Budget
+## Budget und Kosten
+
+### Budget
 
 Jede Nutzerin und jeder Nutzer hat ein Budget für KI-Anfragen, das die tatsächlichen Kosten der genutzten Modelle abbildet. Günstigere Modelle verbrauchen es langsamer als leistungsstärkere.
 
@@ -46,17 +54,17 @@ Das Budget wird von der Schule festgelegt und kann je nach Nutzergruppe (Schüle
 
 **Zuschlag für einen besonderen Anlass.** Für eine Projektwoche oder eine größere Aufgabe kann die Schule zusätzliches Budget aufbuchen — Schüler:innen über ihre Klasse oder Unterrichtsgruppe, Lehrkräften auch einzeln. Ein Zuschlag kommt **obendrauf**: Das wöchentliche Guthaben wächst danach normal weiter. Er gilt bis zum Ende des Schuljahres; das Profil nennt ihn als eigene Zeile („Darin enthalten: … als Zuschlag").
 
-### Mehr Budget bekommen
+#### Mehr Budget bekommen
 
 Dein Guthaben ist alle, oder du brauchst mehr Einheiten, als du gerade hast? Es gibt drei Wege zu mehr Budget:
 
 1. **Warten:** Jede Unterrichtswoche kommt dein Wochenbetrag dazu. Wann das nächste Mal, steht im Profil und unten in der Seitenleiste.
 2. **Nachschlag holen:** Ist dein Guthaben fast aufgebraucht, holst du dir einen Wochenbetrag aus dem Schultopf — im Profil, in der Seitenleiste oder direkt in der Meldung im Chat. Wie das geht, steht unter [Nachschlag aus dem Schultopf](#nachschlag-aus-dem-schultopf).
-3. **Zuschlag:** Für ein Projekt oder eine größere Aufgabe kann die Schule zusätzliches Budget aufbuchen. Schüler:innen fragen ihre Lehrkraft; Lehrkräfte wenden sich an die Person, die das Budget verwaltet (siehe [Deine Kennung](#deine-kennung)).
+3. **Zuschlag:** Für ein Projekt oder eine größere Aufgabe kann die Schule zusätzliches Budget aufbuchen. Schüler:innen fragen ihre Lehrkraft; Lehrkräfte wenden sich an die Person, die das Budget verwaltet (siehe [Budget aufbuchen lassen](#budget-aufbuchen-lassen-nur-lehrkräfte)).
 
 Länger reicht dein Budget mit einem günstigeren Modell und mit weniger Bildern.
 
-### Nachschlag aus dem Schultopf
+#### Nachschlag aus dem Schultopf
 
 Was bei anderen ungenutzt verfällt — mehr, als sich ansparen lässt —, landet in einem **Schultopf**: einem für Schüler:innen, einem für Lehrkräfte. Aus deinem Topf kannst du dir einen **Nachschlag** holen, wenn dein Guthaben fast aufgebraucht ist (weniger als 15 % eines Wochenbetrags). Ein Nachschlag ist ein Wochenbetrag deiner Stufe und kommt sofort dazu.
 
@@ -66,9 +74,9 @@ Was bei anderen ungenutzt verfällt — mehr, als sich ansparen lässt —, land
 
 Ein Nachschlag kommt wie ein Zuschlag obendrauf: Dein Wochenbetrag wächst danach normal weiter.
 
-### Dein Verbrauch
+#### Mein Verbrauch
 
-Ganz unten im Budget-Abschnitt klappt die Box **„Dein Verbrauch“** auf. Sie zeigt:
+Ganz unten im Budget-Abschnitt klappt die Box **„Mein Verbrauch“** auf. Sie zeigt:
 
 - wie viel du in diesem Schuljahr verbraucht hast, und davon den Teil in Chats, die es nicht mehr gibt (gelöscht, von dir oder nach der Frist);
 - deinen Verbrauch je Woche, höchstens für die letzten 13 Wochen;
@@ -76,11 +84,48 @@ Ganz unten im Budget-Abschnitt klappt die Box **„Dein Verbrauch“** auf. Sie 
 
 Gezählt werden nur deine eigenen Chats, die es noch gibt. Diese Zahlen siehst nur du; es gibt keine Vergleiche mit anderen.
 
-### Deine Kennung
+#### Budget aufbuchen lassen (nur Lehrkräfte)
 
-*Nur für Lehrkräfte.* Für das Budget führt die Plattform dich nur unter einem Pseudonym. Soll dir jemand einzeln Budget aufbuchen, braucht diese Person deshalb deine **Kennung**: zwölf Zeichen, die im Profil unter „Budget aufbuchen lassen" stehen (etwa `a3f9 c2b8 1e04`). Nenne sie der Person, die das Budget verwaltet.
+Für das Budget führt die Plattform dich nur unter einem Pseudonym. Soll dir jemand einzeln Budget aufbuchen, braucht diese Person deshalb deine **Kennung**: zwölf Zeichen, die im Profil unter „Budget aufbuchen lassen" stehen (etwa `a3f9 c2b8 1e04`). Nenne sie der Person, die das Budget verwaltet.
 
-## Umfang der Oberfläche
+### Kostenanzeige
+
+Du kannst einstellen, ob und wie die anfallenden Kosten pro Anfrage angezeigt werden:
+
+- **Gar nicht** — keine Kostenanzeige
+- **Pro Nachricht** — Kosten werden nach jeder KI-Antwort eingeblendet
+- **Pro Konversation** — Gesamtkosten des aktuellen Gesprächs werden angezeigt
+- **Beides** — Kosten pro Nachricht und pro Konversation
+
+#### „Kosten werden ermittelt …"
+
+Der Betrag steht nicht sofort fest: Der Abrechnungsdienst meldet ihn mit ein paar
+Sekunden Verzögerung. Damit die Antwort nicht darauf warten muss, erscheint sie
+zuerst — und der Betrag wird nachgetragen. Bleibt der Hinweis stehen, siehst du den
+Betrag beim nächsten Öffnen des Gesprächs.
+
+#### „mindestens 0,01 €"
+
+Eine KI-Antwort besteht manchmal aus mehreren Teilanfragen — etwa wenn ein Werkzeug
+benutzt oder ein Gesprächstitel erzeugt wird. Liegt für eine davon keine Abrechnung
+vor, zeigt die Anzeige den bekannten Teil und kennzeichnet ihn als Untergrenze. Der
+tatsächliche Betrag ist dann **höher**, nie niedriger.
+
+> [!NOTE]
+> Dein Budget ist davon unberührt: Die Grenze zieht der Abrechnungsdienst selbst,
+> nicht diese Anzeige.
+
+## Darstellung
+
+### Erscheinungsbild
+
+Du kannst zwischen drei Darstellungsmodi wählen:
+
+- **Hell** — heller Hintergrund
+- **Dunkel** — dunkler Hintergrund, augenschonend bei wenig Licht
+- **System** — passt sich automatisch der Einstellung deines Geräts an
+
+### Umfang der Oberfläche
 
 Die Plattform kann viel — und zeigt deshalb anfangs bewusst wenig. Sie beginnt mit
 Chat, Assistenten und Verlauf; alles Weitere blendest du selbst ein, wenn du
@@ -105,54 +150,25 @@ was sie an Vorbereitung kostet.
 Welche Funktion zu welcher Stufe gehört, legt deine Schule fest; die Aufteilung kann sich
 also von der einer anderen Schule unterscheiden.
 
-## Erscheinungsbild
+### Kacheln der Startseite (nur Lehrkräfte)
 
-Du kannst zwischen drei Darstellungsmodi wählen:
+Welche Kacheln die Startseite zeigt — „Heute", „Nächster Schultag", „Meine
+Unterrichtsgruppen" —, wählst du hier. Eine abgewählte Kachel verschwindet nur aus der
+Ansicht; die Daten dahinter bleiben, und neue Kacheln erscheinen von selbst.
 
-- **Hell** — heller Hintergrund
-- **Dunkel** — dunkler Hintergrund, augenschonend bei wenig Licht
-- **System** — passt sich automatisch der Einstellung deines Geräts an
+### Fächer in der Seitenleiste (nur Lehrkräfte)
 
-## Kostenanzeige
+Welche deiner Fächer in der Seitenleiste unter „Meine Fächer“ erscheinen, wählst du über
+**Fächer auswählen**. Ein ausgeblendetes Fach verschwindet nur aus der Seitenleiste;
+du kannst es jederzeit wieder einblenden.
 
-Du kannst einstellen, ob und wie die anfallenden Kosten pro Anfrage angezeigt werden:
+### Chats in der Seitenleiste
 
-- **Gar nicht** — keine Kostenanzeige
-- **Pro Nachricht** — Kosten werden nach jeder KI-Antwort eingeblendet
-- **Pro Konversation** — Gesamtkosten des aktuellen Gesprächs werden angezeigt
-- **Beides** — Kosten pro Nachricht und pro Konversation
+Wie viele deiner letzten Chats die Seitenleiste zeigt. Alle anderen findest du im Verlauf.
 
-### „Kosten werden ermittelt …"
+## Chat
 
-Der Betrag steht nicht sofort fest: Der Abrechnungsdienst meldet ihn mit ein paar
-Sekunden Verzögerung. Damit die Antwort nicht darauf warten muss, erscheint sie
-zuerst — und der Betrag wird nachgetragen. Bleibt der Hinweis stehen, siehst du den
-Betrag beim nächsten Öffnen des Gesprächs.
-
-### „mindestens 0,01 €"
-
-Eine KI-Antwort besteht manchmal aus mehreren Teilanfragen — etwa wenn ein Werkzeug
-benutzt oder ein Gesprächstitel erzeugt wird. Liegt für eine davon keine Abrechnung
-vor, zeigt die Anzeige den bekannten Teil und kennzeichnet ihn als Untergrenze. Der
-tatsächliche Betrag ist dann **höher**, nie niedriger.
-
-> [!NOTE]
-> Dein Budget ist davon unberührt: Die Grenze zieht der Abrechnungsdienst selbst,
-> nicht diese Anzeige.
-
-## Kontext zur Antwort
-
-Unter einer Antwort im Chat kann stehen, welche Bausteine aus dem Wissensspeicher dabei
-vorlagen („Kontext (n)“). Wie ausführlich, wählst du selbst:
-
-- **Gar nicht** — keine Zeile
-- **Kurz** *(Vorgabe)* — Titel und Fach, jeweils mit Link zum Baustein
-- **Ausführlich** — dazu, wie der Baustein gefunden wurde, wann er zuletzt geändert
-  wurde, und seine Abbildungen
-
-Was die Zeile bedeutet — und was nicht —, steht unter [Den Chat nutzen](chat.md).
-
-## Enter-Taste im Chat
+### Enter-Taste im Chat
 
 Was die Enter-Taste beim Schreiben im Chat tut:
 
@@ -166,22 +182,19 @@ Was die Enter-Taste beim Schreiben im Chat tut:
 Ob am Tablet eine Tastatur angeschlossen ist, kann die Plattform nicht erkennen. Schreibst
 du am iPad mit Tastaturhülle, wähle **„Enter sendet"**, wenn Enter abschicken soll.
 
-## Hinweis bei Dateien im Chat
+### Kontext zur Antwort
 
-Hängst du im Chat eine Datei an, erinnert dich ein Hinweis, dass die Warnung vor persönlichen
-Daten keine Dateien prüft. Hast du ihn dort mit „Nicht mehr anzeigen“ abgeschaltet, schaltest
-du ihn hier wieder ein.
+Unter einer Antwort im Chat kann stehen, welche Bausteine aus dem Wissensspeicher dabei
+vorlagen („Kontext (n)“). Wie ausführlich, wählst du selbst:
 
-## Bevorzugte Modelle (nur Lehrkräfte)
+- **Gar nicht** — keine Zeile
+- **Kurz** *(Vorgabe)* — Titel und Fach, jeweils mit Link zum Baustein
+- **Ausführlich** — dazu, wie der Baustein gefunden wurde, wann er zuletzt geändert
+  wurde, und seine Abbildungen
 
-Hier legst du fest, mit welchem Modell neue Chats beginnen — getrennt für zwei Fälle:
+Was die Zeile bedeutet — und was nicht —, steht unter [Den Chat nutzen](chat.md).
 
-- **Für freie Chats** — Chats ohne Assistenten. „Vorgabe der Schule“ heißt: kein eigenes bevorzugtes Modell.
-- **Für Planungs-Assistenten** — neue Chats mit Jahresplanung, Stundenentwurf oder Curriculum-Entwurf. Zur Wahl stehen nur Modelle mit `⚙`, denn nur sie können die Planung lesen und schreiben. „Modell des Assistenten“ heißt: Der Assistent nimmt sein eigenes.
-
-Die Einstellung gilt für **neue** Chats. In einem laufenden Chat stellst du über die Modellauswahl um; das gilt dann nur für diese Unterhaltung. Ein leistungsstärkeres Modell kostet mehr — die Schätzung steht neben jedem Eintrag.
-
-## Kontext-Suche
+### Kontext-Suche
 
 Wenn du den Suche-Button im Chat nutzt, werden standardmäßig bis zu **8 Treffer** aus der Bibliothek angezeigt. Bei komplexen Themen mit vielen möglichen Bausteinen kannst du diesen Wert erhöhen:
 
@@ -191,17 +204,26 @@ Verfügbare Werte: 5, 8, 10, 15, 20, 30.
 
 Die Einstellung betrifft **nur, was dir angezeigt wird**. Wie viele Bausteine ein Assistent bei seiner eigenen Suche liest, legt die Schule zentral fest.
 
-## Kacheln der Startseite (nur Lehrkräfte)
+### Hinweis bei Dateien im Chat
 
-Welche Kacheln die Startseite zeigt — „Heute", „Nächster Schultag", „Meine
-Unterrichtsgruppen" —, wählst du hier. Eine abgewählte Kachel verschwindet nur aus der
-Ansicht; die Daten dahinter bleiben, und neue Kacheln erscheinen von selbst.
+Hängst du im Chat eine Datei an, erinnert dich ein Hinweis, dass die Warnung vor persönlichen
+Daten keine Dateien prüft. Hast du ihn dort mit „Nicht mehr anzeigen“ abgeschaltet, schaltest
+du ihn hier wieder ein.
 
-Gespeichert wird sofort. Rechts neben der Überschrift steht kurz „Gespeichert" — das gilt
-für alle Einstellungen auf dieser Seite: Es gibt keinen Speichern-Knopf, weil es keinen
-braucht.
+### Bevorzugte Modelle (nur Lehrkräfte)
 
-## Zugangstoken (nur Lehrkräfte)
+Hier legst du fest, mit welchem Modell neue Chats beginnen — getrennt für zwei Fälle:
+
+- **Für freie Chats** — Chats ohne Assistenten. „Vorgabe der Schule“ heißt: kein eigenes bevorzugtes Modell.
+- **Für Planungs-Assistenten** — neue Chats mit Jahresplanung, Stundenentwurf oder Curriculum-Entwurf. Zur Wahl stehen nur Modelle mit `⚙`, denn nur sie können die Planung lesen und schreiben. „Modell des Assistenten“ heißt: Der Assistent nimmt sein eigenes.
+
+Die Einstellung gilt für **neue** Chats. In einem laufenden Chat stellst du über die Modellauswahl um; das gilt dann nur für diese Unterhaltung. Ein leistungsstärkeres Modell kostet mehr — die Schätzung steht neben jedem Eintrag.
+
+## Verbindungen
+
+*(nur für Lehrkräfte)*
+
+### Zugangstoken
 
 Manche Programme außerhalb des Browsers sollen auf deine Unterrichtsplanung oder deine Bausteine zugreifen — etwa ein Notizprogramm, das deine Stundenentwürfe spiegelt. Dafür legst du im Profil ein **Zugangstoken** an: eine lange Zeichenkette, die das Programm statt deiner Anmeldung benutzt.
 
@@ -219,9 +241,7 @@ Ein Token kann **nicht** chatten, keine Budgets sehen und nichts verwalten. Es e
 
 Behandle den Tokentext wie ein Passwort: nicht per Mail verschicken, nicht in geteilte Notizen schreiben. Falls er doch einmal irgendwo gelandet ist, beende ihn im Profil — das wirkt sofort, auch mitten in einem laufenden Abgleich.
 
-## KI-Programme verbinden
-
-*(nur für Lehrkräfte)*
+### KI-Programme verbinden
 
 Hat deine Schule ein KI-Abo, etwa für Claude, kann das Programm Curricula, Jahresverlaufspläne, Bildungspläne und Leitlinien direkt aus der Plattform lesen. Dann kannst du dort zum Beispiel fragen: „Wo kommt BNE in unseren Curricula der Klassen 7 und 8 vor, und wo fehlt es?“ oder „Vergleiche die Curricula Mathematik und Physik in Klasse 9.“
 
@@ -237,7 +257,7 @@ Das geht nur, wenn die Schule es eingeschaltet hat. Die Adresse, die du im Progr
 
 **Wohin die Inhalte gehen:** Was das Programm liest, schickt es an seinen Anbieter, etwa Anthropic. Curricula und Jahresverlaufspläne enthalten in der Regel nichts Personenbezogenes; schreib deshalb auch in Notizen keine Namen von Schüler:innen oder Kolleg:innen hinein. Verbinde nur ein Programm, das die Schule dafür vorsieht.
 
-### Mit Claude verbinden
+#### Mit Claude verbinden
 
 Ein Konnektor gilt für dein Claude-Konto: Legst du ihn im Browser an, ist er auch in der Desktop-App und auf dem Handy da.
 
@@ -268,7 +288,7 @@ Andere Programme, die das Verbinden auf diese Weise beherrschen (etwa ChatGPT od
 
 **Verbundene Programme** stehen im Profil unter „Zugangstoken“, mit dem Datum der Verbindung, ihren Berechtigungen, dem Datum, an dem du die Nutzungsvereinbarung bestätigt hast, und wann sie zuletzt benutzt wurden. Dort beendest du eine Verbindung; das wirkt sofort. Nach 90 Tagen endet sie von selbst, dann verbindest du neu.
 
-### Unterrichtsplanung freigeben
+#### Unterrichtsplanung freigeben
 
 *(seit 0.75)* Beim Verbinden kannst du dem Programm deine eigene Planung freigeben. Dann geht zum Beispiel: „Plane die Einheit Optik in der 8a auf die nächsten sechs Stunden auf“, „Schreib die Phasen für die Stunde am Dienstag, Gruppenarbeit in der Erarbeitung“ oder „Die Stunde am Freitag fällt aus, schieb alles eins nach hinten.“
 
@@ -280,7 +300,7 @@ Andere Programme, die das Verbinden auf diese Weise beherrschen (etwa ChatGPT od
 
 Die Planung lässt sich nur freigeben, wenn die Schule eine Nutzungsvereinbarung hinterlegt hat. Hast du ein Programm schon vor 0.75 verbunden, darf es nur Curricula lesen; für die Planung verbindest du es neu.
 
-### Mit Claude Code verbinden
+#### Mit Claude Code verbinden
 
 Claude Code kann sich genauso verbinden: `claude mcp add --transport http schule <Adresse>` und dann in Claude Code `/mcp` → *Authenticate*. Oder mit einem Zugangstoken statt der Anmeldung — dann liest es nur Curricula; deine Unterrichtsplanung gibt es nur über die Anmeldung, weil du nur dort die Nutzungsvereinbarung bestätigst:
 
@@ -296,12 +316,18 @@ Claude Code kann sich genauso verbinden: `claude mcp add --transport http schule
 
 Ein Token beendest du im Profil wie jedes andere.
 
-## Meine Daten
+## Daten und Konto
 
-Unter **Meine Daten** siehst du, was {{plattform}} zu dir speichert. Du kannst eine Kopie
-herunterladen und alle deine Inhalte löschen. Mehr dazu:
-[Datenschutz](datenschutz.md), Abschnitt „Deine Daten ansehen, herunterladen, löschen“.
+### Meine Daten
 
-## Accountdaten
+Unter **Meine Daten** siehst du alles, was {{plattform}} zu dir speichert — unter deinem
+Pseudonym, nicht unter deinem Namen. Dort lädst du eine Kopie als Datei herunter oder löschst
+deine eigenen Inhalte. Mehr dazu: [Datenschutz](datenschutz.md), Abschnitt „Deine Daten
+ansehen, herunterladen, löschen“.
+
+### Accountdaten
 
 Dein Anzeigename und deine Nutzerrolle kommen direkt aus dem Schulkonto (SSO) und können innerhalb von {{plattform}} nicht geändert werden. Für Änderungen am Schulkonto wende dich an den IT-Support deiner Schule.
+
+Unter **SSO-Mitgliedschaften (Diagnose)** steht, welche Gruppen und Rollen der Anmeldedienst
+für dich meldet. Stimmt deine Rolle nicht, gib diese Liste an die Administration weiter.

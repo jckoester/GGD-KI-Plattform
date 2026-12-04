@@ -113,6 +113,55 @@ def test_kurze_abschnitte_bleiben_samt_unterabschnitten_zusammen():
     assert len(a) == 1 and "### Teil" in a[0].text
 
 
+GRUPPIERT = Seite(label="Test", slug="test", file="test", abschnitt_ebene=3)
+
+
+def test_abschnitt_ebene_3_teilt_jede_gruppe_an_den_einstellungen():
+    """Profil: ``##`` sind Gruppen. Auch kurz wird geteilt, sonst verlöre „(nur Lehrkräfte)“ die Rolle."""
+    md = ("# T\n\n## Darstellung\n\n### Hell\n\nA\n\n### Kacheln (nur Lehrkräfte)\n\nB\n\n"
+          "## Verbindungen\n\n*(nur für Lehrkräfte)*\n\n### Token\n\nC\n")
+    a = zerlege(md, GRUPPIERT)
+    assert [(x.titel, x.anker, x.rolle) for x in a] == [
+        ("Darstellung › Hell", "hell", "alle"),
+        ("Darstellung › Kacheln (nur Lehrkräfte)", "kacheln-nur-lehrkräfte", "teacher"),
+        ("Verbindungen › Token", "token", "teacher"),   # Vorspann nur aus der Marke: kein Abschnitt
+    ]
+    # Ohne die Angabe bleibt alles wie bisher: eine Gruppe, ein Abschnitt.
+    assert [x.titel for x in zerlege(md, ALLE)] == ["Darstellung", "Verbindungen"]
+
+
+def test_zu_lange_einstellung_wird_an_den_vierten_ueberschriften_geteilt():
+    lang = "x " * (hilfe.MAX_ZEICHEN // 2 + 10)
+    md = f"# T\n\n## Kosten\n\n### Budget\n\nVorspann.\n\n#### Nachschlag\n\n{lang}\n\n#### Kennung\n\nK\n"
+    a = zerlege(md, GRUPPIERT)
+    assert [(x.titel, x.anker) for x in a] == [
+        ("Kosten › Budget", "budget"),
+        ("Kosten › Budget › Nachschlag", "nachschlag"),
+        ("Kosten › Budget › Kennung", "kennung"),
+    ]
+    assert a[0].text == "Vorspann."
+
+
+def test_abschnitt_ebene_nur_2_oder_3(tmp_path):
+    (tmp_path / "hilfe.yaml").write_text(
+        "- {gruppe: G, label: A, slug: a, file: a, abschnitt_ebene: 4}\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="abschnitt_ebene"):
+        hilfe.seiten(tmp_path)
+
+
+def test_profil_folgt_den_gruppen_der_seite():
+    """Profilseite aufräumen (Schritt 7): Einstellungen einzeln, mit ihrer Rolle, verlinkte Anker bleiben."""
+    a = {x.anker: x for x in hilfe.abschnitte(DOCS) if x.seite == "profil"}
+    for anker in ("budget", "nachschlag-aus-dem-schultopf", "mehr-budget-bekommen", "kostenanzeige",
+                  "umfang-der-oberfläche", "enter-taste-im-chat", "meine-daten",
+                  "ki-programme-verbinden", "unterrichtsplanung-freigeben"):
+        assert anker in a, anker
+    assert a["kacheln-der-startseite-nur-lehrkräfte"].rolle == "teacher"
+    assert a["bevorzugte-modelle-nur-lehrkräfte"].rolle == "teacher"
+    assert a["zugangstoken"].rolle == "teacher"
+    assert a["erscheinungsbild"].titel == "Darstellung › Erscheinungsbild"
+
+
 def test_schluessel_sind_eindeutig_auch_bei_gleichen_ueberschriften():
     lang = "x " * (hilfe.MAX_ZEICHEN // 2 + 10)
     md = (f"# T\n\n## Eins\n\n{lang}\n\n### Export\n\na\n\n"
@@ -150,7 +199,7 @@ def test_die_echte_hilfe():
     assert not [x for x in a if x.titel == "Inhaltsverzeichnis"]
     assert len({x.schluessel for x in a}) == len(a)
     rollen = {x.pfad: x.rolle for x in a}
-    assert rollen["/help/profil#zugangstoken-nur-lehrkräfte"] == "teacher"
+    assert rollen["/help/profil#zugangstoken"] == "teacher"
     assert rollen["/help/profil#budget"] == "alle"
     assert rollen["/help/erste-schritte#die-einrichtung-lehrkräfte"] == "teacher"
     assert rollen["/help/curriculum#ein-curriculum-anlegen"] == "teacher"
@@ -177,7 +226,7 @@ def test_jeder_anker_der_echten_hilfe_ist_ein_ziel_im_frontend():
         datei = next(s.file for s in hilfe.seiten(DOCS) if s.slug == x.seite)
         md = (DOCS / f"{datei}.md").read_text(encoding="utf-8")
         ueberschriften = [z.lstrip("#").strip() for z in md.splitlines()
-                          if z.startswith("## ") or z.startswith("### ")]
+                          if z.startswith(("## ", "### ", "#### "))]
         assert x.anker in {ueberschrift_id(u) for u in ueberschriften}, x.pfad
 
 

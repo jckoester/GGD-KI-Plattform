@@ -5,7 +5,10 @@ Anker, Rolle, Text und Hash. Der Abgleich in den Kontextspeicher baut darauf auf
 
 - **Zuschnitt (F1 a):** ein Abschnitt je Überschrift ``##`` samt Unterabschnitten. Der Text
   vor der ersten ``##`` ist ein eigener Abschnitt ohne Anker. Abschnitte über
-  ``MAX_ZEICHEN`` werden an den ``###`` geteilt; der Vorspann bleibt beim Abschnitt selbst.
+  ``MAX_ZEICHEN`` werden an der nächsten Ebene geteilt (``###``, darunter ``####``); der
+  Vorspann bleibt beim Abschnitt selbst. Eine Seite mit ``abschnitt_ebene: 3`` in
+  ``hilfe.yaml`` teilt ihre ``##`` immer an den ``###`` (Profil: ``##`` sind Gruppen,
+  ``###`` die Einstellungen; Profilseite aufräumen, 04.12.2026).
 - **Rolle (F5 a):** die Rolle der Seite aus ``docs/user/hilfe.yaml``. Auf Seiten für alle
   machen Überschriften wie „… (nur Lehrkräfte)“ oder „Für Lehrkräfte: …“ einen Abschnitt zu
   einem für Lehrkräfte, ebenso eine erste Zeile ``*(nur für Lehrkräfte)*`` unter der Überschrift. Markierte Sätze mitten im Text bleiben, wie auf der Seite.
@@ -112,6 +115,7 @@ class Seite:
     fuer: str = "alle"            # alle | teacher | admin
     geschuetzt: bool = False
     gruppe: str = ""              # Zwischenüberschrift im Verzeichnis (BN, 0.82)
+    abschnitt_ebene: int = 2      # ab dieser Ebene ein Chat-Abschnitt je Überschrift (2 = ##)
 
     @property
     def uebernommen(self) -> bool:
@@ -130,10 +134,13 @@ def seiten(verzeichnis: Path | None = None) -> list[Seite]:
             raise ValueError(f"hilfe.yaml: unbekannte Rolle {fuer!r} bei {e.get('file')!r}")
         if not str(e.get("gruppe") or "").strip():
             raise ValueError(f"hilfe.yaml: Gruppe fehlt bei {e.get('file')!r}")
+        ebene = e.get("abschnitt_ebene", 2)
+        if ebene not in (2, 3):
+            raise ValueError(f"hilfe.yaml: abschnitt_ebene {ebene!r} bei {e.get('file')!r} (2 oder 3)")
         ergebnis.append(Seite(label=str(e["label"]), slug=str(e.get("slug") or ""),
                               file=str(e["file"]), fuer=fuer,
                               geschuetzt=bool(e.get("geschuetzt", False)),
-                              gruppe=str(e["gruppe"]).strip()))
+                              gruppe=str(e["gruppe"]).strip(), abschnitt_ebene=ebene))
     return ergebnis
 
 
@@ -197,6 +204,34 @@ def _bloecke(zeilen: list[str], marke: str) -> list[tuple[str, list[str]]]:
     return bloecke
 
 
+#: Tiefer als ``####`` wird nicht geteilt.
+_TIEFSTE_EBENE = 4
+
+
+def _sammle(roh: list, titel: str, anker: str, rolle: str, inhalt: list[str],
+            ebene: int, teilen_ab: int) -> None:
+    """Block unter einer Überschrift der Ebene ``ebene`` (2 = ``##``) → Abschnitte in ``roh``.
+
+    Ganz, wenn er kurz genug ist und die Seite ab hier nicht immer teilt
+    (``teilen_ab``); sonst an der nächsten Ebene, der Vorspann bleibt beim Block selbst.
+    """
+    text = "\n".join(inhalt).strip()
+    if ebene >= _TIEFSTE_EBENE or (ebene >= teilen_ab and len(text) <= MAX_ZEICHEN):
+        if text:
+            roh.append((titel, anker, rolle, text))
+        return
+    for i, (unter, uinhalt) in enumerate(_bloecke(inhalt, "#" * (ebene + 1) + " ")):
+        utext = "\n".join(uinhalt).strip()
+        if i == 0:
+            # Ein Vorspann, der nur die Rollenmarke ist, erklärt nichts (Gruppe „Verbindungen“).
+            if utext and not _MARKE_IM_TEXT.match(utext):
+                roh.append((titel, anker, rolle, utext))
+            continue
+        _sammle(roh, f"{titel} › {_lesbar(unter)}" if titel else _lesbar(unter),
+                ueberschrift_id(unter), _rolle(unter, rolle, utext), uinhalt,
+                ebene + 1, teilen_ab)
+
+
 def zerlege(markdown: str, seite: Seite, slugs: dict[str, str] | None = None) -> list[Abschnitt]:
     """Eine Seite → ihre Abschnitte. Schlüssel sind je Seite eindeutig.
 
@@ -221,19 +256,9 @@ def zerlege(markdown: str, seite: Seite, slugs: dict[str, str] | None = None) ->
         text = "\n".join(inhalt).strip()
         rolle = _rolle(ueberschrift, oben, text) if ueberschrift else oben
         anker = ueberschrift_id(ueberschrift) if ueberschrift else ""
-        if len(text) <= MAX_ZEICHEN:
-            if text:
-                roh.append((titel, anker, rolle, text))
-            continue
-        for i, (unter, uinhalt) in enumerate(_bloecke(inhalt, "### ")):
-            utext = "\n".join(uinhalt).strip()
-            if not utext:
-                continue
-            if i == 0:
-                roh.append((titel, anker, rolle, utext))
-            else:
-                roh.append((f"{titel} › {_lesbar(unter)}" if titel else _lesbar(unter),
-                            ueberschrift_id(unter), _rolle(unter, rolle, utext), utext))
+        # Der Vorspann vor der ersten ## ist keine Gruppe: Er wird nur nach Länge geteilt.
+        teilen_ab = seite.abschnitt_ebene if ueberschrift else 2
+        _sammle(roh, titel, anker, rolle, inhalt, 2, teilen_ab)
 
     gesehen: dict[str, int] = {}
     ergebnis = []

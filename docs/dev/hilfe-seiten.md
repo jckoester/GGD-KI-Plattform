@@ -15,6 +15,7 @@ Die Felder sind in der Datei beschrieben. Neu in 0.82:
 |---|---|
 | `gruppe` | Zwischenüberschrift in Leiste, Klappmenü und Inhaltsverzeichnis der Übersicht. Pflicht; das Backend bricht ohne sie mit `ValueError` ab. Die Reihenfolge der Gruppen ist die ihres ersten Eintrags (`inGruppen`). |
 | `kurz` | Eine Zeile im Inhaltsverzeichnis der Übersicht. Pflicht außer bei der Übersicht selbst. |
+| `abschnitt_ebene` | `3`: Der Chat teilt die Seite an jeder `###`, nicht nur an `##` (Vorgabe `2`). Für Seiten, deren `##` nur Gruppen sind; bisher `profil` (seit 04.12.2026). Siehe [Hilfe im Chat](hilfe-im-chat.md). |
 
 Eine neue Seite braucht also: Datei in `docs/user`, Eintrag mit `label`, `slug`, `file`, `gruppe`,
 `kurz`, gegebenenfalls `fuer`. `help_nav.test.js` und `test_hilfe.py` halten Liste und Dateien in
@@ -59,7 +60,7 @@ Darüber steht der Kasten „Von deiner Schule“ aus dem Site-Text `hilfe` (Ein
 
 Feld über dem Verzeichnis, zwei Stufen:
 
-1. **Text** im Browser (`lib/hilfe_suche.js`): Abschnitte `##`/`###` aller sichtbaren Seiten,
+1. **Text** im Browser (`lib/hilfe_suche.js`): Abschnitte `##` bis `####` aller sichtbaren Seiten,
    alle Wörter müssen vorkommen, Umlaute gefaltet, Titel zählt mehr, höchstens 20 Treffer.
 2. **Nach Sinn**: `GET /context/hilfe-suche?q=` → `search.hilfe_nach_sinn`, nur Vektor über die
    Knoten `hilfe_abschnitt`, höchstens 5 Treffer bis Kosinus-Abstand 0,55 (`HILFESUCHE_MAX`, `HILFESUCHE_SCHWELLE`),

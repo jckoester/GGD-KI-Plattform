@@ -2,7 +2,7 @@
  * Textsuche in der Hilfe, ganz im Browser (Päckchen BN, Schritt 6, E6 — erster Teil).
  *
  * Durchsucht werden die Seiten, die das Verzeichnis der Rolle zeigt, Abschnitt für Abschnitt
- * (`##` und `###`, damit ein Treffer genau dorthin springt). Jedes Suchwort muss vorkommen;
+ * (`##` bis `####`, damit ein Treffer genau dorthin springt; `####` seit der Gliederung des Profils). Jedes Suchwort muss vorkommen;
  * ein Treffer in der Überschrift zählt viel mehr als einer im Text. Umlaute und ß werden
  * gefaltet: „Schueler“ findet „Schüler“ und umgekehrt.
  *
@@ -48,7 +48,7 @@ export function zerlege(markdown) {
     let imCode = false
     for (const zeile of String(markdown ?? '').split('\n')) {
         if (ZAUN.test(zeile)) imCode = !imCode
-        const m = imCode ? null : /^(#{2,3})\s+(.+?)\s*#*\s*$/.exec(zeile)
+        const m = imCode ? null : /^(#{2,4})\s+(.+?)\s*#*\s*$/.exec(zeile)
         if (m) {
             abschnitte.push(aktuell)
             aktuell = { titel: m[2].replace(/[*_`]/g, '').trim(), id: ueberschriftId(m[2]), zeilen: [] }

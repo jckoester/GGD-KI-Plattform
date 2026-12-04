@@ -22,6 +22,9 @@
 #   keinen Eintrag einer Gruppe, fällt ihre Überschrift weg.
 # - kurz: eine Zeile, worum es auf der Seite geht. Steht im Inhaltsverzeichnis der Übersicht
 #   (seit 0.82; bis dahin eine zweite, feste Liste in README.md). Pflicht außer bei der Übersicht.
+# - abschnitt_ebene: 3 teilt die Seite für den Chat an jeder `###`, nicht nur an `##` (Vorgabe 2).
+#   Für Seiten, deren `##` nur Gruppen sind (Profil). Sonst wäre eine Gruppe ein Abschnitt, und eine
+#   Einstellung „(nur Lehrkräfte)“ darin verlöre ihre Rolle.
 
 - {gruppe: Einstieg, label: Übersicht,              slug: '',                   file: README}
 - {gruppe: Einstieg, label: Erste Schritte,         slug: erste-schritte,       file: erste-schritte, kurz: 'Anmelden, Oberfläche, erster Chat'}
@@ -47,7 +50,7 @@
 - {gruppe: Bibliothek und Material, label: Fächer und Gruppen,     slug: faecher,              file: faecher, kurz: 'die Übersichtsseite, „Jetzt“, Archiv früherer Schuljahre'}
 - {gruppe: Bibliothek und Material, label: Werkstatt,              slug: werkstatt,            file: werkstatt, kurz: 'Bilder, Diagramme und Dokumente aufbewahren, bearbeiten und exportieren'}
 
-- {gruppe: Konto und Datenschutz, label: Profil & Budget,        slug: profil,               file: profil, kurz: 'Budget, Erscheinungsbild, Einstellungen'}
+- {gruppe: Konto und Datenschutz, label: Profil & Budget,        slug: profil,               file: profil, kurz: 'Budget, Erscheinungsbild, Einstellungen', abschnitt_ebene: 3}
 - {gruppe: Konto und Datenschutz, label: Datenschutz,            slug: datenschutz,          file: datenschutz, kurz: 'was gespeichert wird und was nicht'}
 - {gruppe: Konto und Datenschutz, label: 'Als Schüler:in ansehen', slug: vorschau,           file: vorschau,             fuer: teacher, kurz: 'die Plattform aus Schülersicht ausprobieren'}
 - {gruppe: Konto und Datenschutz, label: Inhaltsrichtlinien,     slug: guardrails,           file: guardrails,           fuer: admin, geschuetzt: true, kurz: 'wie die Schutzregeln der Modelle wirken'}
