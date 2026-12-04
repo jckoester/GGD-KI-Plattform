@@ -134,6 +134,7 @@ Oberseite, Profil und Unterricht schließt du mit „Schließen“.
 
 **User-Menü (oben rechts, dein Name)**
 - **Profil** — Budget und persönliche Einstellungen
+- **Hilfe** — diese Hilfe, mit Suche und Verzeichnis
 - **Über diese Software** — Version und Lizenzinformationen
 - **Abmelden** — sicher ausloggen
 

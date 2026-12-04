@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.82.0] – 2026-12-04
+
 ### Neu
 
 - Hilfe: Eintrag „Hilfe“ im Nutzermenü; „Hilfe“ in der Seitenleiste führt direkt zur Hilfe.
@@ -24,6 +26,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Abschnitt der Hilfe.
 - Hilfe: Die Hilfe nennt die Plattform mit ihrem Namen aus `PUBLIC_SCHOOL_NAME`, auch in Antworten des Chats.
 - Hilfe: Hinweise, Tipps und Warnungen stehen in farbigen Kästen statt als Zitat.
+- Hilfe: Die Übersicht zeigt das Inhaltsverzeichnis nach Themen, nur mit den Seiten für die eigene Rolle, und oben
+  einen Hinweis „Neu hier?“ — für Lehrkräfte auf „Die ersten 30 Minuten“, für Schüler:innen auf „Für Schüler:innen“.
 
 ### Geändert
 
@@ -33,6 +37,13 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Hilfe: Sätze brechen nicht mehr mitten in der Zeile um.
 - Hilfe: Eine neu geöffnete Seite beginnt oben statt auf der Höhe der vorigen.
+
+### Nach dem Update
+
+- Keine Migration.
+- Beim ersten Start bettet der Abgleich der Hilfe die geänderten Abschnitte neu ein (Systemkonto, Zweck `einbettung`).
+- Die Suche nach Sinn in der Hilfe bucht auf das Systemkonto, Zweck `hilfesuche`.
+- Optional: Einstellungen → Texte → „Hilfe“ füllen; der Text erscheint als Kasten „Von deiner Schule“ oben in der Hilfe.
 
 ## [0.81.0] – 2026-12-03
 

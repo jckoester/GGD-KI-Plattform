@@ -794,3 +794,15 @@
     und fünfmal im Halbjahr. Der Budgetbalken zeigt dafür jetzt Wochen: voll ist eine volle
     Woche. Im Profil siehst du unter „Dein Verbrauch“, wofür dein Budget draufgeht.
   link: /help/profil#nachschlag-aus-dem-schultopf
+
+- id: "0.82-hilfe-navigation"
+  version: "0.82.0"
+  datum: 2026-12-04
+  rollen: [student, teacher, admin]
+  titel: "Die Hilfe ist leichter zu finden"
+  text: >-
+    „Hilfe“ steht jetzt auch im Nutzermenü. In der Hilfe kannst du suchen, auch nach dem Sinn
+    statt nach genauen Wörtern. Die Seiten sind nach Themen geordnet, und unter der offenen
+    Seite springst du direkt zu ihren Abschnitten. An einigen Stellen der Plattform führt ein
+    kleines „?“ an die passende Stelle der Hilfe.
+  link: /help

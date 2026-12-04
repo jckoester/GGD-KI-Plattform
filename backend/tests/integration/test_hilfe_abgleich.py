@@ -15,10 +15,10 @@ from app.db.models import ContextNode
 pytestmark = pytest.mark.asyncio
 
 YAML = """\
-- {label: Übersicht, slug: '', file: README}
-- {label: Chat nutzen, slug: chat, file: chat}
-- {label: Schulcurriculum, slug: curriculum, file: curriculum, fuer: teacher}
-- {label: Inhaltsrichtlinien, slug: guardrails, file: guardrails, fuer: admin, geschuetzt: true}
+- {gruppe: Test, label: Übersicht, slug: '', file: README}
+- {gruppe: Test, label: Chat nutzen, slug: chat, file: chat}
+- {gruppe: Test, label: Schulcurriculum, slug: curriculum, file: curriculum, fuer: teacher}
+- {gruppe: Test, label: Inhaltsrichtlinien, slug: guardrails, file: guardrails, fuer: admin, geschuetzt: true}
 """
 SEITEN = {
     "README": "# Hilfe\n\nWillkommen.\n\n## Inhaltsverzeichnis\n\n- Chat\n",

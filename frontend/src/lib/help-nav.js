@@ -74,3 +74,26 @@ export const PLATZHALTER_PLATTFORM = '{{plattform}}'
 export function mitPlattformname(text, name = branding.name) {
     return (text ?? '').replaceAll(PLATZHALTER_PLATTFORM, name)
 }
+
+/**
+ * Die Übersicht in Stücke (BN Schritt 9): Text aus `README.md` und dazwischen, was die Seite
+ * selbst einsetzt. `<!-- einstieg -->` wird zum Hinweis je Rolle, `<!-- verzeichnis -->` zum
+ * Inhaltsverzeichnis aus `hilfe.yaml`. Ergebnis: `[{ art: 'text', text } | { art: 'einstieg' } |
+ * { art: 'verzeichnis' }]`. Ohne Marken bleibt es ein Stück Text.
+ */
+export function uebersichtTeile(markdown) {
+    const teile = []
+    String(markdown ?? '').split(/<!--\s*(einstieg|verzeichnis)\s*-->/).forEach((stueck, i) => {
+        if (i % 2) teile.push({ art: stueck })
+        else if (stueck.trim()) teile.push({ art: 'text', text: stueck })
+    })
+    return teile
+}
+
+/** Der Hinweis „Neu hier?“ oben auf der Übersicht: Lehrkräfte und Schüler:innen getrennt. */
+export function einstiegFuer(rollen) {
+    const lehrkraft = (rollen ?? []).some((r) => r === 'teacher' || r === 'admin')
+    return lehrkraft
+        ? '> [!TIP]\n> **Neu hier?** [Die ersten 30 Minuten](erste-30-minuten.md) führen dich von der Anmeldung bis zum ersten Jahresplan.'
+        : '> [!TIP]\n> **Neu hier?** [Für Schüler:innen](schueler.md) erklärt in kurzen Worten, was das hier ist, wer deine Chats sieht und wie du KI-Ergebnisse angibst.'
+}

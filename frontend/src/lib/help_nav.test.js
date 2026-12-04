@@ -16,7 +16,7 @@ import { describe, it, expect } from "vitest"
 import { readdirSync, readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { helpNav, helpEintrag, sichtbareHilfe, inGruppen, mitPlattformname, PLATZHALTER_PLATTFORM } from "./help-nav.js"
+import { helpNav, helpEintrag, sichtbareHilfe, inGruppen, mitPlattformname, PLATZHALTER_PLATTFORM, uebersichtTeile, einstiegFuer } from "./help-nav.js"
 
 const SRC = dirname(dirname(fileURLToPath(import.meta.url)))
 const DOCS = join(SRC, "../../docs/user")
@@ -136,5 +136,29 @@ describe("Gruppen im Verzeichnis", () => {
     })
     it("Lehrkräfte sehen alle Gruppen", () => {
         expect(inGruppen(sichtbareHilfe(["teacher"])).length).toBe(inGruppen(helpNav).length)
+    })
+})
+
+describe("Übersicht (BN Schritt 9)", () => {
+    it("jede Seite außer der Übersicht hat eine Kurzbeschreibung", () => {
+        expect(helpNav.filter((e) => e.slug && !String(e.kurz ?? "").trim()).map((e) => e.file)).toEqual([])
+    })
+    it("README.md trägt beide Marken, das Verzeichnis unter „Inhaltsverzeichnis“", () => {
+        const roh = readFileSync(join(DOCS, "README.md"), "utf8")
+        const teile = uebersichtTeile(roh)
+        expect(teile.filter((t) => t.art !== "text").map((t) => t.art)).toEqual(["einstieg", "verzeichnis"])
+        expect(roh).toMatch(/## Inhaltsverzeichnis\s+<!-- verzeichnis -->/)
+    })
+    it("zerlegt an den Marken, ohne leere Textstücke", () => {
+        expect(uebersichtTeile("A\n<!-- einstieg -->\nB<!--verzeichnis-->")).toEqual([
+            { art: "text", text: "A\n" }, { art: "einstieg" }, { art: "text", text: "\nB" }, { art: "verzeichnis" },
+        ])
+        expect(uebersichtTeile("nur Text")).toEqual([{ art: "text", text: "nur Text" }])
+    })
+    it("Hinweis je Rolle: Lehrkräfte und Admins die ersten 30 Minuten, sonst „Für Schüler:innen“", () => {
+        expect(einstiegFuer(["teacher"])).toContain("erste-30-minuten.md")
+        expect(einstiegFuer(["admin"])).toContain("erste-30-minuten.md")
+        expect(einstiegFuer(["student"])).toContain("schueler.md")
+        expect(einstiegFuer(undefined)).toContain("schueler.md")
     })
 })

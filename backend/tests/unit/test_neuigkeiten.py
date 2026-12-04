@@ -65,7 +65,8 @@ def test_ausgelieferte_datei_ist_gueltig():
     assert liste
     bekannt = {e for r in STUFEN.rollen.values() for s in r.stufen for e in s.eintraege}
     assert all(n.eintrag in bekannt for n in liste if n.eintrag)
-    assert all(n.link is None or n.link.startswith("/help/") for n in liste)
+    # Ziel ist die Hilfe: eine Seite oder, seit 0.82, die Übersicht selbst.
+    assert all(n.link is None or n.link == "/help" or n.link.startswith("/help/") for n in liste)
 
 
 # ── Wer was sieht ────────────────────────────────────────────────────────────

@@ -20,32 +20,34 @@
 # - gruppe: Zwischenüberschrift im Verzeichnis (seit 0.82, Päckchen BN). Pflicht. Die Einträge einer
 #   Gruppe stehen zusammen; die Reihenfolge der Gruppen ist die ihres ersten Eintrags. Sieht jemand
 #   keinen Eintrag einer Gruppe, fällt ihre Überschrift weg.
+# - kurz: eine Zeile, worum es auf der Seite geht. Steht im Inhaltsverzeichnis der Übersicht
+#   (seit 0.82; bis dahin eine zweite, feste Liste in README.md). Pflicht außer bei der Übersicht.
 
 - {gruppe: Einstieg, label: Übersicht,              slug: '',                   file: README}
-- {gruppe: Einstieg, label: Erste Schritte,         slug: erste-schritte,       file: erste-schritte}
-- {gruppe: Einstieg, label: Die ersten 30 Minuten,  slug: erste-30-minuten,     file: erste-30-minuten,     fuer: teacher}
-- {gruppe: Einstieg, label: 'Für Schüler:innen',    slug: schueler,             file: schueler}
+- {gruppe: Einstieg, label: Erste Schritte,         slug: erste-schritte,       file: erste-schritte, kurz: 'Anmelden, Oberfläche, erster Chat'}
+- {gruppe: Einstieg, label: Die ersten 30 Minuten,  slug: erste-30-minuten,     file: erste-30-minuten,     fuer: teacher, kurz: 'von der Anmeldung zum ersten Jahresplan'}
+- {gruppe: Einstieg, label: 'Für Schüler:innen',    slug: schueler,             file: schueler, kurz: 'was das hier ist, wer was sieht, wie man zitiert'}
 
-- {gruppe: Chat und Assistenten, label: Chat nutzen,            slug: chat,                 file: chat}
-- {gruppe: Chat und Assistenten, label: Bessere Antworten,      slug: bessere-antworten,    file: bessere-antworten,    fuer: teacher}
-- {gruppe: Chat und Assistenten, label: Assistenten,            slug: assistenten,          file: assistenten}
-- {gruppe: Chat und Assistenten, label: Bilder erzeugen,        slug: bilder-erzeugen,      file: bilder-erzeugen}
-- {gruppe: Chat und Assistenten, label: Diagramme & Graphen,    slug: diagramme,            file: diagramme}
-- {gruppe: Chat und Assistenten, label: KI-Ergebnisse zitieren, slug: zitieren,             file: zitieren}
-- {gruppe: Chat und Assistenten, label: Feedback geben,         slug: feedback,             file: feedback}
+- {gruppe: Chat und Assistenten, label: Chat nutzen,            slug: chat,                 file: chat, kurz: 'Nachrichten, Dateien, Modelle, Verlauf, Fragen zur Plattform'}
+- {gruppe: Chat und Assistenten, label: Bessere Antworten,      slug: bessere-antworten,    file: bessere-antworten,    fuer: teacher, kurz: 'wie die Assistenten genauer auf deinen Unterricht antworten'}
+- {gruppe: Chat und Assistenten, label: Assistenten,            slug: assistenten,          file: assistenten, kurz: 'was Assistenten sind und wie du sie nutzt'}
+- {gruppe: Chat und Assistenten, label: Bilder erzeugen,        slug: bilder-erzeugen,      file: bilder-erzeugen, kurz: 'Bild-Assistenten finden und nutzen, Grenzen und Kosten'}
+- {gruppe: Chat und Assistenten, label: Diagramme & Graphen,    slug: diagramme,            file: diagramme, kurz: 'Diagramme, Schaltpläne, Funktionsgraphen, Strukturformeln im Chat'}
+- {gruppe: Chat und Assistenten, label: KI-Ergebnisse zitieren, slug: zitieren,             file: zitieren, kurz: 'Modell, Datum und Eingabe für GFS, Seminarkurs, Facharbeit'}
+- {gruppe: Chat und Assistenten, label: Feedback geben,         slug: feedback,             file: feedback, kurz: 'Fehler melden, Stand der eigenen Meldungen, Antworten bewerten'}
 
-- {gruppe: Planung, label: Unterrichtsplanung,     slug: unterrichtsplanung,   file: unterrichtsplanung,   fuer: teacher}
-- {gruppe: Planung, label: Stundenplan übernehmen, slug: stundenplan,          file: stundenplan,          fuer: teacher}
-- {gruppe: Planung, label: Jahresverlaufsplan,     slug: jahresverlaufsplan,   file: jahresverlaufsplan,   fuer: teacher}
-- {gruppe: Planung, label: Vernetzung der Fächer,  slug: vernetzung,           file: vernetzung,           fuer: teacher}
+- {gruppe: Planung, label: Unterrichtsplanung,     slug: unterrichtsplanung,   file: unterrichtsplanung,   fuer: teacher, kurz: 'Jahresplan, Stundenentwurf, Nachbereiten, Verschiebe-Assistent'}
+- {gruppe: Planung, label: Stundenplan übernehmen, slug: stundenplan,          file: stundenplan,          fuer: teacher, kurz: 'Kürzel, Wochenmuster, Ausfall und Vertretung abgleichen'}
+- {gruppe: Planung, label: Jahresverlaufsplan,     slug: jahresverlaufsplan,   file: jahresverlaufsplan,   fuer: teacher, kurz: 'Abschnitte der Fachschaft auf dem Schuljahr, Puffer, Stundenbilanz'}
+- {gruppe: Planung, label: Vernetzung der Fächer,  slug: vernetzung,           file: vernetzung,           fuer: teacher, kurz: 'Fach × Fach je Klassenstufe, Absprachen, Querverweise, Leitperspektiven'}
 
-- {gruppe: Bibliothek und Material, label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher}
-- {gruppe: Bibliothek und Material, label: Bibliothek,             slug: bibliothek,           file: bibliothek}
-- {gruppe: Bibliothek und Material, label: Fachbegriffe pflegen,   slug: fachbegriffe-pflegen, file: fachbegriffe-pflegen, fuer: teacher}
-- {gruppe: Bibliothek und Material, label: Fächer und Gruppen,     slug: faecher,              file: faecher}
-- {gruppe: Bibliothek und Material, label: Werkstatt,              slug: werkstatt,            file: werkstatt}
+- {gruppe: Bibliothek und Material, label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher, kurz: 'Kapitel und Lernsequenzen, Kompetenzen verknüpfen, Fassungswechsel, Export'}
+- {gruppe: Bibliothek und Material, label: Bibliothek,             slug: bibliothek,           file: bibliothek, kurz: 'Bausteine suchen und gezielt in den Chat einbinden'}
+- {gruppe: Bibliothek und Material, label: Fachbegriffe pflegen,   slug: fachbegriffe-pflegen, file: fachbegriffe-pflegen, fuer: teacher, kurz: 'Dateiformat, Einspielen mit Vorschau, Export'}
+- {gruppe: Bibliothek und Material, label: Fächer und Gruppen,     slug: faecher,              file: faecher, kurz: 'die Übersichtsseite, „Jetzt“, Archiv früherer Schuljahre'}
+- {gruppe: Bibliothek und Material, label: Werkstatt,              slug: werkstatt,            file: werkstatt, kurz: 'Bilder, Diagramme und Dokumente aufbewahren, bearbeiten und exportieren'}
 
-- {gruppe: Konto und Datenschutz, label: Profil & Budget,        slug: profil,               file: profil}
-- {gruppe: Konto und Datenschutz, label: Datenschutz,            slug: datenschutz,          file: datenschutz}
-- {gruppe: Konto und Datenschutz, label: 'Als Schüler:in ansehen', slug: vorschau,           file: vorschau,             fuer: teacher}
-- {gruppe: Konto und Datenschutz, label: Inhaltsrichtlinien,     slug: guardrails,           file: guardrails,           fuer: admin, geschuetzt: true}
+- {gruppe: Konto und Datenschutz, label: Profil & Budget,        slug: profil,               file: profil, kurz: 'Budget, Erscheinungsbild, Einstellungen'}
+- {gruppe: Konto und Datenschutz, label: Datenschutz,            slug: datenschutz,          file: datenschutz, kurz: 'was gespeichert wird und was nicht'}
+- {gruppe: Konto und Datenschutz, label: 'Als Schüler:in ansehen', slug: vorschau,           file: vorschau,             fuer: teacher, kurz: 'die Plattform aus Schülersicht ausprobieren'}
+- {gruppe: Konto und Datenschutz, label: Inhaltsrichtlinien,     slug: guardrails,           file: guardrails,           fuer: admin, geschuetzt: true, kurz: 'wie die Schutzregeln der Modelle wirken'}
