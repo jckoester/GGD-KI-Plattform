@@ -68,13 +68,13 @@
                    text-left border border-light-ui-3 dark:border-dark-ui-3 mb-3"
         >
             <div
-                class="relative w-8 h-8 rounded-full bg-primary flex items-center justify-center text-on-fill text-xs font-bold mr-3"
+                class="relative w-8 h-8 rounded-full bg-primary dark:bg-primary-dark flex items-center justify-center text-on-fill text-xs font-bold mr-3"
             >
                 {getInitials($user?.display_name)}
                 {#if $crisisAlertTotal > 0}
                     <span
                         class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full
-                               bg-light-re dark:bg-dark-re ring-2 ring-light-bg dark:ring-dark-bg-2"
+                               bg-light-re dark:bg-dark-re-fill ring-2 ring-light-bg dark:ring-dark-bg-2"
                         title="Offene Krisen-Fälle"
                     ></span>
                 {/if}
@@ -96,7 +96,7 @@
         <a
             href="/help"
             class="flex items-center text-xs text-light-tx-2 dark:text-dark-tx-2
-                   hover:text-primary dark:hover:text-primary-dark
+                   hover:text-primary dark:hover:text-dark-bl
                    hover:bg-light-ui dark:hover:bg-dark-ui rounded px-0 py-1"
         >
             <HelpCircle class="w-4 h-4 mr-1" />
@@ -105,7 +105,7 @@
         <a
             href="/info/datenschutz"
             class="flex items-center text-xs text-light-tx-2 dark:text-dark-tx-2
-                   hover:text-primary dark:hover:text-primary-dark
+                   hover:text-primary dark:hover:text-dark-bl
                    hover:bg-light-ui dark:hover:bg-dark-ui rounded px-0 py-1"
         >
             <Info class="w-4 h-4 mr-1" />
@@ -114,7 +114,7 @@
         <a
             href="/info/regeln"
             class="flex items-center text-xs text-light-tx-2 dark:text-dark-tx-2
-                   hover:text-primary dark:hover:text-primary-dark
+                   hover:text-primary dark:hover:text-dark-bl
                    hover:bg-light-ui dark:hover:bg-dark-ui rounded px-0 py-1 mb-1"
         >
             <AlertTriangle class="w-4 h-4 mr-1" />

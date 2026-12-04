@@ -83,7 +83,7 @@
                 {/if}
             {:else}
                 <div
-                    class="w-14 h-14 rounded-full bg-primary flex items-center justify-center
+                    class="w-14 h-14 rounded-full bg-primary dark:bg-primary-dark flex items-center justify-center
                     text-on-fill text-xl font-bold select-none"
                 >
                     {initials(branding.name)}
@@ -103,8 +103,8 @@
         {:else if challenge.type === "redirect"}
             <a
                 href={challenge.redirect_url}
-                class="block w-full text-center py-2.5 px-4 rounded-lg bg-primary
-                hover:bg-primary-dark text-on-fill font-medium transition-colors"
+                class="block w-full text-center py-2.5 px-4 rounded-lg bg-primary dark:bg-primary-dark
+                hover:bg-primary/90 dark:hover:bg-primary-dark/90 text-on-fill font-medium transition-colors"
             >
                 Anmelden mit IServ
             </a>
@@ -160,7 +160,7 @@
                 <button
                     type="submit"
                     disabled={loading}
-                    class="w-full py-2.5 px-4 rounded-lg bg-primary hover:bg-primary-dark
+                    class="w-full py-2.5 px-4 rounded-lg bg-primary dark:bg-primary-dark hover:bg-primary/90 dark:hover:bg-primary-dark/90
                        text-on-fill font-medium transition-colors disabled:opacity-50
                        disabled:cursor-not-allowed"
                 >

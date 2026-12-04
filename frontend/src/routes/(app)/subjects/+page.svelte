@@ -127,7 +127,7 @@
                                 <a
                                     href="/subjects/{section.slug}/groups/{group.groupId}"
                                     class="text-xs text-light-tx-2 dark:text-dark-tx-2
-                                           hover:text-primary dark:hover:text-primary-dark transition-colors"
+                                           hover:text-primary dark:hover:text-dark-bl transition-colors"
                                 >
                                     {group.name}
                                 </a>
@@ -161,7 +161,7 @@
                         <a
                             href={ziel(section)}
                             class="block text-sm font-medium text-light-tx dark:text-dark-tx truncate
-                                   hover:text-primary dark:hover:text-primary-dark transition-colors"
+                                   hover:text-primary dark:hover:text-dark-bl transition-colors"
                         >
                             {section.name}
                         </a>
@@ -171,7 +171,7 @@
                                     <a
                                         href="/subjects/{section.slug}/groups/{group.groupId}"
                                         class="text-xs text-light-tx-2 dark:text-dark-tx-2
-                                               hover:text-primary dark:hover:text-primary-dark transition-colors"
+                                               hover:text-primary dark:hover:text-dark-bl transition-colors"
                                     >
                                         {group.name}
                                     </a>

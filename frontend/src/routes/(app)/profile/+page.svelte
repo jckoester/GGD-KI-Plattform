@@ -299,7 +299,7 @@
                         <button
                             class="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors
                             {$themePref === value
-                                ? 'bg-primary text-on-fill'
+                                ? 'bg-primary dark:bg-primary-dark text-on-fill'
                                 : 'bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'}"
                             onclick={() => { themePref.set(value); quittiere('theme'); }}
                         >
@@ -603,7 +603,7 @@
                             <div class="flex flex-wrap gap-1.5">
                                 {#each $user?.roles ?? [] as r}
                                     <span
-                                        class="px-2 py-0.5 rounded-full bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark text-xs"
+                                        class="px-2 py-0.5 rounded-full bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-dark-bl text-xs"
                                         >{r}</span
                                     >
                                 {/each}

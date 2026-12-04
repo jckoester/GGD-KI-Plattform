@@ -503,7 +503,7 @@
                             >
                             <a
                                 href={bausteinPfad(ref.id, $page.url)}
-                                class="underline text-light-tx dark:text-dark-tx hover:text-primary dark:hover:text-primary-dark"
+                                class="underline text-light-tx dark:text-dark-tx hover:text-primary dark:hover:text-dark-bl"
                             >
                                 {ref.title}
                             </a>

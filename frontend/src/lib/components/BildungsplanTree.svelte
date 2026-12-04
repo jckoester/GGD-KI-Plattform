@@ -246,7 +246,7 @@
                         onclick={() => selectVersion(version)}
                         class="px-3 py-1 text-sm rounded-md border transition-colors
                                {selectedVersion === version
-                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark font-medium'
+                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-dark-bl font-medium'
                                    : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2 hover:border-primary dark:hover:border-primary-dark'}"
                     >
                         BP {version}{#if data.kuenftige_versionen?.[version] !== undefined}
@@ -268,7 +268,7 @@
                         onclick={() => selectBand(band)}
                         class="px-3 py-1.5 text-sm rounded-md border transition-colors
                                {view === 'ik' && isSameBand(selectedBand, band)
-                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark font-medium'
+                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-dark-bl font-medium'
                                    : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:border-primary dark:hover:border-primary-dark'}"
                     >
                         {band.label}
@@ -281,7 +281,7 @@
                         title="Prozessbezogene Kompetenzen"
                         class="px-3 py-1.5 text-sm rounded-md border transition-colors
                                {view === 'pk'
-                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark font-medium'
+                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-dark-bl font-medium'
                                    : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:border-primary dark:hover:border-primary-dark'}"
                     >
                         PK
@@ -294,7 +294,7 @@
                         title="Operatoren (handlungsleitende Verben)"
                         class="px-3 py-1.5 text-sm rounded-md border transition-colors
                                {view === 'operatoren'
-                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark font-medium'
+                                   ? 'border-primary dark:border-primary-dark bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-dark-bl font-medium'
                                    : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:border-primary dark:hover:border-primary-dark'}"
                     >
                         Operatoren

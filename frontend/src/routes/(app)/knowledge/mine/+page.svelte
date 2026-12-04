@@ -663,7 +663,7 @@
         {:else}
           <button onclick={loeschenBestaetigen} disabled={laeuft}
                   class="px-3 py-1.5 text-sm rounded-lg text-on-fill disabled:opacity-40
-                         bg-light-re dark:bg-dark-re">
+                         bg-light-re dark:bg-dark-re-fill">
             Endgültig löschen
           </button>
         {/if}

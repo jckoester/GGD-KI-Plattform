@@ -72,7 +72,7 @@
                 aria-label="{s.frei_prozent.toFixed(0)} Prozent frei"
             >
                 <div
-                    class="h-full {s.knapp ? 'bg-light-re dark:bg-dark-re' : 'bg-light-tx-3 dark:bg-dark-tx-3'}"
+                    class="h-full {s.knapp ? 'bg-light-re dark:bg-dark-re-fill' : 'bg-light-tx-3 dark:bg-dark-tx-3'}"
                     style="width: {Math.min(100, 100 - s.frei_prozent)}%"
                 ></div>
             </div>

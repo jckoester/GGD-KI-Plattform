@@ -375,7 +375,7 @@
                 <a
                   href={`/assistants/my/${item.id}`}
                   class="font-medium text-light-tx dark:text-dark-tx
-                         hover:text-primary dark:hover:text-primary-dark transition-colors"
+                         hover:text-primary dark:hover:text-dark-bl transition-colors"
                 >
                   {item.name}
                 </a>
@@ -546,7 +546,7 @@
             onclick={() => confirmDelete(deleteTarget)}
             disabled={deleteLoading}
             class="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium
-                   bg-light-re dark:bg-dark-re text-on-fill
+                   bg-light-re dark:bg-dark-re-fill text-on-fill
                    hover:opacity-90 transition-opacity disabled:opacity-50"
           >
             {#if deleteLoading}

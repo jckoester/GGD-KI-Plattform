@@ -638,7 +638,7 @@
                 </button>
                 <button
                     onclick={executeDelete}
-                    class="px-4 py-2 text-sm rounded-md bg-light-re dark:bg-dark-re text-on-fill
+                    class="px-4 py-2 text-sm rounded-md bg-light-re dark:bg-dark-re-fill text-on-fill
                            hover:opacity-90"
                 >
                     Löschen
@@ -1123,7 +1123,7 @@
                                                 <a
                                                     href={nodeLink(pk.node_id)}
                                                     title={pk.veraltet ? VERALTET_HINT : refTitle(ls, pk.node_id, "pk")}
-                                                    class="block mb-1 underline hover:text-primary dark:hover:text-primary-dark
+                                                    class="block mb-1 underline hover:text-primary dark:hover:text-dark-bl
                                                            {pk.veraltet ? 'line-through text-light-re dark:text-dark-re' : 'text-light-bl dark:text-dark-bl'}"
                                                 >
                                                     {pk.pk_id}{#if pk.veraltet}&nbsp;⚠{/if}
@@ -1173,7 +1173,7 @@
                                             <a
                                                 href={nodeLink(ik.node_id)}
                                                 title={ik.veraltet ? VERALTET_HINT : refTitle(ls, ik.node_id, "ik")}
-                                                class="inline-block mr-1 underline hover:text-primary dark:hover:text-primary-dark
+                                                class="inline-block mr-1 underline hover:text-primary dark:hover:text-dark-bl
                                                        {ik.veraltet ? 'line-through text-light-re dark:text-dark-re' : 'text-light-bl dark:text-dark-bl'}"
                                             >
                                                 {ik.nr}{#if ik.veraltet}&nbsp;⚠{/if}

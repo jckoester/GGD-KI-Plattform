@@ -344,7 +344,7 @@
         }}
         class="px-3 py-1.5 text-sm rounded-md border transition-colors
            {onlyEntryNodes
-            ? 'bg-primary/10 dark:bg-primary-dark/10 border-primary dark:border-primary-dark text-primary dark:text-primary-dark font-medium'
+            ? 'bg-primary/10 dark:bg-primary-dark/10 border-primary dark:border-primary-dark text-primary dark:text-dark-bl font-medium'
             : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2 hover:border-primary dark:hover:border-primary-dark'}"
     >
         ⚓ Einstiegsknoten

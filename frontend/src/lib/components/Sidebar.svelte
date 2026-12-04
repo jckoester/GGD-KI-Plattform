@@ -225,7 +225,7 @@
             {/if}
         {:else}
             <div
-                class="w-8 h-8 rounded-full bg-primary flex items-center justify-center
+                class="w-8 h-8 rounded-full bg-primary dark:bg-primary-dark flex items-center justify-center
                        text-on-fill text-xs font-bold select-none"
             >
                 {initials(branding.name)}

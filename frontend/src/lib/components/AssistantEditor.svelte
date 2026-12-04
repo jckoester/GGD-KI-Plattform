@@ -1806,7 +1806,7 @@
                             class:bg-light-ye={totalTokens >= WARN_TOKENS && totalTokens < MAX_TOTAL_TOKENS}
                             class:dark:bg-dark-ye={totalTokens >= WARN_TOKENS && totalTokens < MAX_TOTAL_TOKENS}
                             class:bg-light-re={totalTokens >= MAX_TOTAL_TOKENS}
-                            class:dark:bg-dark-re={totalTokens >= MAX_TOTAL_TOKENS}
+                            class:dark:bg-dark-re-fill={totalTokens >= MAX_TOTAL_TOKENS}
                             style="width: {Math.min((totalTokens / MAX_TOTAL_TOKENS) * 100, 100)}%"
                           ></div>
                         </div>
@@ -2595,8 +2595,8 @@
             <button
                 onclick={rejectInEditor}
                 disabled={rejecting}
-                class="px-4 py-2 bg-light-re dark:bg-dark-re text-on-fill rounded-lg
-                       hover:bg-light-re-2 dark:hover:bg-dark-re-2 transition-colors disabled:opacity-50 flex items-center gap-2"
+                class="px-4 py-2 bg-light-re dark:bg-dark-re-fill text-on-fill rounded-lg
+                       hover:bg-light-re-2 dark:hover:bg-dark-re-fill/90 transition-colors disabled:opacity-50 flex items-center gap-2"
             >
                 {#if rejecting}
                     <Loader2 class="w-4 h-4 animate-spin" />

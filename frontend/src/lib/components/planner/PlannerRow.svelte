@@ -403,7 +403,7 @@
         aria-label={slot.stunde_node_id ? 'Stundenentwurf öffnen' : 'Stundenentwurf anlegen'}
         class="p-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
                {slot.stunde_node_id
-                 ? 'text-primary dark:text-primary-dark'
+                 ? 'text-primary dark:text-dark-bl'
                  : 'text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100'}"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"

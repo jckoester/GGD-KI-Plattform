@@ -245,13 +245,13 @@
                 <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                     {#each plan.curricula ?? [] as c (c.id)}
                         <a href="/knowledge/curriculum/{c.id}"
-                           class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark">
+                           class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl">
                             <BookOpen class="w-4 h-4" /> {(plan.curricula ?? []).length > 1 ? c.titel : 'Curriculum'}
                         </a>
                     {/each}
                     <a href={vernetzungPfad({ fach: plan.subject_id, stufe: plan.stufe, schuljahr: plan.schuljahr,
                                               aktuelles: plan.aktuelles_schuljahr })}
-                       class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark">
+                       class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl">
                         <Network class="w-4 h-4" /> Vernetzung der Fächer
                     </a>
                 </div>

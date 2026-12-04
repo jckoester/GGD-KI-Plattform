@@ -228,7 +228,7 @@
                         <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
                             {#each planLinks as l (l.href)}
                                 <a href={l.href}
-                                   class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark">
+                                   class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl">
                                     <ChartGantt class="w-4 h-4" /> {l.text}
                                 </a>
                             {/each}
@@ -236,7 +236,7 @@
                                 <a href={vernetzungPfad({ fach: curriculum.subject_id,
                                                           stufe: bandStufen(curriculum.metadata?.jahrgangsstufe)[0] ?? null,
                                                           entwuerfe: curriculum.status === "draft" })}
-                                   class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark">
+                                   class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl">
                                     <Network class="w-4 h-4" /> Vernetzung der Fächer
                                 </a>
                             {/if}
@@ -447,7 +447,7 @@
                 <button
                     onclick={handleDelete}
                     disabled={deleting}
-                    class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md bg-light-re dark:bg-dark-re text-on-fill
+                    class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md bg-light-re dark:bg-dark-re-fill text-on-fill
                            hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <Trash2 class="w-4 h-4" /> {deleting ? "Wird gelöscht…" : "Löschen"}

@@ -108,9 +108,26 @@ herunterladen, löschen“ in der Hilfe), ist Fließtext und bleibt beim „du�
 | Sekundärer Text | `text-light-tx-2` | `dark:text-dark-tx-2` |
 | Rahmen / UI-Elemente | `border-light-ui-3` | `dark:border-dark-ui-3` |
 | Primärfarbe (Buttons) | `bg-primary` | `dark:bg-primary-dark` |
-| Schrift auf gefüllter Farbfläche (Primär, Rot, Pille per `style`) | `text-on-fill` | (gleich, ohne `dark:`) |
+| Schrift auf gefüllter Fläche Primär/Rot | `text-on-fill` (weiß) | (gleich, ohne `dark:`; wird schwarz) |
+| Schrift auf frei gewählter Farbe (`style`) | `text-on-color` | (gleich, bleibt weiß) |
 | Links / Akzent | `text-light-bl` | `dark:text-dark-bl` |
 | Fehler | `text-light-re` | `dark:text-dark-re` |
+| Gefüllte rote Fläche (Löschen-Knopf, Warnbalken) | `bg-light-re` | `dark:bg-dark-re-fill` |
+
+Im Dunkelmodus sind gefüllte Flächen **hell mit dunkler Schrift** (seit 0.84, Päckchen BU, wie
+Material Design): `primary-dark` ist blue-300, `dark-re-fill` red-300, und `text-on-fill` wird im
+Dunkelmodus schwarz (`--fill-schrift` in `:root`/`.dark`). Schrift darauf 6,3–6,8:1, Fläche gegen den
+Seitengrund ebenso. Vorher stand Weiß auf blue-400/red-400 (3,93 bzw. 4,33:1). Folgen:
+
+- `text-on-fill` nur auf `bg-primary dark:bg-primary-dark` oder `bg-light-re dark:bg-dark-re-fill` —
+  nie ohne eigene Fläche im Dunkelmodus (Schwarz auf blue-600: 2,93:1).
+- Auf einer frei gewählten Farbe per `style` (Fachfarbe, Priorität) steht `text-on-color`, in beiden
+  Modi weiß.
+- Hover: `hover:bg-primary/90 dark:hover:bg-primary-dark/90`; `hover:bg-primary-dark` ohne `dark:` gibt es
+  nicht (im hellen Modus Weiß auf blue-300).
+- `text-primary-dark` gibt es nicht: Schrift in Primärfarbe ist `dark:text-dark-bl`.
+
+Die Kontraste rechnet `lib/farbregeln.test.js` aus `layout.css` nach.
 
 ```svelte
 <!-- ✅ Richtig -->

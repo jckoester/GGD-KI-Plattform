@@ -128,7 +128,7 @@
             >
                 {LABELS[key]}
                 {#if hasUnsavedChanges(key)}
-                    <span class="ml-1 text-primary dark:text-primary-dark"
+                    <span class="ml-1 text-primary dark:text-dark-bl"
                         >●</span
                     >
                 {/if}
@@ -195,7 +195,7 @@
                 onclick={handleSave}
                 disabled={saving || !isChanged}
                 class="px-4 py-2 bg-primary dark:bg-primary-dark text-on-fill rounded-lg
-                       hover:bg-primary-dark dark:hover:bg-primary transition-colors
+                       hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors
                        disabled:opacity-50 disabled:cursor-not-allowed
                        {saving ? 'cursor-wait' : ''}"
             >

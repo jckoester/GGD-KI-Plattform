@@ -54,13 +54,14 @@
     class="sticky top-0 z-10 -mx-6 px-6 mb-6 bg-light-bg dark:bg-dark-bg
            border-b border-light-ui-3 dark:border-dark-ui-3"
 >
-    <ul class="flex gap-1 overflow-x-auto">
+    <!-- `overflow-y-hidden`: `overflow-x-auto` allein macht die Leiste auch senkrecht scrollbar. -->
+    <ul class="flex gap-1 overflow-x-auto overflow-y-hidden">
         {#each gruppen as g (g.id)}
             <li class="shrink-0">
                 <a
                     href="#{g.id}"
                     aria-current={aktiv === g.id ? 'location' : undefined}
-                    class="block px-3 py-2.5 -mb-px text-sm whitespace-nowrap border-b-2 transition-colors
+                    class="block px-3 py-2.5 text-sm whitespace-nowrap border-b-2 transition-colors
                         {aktiv === g.id
                             ? 'border-primary dark:border-primary-dark text-light-tx dark:text-dark-tx font-medium'
                             : 'border-transparent text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx'}"

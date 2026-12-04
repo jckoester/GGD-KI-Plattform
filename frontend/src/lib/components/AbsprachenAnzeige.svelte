@@ -24,7 +24,7 @@
     // drüben anders formuliert, dem Text der anderen Fachschaft.
     const nurVonAussen = $derived(vonAussen.filter((a) => !a.beidseitig));
 
-    const link = "underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark";
+    const link = "underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl";
 </script>
 
 {#snippet marke(a)}

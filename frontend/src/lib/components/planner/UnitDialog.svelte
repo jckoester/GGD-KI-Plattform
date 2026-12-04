@@ -235,7 +235,7 @@
             <button
               onclick={remove}
               disabled={deleting}
-              class="px-4 py-2 text-sm rounded-lg font-medium bg-light-re dark:bg-dark-re text-on-fill
+              class="px-4 py-2 text-sm rounded-lg font-medium bg-light-re dark:bg-dark-re-fill text-on-fill
                      hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {deleting ? 'Löschen…' : 'Endgültig löschen'}

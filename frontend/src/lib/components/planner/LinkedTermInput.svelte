@@ -140,7 +140,7 @@
 
 {#if isNode}
   <span class="text-xs flex items-center gap-1">
-    <span class="text-primary dark:text-primary-dark" aria-hidden="true">⬡</span>
+    <span class="text-primary dark:text-dark-bl" aria-hidden="true">⬡</span>
     <!--
       ⚠️ **Der Chip war ein `<span>`.** Die Lehrkraft wählte „Placemat" und kam aus der
       Planung nicht zur Erklärung — obwohl jede Methode eine Kurzbeschreibung trägt
@@ -194,7 +194,7 @@
               class="w-full px-3 py-1.5 text-left text-xs flex items-center gap-2 transition-colors
                      {i === activeIdx ? 'bg-light-ui-2 dark:bg-dark-ui-2' : 'hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'}"
             >
-              <span class="text-primary dark:text-primary-dark" aria-hidden="true">⬡</span>
+              <span class="text-primary dark:text-dark-bl" aria-hidden="true">⬡</span>
               <span class="truncate text-light-tx dark:text-dark-tx">{node.title}</span>
             </button>
           {/each}

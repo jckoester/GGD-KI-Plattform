@@ -167,7 +167,7 @@
                 onclick={() => doAction(req.id, "approve")}
                 disabled={processing === req.id}
                 class="px-4 py-2 bg-primary dark:bg-primary-dark text-on-fill rounded-lg text-sm
-                       hover:bg-primary-dark dark:hover:bg-primary transition-colors
+                       hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors
                        disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {processing === req.id ? "…" : "Freigeben"}
@@ -197,7 +197,7 @@
               <button
                 onclick={() => goto(mitRueckweg(`/access-requests/${req.id}`, $page.url))}
                 class="shrink-0 px-3 py-1.5 text-sm rounded-lg bg-primary dark:bg-primary-dark text-on-fill
-                       hover:bg-primary-dark dark:hover:bg-primary transition-colors"
+                       hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors"
               >
                 Öffnen
               </button>

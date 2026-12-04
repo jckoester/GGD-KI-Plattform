@@ -22,7 +22,7 @@
     const gruppen = $derived(k ? bezuegeDesKapitels({ ...daten, bezuege }, gewaehlt, { kapitelFach, vergleich, bereiche: true }) : null)
     const leitlinien = $derived(gewaehlt ? daten.leitlinien?.[gewaehlt] ?? [] : [])
 
-    const link = 'underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark'
+    const link = 'underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl'
 </script>
 
 {#snippet marke(fach)}

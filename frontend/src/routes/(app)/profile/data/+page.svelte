@@ -185,7 +185,7 @@
             <button
                 type="button"
                 onclick={() => { eingabe = ""; loeschFehler = ""; dialogOffen = true; }}
-                class="px-4 py-2 rounded-lg bg-light-re dark:bg-dark-re text-on-fill text-sm font-medium"
+                class="px-4 py-2 rounded-lg bg-light-re dark:bg-dark-re-fill text-on-fill text-sm font-medium"
             >
                 Inhalte löschen …
             </button>
@@ -226,7 +226,7 @@
                     type="button"
                     disabled={!bestaetigt || loeschtGerade}
                     onclick={loeschen}
-                    class="px-4 py-2 rounded-lg text-sm font-medium bg-light-re dark:bg-dark-re text-on-fill
+                    class="px-4 py-2 rounded-lg text-sm font-medium bg-light-re dark:bg-dark-re-fill text-on-fill
                            disabled:opacity-50"
                 >
                     {loeschtGerade ? "Wird gelöscht …" : "Endgültig löschen"}

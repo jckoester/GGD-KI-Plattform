@@ -254,7 +254,7 @@
                                 e.stopPropagation();
                                 confirmDelete();
                             }}
-                            class="flex-1 px-3 py-1 bg-light-re dark:bg-dark-re text-on-fill text-sm rounded hover:opacity-90 transition-opacity"
+                            class="flex-1 px-3 py-1 bg-light-re dark:bg-dark-re-fill text-on-fill text-sm rounded hover:opacity-90 transition-opacity"
                         >
                             Ja
                         </button>

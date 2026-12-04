@@ -79,6 +79,33 @@ function paarungen(flaechenSuffix) {
     return treffer;
 }
 
+/**
+ * Farbwert eines Tokens aus `layout.css`, über `var(--color-…)` aufgelöst. Gilt die
+ * letzte Definition — wie in der gebauten CSS (`@theme inline` steht nach `@theme`).
+ * `white` ist der Tailwind-Vorgabewert.
+ */
+function farbe(css, name, tiefe = 0) {
+    if (name === "white") return "#ffffff";
+    const defs = [...css.matchAll(new RegExp(`--color-${name}:\\s*([^;]+);`, "g"))];
+    expect(defs.length, `--color-${name} fehlt`).toBeGreaterThan(0);
+    const wert = defs.at(-1)[1].trim();
+    const verweis = /^var\(--color-([\w-]+)\)$/.exec(wert);
+    if (verweis && tiefe < 5) return farbe(css, verweis[1], tiefe + 1);
+    expect(wert).toMatch(/^#[0-9a-f]{6}$/i);
+    return wert;
+}
+
+/** Kontrastverhältnis nach WCAG 2.x. */
+function kontrast(a, b) {
+    const hell = (hex) => {
+        const [r, g, bl] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+            .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+        return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+    };
+    const [x, y] = [hell(a), hell(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+}
+
 describe("Farbregeln", () => {
     it("kein Akzent auf seiner eigenen Nachbarstufe (`-2` als Fläche)", () => {
         // `light-re-2` ist derselbe Farbwert wie `dark-re` (red-400) — die beiden
@@ -119,9 +146,91 @@ describe("Farbregeln", () => {
         expect(treffer).toEqual([]);
     });
 
-    it("`--color-on-fill` ist als Token definiert", () => {
+    // ── Kontrast der gefüllten Flächen (Päckchen BU, Schritt 1, 04.12.2026) ──────────
+    // Weiß auf blue-400 (3,93:1) und red-400 (4,33:1) reichte im Dunkelmodus nicht. Eine
+    // dunklere Fläche mit Weiß hob sich kaum vom schwarzen Grund ab (blue-500: 3,77:1, Jan:
+    // „fällt durch geringen Kontrast auf“). Deshalb wie bei Material Design: im Dunkelmodus
+    // helle Fläche (`primary-dark` blue-300, `dark-re-fill` red-300) mit dunkler Schrift;
+    // `on-fill` wechselt je Modus über `--fill-schrift`. Schrift in Primärfarbe ist `dark-bl`.
+
+    it("Schrift auf gefüllten Flächen erreicht 4,5:1, in beiden Modi", () => {
         const css = readFileSync(join(SRC, "routes", "layout.css"), "utf8");
-        expect(css).toMatch(/--color-on-fill:\s*var\(--color-white\)/);
+        const k = (a, b) => kontrast(farbe(css, a), farbe(css, b));
+        // Wert im ersten `:root`- und im ersten `.dark`-Block
+        const block = (sel) => css.slice(css.indexOf(`\n${sel} {`)).split("\n}")[0];
+        const wert = (sel) => /--fill-schrift:\s*var\(--color-([\w-]+)\)/.exec(block(sel))?.[1];
+        expect(wert(":root"), ":root ohne --fill-schrift").toBeTruthy();
+        expect(wert(".dark"), ".dark ohne --fill-schrift").toBeTruthy();
+        const hell = farbe(css, wert(":root"));
+        const dunkel = farbe(css, wert(".dark"));
+        expect(css).toMatch(/--color-on-fill:\s*var\(--fill-schrift\)/);
+        for (const flaeche of ["primary", "light-re"]) {
+            expect(kontrast(hell, farbe(css, flaeche)), flaeche).toBeGreaterThanOrEqual(4.5);
+        }
+        for (const flaeche of ["primary-dark", "dark-re-fill"]) {
+            expect(kontrast(dunkel, farbe(css, flaeche)), flaeche).toBeGreaterThanOrEqual(4.5);
+            // Fläche gegen den Seitengrund: Knöpfe und Markierungen heben sich ab
+            expect(k(flaeche, "dark-bg"), flaeche).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(k("dark-bl", "dark-bg")).toBeGreaterThanOrEqual(4.5);
+        expect(k("on-color", "white")).toBe(1);   // auf frei gewählter Farbe immer weiß
+    });
+
+    it("`primary-dark` ist keine Schriftfarbe — Schrift in Primärfarbe ist `dark-bl`", () => {
+        const treffer = [];
+        for (const pfad of quelldateien(SRC)) {
+            const inhalt = ohneKommentare(readFileSync(pfad, "utf8"));
+            if (/\btext-primary-dark\b/.test(inhalt)) treffer.push(pfad.replace(SRC, "src"));
+        }
+        expect(treffer).toEqual([]);
+    });
+
+    it("`text-on-fill` steht im Dunkelmodus nur auf `primary-dark` oder `dark-re-fill`", () => {
+        // Im Dunkelmodus ist die Schrift schwarz: auf blue-600 (`bg-primary` ohne `dark:bg-`)
+        // wären das 2,93:1, auf red-400 4,42:1. Frei gewählte Farben per `style`: `text-on-color`.
+        const treffer = [];
+        for (const pfad of quelldateien(SRC)) {
+            const inhalt = ohneKommentare(readFileSync(pfad, "utf8"));
+            for (const liste of inhalt.match(/(["'`])[^"'`]*\btext-on-fill\b[^"'`]*\1/g) ?? []) {
+                const flaechen = liste.match(/dark:(?:[\w-]+:)?bg-[\w/-]+/g) ?? [];
+                const gut = flaechen.length > 0 && flaechen.every((f) =>
+                    /bg-(primary-dark|dark-re-fill)(\/\d+)?$/.test(f));
+                if (!gut) treffer.push(`${pfad.replace(SRC, "src")}: ${flaechen.join(" ") || "ohne dark:bg"}`);
+            }
+        }
+        expect(treffer).toEqual([]);
+    });
+
+    it("kein Hover auf `primary-dark` im hellen Modus (dort Weiß auf blue-300: 2,83:1)", () => {
+        const treffer = [];
+        for (const pfad of quelldateien(SRC)) {
+            const inhalt = ohneKommentare(readFileSync(pfad, "utf8"));
+            if (/(?<![:\w-])hover:bg-primary-dark\b/.test(inhalt)) treffer.push(pfad.replace(SRC, "src"));
+        }
+        expect(treffer).toEqual([]);
+    });
+
+    it("`prose` nutzt in beiden Modi die Farben der Oberfläche, nicht die des Plugins", () => {
+        // Hilfe, Infoseiten, Curriculum-Texte: Plugin-Farben stachen heraus (BU, 04.12.2026).
+        // Der Hellmodus über `html:not(.dark)`, sonst überschriebe er `prose-invert`.
+        const css = readFileSync(join(SRC, "routes", "layout.css"), "utf8");
+        const block = (sel) => css.slice(css.indexOf(`\n${sel} {`)).split("\n}")[0];
+        expect(block("html:not(.dark) .prose")).toMatch(/--tw-prose-body:\s*var\(--color-light-tx\)/);
+        expect(block("html:not(.dark) .prose")).toMatch(/--tw-prose-links:\s*var\(--color-light-bl\)/);
+        expect(block(".dark .prose")).toMatch(/--tw-prose-invert-body:\s*var\(--color-dark-tx\)/);
+        expect(block(".dark .prose")).toMatch(/--tw-prose-invert-links:\s*var\(--color-dark-bl\)/);
+        expect(css).not.toMatch(/\n\.prose\s*\{/);
+    });
+
+    it("der Kontrast-Rechner stimmt (Gegenprobe mit bekannten Werten)", () => {
+        expect(kontrast("#ffffff", "#000000")).toBeCloseTo(21, 1);
+        expect(kontrast("#ffffff", "#4385be")).toBeCloseTo(3.93, 2);   // blue-400, der alte Wert
+    });
+
+    it("`--color-on-fill` und `--color-on-color` sind als Token definiert", () => {
+        const css = readFileSync(join(SRC, "routes", "layout.css"), "utf8");
+        expect(css).toMatch(/--color-on-fill:\s*var\(--fill-schrift\)/);
+        expect(css).toMatch(/--color-on-color:\s*var\(--color-white\)/);
     });
 
     it("die Suche greift überhaupt in Klassenlisten", () => {

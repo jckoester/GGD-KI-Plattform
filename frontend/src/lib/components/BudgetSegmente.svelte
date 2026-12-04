@@ -22,7 +22,7 @@
             <div class="flex-1 {hoch ? 'h-2' : 'h-1'} rounded-sm bg-light-ui-3 dark:bg-dark-ui-3 overflow-hidden">
                 <div
                     class="h-full transition-all {s.knapp
-                        ? 'bg-light-re dark:bg-dark-re'
+                        ? 'bg-light-re dark:bg-dark-re-fill'
                         : 'bg-primary dark:bg-primary-dark'}"
                     style="width: {fuellung * 100}%"
                 ></div>

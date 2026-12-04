@@ -107,7 +107,7 @@
                 onclick={() => onedit?.()}
                 data-autofocus
                 class="px-4 py-2 bg-primary dark:bg-primary-dark text-on-fill rounded-lg
-                       hover:bg-primary-dark dark:hover:bg-primary transition-colors"
+                       hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors"
             >
                 Bearbeiten
             </button>

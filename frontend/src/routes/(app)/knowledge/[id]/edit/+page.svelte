@@ -478,7 +478,7 @@
                             >
                             <a
                                 href={bausteinPfad(ref.id, $page.url)}
-                                class="underline text-light-tx dark:text-dark-tx hover:text-primary dark:hover:text-primary-dark"
+                                class="underline text-light-tx dark:text-dark-tx hover:text-primary dark:hover:text-dark-bl"
                             >
                                 {ref.title}
                             </a>
@@ -489,7 +489,7 @@
                                     → Möglicher Nachfolger:
                                     <a
                                         href={bausteinPfad(ref.suggested_successor_id, $page.url)}
-                                        class="underline hover:text-primary dark:hover:text-primary-dark"
+                                        class="underline hover:text-primary dark:hover:text-dark-bl"
                                     >
                                         Baustein anzeigen
                                     </a>
@@ -1242,7 +1242,7 @@
                         <button
                             onclick={archive}
                             disabled={archiveLoading}
-                            class="px-3 py-1.5 rounded-md bg-light-re dark:bg-dark-re text-on-fill text-sm
+                            class="px-3 py-1.5 rounded-md bg-light-re dark:bg-dark-re-fill text-on-fill text-sm
                      hover:opacity-90 transition-opacity disabled:opacity-50"
                         >
                             {archiveLoading

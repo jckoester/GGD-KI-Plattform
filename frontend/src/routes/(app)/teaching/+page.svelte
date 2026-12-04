@@ -550,7 +550,7 @@
                 class="text-xs px-2 py-0.5 rounded-full
           {group.sso_group_id
                     ? 'bg-light-ui-3 dark:bg-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2'
-                    : 'bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-primary-dark'}"
+                    : 'bg-primary/10 dark:bg-primary-dark/10 text-primary dark:text-dark-bl'}"
             >
                 {group.sso_group_id ? "SSO" : "Manuell"}
             </span>

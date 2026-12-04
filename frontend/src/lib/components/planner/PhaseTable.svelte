@@ -124,7 +124,7 @@
                 {/each}
                 {#if ueberhang > 0}
                     <div
-                        class="h-full bg-light-re dark:bg-dark-re"
+                        class="h-full bg-light-re dark:bg-dark-re-fill"
                         style="width: {(ueberhang / gesamtMin) * 100}%"
                         title="Überhang: {ueberhang}′"
                     ></div>

@@ -67,7 +67,7 @@
                         <SubjectIcon name={e.icon} size={12} color={e.color} class="mt-0.5 shrink-0" />
                         <a
                             href={bausteinPfad(e.ziel_id, $page.url)}
-                            class="underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark"
+                            class="underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl"
                         >
                             <span class="font-medium">{fachKuerzel(e)}</span>
                             {zeilenText(e)}
@@ -82,11 +82,11 @@
                             {#each e.fundstellen as f (f.curriculum_id + f.kapitel_id)}
                                 <li>
                                     behandelt in
-                                    <a href={fundstellePfad(f)} class="underline hover:text-primary dark:hover:text-primary-dark"
+                                    <a href={fundstellePfad(f)} class="underline hover:text-primary dark:hover:text-dark-bl"
                                         >{fundstelleText(f)}</a>
                                     {#if onabsprache}
                                         <button type="button" onclick={() => onabsprache(f, e)}
-                                                class="ml-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-primary-dark">
+                                                class="ml-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl">
                                             Absprache anlegen
                                         </button>
                                     {/if}

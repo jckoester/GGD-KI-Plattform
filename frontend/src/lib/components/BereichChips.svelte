@@ -18,7 +18,7 @@
           title={b.title}>
         {#if href && b.node_id}
             <a href={href(b.node_id)}
-               class="underline hover:text-primary dark:hover:text-primary-dark
+               class="underline hover:text-primary dark:hover:text-dark-bl
                       {b.veraltet ? 'line-through text-light-re dark:text-dark-re' : 'text-light-bl dark:text-dark-bl'}"
                >{b.nr}{#if b.veraltet}&nbsp;⚠{/if}</a>
         {:else}

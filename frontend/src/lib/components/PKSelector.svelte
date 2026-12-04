@@ -292,7 +292,7 @@
                         >
                             <div class="w-4 h-4 rounded-full border border-light-ui-3 dark:border-dark-ui-3 flex items-center justify-center">
                                 {#if selected.some(s => s.node_id === pk.id)}
-                                    <Check class="w-3 h-3 text-primary dark:text-primary-dark" />
+                                    <Check class="w-3 h-3 text-primary dark:text-dark-bl" />
                                 {/if}
                             </div>
                             <div class="min-w-0 flex-1">
@@ -341,7 +341,7 @@
                                     >
                                         <div class="w-4 h-4 rounded-full border border-light-ui-3 dark:border-dark-ui-3 flex items-center justify-center">
                                             {#if selected.some(s => s.node_id === pk.id)}
-                                                <Check class="w-3 h-3 text-primary dark:text-primary-dark" />
+                                                <Check class="w-3 h-3 text-primary dark:text-dark-bl" />
                                             {/if}
                                         </div>
                                         <div class="min-w-0 flex-1">

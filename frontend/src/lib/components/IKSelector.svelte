@@ -301,7 +301,7 @@
                             >
                                 {#if selected.some((s) => s.node_id === node.id)}
                                     <Check
-                                        class="w-3 h-3 text-primary dark:text-primary-dark"
+                                        class="w-3 h-3 text-primary dark:text-dark-bl"
                                     />
                                 {/if}
                             </div>

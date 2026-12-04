@@ -130,7 +130,7 @@
                             href={href ?? undefined}
                             class="relative h-10 rounded overflow-hidden px-1 text-xs leading-tight flex items-center
                                    justify-center text-center cursor-pointer transition-shadow
-                                   {a.puffer ? 'verlaufsplan-puffer text-light-tx dark:text-dark-tx' : farbe ? 'text-on-fill' : 'bg-light-ui-3 dark:bg-dark-ui-3 text-light-tx dark:text-dark-tx'}
+                                   {a.puffer ? 'verlaufsplan-puffer text-light-tx dark:text-dark-tx' : farbe ? 'text-on-color' : 'bg-light-ui-3 dark:bg-dark-ui-3 text-light-tx dark:text-dark-tx'}
                                    {hervor === b.i ? 'ring-2 ring-offset-1 ring-light-tx dark:ring-dark-tx ring-offset-light-bg dark:ring-offset-dark-bg z-10' : ''}"
                             style="grid-row: 3; grid-column: {st.von} / {st.bis};{farbe && !a.puffer ? ` background-color: ${farbe};` : ''}"
                             title={text}
