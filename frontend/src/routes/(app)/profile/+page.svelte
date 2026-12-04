@@ -2,7 +2,12 @@
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
     import HilfeLink from "$lib/components/HilfeLink.svelte";
     import PageBody from '$lib/components/PageBody.svelte'
-    import { User, Sun, Moon, Monitor, Check, ChevronRight, Eye, Database, Info } from "@lucide/svelte";
+    import {
+        User, Sun, Moon, Monitor, Check, ChevronRight, Eye, Database, Info,
+        Wallet, Layers, SunMoon, Coins, BookOpenText, CornerDownLeft, Paperclip, PanelLeft,
+        AtSign, LayoutGrid,
+    } from "@lucide/svelte";
+    import ProfilAbschnitt from "$lib/components/ProfilAbschnitt.svelte";
     import { themePref } from "$lib/stores/theme.js";
     import { user } from "$lib/stores/user.js";
     import { budget } from "$lib/stores/budget.js";
@@ -160,9 +165,8 @@
     import BevorzugteModelle from "$lib/components/BevorzugteModelle.svelte";
 </script>
 
-<ZurueckLink href="/welcome" schliessen />
-
 <PageBody>
+        <ZurueckLink href="/welcome" schliessen />
         <div
             class="flex items-center gap-2 mb-6 text-light-tx dark:text-dark-tx"
         >
@@ -173,13 +177,8 @@
         <EinrichtungEintrag />
 
         <!-- Budget-Abschnitt -->
-        <section class="mb-8">
-            <h2
-                class="flex items-center gap-1.5 text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
-            >
-                Budget
-                <HilfeLink ziel="profil#budget" titel="Hilfe zum Budget" />
-            </h2>
+        <ProfilAbschnitt icon={Wallet} titel="Budget">
+            {#snippet zusatz()}<HilfeLink ziel="profil#budget" titel="Hilfe zum Budget" />{/snippet}
             {#if $budget && $budget.max_budget_eur != null}
                 <!-- Oben im grauen Kasten, was für alle gilt (Regeln, Schultopf, Kurs);
                      unter dem Balken nur das eigene Budget. -->
@@ -259,7 +258,7 @@
                     Budgetdaten können derzeit nicht angezeigt werden.
                 </div>
             {/if}
-        </section>
+        </ProfilAbschnitt>
 
 
         <!-- ── Darstellung ──────────────────────────────────────────────────────
@@ -278,13 +277,7 @@
              ⚠️ Anzeige-Filter, keine Berechtigung: Zurückschalten nimmt nichts weg, es
              blendet nur aus. Der Satz darunter sagt das, weil sonst niemand es wagt. -->
         {#if $stufenRegistry?.stufen?.length}
-            <section class="mb-8">
-                <h2
-                    class="text-base font-semibold mb-1 text-light-tx-2 dark:text-dark-tx-2"
-                >
-                    Umfang der Oberfläche
-                {#if quittung === "ui_stufe"}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === "ui_stufe"}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-                </h2>
+            <ProfilAbschnitt icon={Layers} titel="Umfang der Oberfläche" schluessel="ui_stufe" {quittung} {quittungFehler}>
                 <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3">
                     Wähle, wie viel du sehen möchtest. Jede Stufe enthält die vorherigen.
                     Zurückschalten blendet nur aus — deine Chats, Bausteine und Planungen
@@ -327,16 +320,10 @@
                         </button>
                     {/each}
                 </div>
-            </section>
+            </ProfilAbschnitt>
         {/if}
 
-        <section class="mb-8">
-            <h2
-                class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
-            >
-                Darstellungsmodus
-            {#if quittung === "theme"}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === "theme"}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={SunMoon} titel="Darstellungsmodus" schluessel="theme" {quittung} {quittungFehler}>
             <div class="flex gap-2">
                 {#each themeOptions as { value, label, Icon }}
                     <button
@@ -351,15 +338,9 @@
                     </button>
                 {/each}
             </div>
-        </section>
+        </ProfilAbschnitt>
 
-        <section class="mb-8">
-            <h2
-                class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
-            >
-                Kostenanzeige
-            {#if quittung === "cost_granularity"}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === "cost_granularity"}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={Coins} titel="Kostenanzeige" schluessel="cost_granularity" {quittung} {quittungFehler}>
             <div>
                 <label for="profil-kosten-im-chat-anzeigen"
                     class="block text-sm font-medium text-light-tx-2 dark:text-dark-tx-2 mb-2"
@@ -380,15 +361,9 @@
                     {/each}
                 </select>
             </div>
-        </section>
+        </ProfilAbschnitt>
 
-        <section class="mb-8">
-            <h2
-                class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
-            >
-                Kontext zur Antwort
-            {#if quittung === "kontext_anzeige"}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === "kontext_anzeige"}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={BookOpenText} titel="Kontext zur Antwort" schluessel="kontext_anzeige" {quittung} {quittungFehler}>
             <div>
                 <label
                     for="kontext-anzeige"
@@ -411,19 +386,13 @@
                     {/each}
                 </select>
             </div>
-        </section>
+        </ProfilAbschnitt>
 
         <!-- Enter-Taste im Chat (0.15.1, Beta-Rückmeldung): Auf der Bildschirmtastatur
              schickte Enter ab, wo eine neue Zeile gemeint war. „Automatisch" entscheidet
              nach dem Zeigegerät; eine Hardware-Tastatur am Tablet erkennt der Browser
              nicht — dafür die beiden festen Varianten. -->
-        <section class="mb-8">
-            <h2
-                class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
-            >
-                Enter-Taste im Chat
-            {#if quittung === ENTER_SCHLUESSEL}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === ENTER_SCHLUESSEL}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={CornerDownLeft} titel="Enter-Taste im Chat" schluessel={ENTER_SCHLUESSEL} {quittung} {quittungFehler}>
             <div>
                 <label
                     for="chat-enter"
@@ -449,15 +418,11 @@
                     Strg+Enter bzw. ⌘+Enter sendet immer.
                 </p>
             </div>
-        </section>
+        </ProfilAbschnitt>
 
         <!-- Hinweis bei Dateien im Chat (0.72.1): hier wieder einschalten, nachdem er im Chat
              mit „Nicht mehr anzeigen“ abgeschaltet wurde. -->
-        <section class="mb-8">
-            <h2 class="text-base font-semibold mb-1 text-light-tx-2 dark:text-dark-tx-2">
-                Hinweis bei Dateien im Chat
-            {#if quittung === ANHANG_HINWEIS_SCHLUESSEL}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === ANHANG_HINWEIS_SCHLUESSEL}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={Paperclip} titel="Hinweis bei Dateien im Chat" schluessel={ANHANG_HINWEIS_SCHLUESSEL} {quittung} {quittungFehler}>
             <label class="flex items-center gap-2 text-sm text-light-tx dark:text-dark-tx">
                 <input
                     type="checkbox"
@@ -468,7 +433,7 @@
                 />
                 Erinnern, dass Dateien nicht auf persönliche Daten geprüft werden
             </label>
-        </section>
+        </ProfilAbschnitt>
 
         <!-- Bevorzugte Modelle (0.51, AV Schritt 7): nur Lehrkräfte (F8). -->
         {#if $user?.roles?.includes('teacher')}
@@ -481,13 +446,7 @@
             />
         {/if}
 
-        <section class="mb-8">
-            <h2
-                class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
-            >
-                Chat-Sidebar
-            {#if quittung === "sidebar_recent_chats_limit"}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === "sidebar_recent_chats_limit"}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={PanelLeft} titel="Chat-Sidebar" schluessel="sidebar_recent_chats_limit" {quittung} {quittungFehler}>
             <div class="space-y-4">
                 <div>
                     <label for="profil-anzahl-zuletzt-angezeigter-cha"
@@ -509,15 +468,9 @@
                     </select>
                 </div>
             </div>
-        </section>
+        </ProfilAbschnitt>
 
-        <section class="mb-8">
-            <h2
-                class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
-            >
-                Kontext-Suche
-            {#if quittung === "context_search_limit"}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === "context_search_limit"}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={AtSign} titel="Kontext-Suche" schluessel="context_search_limit" {quittung} {quittungFehler}>
             <div>
                 <label for="profil-angezeigte-treffer-im-vorschla"
                     class="block text-sm font-medium text-light-tx-2 dark:text-dark-tx-2 mb-2"
@@ -537,7 +490,7 @@
                     {/each}
                 </select>
             </div>
-        </section>
+        </ProfilAbschnitt>
 
         <!-- ⚠️ **Ein Verweis, kein Ausklappbereich** (Jan, 25.09.2026). Hier standen zwei
              Zeilen mit Chevron über der ganzen Seite — sie sahen nach aufklappbaren
@@ -566,11 +519,7 @@
              Startseite dadurch ihre eigene Einstellungsseite wurde. Jetzt steht sie bei
              den übrigen Anzeige-Einstellungen; die Startseite verweist darauf. -->
         {#if $user?.roles?.includes('teacher')}
-        <section class="mb-8">
-            <h2 class="text-base font-semibold mb-1 text-light-tx-2 dark:text-dark-tx-2">
-                Kacheln der Startseite
-            {#if quittung === "startkacheln"}<span class="ml-2 text-xs font-medium text-light-gr dark:text-dark-gr" aria-live="polite">✓ Gespeichert</span>{:else if quittungFehler === "startkacheln"}<span class="ml-2 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>{/if}
-            </h2>
+        <ProfilAbschnitt icon={LayoutGrid} titel="Kacheln der Startseite" schluessel="startkacheln" {quittung} {quittungFehler}>
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
                 Was auf der Startseite steht. Eine abgewählte Kachel verschwindet nur aus
                 der Ansicht — die Daten dahinter bleiben, und neue Kacheln erscheinen von
@@ -589,7 +538,7 @@
                     </label>
                 {/each}
             </div>
-        </section>
+        </ProfilAbschnitt>
         {/if}
 
         {#if $user?.roles?.includes('teacher')}

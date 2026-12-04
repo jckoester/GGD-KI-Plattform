@@ -88,13 +88,17 @@ describe("Die Kachelwahl steht im Profil", () => {
 
 describe("Gespeichert wird quittiert", () => {
     const profil = lies("routes/(app)/profile/+page.svelte")
+    const abschnitt = lies("lib/components/ProfilAbschnitt.svelte")
 
     it("⚠️ an jedem Feld, nicht als Seitenbanner", () => {
         // Bei sechs Einstellungen untereinander sagt ein Banner nicht, welche gemeint
         // ist. Seit dem Wegfall des „Speichern"-Knopfes (21.09.2026) meldete die Seite
         // gar nichts mehr.
-        const stellen = profil.match(/quittung === "/g) ?? []
+        // Seit dem Aufräumen (04.12.2026) steht die Quittung einmal in `ProfilAbschnitt`; jede
+        // Einstellung gibt ihren Schlüssel mit.
+        const stellen = profil.match(/<ProfilAbschnitt[^>]*schluessel=/g) ?? []
         expect(stellen.length).toBeGreaterThanOrEqual(6)
+        expect(abschnitt).toMatch(/quittung === schluessel/)
     })
 
     it("⚠️ und meldet auch, wenn es **nicht** geklappt hat", () => {
@@ -103,7 +107,7 @@ describe("Gespeichert wird quittiert", () => {
         // Wert war nicht gespeichert. Das ist der Fall, in dem eine Rückmeldung am
         // meisten wert ist.
         expect(profil).toContain("quittungFehler")
-        expect(profil).toContain("Nicht gespeichert")
+        expect(abschnitt).toContain("Nicht gespeichert")
         expect(profil, "der Schreibfehler muss gefangen werden").toMatch(
             /catch \(err\)[\s\S]{0,200}quittiere\(key, \{ fehler: true \}\)/,
         )
