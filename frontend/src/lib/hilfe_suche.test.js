@@ -29,6 +29,10 @@ describe("zerlege", () => {
         expect(a.map((x) => x.id)).toEqual(["", "budget", "nachschlag-aus-dem-schultopf"])
         expect(a[1].text).toBe("Dein Guthaben wächst jede Woche. Siehe Nachschlag.")
     })
+    it("Marke eines Hinweiskastens gehört nicht zum Text", () => {
+        const a = zerlege("## Kopf\n\n> [!WARNING]\n> Kostet Geld.")
+        expect(a[0].text).toBe("Kostet Geld.")
+    })
 })
 
 describe("suche", () => {

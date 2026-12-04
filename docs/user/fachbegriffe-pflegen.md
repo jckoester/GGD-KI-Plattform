@@ -7,6 +7,7 @@ ihre eigenen Begriffe hinein- und wieder herausbekommt.
 Diese Seite richtet sich an Lehrkräfte, die diesen Bestand pflegen. Sie beschreibt das
 Dateiformat und die beiden Wege — einspielen und wieder herausholen.
 
+> [!NOTE]
 > **Wozu der Aufwand?** Ein gepflegter Fachbegriff wirkt an drei Stellen: Er ist über
 > Namen und Suchbegriffe auffindbar, er steht in der Sammlung zum Nachschlagen, und ein
 > Assistent bekommt ihn ungefragt dazugelegt, wenn eine Frage dazu passt. Die letzte
@@ -33,6 +34,7 @@ Einen einzelnen Eintrag holst du in seiner Detailansicht über **Als Markdown** 
 Fachs ist. Eine Rolle „Fachschaftsleitung" gibt es nicht; innerhalb der Fachschaft sind
 alle gleichberechtigt. Dasselbe gilt für das Ändern, Archivieren und Verknüpfen im Editor.
 
+> [!NOTE]
 > Die Fachschaftsgruppe übernimmt die Plattform aus deinem Schulkonto. Wenn du das Fach
 > unterrichten, die Schaltfläche aber mit einer Absage antwortet, fehlt diese Gruppe —
 > das ist eine Sache der Administration, nicht deines Kontos.
@@ -95,6 +97,7 @@ Zeilen im Kopf, die mit `#` beginnen, sind Anmerkungen und werden nicht eingespi
 Stoffsteckbriefe haben zusätzlich `formel`, `smiles`, `trivialnamen`, `stoffklasse`,
 `teilchen`, `eigenschaften`, `nachweis` und `ghs`.
 
+> [!WARNING]
 > **Ein Feld, das die Plattform nicht kennt, verschwindet** — mit einer Zeile im
 > Bericht. Der Eintrag selbst bleibt: Über einen falschen Artikel die Definition und
 > zehn Verbindungen zu verlieren, stünde in keinem Verhältnis.
@@ -204,6 +207,7 @@ die Stelle im Text, an der die Abbildung erklärt wird.
 Die Beschreibung ist kein Beiwerk. Sie ist das, was ein Assistent über das Bild weiß —
 er sieht die Zeichnung nicht — und das, was ein Screenreader vorliest.
 
+> [!IMPORTANT]
 > **Nur SVG, und nur ohne Beiwerk.** Zeichnungen mit Skripten, eingebetteten Dokumenten
 > oder Verweisen auf fremde Server werden abgewiesen. Der Eintrag wird trotzdem
 > eingespielt, nur ohne das Bild; der Grund steht im Bericht. Ein **Foto oder gerendertes
@@ -228,6 +232,7 @@ Die Vorschau zeigt je Datei, was geschähe:
 
 Dazu die Hinweise und die Verweise ins Leere.
 
+> [!WARNING]
 > **Einspielen heißt veröffentlichen.** Es gibt keinen Entwurfszustand: Was eingespielt
 > ist, sehen alle, die das Fach lesen dürfen — auch Schüler:innen. Der Prüfschritt liegt
 > **vor** dem Einspielen. Tragen deine Dateien ein Feld `pruefstatus`, wird es nicht
@@ -257,7 +262,8 @@ sie nicht zu setzen: Beim ersten Einspielen wird eine vergeben (aus Fachkürzel 
 Dateiname, etwa `ch-oxidation-sauerstoffaufnahme`), und der Export trägt sie in die
 Datei ein.
 
-> ⚠️ **Solange keine `id` in deiner Datei steht, hängt die Identität am Dateinamen.**
+> [!CAUTION]
+> **Solange keine `id` in deiner Datei steht, hängt die Identität am Dateinamen.**
 > Benennst du die Datei dann um, entsteht beim nächsten Einspielen ein **zweiter**
 > Eintrag. Willst du umbenennen, trag vorher die Kennung ein, die der Bericht
 > nennt — oder exportiere einmal, dann steht sie überall drin.
@@ -286,7 +292,8 @@ auch Schüler:innen sehen. Ausgefüllte Gerüste werden ganz normale Einträge.
 „Als Zip" gibt dir den Bestand des Fachs als Dateien — dasselbe Format, das der Import
 liest. Ein einzelner Eintrag geht über „Als Markdown" in seiner Detailansicht.
 
-> ⚠️ **Der Export ersetzt deinen Arbeitsordner nicht.** Er ist der Stand des
+> [!WARNING]
+> **Der Export ersetzt deinen Arbeitsordner nicht.** Er ist der Stand des
 > Wissensspeichers, nicht deine Datei von vorgestern. Nicht mitkommen können:
 >
 > - **Verweise auf Begriffe, die es noch nicht gibt.** Sie sind zu keiner Verbindung

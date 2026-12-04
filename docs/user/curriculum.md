@@ -6,6 +6,7 @@ Das Schulcurriculum ist die schuleigene Umsetzung des Bildungsplans: Es legt fes
 welcher Reihenfolge, mit welchem Zeitansatz und mit welchen Schwerpunkten die Kompetenzen
 eines Fachs unterrichtet werden.
 
+> [!NOTE]
 > **Bildungsplan ≠ Curriculum.** Der **Bildungsplan** ist die Landesvorgabe — er steht fest
 > und lässt sich hier nicht ändern. Das **Curriculum** ist eure Fachschaftsarbeit darauf:
 > Kapitel, Lernsequenzen, Konkretisierungen, Material.
@@ -82,6 +83,7 @@ ist das die kommende Fassung. Du kannst dein Curriculum dafür schon jetzt schre
 Kompetenzen, Abdeckung und Export arbeiten mit ihr wie mit der geltenden. In Suche und
 Assistenten erscheint die kommende Fassung erst, wenn sie gilt.
 
+> [!NOTE]
 > Erscheint dein Fach nicht in der Auswahl, ist sein Bildungsplan in dieser Installation
 > noch nicht eingelesen. Das ist eine Aufgabe der Administration, keine Einstellung, die
 > du ändern kannst.
@@ -225,6 +227,7 @@ ganze Curriculum gilt:
 
 Die Textfelder verstehen Markdown, also auch Aufzählungen.
 
+> [!NOTE]
 > **Das Lehrwerk ist eine Angabe, kein Inhalt.** Die Plattform kennt nur den Titel, nicht
 > das Buch. Auch der Curriculum-Assistent weiß nicht, was in welchem Kapitel des Lehrwerks
 > steht, und plant deshalb nicht von selbst danach. Soll er sich daran halten, nenne ihm
@@ -294,6 +297,7 @@ Eigene Bezüge, die der Bildungsplan nicht nennt, trägst du weiter in den **Hin
 
 ### Absprachen mit anderen Fächern
 
+> [!TIP]
 > Wie die Fächer über alle Klassenstufen zusammenhängen, mit Absprachen, Querverweisen und den
 > Jahresverlaufsplänen, zeigt die [Vernetzung der Fächer](vernetzung.md). Du erreichst sie oben
 > im Curriculum und an jedem Kapitel über „Vernetzung“.

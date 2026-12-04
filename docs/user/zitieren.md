@@ -7,6 +7,7 @@ verwendet, muss das **kenntlich machen** — genau wie bei jeder anderen Quelle.
 
 Alle diese Angaben hält die Plattform bereit. Du musst sie nicht abschreiben.
 
+> [!IMPORTANT]
 > **Welche Zitierweise gilt, sagt deine Schule oder deine Lehrkraft.** Die Vorgaben
 > unterscheiden sich zwischen Fächern und Arbeitsformen. Die Plattform liefert die
 > **Angaben** — in welche Form du sie bringst, steht in deiner Vorgabe.
@@ -40,6 +41,7 @@ Text: gpt-oss-120b
 Bild: FLUX.2-klein-4B
 ```
 
+> [!IMPORTANT]
 > **Der Bild-Prompt ist nicht deine Eingabe.** Du hast vielleicht „zeichne mir dazu ein
 > Schema" geschrieben — die ausführliche Bildbeschreibung hat das Sprachmodell daraus
 > gemacht. Im Textbaustein steht das ausdrücklich dabei:

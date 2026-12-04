@@ -10,6 +10,7 @@ Tipparbeit abnehmen:
 - **Entfall, Vertretung und Verlegung** — deine Jahresplanung erfährt, welche Stunden
   ausgefallen sind, ohne dass du sie einzeln nachträgst
 
+> [!NOTE]
 > **Du siehst nichts davon?** Dann hat deine Schule keinen Stundenplan angebunden. Die
 > Unterrichtsplanung funktioniert vollständig ohne — Wochenmuster trägst du dann selbst
 > ein, Ausfall setzt du beim Nachbereiten der Stunde.
@@ -117,6 +118,7 @@ Klasse, ist „die ganze Klasse" vorgeschlagen; bei mehreren Klassen und in der 
 immer „nur ein Teil". Das ist die vorsichtige Richtung — wer den Vorschlag übernimmt,
 bekommt nie zu viele Mitglieder.
 
+> [!NOTE]
 > **Warum bei mehreren Klassen nie geerbt wird:** Eine Gruppe, die über 10a, 10b und 10c
 > läuft, ist fast immer eine **Auswahl** aus diesen Klassen — sonst würde sie je Klasse
 > unterrichtet. Alle drei hineinzunehmen hieße, Schüler:innen in eine Gruppe zu

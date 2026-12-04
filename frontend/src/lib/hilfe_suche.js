@@ -30,6 +30,7 @@ export function falte(text) {
 export function klartext(md) {
     return String(md ?? '')
         .replace(/<!--[\s\S]*?-->/g, ' ')
+        .replace(/\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/g, ' ')
         .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')
         .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
         .replace(/[*_`>#|]/g, ' ')

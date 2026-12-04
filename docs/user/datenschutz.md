@@ -59,6 +59,7 @@ einschalten im [Profil](profil.md). Eine Prüfung der Dateien schlüge bei fast 
 an, weil Texte aus dem Unterricht viele Namen enthalten, und Bilder ließen sich ohnehin nicht
 prüfen.
 
+> [!WARNING]
 > **Ehrlich gesagt:** Die Erkennung findet vieles, aber nicht alles — verlass dich
 > nicht allein darauf. Die Entscheidung, welche Daten du teilst, bleibt bei dir.
 
@@ -124,12 +125,14 @@ Was du mit einer Klasse, einer Fachschaft oder der Schule geteilt hast, wird bei
 Löschen deines Accounts **nicht** mitgelöscht — sonst fehlte es plötzlich in den
 Planungen anderer. Der Baustein bleibt, die Verbindung zu dir wird entfernt.
 
+> [!NOTE]
 > **Ausnahme bei Krisen-Hinweisen:** Wird ein Gespräch wegen eines möglichen
 > Krisen-Hinweises markiert, bleibt es länger erhalten — solange die Schule den Fall
 > bearbeitet und danach noch bis zu 180 Tage, auch wenn du es selbst löschst. So ist
 > sichergestellt, dass Hilfe nicht an einer zu frühen Löschung scheitert.
 
-> **Denk daran:** Ergebnisse, die du aufbewahren möchtest, musst du
+> [!IMPORTANT]
+> Ergebnisse, die du aufbewahren möchtest, musst du
 > selbst kopieren — {{plattform}} ist kein dauerhafter Wissensspeicher.
 
 ## Deine Daten ansehen, herunterladen, löschen

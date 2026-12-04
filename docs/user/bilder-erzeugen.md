@@ -9,6 +9,7 @@ In der **Assistentenliste** tragen Assistenten, die etwas herstellen, eine Marke
 **„erstellt Bilder“**. Über der Liste filterst du nach **Werkzeuge** oder gleich nach
 **Bilder**. Ein Klick auf ein Werkzeug startet einen Chat damit.
 
+> [!NOTE]
 > Erscheint der Filter nicht, ist für dich derzeit kein Werkzeug freigegeben. Ob und
 > welche Bild-Werkzeuge verfügbar sind, entscheidet die Schule.
 
@@ -27,6 +28,7 @@ Gefällt dir ein Bild nicht ganz, brauchst du deine Beschreibung nicht zu wieder
 Knopf **„Neu erzeugen"** am Bild erzeugt einen neuen Versuch mit derselben Beschreibung. Das alte
 Bild bleibt stehen, du kannst also vergleichen.
 
+> [!WARNING]
 > Jeder Versuch kostet wie ein neues Bild. Wer zehnmal wiederholt, zahlt zehnmal —
 > und es gilt dieselbe Begrenzung an Anfragen pro Minute wie im Chat.
 
@@ -37,6 +39,7 @@ Es gibt kein Auswahlfeld für das Bildformat — **sag es einfach im Chat mit**:
 > „Zeichne mir ein Vulkan-Schema, **hochkant**."
 > „Das Ganze bitte **quer**, für eine Präsentationsfolie."
 
+> [!NOTE]
 > Nicht jedes Werkzeug beherrscht jedes Format. Manche erzeugen ausschließlich
 > quadratische Bilder — dann bekommst du das nächstähnliche Format und einen kurzen
 > Hinweis dazu, statt einer Fehlermeldung. Welche Formate möglich sind, hängt am
@@ -47,7 +50,8 @@ stehen, legt die Schule fest — neben quadratisch, hoch und quer kann es weiter
 etwa ein breites Format für Tafelbilder. Wenn du unsicher bist, frag den Assistenten
 einfach: „Welche Bildformate kannst du?"
 
-> **Tipp für Lehrkräfte:** Soll ein Assistent *immer* dasselbe Format liefern, lässt sich
+> [!TIP]
+> **Für Lehrkräfte:** Soll ein Assistent *immer* dasselbe Format liefern, lässt sich
 > das in seinen Anweisungen festlegen — dann muss es niemand jedes Mal dazusagen.
 
 ## Grenzen

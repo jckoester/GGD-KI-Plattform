@@ -121,6 +121,7 @@ Bausteine daraus zurück.
 Deine **Stundenentwürfe** öffnen sich dabei wie gewohnt, mit Verlaufsplan — nur eben
 schreibgeschützt; ein Hinweis am Kopf sagt das.
 
+> [!NOTE]
 > **Was das Archiv nicht kann:** Die Jahresplanung einer früheren Gruppe — das
 > Stundenraster mit der Stundenbilanz — lässt sich nicht mehr öffnen.
 
@@ -143,6 +144,7 @@ Drei Antworten stehen zur Wahl:
 - **Ignorieren** — die Frage verschwindet und kehrt nicht wieder. Über „Ignorierte
   anzeigen" holst du sie zurück.
 
+> [!IMPORTANT]
 > **Was eine Zuordnung ändert:** Die Mitglieder kommen ab dem nächsten Login aus dem
 > Schulkonto. Wer bisher **über die Klasse** in der Gruppe war, verliert die
 > Mitgliedschaft — das Schulkonto führt sie jetzt. Wer per **Beitrittscode** dazukam,
@@ -163,6 +165,7 @@ Nicht jede Unterrichtsgruppe bekommt ihre Mitglieder aus einer Klasse. Kurse der
 Kursstufe haben keine Klasse als Anker, Teilgruppen ziehen aus mehreren Klassen, und
 Nachzügler kommen später dazu. Für all das gibt es den **Beitrittscode**.
 
+> [!NOTE]
 > **Warum kein Hinzufügen per Namensliste?** Die Plattform speichert keine Klarnamen —
 > eine Mitgliederliste bestünde aus Pseudonymen und wäre nicht bedienbar. Wer darin
 > jemanden ein- oder austragen wollte, müsste raten. Der Code ist der Weg, der ohne
@@ -184,7 +187,8 @@ Den Code findest du auf der Seite deiner Unterrichtsgruppe unter **Beitrittscode
 sind — nur Zahlen, keine Namen. Du kannst die Beitritte **eines Tages** oder **der
 ganzen Code-Runde** zurücknehmen.
 
-> ⚠️ **Was dabei passiert:** Die betroffenen Mitgliedschaften werden entfernt, und der
+> [!CAUTION]
+> **Was dabei passiert:** Die betroffenen Mitgliedschaften werden entfernt, und der
 > Code wird ungültig. Wer zu Recht beigetreten ist, muss mit einem **neuen** Code erneut
 > beitreten. Das ist gröber als einzelnes Entfernen und genau deshalb sicherer: Ohne
 > Namen trifft man sonst die Falsche und merkt es nicht.

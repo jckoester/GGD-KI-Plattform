@@ -1,5 +1,6 @@
 # Bibliothek
 
+> [!NOTE]
 > Die Bibliothek hieß bisher „Wissensgraph“. Deine gespeicherten Bilder, Diagramme und Dokumente
 > liegen jetzt in der **[Werkstatt](werkstatt.md)** — so hieß bisher, was in der Seitenleiste
 > „Bibliothek“ stand.
@@ -69,6 +70,7 @@ Gezählt werden die Verweise im Feld *Hinweise* (siehe
 du lesen kannst. Wie bei der Abdeckung eines einzelnen Curriculums ist das eine Information,
 keine Pflicht.
 
+> [!NOTE]
 > **Was die Suche zusagt — und was nicht.** Sie antwortet in getrennten Abschnitten, und
 > der Unterschied ist wichtig:
 >
@@ -195,6 +197,7 @@ anzeigen"**.
 Baustein steckt. Ein Klick darauf filtert die Liste. Trägt ein Baustein hier nichts,
 nutzt ihn keine Einheit mehr — dann ist er ein guter Kandidat fürs Archiv.
 
+> [!NOTE]
 > **Die Seite bearbeitet nichts.** Sie verwaltet: umbenennen, archivieren, löschen.
 > Zum Ändern des Inhalts führt sie dich dorthin, wo er hingehört — etwa ein
 > Sammlungseintrag in seinen Editor. Wer gezielt etwas zum Bearbeiten sucht, ist über
@@ -243,6 +246,7 @@ zeigen.
 
 Hat sich nichts geändert, sagt die Plattform das und legt nichts an.
 
+> [!NOTE]
 > **Das Produkt bleibt liegen.** Der Baustein ist eine Kopie mit eigenem Leben — Titel,
 > Sichtbarkeit, Verknüpfungen. Das Dokument bearbeitest du weiterhin in der
 > [Werkstatt](werkstatt.md); dorthin gehen Änderungen am Text. Erst ein erneutes
@@ -264,6 +268,7 @@ Dasselbe gilt für importierte Bausteine: **Der Import ist die Freigabe.** Wer e
 einspielt, verantwortet ihren Inhalt — es gibt kein Häkchen, das einen Eintrag danach
 noch „freigibt".
 
+> [!NOTE]
 > Ein Zwischenspeichern kann später dazukommen. Es wäre dann eine eigene Fassung neben
 > der gültigen, keine Markierung am veröffentlichten Baustein — sonst stünde ein
 > unfertiger Text schon in den Antworten, während das Häkchen noch fehlt.

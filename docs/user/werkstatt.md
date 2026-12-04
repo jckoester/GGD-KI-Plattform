@@ -4,6 +4,7 @@ In der **Werkstatt** liegt, was du aus dem Chat behalten willst: Bilder, Diagram
 Dokumente. Hier bearbeitest du Arbeitsblätter und exportierst sie als **PDF, Word (DOCX) oder
 OpenDocument (ODT)**.
 
+> [!NOTE]
 > Bisher hieß dieser Bereich „Bibliothek“. Die **[Bibliothek](bibliothek.md)** ist jetzt der
 > Bereich mit Suche und Bausteinen, der früher „Wissensgraph“ hieß.
 
@@ -27,6 +28,7 @@ es bleibt bei einem Eintrag.
 Über den Eintrag **„Werkstatt"** in der Seitenleiste. Du siehst dort alle gespeicherten
 Produkte mit Vorschau, dazu oben einen Balken, wie viel Speicherplatz du schon belegst.
 
+> [!NOTE]
 > Als Lehrkraft siehst du die Werkstatt in der Seitenleiste erst ab der zweiten Darstellungsstufe
 > (Profil); als Schüler:in von Anfang an. Speichern kannst du auch vorher — der Link
 > „In der Werkstatt ✓“ unter dem gespeicherten Element führt hin.
@@ -93,6 +95,7 @@ Zwei Wege:
   Werkstatt öffnet sich. (Rahmensätze wie „Hier ist dein Arbeitsblatt:" kannst du im Editor löschen.)
 - **Leer:** In der Werkstatt oben rechts auf **„Neues Dokument"**.
 
+> [!IMPORTANT]
 > **Der Knopf daneben heißt „Als Baustein speichern" (nur für Lehrkräfte) und macht etwas anderes.** Die
 > Werkstatt ist zum Weiterschreiben da, ein Baustein zum Wiederfinden: Er bekommt eine
 > Bausteinart, eine Sichtbarkeit und einen Platz in der

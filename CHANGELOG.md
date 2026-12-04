@@ -23,6 +23,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Hilfe: Ein kleines „?“ führt an Budget (Profil), Planer, Jahresverlaufsplan und Modellwahl direkt in den passenden
   Abschnitt der Hilfe.
 - Hilfe: Die Hilfe nennt die Plattform mit ihrem Namen aus `PUBLIC_SCHOOL_NAME`, auch in Antworten des Chats.
+- Hilfe: Hinweise, Tipps und Warnungen stehen in farbigen Kästen statt als Zitat.
+
+### Geändert
+
+- Hilfe: Überschriften so groß wie auf den anderen Seiten.
 
 ## [0.81.0] – 2026-12-03
 

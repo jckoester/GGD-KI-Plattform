@@ -6,6 +6,7 @@ Der Jahresverlaufsplan legt fest, **in welcher Reihenfolge und wie lange** eine 
 Kapitel oder Lernsequenzen ihres Curriculums in einer Klassenstufe unterrichtet. Er gilt für ein
 Schuljahr; für jedes Fach, jede Klassenstufe und jedes Schuljahr gibt es höchstens einen.
 
+> [!NOTE]
 > **Curriculum ≠ Jahresverlaufsplan.** Das **Curriculum** sagt, *was* unterrichtet wird. Der
 > **Jahresverlaufsplan** legt es auf das Schuljahr: Abschnitt für Abschnitt, in
 > Unterrichtswochen, mit den Ferien der Schule.

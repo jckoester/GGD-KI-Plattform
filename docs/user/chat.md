@@ -235,7 +235,8 @@ dem Titel „Sinusfunktionen verstehen" lassen sich sonst nicht auseinanderhalte
 der Name zu lang, vergib der Gruppe unter *Unterricht* einen kürzeren Anzeigenamen —
 er wird überall verwendet.
 
-> **Hinweis:** Gespräche werden 3 Monate nach der letzten Nachricht automatisch gelöscht.
+> [!IMPORTANT]
+> Gespräche werden 3 Monate nach der letzten Nachricht automatisch gelöscht.
 > Ergebnisse, die du aufbewahren möchtest, musst du selbst kopieren.
 
 ## Wenn etwas schiefläuft

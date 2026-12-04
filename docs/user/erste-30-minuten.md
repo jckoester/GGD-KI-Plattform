@@ -6,9 +6,11 @@ Ein Weg statt einer Liste: Was du einmal einrichtest, damit die Plattform deinen
 kennt — und was danach von allein geht. Die Einzelheiten stehen jeweils auf der verlinkten
 Seite; hier geht es um die **Reihenfolge**.
 
+> [!TIP]
 > Rechne mit einer halben Stunde. Nichts davon muss heute fertig werden: Jeder
 > Schritt ist für sich nützlich, und du kannst jederzeit aufhören.
 
+> [!TIP]
 > **Die Einrichtung nimmt dir die Schritte 3 und 4 zum Teil ab.** Beim ersten Login führt
 > sie dich durch Erscheinungsbild, Umfang der Oberfläche, Stundenplan-Kürzel und
 > Unterrichtsgruppen. Hast du sie übersprungen: Kasten „Einrichtung“ unter **Unterricht**

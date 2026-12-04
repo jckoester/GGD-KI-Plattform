@@ -184,3 +184,16 @@ Seit 0.69 baut Compose Backend und Cron aus der **Repo-Wurzel**
   Abgleich in den Chat `public_school_name` (`hilfe.abschnitte`), beide **vor** dem Rendern
   bzw. Zerlegen, damit Anker übereinstimmen. Wächter: `test_kein_fester_plattformname_in_der_hilfe`.
   Ein neuer Name ändert die Hashes; der nächste Abgleich bettet die betroffenen Abschnitte neu ein.
+- **Hinweiskästen schreiben Sie als GitHub-Alert** (seit 0.82): Marke allein in der ersten
+  Zeile, kein Titel dahinter.
+
+  ```markdown
+  > [!WARNING]
+  > Jeder Versuch kostet wie ein neues Bild.
+  ```
+
+  Arten: `NOTE` (Hinweis), `TIP` (Tipp), `IMPORTANT` (Wichtig), `WARNING` (Achtung),
+  `CAUTION` (Vorsicht). Den Namen setzt `renderMarkdown` (`lib/markdown.js`); ein Vorwort wie
+  „**Hinweis:**“ im Text ist dann doppelt. Ein Blockzitat ohne Marke bleibt ein Zitat, etwa für
+  Beispiel-Eingaben. Wächter: `hinweiskaesten.test.js`. Die Suche in der Hilfe lässt die Marke
+  weg; der Chat bekommt den Abschnitt mit Marke.

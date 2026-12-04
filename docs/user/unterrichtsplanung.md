@@ -9,7 +9,8 @@ Unterrichtsgruppe dieses Schuljahres und, abgesetzt darunter, dem
 dieselben Gruppen mit ihrem Fachsymbol. Der Weg über **Fächer → Gruppe → Planung**
 geht weiterhin.
 
-> **Hinweis:** Die Unterrichtsplanung ist eine Funktion für **Lehrkräfte**.
+> [!NOTE]
+> Die Unterrichtsplanung ist eine Funktion für **Lehrkräfte**.
 > Schüler:innen sehen sie nicht — sie bekommen nur das aktuelle Thema im Chat
 > (siehe [Was Schüler:innen mitbekommen](#was-schülerinnen-mitbekommen)).
 
@@ -51,6 +52,7 @@ Damit arbeitest du so:
   beiden Hälften — nicht über den Verlauf. Trägt die zweite Hälfte eigenen Inhalt, verschiebst
   du den vorher.
 
+> [!TIP]
 > **Wenn deine Schule den Stundenplan angebunden hat**, kannst du das Wochenmuster
 > übernehmen statt eintippen, und Ausfall, Vertretung und Verlegungen kommen von selbst in
 > die Planung — siehe [Stundenplan übernehmen](stundenplan.md).
@@ -200,6 +202,7 @@ Vorläufige Termine sind in der Jahresübersicht als **vorläufig** gekennzeichn
 ganz normale Stunden — du kannst ihnen Einheiten zuordnen, Themen eintragen und
 Stundenentwürfe schreiben.
 
+> [!NOTE]
 > **Die Annahme dahinter:** Der Stundenplan ändert sich zum Halbjahr fast immer, die
 > *Anzahl* der Stunden bleibt aber ungefähr gleich. Deshalb lohnt die Planung auch auf
 > Terminen, die sich noch verschieben.
@@ -250,6 +253,7 @@ Die Gruppe läuft dann bis zum letzten Tag des 1. Halbjahres. Danach:
 **Zurücknehmen** steht unter *Unterricht* neben dem Enddatum. Die gesicherten Termine kommen
 dabei zurück, samt der Planung, die auf ihnen lag.
 
+> [!NOTE]
 > Das gilt auch für Gruppen aus deinem Schulkonto: Sie bleiben dort bestehen, die Plattform
 > behandelt sie nach dem Ende aber wie eine frühere Gruppe.
 
@@ -271,6 +275,7 @@ Der zweite Weg ist der ehrlichere, wenn eine Einheit ohnehin über Soll liegt: D
 nicht der Termin das Problem, sondern der Umfang. Kürze die Einheit, statt Stunden
 zu suchen, die es nicht gibt.
 
+> [!NOTE]
 > **Der Parkplatz lässt sich nicht wegklicken.** Er verschwindet erst, wenn er leer ist.
 > Liegen gebliebene Inhalte sollen auffallen, nicht in einem zugeklappten Bereich
 > verschwinden.
@@ -450,6 +455,7 @@ Weitere Wege zu ihm:
 
 Eine Stunde aus einem früheren Schuljahr (Lesemodus) bietet keinen Assistenten an.
 
+> [!NOTE]
 > **Voraussetzung:** Den schulweiten Stundenassistenten richtet deine Schul-Administration
 > ein. Fehlt er, sagt dir der Chat das.
 
@@ -535,6 +541,7 @@ einem vorbefüllten Anliegen:
 Jede vom Assistenten übernommene Änderung landet im **Verlauf** und lässt sich dort
 oder per „Mach das rückgängig" im Chat **rückgängig** machen.
 
+> [!NOTE]
 > **Voraussetzung:** Es muss ein Assistent mit der Fähigkeit *Unterrichtsplanung* und dem
 > Verschiebe-Prompt freigeschaltet sein. Das richtet deine Schul-Administration ein
 > (siehe Admin-Doku „Modelle & Assistenten").

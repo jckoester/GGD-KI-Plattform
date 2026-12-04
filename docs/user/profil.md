@@ -2,6 +2,7 @@
 
 Die Profilseite erreichst du über das User-Menü oben rechts → **„Profil"**.
 
+> [!NOTE]
 > **Einrichtung (Lehrkräfte).** Oben steht der Kasten „Einrichtung“: Er öffnet den Dialog vom
 > ersten Login noch einmal — Erscheinungsbild, Umfang der Oberfläche, Stundenplan und Gruppen
 > in einem Durchgang. Hast du ihn mit „Später“ verlassen, zeigt der Kasten, wie weit du warst,
@@ -11,6 +12,7 @@ Die Profilseite erreichst du über das User-Menü oben rechts → **„Profil"**
 > die Seiten vom ersten Login noch einmal — Erscheinungsbild, was du wissen solltest, deine
 > Fächer. Siehe [Erste Schritte](erste-schritte.md#die-einrichtung-schülerinnen).
 
+> [!NOTE]
 > **Unterricht hat eine eigene Seite.** Dein Kürzel im Stundenplan, der Abgleich und deine
 > Unterrichtsgruppen stehen unter **Unterricht** — im Nutzermenü oben rechts, direkt über
 > „Profil". Das sind Einstellungen, die du meist zu
@@ -134,6 +136,7 @@ benutzt oder ein Gesprächstitel erzeugt wird. Liegt für eine davon keine Abrec
 vor, zeigt die Anzeige den bekannten Teil und kennzeichnet ihn als Untergrenze. Der
 tatsächliche Betrag ist dann **höher**, nie niedriger.
 
+> [!NOTE]
 > Dein Budget ist davon unberührt: Die Grenze zieht der Abrechnungsdienst selbst,
 > nicht diese Anzeige.
 

@@ -6,7 +6,8 @@ Diese Hilfe erklärt, wie alles funktioniert. Alle Seiten findest du im Verzeich
 
 ---
 
-> **Wichtig: Werkzeug, kein Wissensspeicher**
+> [!IMPORTANT]
+> **Werkzeug, kein Wissensspeicher**
 >
 > {{plattform}} ist eine Werkzeugsammlung — kein dauerhafter Speicher für deine Arbeitsergebnisse.
 > **Chats werden nach 3 Monaten ohne neue Nachrichten automatisch und unwiederbringlich gelöscht.**
