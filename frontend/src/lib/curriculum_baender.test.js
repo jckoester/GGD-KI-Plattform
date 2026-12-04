@@ -102,9 +102,9 @@ describe('Liste und Abdeckungsseite', () => {
     expect(seite).toMatch(/nicht_zugeordnet/)
   })
 
-  it('Abdeckungsseite: Überschriften je Bereich, Aufzählung, PDF', () => {
+  it('Abdeckungsseite: Überschriften je Bereich, Symbol je Zeile (seit 0.84 statt Aufzählungspunkt), PDF', () => {
     expect(seite).toMatch(/<h3 class="text-base font-semibold/)
-    expect(seite).toMatch(/list-disc/)
+    expect(seite).toMatch(/<AbdeckungSymbol /)
     expect(seite).toMatch(/exportAbdeckung\(fachId, fassung, band \|\| null, \{ entwuerfe, nurLuecken \}\)/)
   })
 

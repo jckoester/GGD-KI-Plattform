@@ -44,12 +44,22 @@ export function gefilterteGruppen(gruppen, nurLuecken, gut = 'verknuepft') {
     .filter((g) => g.kompetenzen.length)
 }
 
+/**
+ * Zustände einer Kompetenz in der Abdeckung: Text (Tooltip, Bildschirmleser, Legende) und
+ * Symbol für `AbdeckungSymbol.svelte` (seit 0.84, Päckchen BU: Symbole wie im Verlaufsplan;
+ * partiell Orange, „über den Bereich“ `circle-dot` Blau).
+ */
 export const ZUSTAND = {
-  verknuepft: { text: 'verknüpft', klasse: 'text-light-gr dark:text-dark-gr' },
-  partiell: { text: 'partiell', klasse: 'text-light-ye dark:text-dark-ye' },
+  verknuepft: { text: 'verknüpft', symbol: 'voll' },
+  partiell: { text: 'partiell', symbol: 'teil' },
   // Nur über einen ganzen Bereich genannt (0.74, BR) — zählt nicht als verknüpft
-  ueber_bereich: { text: 'über den Bereich', klasse: 'text-light-bl dark:text-dark-bl' },
-  fehlt: { text: 'fehlt', klasse: 'text-light-re dark:text-dark-re' },
+  ueber_bereich: { text: 'über den Bereich', symbol: 'bereich' },
+  fehlt: { text: 'fehlt', symbol: 'fehlt' },
   // PK über die Fassung (0.46, Schritt 9)
-  gefoerdert: { text: 'gefördert', klasse: 'text-light-gr dark:text-dark-gr' },
+  gefoerdert: { text: 'gefördert', symbol: 'voll' },
+}
+
+/** Zustände für die Legende über der Liste — `gut` ist `verknuepft` (IK) oder `gefoerdert` (PK). */
+export function legendenZustaende(gut = 'verknuepft') {
+  return gut === 'gefoerdert' ? ['gefoerdert', 'fehlt'] : ['verknuepft', 'partiell', 'ueber_bereich', 'fehlt']
 }

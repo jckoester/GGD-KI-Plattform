@@ -15,6 +15,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Dunkelmodus: Gefüllte Knöpfe und Menüpunkte sind hell mit dunkler Schrift; Hilfe-Texte haben dieselben Farben wie der
   Rest der Oberfläche.
 - Auswahlfelder und Knöpfe mit Rahmen sehen überall gleich aus; Rahmen und Schrift sind kräftiger.
+- Curricula: Die Abdeckung zeigt je Kompetenz ein Symbol wie die Bilanz im Jahresverlaufsplan, mit Legende.
 
 ### Behoben
 

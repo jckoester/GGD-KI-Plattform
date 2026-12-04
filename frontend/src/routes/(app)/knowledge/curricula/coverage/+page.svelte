@@ -13,7 +13,9 @@
     import { subjects } from '$lib/stores/subjects.js'
     import { user, userHasAnyRole } from '$lib/stores/user.js'
     import { abdeckungsPfad, abdeckungTexte } from '$lib/curriculum_baender.js'
-    import { gefilterteGruppen, ZUSTAND } from '$lib/curriculum_abdeckung.js'
+    import { gefilterteGruppen, legendenZustaende, ZUSTAND } from '$lib/curriculum_abdeckung.js'
+    import AbdeckungSymbol from '$lib/components/AbdeckungSymbol.svelte'
+    import AbdeckungLegende from '$lib/components/AbdeckungLegende.svelte'
     import PageBody from '$lib/components/PageBody.svelte'
     import LoadingBanner from '$lib/components/LoadingBanner.svelte'
     import ErrorBanner from '$lib/components/ErrorBanner.svelte'
@@ -154,6 +156,9 @@
                 {#if exportFehler}
                     <div class="mb-3"><ErrorBanner message={exportFehler} /></div>
                 {/if}
+                <p class="mb-3 text-xs text-light-tx-2 dark:text-dark-tx-2">
+                    <AbdeckungLegende zustaende={legendenZustaende(texte.gut)} />
+                </p>
                 <div class="space-y-5">
                     {#each gruppen as g (g.titel)}
                         <div>
@@ -162,11 +167,11 @@
                                     {g.titel}
                                 </h3>
                             {/if}
-                            <ul class="text-sm list-disc pl-5 space-y-1.5 marker:text-light-tx-2 dark:marker:text-dark-tx-2">
+                            <ul class="text-sm space-y-1.5">
                                 {#each g.kompetenzen as k (k.node_id)}
                                     <li class="text-light-tx dark:text-dark-tx" data-zustand={k.zustand}>
-                                        <span class={ZUSTAND[k.zustand].klasse}>{ZUSTAND[k.zustand].text}</span>
-                                        · <span class="font-medium">{k.nr}</span>
+                                        <AbdeckungSymbol zustand={ZUSTAND[k.zustand].symbol} text={ZUSTAND[k.zustand].text} />
+                                        <span class="font-medium">{k.nr}</span>
                                         {k.titel}
                                         {#if k.curricula.length}
                                             <span class="text-light-tx-2 dark:text-dark-tx-2">— {texte.traeger(k)}</span>

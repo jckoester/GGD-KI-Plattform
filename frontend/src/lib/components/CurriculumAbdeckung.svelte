@@ -6,7 +6,9 @@
      */
     import { getCurriculumAbdeckung } from "$lib/api.js";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
-    import { abdeckungUeberschrift, gefilterteGruppen, pkAnzahlText, typText, ZUSTAND } from "$lib/curriculum_abdeckung.js";
+    import { abdeckungUeberschrift, gefilterteGruppen, legendenZustaende, pkAnzahlText, typText, ZUSTAND } from "$lib/curriculum_abdeckung.js";
+    import AbdeckungSymbol from "$lib/components/AbdeckungSymbol.svelte";
+    import AbdeckungLegende from "$lib/components/AbdeckungLegende.svelte";
     import { abdeckungsPfad } from "$lib/curriculum_baender.js";
 
     let { curriculumId = null, stand = null, editMode = false, fachId = null } = $props();
@@ -70,6 +72,7 @@
                     <label class="inline-flex items-center gap-1">
                         <input type="checkbox" bind:checked={nurLuecken} /> nur Lücken
                     </label>
+                    <AbdeckungLegende zustaende={legendenZustaende()} />
                     {#if editMode}
                         <span>Zeigt den gespeicherten Stand.</span>
                     {/if}
@@ -82,8 +85,8 @@
                         <ul class="text-xs space-y-0.5">
                             {#each g.kompetenzen as k (k.node_id)}
                                 <li class="text-light-tx dark:text-dark-tx" data-zustand={k.zustand}>
-                                    <span class={ZUSTAND[k.zustand].klasse}>{ZUSTAND[k.zustand].text}</span>
-                                    · <span class="font-medium">{k.nr}</span>
+                                    <AbdeckungSymbol zustand={ZUSTAND[k.zustand].symbol} text={ZUSTAND[k.zustand].text} />
+                                    <span class="font-medium">{k.nr}</span>
                                     {k.titel}
                                     {#if k.lernsequenzen.length}
                                         <span class="text-light-tx-2 dark:text-dark-tx-2">
