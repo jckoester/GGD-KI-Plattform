@@ -217,8 +217,7 @@
                 <button
                     type="button"
                     onclick={() => (dialogOffen = false)}
-                    class="px-4 py-2 rounded-lg text-sm text-light-tx dark:text-dark-tx
-                           border border-light-ui-3 dark:border-dark-ui-3"
+                    class="knopf-zweit px-4 py-2 rounded-lg text-sm"
                 >
                     Abbrechen
                 </button>

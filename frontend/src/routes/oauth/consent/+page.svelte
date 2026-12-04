@@ -137,9 +137,7 @@
                     type="button"
                     disabled={sendet}
                     onclick={() => entscheiden(false)}
-                    class="px-4 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx hover:bg-light-bg-2 dark:hover:bg-dark-bg-2
-                           disabled:opacity-50"
+                    class="knopf-zweit px-4 py-2 rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 disabled:opacity-50"
                 >Ablehnen</button>
                 <button
                     type="button"

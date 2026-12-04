@@ -55,8 +55,7 @@
                 <button
                     type="button"
                     onclick={onabbrechen}
-                    class="px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                           hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                    class="knopf-zweit px-3 py-1.5 rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                 >
                     Abbrechen
                 </button>

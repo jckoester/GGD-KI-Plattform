@@ -564,10 +564,7 @@
                     <button
                         onclick={goBack}
                         title={closeTitle}
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md
-                           border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx
-                           hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                        class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                     >
                         {#if dirty}<X class="w-4 h-4" />{:else}<Check class="w-4 h-4" />{/if}
                         {closeLabel}
@@ -576,11 +573,7 @@
                         onclick={zuruecknehmen}
                         disabled={dirty || saving || zuruecknehmend || !kannZuruecknehmen(verlauf)}
                         title={rueckgaengigTitel(verlauf, dirty)}
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md
-                           border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx
-                           hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                           disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <Undo2 class="w-4 h-4" />
                         {zuruecknehmend ? "Wird zurückgenommen…" : "Rückgängig"}
@@ -676,9 +669,7 @@
             <button
                 onclick={goBack}
                 title={closeTitle}
-                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx dark:text-dark-tx
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
             >
                 {#if dirty}<X class="w-4 h-4" />{:else}<Check class="w-4 h-4" />{/if}
                 {closeLabel}

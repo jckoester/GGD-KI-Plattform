@@ -153,9 +153,7 @@
         <select
             bind:value={relation}
             onchange={suchen}
-            class="mx-1 px-2 py-1 text-sm rounded-md border border-light-ui-3
-                   dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                   text-light-tx dark:text-dark-tx"
+            class="auswahl mx-1 px-2 py-1 text-sm"
         >
             {#each moeglich as r}
                 <option value={r.relation}>{r.label}</option>

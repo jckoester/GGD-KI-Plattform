@@ -130,8 +130,7 @@
         </button>
         {#if einheitenLink}
           <a href={einheitenLink} onclick={onClose}
-             class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx
-                    hover:bg-light-bg-2 dark:hover:bg-dark-bg-2">
+             class="knopf-zweit px-3 py-1.5 text-sm rounded-md hover:bg-light-bg-2 dark:hover:bg-dark-bg-2">
             Zur Einheit
           </a>
         {/if}
@@ -150,7 +149,7 @@
       {:else}
         <div class="mb-4">
           <label for="kopieren-gruppe" class={label}>In die Gruppe</label>
-          <select id="kopieren-gruppe" bind:value={gruppeId} class={feld}>
+          <select id="kopieren-gruppe" bind:value={gruppeId} class="auswahl {feld}">
             {#if gruppen.length > 1}<option value={null}>— Gruppe wählen —</option>{/if}
             {#each gruppen as g (g.id)}
               <option value={g.id}>{g.beschriftung}</option>
@@ -164,7 +163,7 @@
             {#if einheitenLaden}
               <LoadingBanner message="Einheiten werden geladen …" />
             {:else}
-              <select id="kopieren-einheit" bind:value={einheitWahl} class={feld}>
+              <select id="kopieren-einheit" bind:value={einheitWahl} class="auswahl {feld}">
                 {#if einheiten.length}<option value="">— Einheit wählen —</option>{/if}
                 {#each einheiten as e (e.id)}
                   <option value={e.id}>{e.title}</option>

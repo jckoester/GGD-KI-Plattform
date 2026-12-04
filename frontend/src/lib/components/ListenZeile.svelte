@@ -13,9 +13,7 @@
 
 <a
     {href}
-    class="flex items-center justify-between gap-2 px-3 py-2 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-       hover:border-primary dark:hover:border-primary-dark hover:bg-light-ui-2 dark:hover:bg-dark-ui-2
-       transition-colors"
+    class="knopf-zweit flex items-center justify-between gap-2 px-3 py-2 rounded-md hover:border-primary dark:hover:border-primary-dark hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
 >
     <div class="flex-1 min-w-0">
         <span class="font-medium text-light-tx dark:text-dark-tx">{titel}</span>

@@ -238,9 +238,7 @@
                         id="uebernahme-typ"
                         bind:value={contentType}
                         onchange={typGewechselt}
-                        class="w-full px-3 py-2 text-sm rounded-md
-                               border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                        class="auswahl w-full px-3 py-2 text-sm"
                     >
                         {#each optionen as o (o.key)}
                             <option value={o.key}>{o.label}</option>
@@ -282,9 +280,7 @@
                             id="uebernahme-read"
                             bind:value={readScope}
                             onchange={readScopeGewechselt}
-                            class="w-full px-3 py-2 text-sm rounded-md
-                                   border border-light-ui-3 dark:border-dark-ui-3
-                                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                            class="auswahl w-full px-3 py-2 text-sm"
                         >
                             <option value="private">Nur ich</option>
                             <option value="group">Eine Unterrichtsgruppe</option>
@@ -304,9 +300,7 @@
                             <select
                                 id="uebernahme-read-gruppe"
                                 bind:value={readGroupId}
-                                class="w-full px-3 py-2 text-sm rounded-md
-                                       border border-light-ui-3 dark:border-dark-ui-3
-                                       bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                                class="auswahl w-full px-3 py-2 text-sm"
                             >
                                 <option value={null}>— bitte wählen —</option>
                                 {#each readGruppen as g (g.id)}
@@ -327,9 +321,7 @@
                             id="uebernahme-write"
                             bind:value={writeScope}
                             onchange={writeScopeGewechselt}
-                            class="w-full px-3 py-2 text-sm rounded-md
-                                   border border-light-ui-3 dark:border-dark-ui-3
-                                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                            class="auswahl w-full px-3 py-2 text-sm"
                         >
                             <option value="private">Nur ich</option>
                             <option value="group">Eine Unterrichtsgruppe</option>
@@ -348,9 +340,7 @@
                             <select
                                 id="uebernahme-write-gruppe"
                                 bind:value={writeGroupId}
-                                class="w-full px-3 py-2 text-sm rounded-md
-                                       border border-light-ui-3 dark:border-dark-ui-3
-                                       bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                                class="auswahl w-full px-3 py-2 text-sm"
                             >
                                 <option value={null}>— bitte wählen —</option>
                                 {#each writeGruppen as g (g.id)}

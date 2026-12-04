@@ -1974,11 +1974,7 @@
                         ? `Maximal ${MAX_FILES} Anhänge`
                         : "Datei hochladen"}
                     aria-label="Datei hochladen"
-                    class="p-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                         text-light-tx-2 dark:text-dark-tx-2
-                         hover:bg-light-ui dark:hover:bg-dark-ui
-                         disabled:opacity-40 disabled:cursor-not-allowed shrink-0
-                         transition-colors"
+                    class="knopf-zweit p-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
                 >
                     <Paperclip class="w-5 h-5" />
                 </button>
@@ -2010,11 +2006,7 @@
                     disabled={isStreaming}
                     title="Formel einfügen – steht der Cursor in einer Formel, wird sie geändert"
                     aria-label="Formel einfügen"
-                    class="p-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx-2 dark:text-dark-tx-2
-                           hover:bg-light-ui dark:hover:bg-dark-ui
-                           disabled:opacity-40 disabled:cursor-not-allowed shrink-0
-                           transition-colors"
+                    class="knopf-zweit p-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
                 >
                     <Sigma class="w-5 h-5" />
                 </button>
@@ -2026,11 +2018,7 @@
                     disabled={isStreaming || !input.trim()}
                     title="Passende Kontextknoten zum eingetippten Text suchen"
                     aria-label="Kontext-Lookup"
-                    class="p-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx-2 dark:text-dark-tx-2
-                           hover:bg-light-ui dark:hover:bg-dark-ui
-                           disabled:opacity-40 disabled:cursor-not-allowed shrink-0
-                           transition-colors"
+                    class="knopf-zweit p-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
                 >
                     <Search class="w-5 h-5" />
                 </button>

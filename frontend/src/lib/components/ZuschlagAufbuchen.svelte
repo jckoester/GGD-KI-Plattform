@@ -110,7 +110,7 @@
         {#if modus === "gruppe"}
             <label class="text-sm text-light-tx-2 dark:text-dark-tx-2">
                 Gruppe
-                <select bind:value={gruppeId} onchange={gruppeGewaehlt} class={feld}>
+                <select bind:value={gruppeId} onchange={gruppeGewaehlt} class="auswahl {feld}">
                     <option value="">— wählen —</option>
                     {#each gruppen as g (g.id)}
                         <option value={g.id}>
@@ -121,7 +121,7 @@
             </label>
             <label class="text-sm text-light-tx-2 dark:text-dark-tx-2">
                 Wer darin?
-                <select bind:value={mitglieder} class={feld}>
+                <select bind:value={mitglieder} class="auswahl {feld}">
                     <option value="schueler">nur Schüler:innen</option>
                     <option value="lehrkraefte">nur Lehrkräfte</option>
                     <option value="alle">alle Mitglieder</option>
@@ -170,9 +170,7 @@
         <button
             onclick={pruefen}
             disabled={!aktuell || laeuft}
-            class="px-4 py-2 rounded border border-light-ui-3 dark:border-dark-ui-3
-                   text-light-tx dark:text-dark-tx text-sm
-                   disabled:opacity-50 disabled:cursor-not-allowed"
+            class="knopf-zweit px-4 py-2 rounded text-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
             Prüfen
         </button>

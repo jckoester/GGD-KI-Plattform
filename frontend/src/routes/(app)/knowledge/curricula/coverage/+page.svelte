@@ -109,8 +109,7 @@
                         {#each abdeckung.curricula as c (c.id)}
                             <li>
                                 <a href={`/knowledge/curriculum/${c.id}`}
-                                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm border border-light-ui-3 dark:border-dark-ui-3
-                                          text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
+                                   class="knopf-zweit inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
                                     {c.title}
                                     {#if c.status === 'draft'}
                                         <span class="text-xs text-light-ye dark:text-dark-ye">Entwurf</span>
@@ -146,9 +145,7 @@
                             onclick={pdf}
                             disabled={exportiert}
                             title="Die Liste wie angezeigt als PDF"
-                            class="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                                   text-light-tx dark:text-dark-tx font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2
-                                   transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="knopf-zweit inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <FileDown class="w-3.5 h-3.5" /> PDF
                         </button>

@@ -191,9 +191,7 @@
                     <select
                         id="fachplan"
                         bind:value={selectedFachplanId}
-                        class="w-full px-3 py-2 rounded border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                               text-sm focus:outline-none focus:border-primary dark:focus:border-primary-dark"
+                        class="auswahl w-full px-3 py-2 text-sm"
                     >
                         <option value="">— Bildungsplan wählen —</option>
                         {#each fachplanOptions as fp (fp.id)}

@@ -58,21 +58,21 @@
     <!-- Facetten: Verfeinerung des Ergebnisses, nicht Vorbedingung. Sie sind
          deshalb optional und lösen zusätzlich die gezählte Aufzählung aus. -->
     <div class="flex flex-wrap gap-2 text-sm">
-        <select bind:value={typ} onchange={onfacette} aria-label="Bausteinart" class={AUSWAHL}>
+        <select bind:value={typ} onchange={onfacette} aria-label="Bausteinart" class="auswahl {AUSWAHL}">
             <option value="">Alle Bausteinarten</option>
             {#each bibliothekTypLabels(typ) as [wert, label] (wert)}
                 <option value={wert}>{label}</option>
             {/each}
         </select>
 
-        <select bind:value={fachId} onchange={onfacette} aria-label="Fach" class={AUSWAHL}>
+        <select bind:value={fachId} onchange={onfacette} aria-label="Fach" class="auswahl {AUSWAHL}">
             <option value="">Alle Fächer</option>
             {#each $subjects as fach (fach.id)}
                 <option value={fach.id}>{fach.name}</option>
             {/each}
         </select>
 
-        <select bind:value={stufe} onchange={onfacette} aria-label="Jahrgangsstufe" class={AUSWAHL}>
+        <select bind:value={stufe} onchange={onfacette} aria-label="Jahrgangsstufe" class="auswahl {AUSWAHL}">
             <option value="">Alle Stufen</option>
             {#each STUDENT_GRADES as k (k)}
                 <option value={k}>Klasse {k}</option>

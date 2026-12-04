@@ -164,9 +164,7 @@
           <button
             onclick={doExport}
             disabled={exporting}
-            class="flex items-center gap-2 px-3 py-2 border border-light-ui-3 dark:border-dark-ui-3
-                   rounded-lg text-sm text-light-tx dark:text-dark-tx
-                   hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-50"
+            class="knopf-zweit flex items-center gap-2 px-3 py-2 rounded-lg text-sm hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-50"
           >
             <Download class="w-4 h-4" />
             {exporting ? "Export…" : "Export"}
@@ -272,9 +270,7 @@
         <button
           onclick={() => (showResolve = false)}
           disabled={resolving}
-          class="px-4 py-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-lg
-                 text-light-tx-2 dark:text-dark-tx-2
-                 hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-50"
+          class="knopf-zweit px-4 py-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-50"
         >
           Abbrechen
         </button>

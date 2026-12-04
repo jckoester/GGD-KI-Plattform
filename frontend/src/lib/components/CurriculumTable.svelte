@@ -631,8 +631,7 @@
             <div class="flex gap-3 justify-end">
                 <button
                     onclick={() => (deleteConfirm = null)}
-                    class="px-4 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                    class="knopf-zweit px-4 py-2 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                 >
                     Abbrechen
                 </button>
@@ -694,8 +693,7 @@
                     <a
                         href={fehlendeBegriffeUrl(curriculum.id, "txt")}
                         download
-                        class="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                        class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                     >
                         <FileDown class="w-4 h-4" /> Liste
                     </a>
@@ -703,8 +701,7 @@
                         href={fehlendeBegriffeUrl(curriculum.id, "zip")}
                         download
                         title="Je Begriff eine Datei im Format der Fachbegriffe — Definition eintragen und unter Fachbegriffe einspielen"
-                        class="inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                        class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1 text-xs rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                     >
                         <FileDown class="w-4 h-4" /> Gerüste (Zip)
                     </a>
@@ -1489,9 +1486,7 @@
                         <button
                             type="button"
                             onclick={addKapitel}
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium
-                                   border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                                   text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                            class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium bg-light-bg dark:bg-dark-bg hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                         >
                             <Plus class="w-4 h-4" /> Kapitel hinzufügen
                         </button>

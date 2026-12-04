@@ -45,7 +45,7 @@
             <div class="flex-shrink-0 flex items-center gap-3">
                 {#if onEinheiten && plan.lage}
                     <button type="button" onclick={onEinheiten}
-                        class="px-2.5 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors">
+                        class="knopf-zweit px-2.5 py-1 text-xs rounded-md hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors">
                         Einheiten anlegen …
                     </button>
                 {/if}

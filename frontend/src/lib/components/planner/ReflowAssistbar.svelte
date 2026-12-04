@@ -45,8 +45,7 @@
         </span>
         <button
           onclick={() => open(f, false)}
-          class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                 text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-bg dark:hover:bg-dark-bg transition-colors"
+          class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs rounded-md hover:bg-light-bg dark:hover:bg-dark-bg transition-colors"
         >Vorschlag zeigen</button>
         <button
           onclick={() => open(f, true)}

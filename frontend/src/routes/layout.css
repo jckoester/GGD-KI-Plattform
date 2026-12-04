@@ -178,6 +178,11 @@
     --color-light-ui: var(--color-base-100);
     --color-light-ui-2: var(--color-base-150);
     --color-light-ui-3: var(--color-base-200);
+    /* Rahmen eines Bedienelements (sekundärer Knopf, `.knopf-zweit`), BU 04.12.2026. `ui-3` ist
+     * der Rahmen von Karten und Trennlinien und bleibt zurückhaltend (dunkel 1,8:1 gegen den
+     * Grund — ein Knopf darin wirkte blass, Jan). `ui-4`: hell base-500 (2,9–3,6:1 je Fläche),
+     * dunkel base-600 (3,75:1). */
+    --color-light-ui-4: var(--color-base-500);
     --color-dark-bg: var(--color-black);
     --color-dark-bg-2: var(--color-base-950);
     --color-dark-tx: var(--color-base-200);
@@ -186,6 +191,7 @@
     --color-dark-ui: var(--color-base-900);
     --color-dark-ui-2: var(--color-base-850);
     --color-dark-ui-3: var(--color-base-800);
+    --color-dark-ui-4: var(--color-base-600);
     --color-light-re: var(--color-red-600);
     --color-light-or: var(--color-orange-600);
     --color-light-ye: var(--color-yellow-600);
@@ -259,6 +265,32 @@
     --color-dark-bl-bg: var(--color-blue-950);
     --color-light-pu-bg: var(--color-purple-50);
     --color-dark-pu-bg: var(--color-purple-950);
+}
+
+/* ── Gemeinsame Bedienelemente (BU Schritt 2, 04.12.2026) ─────────────────────────────────────
+ * `.auswahl` für jedes `<select>`, `.knopf-zweit` für sekundäre Knöpfe (Rahmen, keine Fläche).
+ * Farben, Rahmen und Fokus stehen hier; Größe, Abstand und Breite setzt die Stelle selbst. Als
+ * Komponente (Ebene `components`) — eine Klasse an der Stelle geht vor, etwa eine rote Schrift.
+ * Wächter: `lib/bedienelemente.test.js`. */
+@layer components {
+    .auswahl {
+        @apply rounded-md border border-light-ui-3 bg-light-bg text-light-tx
+               dark:border-dark-ui-3 dark:bg-dark-bg dark:text-dark-tx
+               focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark
+               disabled:opacity-50 disabled:cursor-not-allowed;
+    }
+    .knopf-zweit {
+        @apply border border-light-ui-4 dark:border-dark-ui-4 text-light-tx dark:text-dark-tx;
+    }
+}
+
+/* Platz für den Pfeil des Auswahlfelds. Außerhalb der Ebenen, damit ein `px-2` an der Stelle
+ * ihn nicht wegnimmt — genau so stand der Pfeil bisher im Text. Den Pfeil selbst zeichnet
+ * `@tailwindcss/forms`. */
+select.auswahl {
+    padding-right: 2rem;
+    background-position: right 0.5rem center;
+    background-size: 1.25em 1.25em;
 }
 
 /* ── Fließtext `prose` in den Farben der Oberfläche (BU, 04.12.2026) ───────────────────────

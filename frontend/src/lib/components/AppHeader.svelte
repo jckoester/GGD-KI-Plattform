@@ -66,9 +66,7 @@
                 <a
                     href={stundenLink}
                     title="Zum Stundenentwurf"
-                    class="inline-flex items-center gap-1 min-w-0 rounded-full border
-                           border-light-ui-3 dark:border-dark-ui-3 px-2 py-0.5 text-xs
-                           text-light-bl dark:text-dark-bl hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                    class="knopf-zweit inline-flex items-center gap-1 min-w-0 rounded-full px-2 py-0.5 text-xs text-light-bl dark:text-dark-bl hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                     aria-label="Zum Stundenentwurf: {stundenText($activeConversationStunde)}"
                 >
                     <CalendarDays size={14} class="shrink-0" />
@@ -84,9 +82,7 @@
                 <a
                     href={curriculumLink}
                     title={curriculum.entwurf ? "Zum Entwurf im Editor" : "Zum Curriculum"}
-                    class="inline-flex items-center gap-1 min-w-0 rounded-full border
-                           border-light-ui-3 dark:border-dark-ui-3 px-2 py-0.5 text-xs
-                           text-light-bl dark:text-dark-bl hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                    class="knopf-zweit inline-flex items-center gap-1 min-w-0 rounded-full px-2 py-0.5 text-xs text-light-bl dark:text-dark-bl hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                     aria-label="Zum Curriculum: {curriculum.titel}"
                 >
                     <BookOpen size={14} class="shrink-0" />

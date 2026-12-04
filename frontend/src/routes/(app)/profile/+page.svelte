@@ -279,9 +279,7 @@
                         onchange={(e) =>
                             updatePreference("cost_granularity", e.target.value)}
                         value={preferences?.cost_granularity ?? "none"}
-                        class="w-full max-w-56 px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                           bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                           focus:outline-none focus:ring-2 focus:ring-primary"
+                        class="auswahl w-full max-w-56 px-3 py-2 bg-light-ui dark:bg-dark-ui"
                         disabled={loading}
                     >
                         {#each costGranularityOptions as { value, label }}
@@ -406,8 +404,7 @@
                     </p>
                     <a
                         href="/profile/subjects"
-                        class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                        class="knopf-zweit inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                     >
                         Fächer auswählen
                         <ChevronRight class="w-4 h-4" aria-hidden="true" />
@@ -426,9 +423,7 @@
                         <select id="profil-anzahl-zuletzt-angezeigter-cha"
                             value={preferences?.sidebar_recent_chats_limit ?? 10}
                             onchange={updateSidebarLimit}
-                            class="w-full max-w-40 px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                               focus:outline-none focus:ring-2 focus:ring-primary"
+                            class="auswahl w-full max-w-40 px-3 py-2 bg-light-ui dark:bg-dark-ui"
                             disabled={loading}
                         >
                             {#each sidebarLimitOptions as opt}
@@ -457,9 +452,7 @@
                         id="chat-enter"
                         onchange={(e) => updatePreference(ENTER_SCHLUESSEL, e.target.value)}
                         value={enterModus(preferences)}
-                        class="w-full max-w-sm px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                           bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                           focus:outline-none focus:ring-2 focus:ring-primary"
+                        class="auswahl w-full max-w-sm px-3 py-2 bg-light-ui dark:bg-dark-ui"
                         disabled={loading}
                     >
                         {#each ENTER_OPTIONEN as { value, label } (value)}
@@ -486,9 +479,7 @@
                         onchange={(e) =>
                             updatePreference("kontext_anzeige", e.target.value)}
                         value={kontextStufe(preferences)}
-                        class="w-full max-w-sm px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                           bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                           focus:outline-none focus:ring-2 focus:ring-primary"
+                        class="auswahl w-full max-w-sm px-3 py-2 bg-light-ui dark:bg-dark-ui"
                         disabled={loading}
                     >
                         {#each kontextStufenOptionen as { value, label }}
@@ -508,9 +499,7 @@
                     <select id="profil-angezeigte-treffer-im-vorschla"
                         value={preferences?.context_search_limit ?? 8}
                         onchange={updateContextSearchLimit}
-                        class="w-full max-w-40 px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                               focus:outline-none focus:ring-2 focus:ring-primary"
+                        class="auswahl w-full max-w-40 px-3 py-2 bg-light-ui dark:bg-dark-ui"
                         disabled={loading}
                     >
                         {#each contextSearchLimitOptions as opt}
@@ -568,8 +557,7 @@
                 </p>
                 <a
                     href="/profile/data"
-                    class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                    class="knopf-zweit inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                 >
                     Meine Daten ansehen
                     <ChevronRight class="w-4 h-4" aria-hidden="true" />

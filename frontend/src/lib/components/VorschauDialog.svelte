@@ -71,7 +71,7 @@
     <div class="mt-4 space-y-3 text-sm text-light-tx-2 dark:text-dark-tx-2">
         <label class="block">
             Unterrichtsgruppe
-            <select bind:value={gruppeId} class="{feld} mt-1">
+            <select bind:value={gruppeId} class="auswahl {feld} mt-1">
                 <option value="">ohne Gruppe</option>
                 {#each gruppen as g (g.id)}
                     <option value={g.id}>{g.name}</option>
@@ -84,11 +84,11 @@
         <label class="block">
             Klasse
             {#if wahl.fest}
-                <select value={wahl.jahrgang} disabled class="{feld} mt-1 opacity-70">
+                <select value={wahl.jahrgang} disabled class="auswahl {feld} mt-1 opacity-70">
                     <option value={wahl.jahrgang}>{wahl.jahrgang}</option>
                 </select>
             {:else}
-                <select bind:value={freieKlasse} class="{feld} mt-1">
+                <select bind:value={freieKlasse} class="auswahl {feld} mt-1">
                     {#each STUDENT_GRADES as stufe (stufe)}
                         <option value={stufe}>{stufe}</option>
                     {/each}

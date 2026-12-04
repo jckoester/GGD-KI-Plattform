@@ -124,7 +124,7 @@
     >
         <label class="flex flex-col gap-1">
             Kategorie
-            <select value={kategorie} onchange={(e) => { kategorie = e.currentTarget.value; kategorieWechseln(); }} class="{feld} min-w-[10rem]">
+            <select value={kategorie} onchange={(e) => { kategorie = e.currentTarget.value; kategorieWechseln(); }} class="auswahl {feld} min-w-[10rem]">
                 <option value="">alle</option>
                 {#each kategorien as k (k.name)}
                     <option value={k.name}>{k.bezeichnung}</option>
@@ -133,7 +133,7 @@
         </label>
         <label class="flex flex-col gap-1">
             Ereignis
-            <select value={ereignis} onchange={(e) => { ereignis = e.currentTarget.value; filtern(); }} class="{feld} min-w-[16rem]">
+            <select value={ereignis} onchange={(e) => { ereignis = e.currentTarget.value; filtern(); }} class="auswahl {feld} min-w-[16rem]">
                 <option value="">alle</option>
                 {#each ereignisGruppen as k (k.name)}
                     <optgroup label={k.bezeichnung}>
@@ -165,7 +165,7 @@
         <button
             type="button"
             onclick={zuruecksetzen}
-            class="px-3 py-1.5 rounded border border-light-ui-3 dark:border-dark-ui-3 hover:text-light-tx dark:hover:text-dark-tx"
+            class="knopf-zweit px-3 py-1.5 rounded hover:text-light-tx dark:hover:text-dark-tx"
         >
             Zurücksetzen
         </button>

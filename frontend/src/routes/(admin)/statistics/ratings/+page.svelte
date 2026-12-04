@@ -93,7 +93,7 @@
     <div class="flex flex-wrap items-center gap-4 text-sm">
         <div class="flex items-center gap-2">
             <label for="gruppierung" class="text-light-tx-2 dark:text-dark-tx-2 shrink-0">Je:</label>
-            <select id="gruppierung" bind:value={gruppierung} onchange={reload} class={feld}>
+            <select id="gruppierung" bind:value={gruppierung} onchange={reload} class="auswahl {feld}">
                 <option value="assistent">Assistent</option>
                 <option value="modell">Modell</option>
             </select>

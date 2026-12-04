@@ -290,9 +290,7 @@
             <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">Exportieren:</span>
             {#each EXPORTE as e (e.format)}
                 <button type="button" onclick={() => exportieren(e.format)} disabled={exportiert} title={e.titel}
-                    class="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                           disabled:opacity-50 disabled:cursor-not-allowed">
+                    class="knopf-zweit inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     <FileDown class="w-3.5 h-3.5" /> {e.label}
                 </button>
             {/each}
@@ -331,7 +329,7 @@
                 <label class="flex items-center gap-2 text-sm text-light-tx dark:text-dark-tx mb-3">
                     Planung
                     <select value={planungsart} onchange={(ev) => { const neu = ev.currentTarget.value; ev.currentTarget.value = planungsart; artWechseln(neu) }}
-                        class="rounded border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg pl-2 pr-8 py-1 text-sm">
+                        class="auswahl pl-2 py-1 text-sm">
                         {#each PLANUNGSARTEN as p (p.wert)}<option value={p.wert}>{p.text}</option>{/each}
                     </select>
                 </label>
@@ -408,7 +406,7 @@
                 </p>
                 <div class="flex flex-wrap items-center gap-2">
                     <select bind:value={ziel} aria-label="Schuljahr"
-                        class="rounded-md border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx pl-2 pr-8 py-1.5 text-sm">
+                        class="auswahl pl-2 py-1.5 text-sm">
                         {#each ziele as j (j)}<option value={j}>{j}</option>{/each}
                     </select>
                     <button type="button" class={knopf} onclick={inSchuljahrUebernehmen}>

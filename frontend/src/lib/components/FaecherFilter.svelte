@@ -37,8 +37,7 @@
     <select
         bind:value={fachWahl}
         aria-label="Fach wählen"
-        class="pl-2 pr-8 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-               text-light-tx dark:text-dark-tx"
+        class="auswahl pl-2 py-1.5 text-sm"
     >
         <option value="">Fach wählen …</option>
         {#each auswahl as f (f.id)}

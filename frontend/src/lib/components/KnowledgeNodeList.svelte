@@ -325,8 +325,7 @@
     {#if showSubjectFilter && $subjects.length > 0}
         <select
             bind:value={selectedSubjectSlug}
-            class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+            class="auswahl px-3 py-1.5 text-sm"
         >
             <option value="">Alle Fächer</option>
             {#each $subjects as subject}
@@ -357,8 +356,7 @@
             onchange={() => {
                 selectedContentType = "";
             }}
-            class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-             bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+            class="auswahl px-3 py-1.5 text-sm"
         >
             <option value="">Alle Typen</option>
             {#each Object.keys(CONTENT_TYPES) as cat}
@@ -369,8 +367,7 @@
         {#if contentTypeOptions.length > 0}
             <select
                 bind:value={selectedContentType}
-                class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                class="auswahl px-3 py-1.5 text-sm"
             >
                 <option value="">Alle Untertypen</option>
                 {#each contentTypeOptions as ct}
@@ -383,8 +380,7 @@
     <!-- Status-Filter -->
     <select
         bind:value={selectedStatus}
-        class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-           bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+        class="auswahl px-3 py-1.5 text-sm"
     >
         <option value="active">Aktiv</option>
         <option value="archived">Archiviert</option>
@@ -393,8 +389,7 @@
     <!-- Jahrgangsstufe -->
     <select
         bind:value={selectedGrade}
-        class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-           bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+        class="auswahl px-3 py-1.5 text-sm"
     >
         <option value={null}>Alle Jahrgangsstufen</option>
         {#each studentGrades as g}
@@ -409,18 +404,14 @@
             disabled={exportLaeuft}
             title="Alle Fachbegriffe und Stoffsteckbriefe aus {importFach.name} als Zip
                    sichern — dieselben Dateien, die der Import liest"
-            class="ml-auto px-3 py-1.5 text-sm rounded-md border border-light-ui-3
-                   dark:border-dark-ui-3 text-light-tx dark:text-dark-tx
-                   whitespace-nowrap disabled:opacity-50 inline-flex items-center gap-1.5"
+            class="knopf-zweit ml-auto px-3 py-1.5 text-sm rounded-md whitespace-nowrap disabled:opacity-50 inline-flex items-center gap-1.5"
         >
             <Download size="16" /> Als Zip
         </button>
         <button
             onclick={() => (importDialog = true)}
             title="Markdown-Dateien in {importFach.name} einspielen"
-            class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3
-                   dark:border-dark-ui-3 text-light-tx dark:text-dark-tx
-                   whitespace-nowrap inline-flex items-center gap-1.5"
+            class="knopf-zweit px-3 py-1.5 text-sm rounded-md whitespace-nowrap inline-flex items-center gap-1.5"
         >
             <Upload size="16" /> Aus Dateien
         </button>
@@ -751,8 +742,7 @@
             <button
                 onclick={loadMore}
                 disabled={loadingMore}
-                class="px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 disabled:opacity-50 transition-colors"
+                class="knopf-zweit px-3 py-1.5 rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 disabled:opacity-50 transition-colors"
             >
                 {loadingMore ? "Lädt…" : "Mehr laden"}
             </button>

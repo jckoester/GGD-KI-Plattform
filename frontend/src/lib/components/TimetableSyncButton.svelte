@@ -151,10 +151,7 @@
       onclick={abgleichen}
       disabled={laeuft}
       title={zuletzt ? `Zuletzt abgeglichen: ${zuletzt}` : "Noch nicht abgeglichen"}
-      class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border
-             border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2
-             hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors
-             disabled:opacity-50"
+      class="knopf-zweit flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors disabled:opacity-50"
     >
       <RefreshCw class="w-3.5 h-3.5 {laeuft ? 'animate-spin' : ''}" />
       Stundenplan

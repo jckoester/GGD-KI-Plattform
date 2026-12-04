@@ -153,7 +153,7 @@
       <span class="text-light-tx-2 dark:text-dark-tx-2">Fassung:</span>
       {#each a.kandidaten as k (k.node_id)}
         <button type="button"
-                class="px-1.5 py-0.5 rounded border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                class="knopf-zweit px-1.5 py-0.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                 onclick={() => { fassungWahl = null; onchange(mitFassung(namen, i, k.fassung)) }}>
           {k.fassung || 'ohne Fassung'}{k.fach && k.subject_id !== subjectId ? ` · ${k.fach}` : ''}
         </button>

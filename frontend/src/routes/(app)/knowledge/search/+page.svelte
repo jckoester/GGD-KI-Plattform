@@ -350,11 +350,7 @@
                         type="button"
                         onclick={anheften}
                         disabled={laeuft}
-                        class="px-3 py-1.5 rounded-lg text-sm flex items-center gap-2
-                               text-light-tx dark:text-dark-tx
-                               border border-light-ui-3 dark:border-dark-ui-3
-                               hover:bg-light-ui dark:hover:bg-dark-ui
-                               disabled:opacity-40"
+                        class="knopf-zweit px-3 py-1.5 rounded-lg text-sm flex items-center gap-2 hover:bg-light-ui dark:hover:bg-dark-ui disabled:opacity-40"
                     >
                         <Pin class="w-4 h-4" />
                         An offenen Chat anheften

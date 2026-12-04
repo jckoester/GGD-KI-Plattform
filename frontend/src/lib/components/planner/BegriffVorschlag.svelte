@@ -62,14 +62,12 @@
       <span class="text-light-tx-2 dark:text-dark-tx-2 italic">Begriffe werden vorgeschlagen … (einige Sekunden)</span>
     {:else if !vorschlag}
       <button onclick={() => onVorschlagen(false)}
-              class="border border-light-ui-3 dark:border-dark-ui-3 rounded px-2 py-0.5 text-light-tx-2 dark:text-dark-tx-2
-                     hover:text-light-bl dark:hover:text-dark-bl">
+              class="knopf-zweit rounded px-2 py-0.5 hover:text-light-bl dark:hover:text-dark-bl">
         Begriffe vorschlagen
       </button>
     {:else if veraltet}
       <button onclick={() => onVorschlagen(false)}
-              class="border border-light-ui-3 dark:border-dark-ui-3 rounded px-2 py-0.5 text-light-tx-2 dark:text-dark-tx-2
-                     hover:text-light-bl dark:hover:text-dark-bl">
+              class="knopf-zweit rounded px-2 py-0.5 hover:text-light-bl dark:hover:text-dark-bl">
         Entwurf geändert — neu vorschlagen
       </button>
     {:else}

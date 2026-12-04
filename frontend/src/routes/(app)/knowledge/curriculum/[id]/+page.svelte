@@ -266,10 +266,7 @@
                             onclick={handleRelinkPreview}
                             disabled={relinkBusy}
                             title="Prüft, ob das Curriculum auf die aktuelle Bildungsplan-Fassung aktualisiert werden kann"
-                            class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx font-medium
-                               hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                               disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <RefreshCw class="w-4 h-4" /> Bildungsplan aktualisieren
                         </button>
@@ -281,9 +278,7 @@
                                 deleteError = null;
                                 confirmDelete = true;
                             }}
-                            class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-re dark:text-dark-re font-medium
-                               hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                            class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md text-light-re dark:text-dark-re font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                         >
                             <Trash2 class="w-4 h-4" /> Löschen
                         </button>
@@ -300,10 +295,7 @@
                         onclick={() => handleExport(e.format)}
                         disabled={exporting}
                         title={e.titel}
-                        class="inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx font-medium
-                               hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                               disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="knopf-zweit inline-flex items-center gap-1 px-2.5 py-1 text-xs rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <FileDown class="w-3.5 h-3.5" /> {e.label}
                     </button>
@@ -369,20 +361,14 @@
             <button
                 onclick={() => handleExport("yaml")}
                 disabled={exporting}
-                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx dark:text-dark-tx font-medium
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <FileDown class="w-4 h-4" /> YAML
             </button>
             <button
                 onclick={() => handleExport("pdf")}
                 disabled={exporting}
-                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx dark:text-dark-tx font-medium
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <FileDown class="w-4 h-4" /> PDF
             </button>
@@ -390,10 +376,7 @@
                 onclick={() => handleExport("docx")}
                 disabled={exporting}
                 title="Zum Weiterbearbeiten in Word oder LibreOffice. Wieder einlesen lässt sich nur YAML."
-                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx dark:text-dark-tx font-medium
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <FileDown class="w-4 h-4" /> DOCX
             </button>
@@ -401,10 +384,7 @@
                 onclick={() => handleExport("odt")}
                 disabled={exporting}
                 title="Zum Weiterbearbeiten in Word oder LibreOffice. Wieder einlesen lässt sich nur YAML."
-                class="inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx dark:text-dark-tx font-medium
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-1.5 text-sm rounded-md font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
                 <FileDown class="w-4 h-4" /> ODT
             </button>
@@ -438,9 +418,7 @@
                 <button
                     onclick={() => (confirmDelete = false)}
                     disabled={deleting}
-                    class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2
-                           disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                     <X class="w-4 h-4" /> Abbrechen
                 </button>
@@ -474,8 +452,7 @@
                 <div class="flex justify-end">
                     <button
                         onclick={() => (relinkPreview = null)}
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                        class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                     ><X class="w-4 h-4" /> Schließen</button>
                 </div>
             {:else}
@@ -504,9 +481,7 @@
                     <button
                         onclick={() => (relinkPreview = null)}
                         disabled={relinkBusy}
-                        class="inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2
-                               disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="knopf-zweit inline-flex items-center gap-1.5 px-4 py-2 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 disabled:opacity-50 disabled:cursor-not-allowed"
                     ><X class="w-4 h-4" /> Abbrechen</button>
                     <button
                         onclick={handleRelinkApply}

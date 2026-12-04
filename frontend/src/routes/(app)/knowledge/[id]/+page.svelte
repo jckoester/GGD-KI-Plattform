@@ -361,7 +361,7 @@
                         <button
                             onclick={() => (editingTitle = false)}
                             title="Abbrechen"
-                            class="shrink-0 p-2 rounded-md border border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2"
+                            class="knopf-zweit shrink-0 p-2 rounded-md"
                         >
                             <X class="w-4 h-4" />
                         </button>
@@ -437,9 +437,7 @@
                         }
                     }}
                     title="Diesen Eintrag als Markdown-Datei im Vault-Format sichern"
-                    class="shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm rounded-md
-                           border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx"
+                    class="knopf-zweit shrink-0 flex items-center gap-1.5 px-3 py-2 text-sm rounded-md"
                 >
                     <Download class="w-4 h-4" /> Als Markdown
                 </button>

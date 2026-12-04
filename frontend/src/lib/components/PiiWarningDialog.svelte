@@ -96,9 +96,7 @@
             <button
                 type="button"
                 onclick={() => onsend?.(suppress)}
-                class="px-4 py-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-lg
-                       text-light-tx-2 dark:text-dark-tx-2
-                       hover:bg-light-ui dark:hover:bg-dark-ui transition-colors"
+                class="knopf-zweit px-4 py-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui transition-colors"
             >
                 Trotzdem senden
             </button>

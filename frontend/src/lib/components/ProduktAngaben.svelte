@@ -69,8 +69,7 @@
         <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">Fach</span>
         <select
             bind:value={fach}
-            class="px-2 py-1 rounded border border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+            class="auswahl px-2 py-1"
         >
             <option value="">— ohne Fach —</option>
             {#each faecher as f (f.id)}

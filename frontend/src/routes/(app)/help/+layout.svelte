@@ -370,9 +370,7 @@
                 onclick={nachOben}
                 title="Nach oben"
                 aria-label="Nach oben"
-                class="absolute bottom-4 right-4 p-2 rounded-full shadow-md border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg dark:bg-dark-bg text-light-tx-2 dark:text-dark-tx-2
-                       hover:text-light-tx dark:hover:text-dark-tx"
+                class="knopf-zweit absolute bottom-4 right-4 p-2 rounded-full shadow-md bg-light-bg dark:bg-dark-bg hover:text-light-tx dark:hover:text-dark-tx"
             >
                 <ArrowUp class="w-5 h-5" />
             </button>

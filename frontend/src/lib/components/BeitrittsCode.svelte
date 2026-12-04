@@ -124,9 +124,7 @@
         <button
           onclick={widerrufen}
           disabled={arbeitet}
-          class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium
-                 border border-light-ui-3 dark:border-dark-ui-3
-                 text-light-tx dark:text-dark-tx disabled:opacity-50"
+          class="knopf-zweit flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium disabled:opacity-50"
         >
           <Ban size={13} />
           Ungültig machen

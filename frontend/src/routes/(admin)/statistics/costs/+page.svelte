@@ -189,10 +189,7 @@
                 selectedTeam = e.target.value || null
                 reload()
               }}
-              class="rounded border border-light-tx-2 dark:border-dark-tx-2
-                     bg-light-ui dark:bg-dark-ui
-                     text-light-tx dark:text-dark-tx
-                     px-2 py-1 text-sm min-w-[10rem]"
+              class="auswahl border-light-tx-2 dark:border-dark-tx-2 bg-light-ui dark:bg-dark-ui px-2 py-1 text-sm min-w-[10rem]"
             >
               <option value="">Alle Teams</option>
               {#each teams as t}
@@ -215,10 +212,7 @@
                 selectedModel = e.target.value || null
                 reload()
               }}
-              class="rounded border border-light-tx-2 dark:border-dark-tx-2
-                     bg-light-ui dark:bg-dark-ui
-                     text-light-tx dark:text-dark-tx
-                     px-2 py-1 text-sm min-w-[10rem]"
+              class="auswahl border-light-tx-2 dark:border-dark-tx-2 bg-light-ui dark:bg-dark-ui px-2 py-1 text-sm min-w-[10rem]"
             >
               <option value="">Alle Modelle</option>
               {#each models as m}
@@ -271,10 +265,7 @@
           id="granularity-select"
           bind:value={granularity}
           onchange={reload}
-          class="rounded border border-light-tx-2 dark:border-dark-tx-2
-                 bg-light-ui dark:bg-dark-ui
-                 text-light-tx dark:text-dark-tx
-                 px-2 py-1 text-sm min-w-[7rem]"
+          class="auswahl border-light-tx-2 dark:border-dark-tx-2 bg-light-ui dark:bg-dark-ui px-2 py-1 text-sm min-w-[7rem]"
         >
           <option value="month">Monat</option>
           <option value="week">Woche</option>

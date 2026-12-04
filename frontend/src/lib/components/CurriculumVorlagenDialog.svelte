@@ -197,7 +197,7 @@
                         class="{knopf} bg-primary dark:bg-primary-dark text-on-fill hover:opacity-90">Schließen</button>
             {:else}
                 <button type="button" onclick={schliessen}
-                        class="{knopf} border border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
+                        class="knopf-zweit {knopf} hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
                     Abbrechen
                 </button>
                 {#if knopfText}

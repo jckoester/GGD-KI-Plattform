@@ -56,9 +56,7 @@
     id="webuntis-kuerzel"
     value={kuerzel ?? ""}
     onchange={aendern}
-    class="w-full max-w-40 px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-           bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-           focus:outline-none focus:ring-2 focus:ring-primary"
+    class="auswahl w-full max-w-40 px-3 py-2 bg-light-ui dark:bg-dark-ui"
     {disabled}
 >
     <option value="">— nicht zugeordnet —</option>

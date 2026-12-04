@@ -38,9 +38,7 @@
         <li>
           <a
             href={`/subjects/${g.slug ?? ''}`}
-            class="inline-block rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                   px-2 py-1 text-xs text-light-tx dark:text-dark-tx
-                   hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="knopf-zweit inline-block rounded-md px-2 py-1 text-xs hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
           >
             {g.name}
           </a>

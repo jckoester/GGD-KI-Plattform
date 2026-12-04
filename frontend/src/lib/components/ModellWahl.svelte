@@ -56,10 +56,7 @@
             bind:value={wert}
             {disabled}
             {onchange}
-            class="rounded border border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg-2 dark:bg-dark-bg-2
-                   px-1.5 py-0.5 text-xs disabled:opacity-60
-                   {modelle.length === 0 && !wert
+            class="auswahl bg-light-bg-2 dark:bg-dark-bg-2 px-1.5 py-0.5 text-xs disabled:opacity-60 {modelle.length === 0 && !wert
                 ? 'text-light-re dark:text-dark-re'
                 : 'text-light-tx dark:text-dark-tx'}"
         >
@@ -91,9 +88,7 @@
             bind:value={wert}
             {disabled}
             {onchange}
-            class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                   px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
         >
             {#if vorgabe !== null}
                 <option value="">{vorgabe}</option>

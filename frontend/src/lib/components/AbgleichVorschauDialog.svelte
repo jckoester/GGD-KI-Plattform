@@ -71,8 +71,7 @@
     {:else}
       <button
         onclick={onClose}
-        class="px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-bg-2 dark:hover:bg-dark-bg-2"
+        class="knopf-zweit px-3 py-1.5 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2"
       >Abbrechen</button>
       <button
         onclick={onUebernehmen}

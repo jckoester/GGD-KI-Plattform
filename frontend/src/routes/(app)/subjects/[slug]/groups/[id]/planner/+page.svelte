@@ -665,8 +665,7 @@
       <!-- Einstieg in die Vernetzung der Fächer (BE, Schritt 6): Fach und Stufe der Gruppe -->
       {#if group?.subject_id}
         <a href={vernetzungPfad({ fach: group.subject_id, stufe: group.jahrgang_wirksam ?? null })}
-           class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                  text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+           class="knopf-zweit flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
            title="Was in anderen Fächern parallel läuft">
           <Network class="w-4 h-4" /> Vernetzung
         </a>
@@ -691,9 +690,7 @@
       <button
         onclick={() => plannerTable?.scrollToCurrentWeek()}
         disabled={!overview || ansicht !== JAHR}
-        class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors
-               disabled:opacity-50"
+        class="knopf-zweit flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors disabled:opacity-50"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -706,8 +703,7 @@
       <!-- Undo-Button -->
       <button
         onclick={openUndoPanel}
-        class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
+        class="knopf-zweit flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -719,8 +715,7 @@
       <!-- Muster-Editor -->
       <button
         onclick={() => { musterHalbjahr = null; showPatternEditor = true }}
-        class="flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
+        class="knopf-zweit flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -770,8 +765,7 @@
       </span>
       <button
         onclick={() => { beendenOffen = true }}
-        class="px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx dark:text-dark-tx hover:bg-light-bg dark:hover:bg-dark-bg"
+        class="knopf-zweit px-3 py-1.5 text-sm rounded-lg hover:bg-light-bg dark:hover:bg-dark-bg"
       >Zum Halbjahr beenden</button>
     </div>
   </div>
@@ -841,8 +835,7 @@
         {ohneTerminZahl === 1 ? '1 Stunde hat' : `${ohneTerminZahl} Stunden haben`} noch keinen Termin.
       </span>
       <a href={planerAnsichtPfad(gruppeFuerPfad, EINHEITEN)}
-         class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                text-light-tx dark:text-dark-tx hover:bg-light-bg dark:hover:bg-dark-bg transition-colors"
+         class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs rounded-md hover:bg-light-bg dark:hover:bg-dark-bg transition-colors"
       >In den Einheiten einplanen</a>
     </div>
   </div>
@@ -888,8 +881,7 @@
       <span class="flex-1 min-w-0 text-light-tx dark:text-dark-tx">{laufMeldung(lauf)}</span>
       {#if !lauf.endgueltig}
       <button type="button" onclick={laufRueckgaengig} disabled={laufZurueck}
-        class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx dark:text-dark-tx hover:bg-light-bg dark:hover:bg-dark-bg transition-colors disabled:opacity-50"
+        class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs rounded-md hover:bg-light-bg dark:hover:bg-dark-bg transition-colors disabled:opacity-50"
       >{laufZurueck ? 'Wird zurückgenommen …' : 'Rückgängig'}</button>
       {/if}
       <button onclick={() => { lauf = null; laufFehler = null }} aria-label="Schließen"
@@ -1122,10 +1114,7 @@
               <button
                 onclick={() => restoreFrom(snap.id)}
                 disabled={restoringId === snap.id}
-                class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md font-medium
-                       bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 border border-light-ui-3 dark:border-dark-ui-3
-                       transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs rounded-md font-medium bg-light-bg-2 dark:bg-dark-bg-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {restoringId === snap.id ? '…' : 'Wiederherstellen'}
               </button>

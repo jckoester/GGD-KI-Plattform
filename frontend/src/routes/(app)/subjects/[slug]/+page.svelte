@@ -175,10 +175,7 @@
                 {#each weiche.gruppen as gruppe (gruppe.id)}
                     <a
                         href="/subjects/{subject.slug}/groups/{gruppe.id}"
-                        class="flex items-center justify-between px-4 py-3 rounded-lg border
-                               border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx
-                               hover:border-primary dark:hover:border-primary-dark transition-colors"
+                        class="knopf-zweit flex items-center justify-between px-4 py-3 rounded-lg hover:border-primary dark:hover:border-primary-dark transition-colors"
                     >
                         <span class="font-medium">{gruppe.name}</span>
                         <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">
@@ -384,10 +381,7 @@
                             <a
                                 href="/knowledge/collections/{s.typ}?subject_id={subject?.id}"
                                 title={s.beschreibung}
-                                class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm
-                                       rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                                       text-light-tx dark:text-dark-tx
-                                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                                class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                             >
                                 <NodeTypeIcon contentType={s.typ} size={16} />
                                 {s.label}
@@ -395,10 +389,7 @@
                         {/each}
                         <a
                             href="/knowledge/search"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm
-                                   rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                                   text-light-tx dark:text-dark-tx
-                                   hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                            class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                         >
                             <Search size={16} />
                             Suche
@@ -420,8 +411,7 @@
                     <button
                         type="button"
                         onclick={() => (importOffen = true)}
-                        class="inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                        class="knopf-zweit inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                     >
                         <FileUp class="w-4 h-4" />
                         Aus YAML importieren

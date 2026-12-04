@@ -368,8 +368,7 @@
         <div class="mt-6 flex justify-end gap-2">
             <button
                 onclick={onclose}
-                class="px-3 py-1.5 rounded-md text-sm border border-light-ui-3
-                       dark:border-dark-ui-3 text-light-tx dark:text-dark-tx"
+                class="knopf-zweit px-3 py-1.5 rounded-md text-sm"
             >
                 {fertig ? "Schließen" : "Abbrechen"}
             </button>
@@ -377,9 +376,7 @@
                 <button
                     onclick={() => lauf(true)}
                     disabled={laeuft || dateien.length === 0}
-                    class="px-3 py-1.5 rounded-md text-sm border border-light-ui-3
-                           dark:border-dark-ui-3 text-light-tx dark:text-dark-tx
-                           disabled:opacity-50"
+                    class="knopf-zweit px-3 py-1.5 rounded-md text-sm disabled:opacity-50"
                 >
                     {#if laeuft}<Loader2 size="14" class="inline animate-spin" />{/if}
                     {bericht ? "Vorschau erneuern" : "Vorschau"}

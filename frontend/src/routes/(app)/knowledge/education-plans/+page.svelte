@@ -94,12 +94,7 @@
                 id="subject-select"
                 value={selectedSubjectId}
                 onchange={(e) => selectSubject(Number(e.currentTarget.value))}
-                class="px-3 py-1.5 text-sm rounded-md border
-                       border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg dark:bg-dark-bg
-                       text-light-tx dark:text-dark-tx
-                       focus:outline-none focus:border-primary dark:focus:border-primary-dark
-                       transition-colors"
+                class="auswahl px-3 py-1.5 text-sm transition-colors"
             >
                 {#if groupedSubjects.own.length > 0}
                     <optgroup label="Meine Fächer">

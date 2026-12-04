@@ -129,6 +129,21 @@ Seitengrund ebenso. Vorher stand Weiß auf blue-400/red-400 (3,93 bzw. 4,33:1). 
 
 Die Kontraste rechnet `lib/farbregeln.test.js` aus `layout.css` nach.
 
+### Auswahlfelder und sekundäre Knöpfe (seit 0.84)
+
+Zwei Klassen in `routes/layout.css` (Ebene `components`) statt Handgestaltung an jeder Stelle:
+
+- **`auswahl`** für jedes `<select>`: Rahmen `ui-3`, Fläche `bg`, Schrift `tx`, Fokusring, `disabled`.
+  Größe, Innenabstand und Breite setzt die Stelle (`px-3 py-2 text-sm w-full`). Den Platz für den Pfeil
+  von `@tailwindcss/forms` hält eine Regel außerhalb der Ebenen frei (`select.auswahl`), damit ein `px-2`
+  ihn nicht wegnimmt — so stand der Pfeil bis 0.83 im Text.
+- **`knopf-zweit`** für sekundäre Knöpfe (Rahmen, keine Fläche): Rahmen `ui-4` (hell base-500, dunkel
+  base-600; dunkel 3,75:1 gegen den Grund, `ui-3` nur 1,8:1), Schrift `tx`. Rundung, Abstand und Hover
+  setzt die Stelle; eine eigene Schriftfarbe dort (rot für Löschen) geht vor.
+
+`ui-3` bleibt der Rahmen von Karten, Feldern und Trennlinien. Wächter: `lib/bedienelemente.test.js`
+(erkennt sekundäre Knöpfe an Rahmen `ui-3` mit kleinem Innenabstand; Karten mit `p-3` und mehr nicht).
+
 ```svelte
 <!-- ✅ Richtig -->
 <p class="text-light-tx dark:text-dark-tx">...</p>

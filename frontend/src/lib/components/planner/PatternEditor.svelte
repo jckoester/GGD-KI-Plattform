@@ -299,9 +299,7 @@
           <button
             onclick={ausStundenplan}
             disabled={holeVorschlag}
-            class="w-full px-3 py-2 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                   text-light-tx dark:text-dark-tx hover:bg-light-bg-2 dark:hover:bg-dark-bg-2
-                   transition-colors disabled:opacity-50"
+            class="knopf-zweit w-full px-3 py-2 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors disabled:opacity-50"
           >
             {holeVorschlag ? 'Stundenplan wird gelesen …' : 'Aus Stundenplan übernehmen'}
           </button>
@@ -396,8 +394,7 @@
                 <select
                   value={row.weekday}
                   onchange={(e) => updateRow(i, 'weekday', e.currentTarget.value)}
-                  class="px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-md
-                         text-light-tx dark:text-dark-tx outline-none focus:border-primary dark:focus:border-primary-dark"
+                  class="auswahl px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 outline-none"
                 >
                   {#each WEEKDAYS as d, j}
                     <option value={j}>{d}</option>
@@ -407,8 +404,7 @@
                 <select
                   value={row.start_period}
                   onchange={(e) => updateRow(i, 'start_period', e.currentTarget.value)}
-                  class="px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-md
-                         text-light-tx dark:text-dark-tx outline-none focus:border-primary dark:focus:border-primary-dark"
+                  class="auswahl px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 outline-none"
                 >
                   {#each PERIODS as p}
                     <option value={p}>{p}. Stunde</option>
@@ -418,8 +414,7 @@
                 <select
                   value={row.periods}
                   onchange={(e) => updateRow(i, 'periods', e.currentTarget.value)}
-                  class="px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-md
-                         text-light-tx dark:text-dark-tx outline-none focus:border-primary dark:focus:border-primary-dark"
+                  class="auswahl px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 outline-none"
                 >
                   <option value={1}>Einzelstunde</option>
                   <option value={2}>Doppelstunde</option>
@@ -428,8 +423,7 @@
                 <select
                   value={row.rhythmus ?? 'woechentlich'}
                   onchange={(e) => updateRow(i, 'rhythmus', e.currentTarget.value)}
-                  class="px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-md
-                         text-light-tx dark:text-dark-tx outline-none focus:border-primary dark:focus:border-primary-dark"
+                  class="auswahl px-2 py-1 text-sm bg-light-bg-2 dark:bg-dark-bg-2 outline-none"
                 >
                   <option value="woechentlich">wöchentlich</option>
                   <option value="a_woche">A-Woche</option>
@@ -504,9 +498,7 @@
           <button
             onclick={nurSpeichern}
             disabled={saving || generating}
-            class="px-4 py-2 text-sm rounded-lg font-medium border border-light-ui-3 dark:border-dark-ui-3
-                   text-light-tx dark:text-dark-tx hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors
-                   disabled:opacity-50 disabled:cursor-not-allowed"
+            class="knopf-zweit px-4 py-2 text-sm rounded-lg font-medium hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
           >Nur speichern</button>
           <!-- Ohne Zeilen gibt es nichts zu erzeugen: Der Lauf schriebe ein leeres Muster
                und böte danach an, die vorhandenen Stunden durch **keine** zu ersetzen —

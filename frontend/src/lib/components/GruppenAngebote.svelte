@@ -126,9 +126,7 @@
               {#if hatKandidaten(daten)}
                 <select
                   bind:value={wahl[a.id]}
-                  class="rounded border border-light-ui-3 dark:border-dark-ui-3
-                         bg-light-bg dark:bg-dark-bg px-2 py-1 text-sm
-                         text-light-tx dark:text-dark-tx max-w-xs"
+                  class="auswahl px-2 py-1 text-sm max-w-xs"
                 >
                   <option value={undefined}>Gehört zu … (Gruppe wählen)</option>
                   {#each daten.gruppen as g (g.id)}
@@ -148,9 +146,7 @@
                 <button
                   onclick={() => anlegen(a)}
                   disabled={arbeitet === a.id}
-                  class="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium
-                         border border-light-ui-3 dark:border-dark-ui-3
-                         text-light-tx dark:text-dark-tx disabled:opacity-50"
+                  class="knopf-zweit flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium disabled:opacity-50"
                 >
                   <Plus size={13} /> Als neue Gruppe anlegen
                 </button>

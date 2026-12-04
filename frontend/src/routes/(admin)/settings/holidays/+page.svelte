@@ -136,8 +136,7 @@
                         id="schuljahr-wahl"
                         bind:value={gewaehltesJahr}
                         onchange={laden}
-                        class="px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx"
+                        class="auswahl px-3 py-2 bg-light-ui dark:bg-dark-ui"
                     >
                         {#each vorschlag.schuljahre as j}
                             <option value={j.name}>
@@ -224,9 +223,7 @@
                     </h2>
                     <button
                         onclick={kopieren}
-                        class="inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg
-                               border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-tx dark:text-dark-tx"
+                        class="knopf-zweit inline-flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg"
                     >
                         <Copy class="w-4 h-4" /> Kopieren
                     </button>

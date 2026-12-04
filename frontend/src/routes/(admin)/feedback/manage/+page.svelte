@@ -198,9 +198,7 @@
             bind:value={kategorie}
             onchange={laden}
             aria-label="Kategorie"
-            class="rounded-lg border px-2 py-1 text-sm
-                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                   border-light-ui-3 dark:border-dark-ui-3"
+            class="auswahl px-2 py-1 text-sm"
         >
             <option value="">Alle Kategorien</option>
             <option value="bug">Fehler</option>
@@ -211,9 +209,7 @@
             bind:value={rolle}
             onchange={laden}
             aria-label="Rolle"
-            class="rounded-lg border px-2 py-1 text-sm
-                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                   border-light-ui-3 dark:border-dark-ui-3"
+            class="auswahl px-2 py-1 text-sm"
         >
             <option value="">Alle Rollen</option>
             <option value="student">Schüler:innen</option>
@@ -363,9 +359,7 @@
                                     <select
                                         bind:value={neuerStatus}
                                         aria-label="Status"
-                                        class="rounded-lg border px-2 py-1 text-sm
-                                               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                                               border-light-ui-3 dark:border-dark-ui-3"
+                                        class="auswahl px-2 py-1 text-sm"
                                     >
                                         {#each STATI as s (s.wert)}
                                             <option value={s.wert}>{s.label}</option>
@@ -406,9 +400,7 @@
                                             <select
                                                 bind:value={zielgruppe}
                                                 aria-label="Als bekanntes Problem zeigen"
-                                                class="rounded-lg border px-2 py-1 text-sm
-                                                       bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                                                       border-light-ui-3 dark:border-dark-ui-3"
+                                                class="auswahl px-2 py-1 text-sm"
                                             >
                                                 {#each ZIELGRUPPEN as z (z.wert)}
                                                     <option value={z.wert}>{z.label}</option>

@@ -260,9 +260,7 @@
                     <select
                         id="feld-{name}"
                         bind:value={felder[name]}
-                        class="px-3 py-2 text-sm rounded-md border border-light-ui-3
-                               dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                               text-light-tx dark:text-dark-tx"
+                        class="auswahl px-3 py-2 text-sm"
                     >
                         <option value="">— nicht gesetzt —</option>
                         {#each feld.werte ?? [] as wert}
@@ -344,9 +342,7 @@
                 <select
                     id="fach"
                     bind:value={fachschaftId}
-                    class="px-3 py-2 text-sm rounded-md border border-light-ui-3
-                           dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                           text-light-tx dark:text-dark-tx"
+                    class="auswahl px-3 py-2 text-sm"
                 >
                     <option value="">— bitte wählen —</option>
                     {#each $myFachschaften as fs}

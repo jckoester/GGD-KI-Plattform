@@ -167,9 +167,7 @@
 
   {#if antwort === null}
     <button
-      class="px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-             text-light-tx dark:text-dark-tx hover:bg-light-bg-2 dark:hover:bg-dark-bg-2
-             disabled:opacity-50 flex items-center gap-1.5"
+      class="knopf-zweit px-3 py-1.5 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 disabled:opacity-50 flex items-center gap-1.5"
       disabled={laden}
       onclick={lesen}
     >
@@ -244,8 +242,7 @@
           {schreibt ? "Wird übernommen …" : `Für ${gruppen.length} Gruppen übernehmen`}
         </button>
         <button
-          class="px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                 text-light-tx dark:text-dark-tx"
+          class="knopf-zweit px-3 py-1.5 text-sm rounded-lg"
           onclick={() => { antwort = null }}
         >
           Abbrechen
@@ -281,9 +278,7 @@
                   <span>Wer gehört dazu?</span>
                   <select
                     bind:value={wahl[g.gruppe]}
-                    class="rounded border border-light-ui-3 dark:border-dark-ui-3
-                           bg-light-bg dark:bg-dark-bg px-1.5 py-0.5
-                           text-light-tx dark:text-dark-tx"
+                    class="auswahl px-1.5 py-0.5"
                   >
                     <option value={true}>die ganze Klasse</option>
                     <option value={false}>nur ein Teil der Klasse</option>

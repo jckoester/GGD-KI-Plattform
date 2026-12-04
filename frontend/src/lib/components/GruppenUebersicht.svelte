@@ -455,10 +455,7 @@
       <a
         href={sammlungsAdresse(sammlung.typ, subject?.id)}
         title={sammlung.beschreibung}
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md
-               border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx dark:text-dark-tx
-               hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+        class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
       >
         <NodeTypeIcon contentType={sammlung.typ} size={16} />
         {sammlung.label}
@@ -466,10 +463,7 @@
     {/each}
     <a
       href="/knowledge/search"
-      class="inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md
-             border border-light-ui-3 dark:border-dark-ui-3
-             text-light-tx dark:text-dark-tx
-             hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+      class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1.5 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
     >
       <Search size={16} />
       Suche

@@ -110,8 +110,7 @@
     {#if !readonly && !editing}
       <button
         onclick={() => { editing = true }}
-        class="text-xs text-light-tx-2 dark:text-dark-tx-2 hover:text-light-bl dark:hover:text-dark-bl
-               border border-light-ui-3 dark:border-dark-ui-3 rounded px-2 py-0.5"
+        class="knopf-zweit text-xs hover:text-light-bl dark:hover:text-dark-bl rounded px-2 py-0.5"
       >
         ✎ bearbeiten
       </button>

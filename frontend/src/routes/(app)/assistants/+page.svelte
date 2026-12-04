@@ -168,12 +168,7 @@
                                     <button
                                         onclick={() => goto(`/assistants/my/${assistant.id}`)}
                                         title="Bearbeiten"
-                                        class="p-1.5 rounded-md
-                                               bg-light-bg-2/90 dark:bg-dark-bg-2/90
-                                               border border-light-ui-3 dark:border-dark-ui-3
-                                               text-light-tx-2 dark:text-dark-tx-2
-                                               hover:text-light-tx dark:hover:text-dark-tx
-                                               transition-colors"
+                                        class="knopf-zweit p-1.5 rounded-md bg-light-bg-2/90 dark:bg-dark-bg-2/90 hover:text-light-tx dark:hover:text-dark-tx transition-colors"
                                     >
                                         <Pencil size={13} />
                                     </button>
@@ -181,12 +176,7 @@
                                 <button
                                     onclick={() => goto(`/assistants/my/neu?from=${assistant.id}`)}
                                     title="Als Vorlage duplizieren"
-                                    class="p-1.5 rounded-md
-                                           bg-light-bg-2/90 dark:bg-dark-bg-2/90
-                                           border border-light-ui-3 dark:border-dark-ui-3
-                                           text-light-tx-2 dark:text-dark-tx-2
-                                           hover:text-light-tx dark:hover:text-dark-tx
-                                           transition-colors"
+                                    class="knopf-zweit p-1.5 rounded-md bg-light-bg-2/90 dark:bg-dark-bg-2/90 hover:text-light-tx dark:hover:text-dark-tx transition-colors"
                                 >
                                     <Copy size={13} />
                                 </button>

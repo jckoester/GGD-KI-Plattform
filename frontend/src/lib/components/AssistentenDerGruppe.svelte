@@ -121,7 +121,7 @@
             {#if jahrgangWaehlbar(sicht)}
                 <label class="flex items-center gap-2">
                     Klasse:
-                    <select bind:value={gewaehlt} onchange={laden} class={feld}>
+                    <select bind:value={gewaehlt} onchange={laden} class="auswahl {feld}">
                         <option value="">nicht gewählt</option>
                         {#each STUDENT_GRADES as stufe (stufe)}
                             <option value={String(stufe)}>{stufe}</option>

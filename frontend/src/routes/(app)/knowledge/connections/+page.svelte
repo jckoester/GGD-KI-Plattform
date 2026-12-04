@@ -296,14 +296,14 @@
     <div class="flex flex-wrap items-end gap-x-4 gap-y-2">
         <label class="text-xs text-light-tx-2 dark:text-dark-tx-2 flex flex-col">
             Klassenstufe
-            <select class={feld} value={matrixStufe} onchange={(e) => (zustand = { ...zustand, stufe: Number(e.target.value) })}>
+            <select class="auswahl {feld}" value={matrixStufe} onchange={(e) => (zustand = { ...zustand, stufe: Number(e.target.value) })}>
                 {#each matrixDaten?.stufen?.length ? matrixDaten.stufen : [matrixStufe] as st (st)}<option value={st}>Kl. {st}</option>{/each}
             </select>
         </label>
         {#if matrixAktuelles}
             <label class="text-xs text-light-tx-2 dark:text-dark-tx-2 flex flex-col">
                 Zeitraum
-                <select class={feld} value={zustand.schuljahr && zustand.schuljahr !== matrixAktuelles ? 'kommend' : 'laufend'}
+                <select class="auswahl {feld}" value={zustand.schuljahr && zustand.schuljahr !== matrixAktuelles ? 'kommend' : 'laufend'}
                         onchange={(e) => (zustand = { ...zustand, schuljahr: e.target.value === 'kommend' ? naechstesSchuljahr(matrixAktuelles) : null })}>
                     <option value="laufend">Schuljahr {matrixAktuelles}</option>
                     <option value="kommend">Schuljahr {naechstesSchuljahr(matrixAktuelles)}</option>
@@ -333,7 +333,7 @@
         {#if daten}
             <label class="text-xs text-light-tx-2 dark:text-dark-tx-2 flex flex-col">
                 Zeitraum
-                <select class={feld} value={zeitraum} onchange={(e) => zeitraumWaehlen(e.target.value)}>
+                <select class="auswahl {feld}" value={zeitraum} onchange={(e) => zeitraumWaehlen(e.target.value)}>
                     <option value="laufend">Schuljahr {aktuelles}</option>
                     {#if kommendes}<option value="kommend">Schuljahr {kommendes}</option>{/if}
                     <option value="weg">Weg einer Klasse</option>
@@ -342,7 +342,7 @@
             {#if zustand.weg != null}
                 <label class="text-xs text-light-tx-2 dark:text-dark-tx-2 flex flex-col">
                     Klasse, die {aktuelles} in
-                    <select class={feld} value={zustand.weg}
+                    <select class="auswahl {feld}" value={zustand.weg}
                             onchange={(e) => (zustand = { ...zustand, weg: Number(e.target.value) })}>
                         {#each daten.stufen as st (st.stufe)}<option value={st.stufe}>Kl. {st.stufe} ist</option>{/each}
                     </select>

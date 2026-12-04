@@ -202,12 +202,12 @@
 
         <div class="flex justify-end gap-2 pt-2">
             <button type="button" onclick={onClose}
-                    class="{knopf} border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
+                    class="knopf-zweit {knopf} hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
                 Abbrechen
             </button>
             <button type="button" disabled={laeuft || !text.trim()}
                     onclick={() => pruefen({ ersteMal: geprueft === null || geprueft.text !== text })}
-                    class="{knopf} border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
+                    class="knopf-zweit {knopf} hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
                 {#if laeuft}<Loader2 class="inline w-4 h-4 animate-spin" />{/if}
                 {vorschau && geaendert ? "Neu prüfen" : "Prüfen"}
             </button>

@@ -349,9 +349,7 @@
                 <span class="text-sm text-light-tx-2 dark:text-dark-tx-2">Status</span>
                 <select
                     bind:value={filterStatus}
-                    class="rounded border border-light-ui-3 dark:border-dark-ui-3
-                           bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                           px-2 py-1 text-sm"
+                    class="auswahl bg-light-bg-2 dark:bg-dark-bg-2 px-2 py-1 text-sm"
                 >
                     <option value="">Alle</option>
                     <option value="draft">Entwurf</option>
@@ -365,9 +363,7 @@
                 <span class="text-sm text-light-tx-2 dark:text-dark-tx-2">Zielgruppe</span>
                 <select
                     bind:value={filterAudience}
-                    class="rounded border border-light-ui-3 dark:border-dark-ui-3
-                           bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                           px-2 py-1 text-sm"
+                    class="auswahl bg-light-bg-2 dark:bg-dark-bg-2 px-2 py-1 text-sm"
                 >
                     <option value="">Alle</option>
                     <option value="student">Schüler:innen</option>
@@ -637,9 +633,7 @@
             </label>
             <select id="verwaltung-modell-ueberschreiben"
                 bind:value={importModelOverride}
-                class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                       px-3 py-2"
+                class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
             >
                 <option value="">Modell aus Datei übernehmen</option>
                 {#each availableModels as m}

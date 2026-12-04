@@ -594,10 +594,7 @@
                 <button
                     onclick={() => (mehrOffen = !mehrOffen)}
                     aria-expanded={mehrOffen}
-                    class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm
-                           text-light-tx-2 dark:text-dark-tx-2
-                           border border-dashed border-light-ui-3 dark:border-dark-ui-3
-                           hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                    class="knopf-zweit w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm border-dashed hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                 >
                     <Info class="w-4 h-4 shrink-0" />
                     <span class="flex-1 text-left">Es gibt mehr</span>

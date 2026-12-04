@@ -107,8 +107,7 @@
             <label class="inline-flex items-center gap-2">
                 Klasse
                 <select value={klasse ?? ''} onchange={(e) => setzen('stufe', e.currentTarget.value || null)}
-                        class="pl-2 pr-8 py-1 rounded border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx">
+                        class="auswahl pl-2 py-1">
                     <option value="">alle</option>
                     {#each stufen.includes(klasse) || klasse == null ? stufen : [...stufen, klasse].sort((a, b) => a - b) as s (s)}
                         <option value={s}>{s}</option>

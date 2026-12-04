@@ -270,10 +270,7 @@
     <div class="flex items-center gap-2">
       <button
         onclick={openImport}
-        class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium
-               border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx dark:text-dark-tx
-               hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+        class="knopf-zweit flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
       >
         <Upload size={16} />
         Importieren
@@ -282,11 +279,7 @@
         onclick={stundenassistentAnlegen}
         disabled={stundenassistentLaeuft}
         title="Legt einen eigenen Assistenten mit dem Prompt des schulweiten Stundenassistenten an"
-        class="flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium
-               border border-light-ui-3 dark:border-dark-ui-3
-               text-light-tx dark:text-dark-tx
-               hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-               disabled:opacity-50 disabled:cursor-not-allowed"
+        class="knopf-zweit flex items-center gap-2 px-3 py-1.5 rounded-md text-sm font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Bot size={16} />
         Stundenassistent anlegen
@@ -319,9 +312,7 @@
     <select id="meine-status"
       bind:value={statusFilter}
       onchange={load}
-      class="w-full max-w-xs px-3 py-2 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-             bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-             focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
+      class="auswahl w-full max-w-xs px-3 py-2 bg-light-bg-2 dark:bg-dark-bg-2"
     >
       <option value="">Alle ({total || 0})</option>
       <option value="draft">Entwürfe</option>
@@ -692,9 +683,7 @@
         </label>
         <select id="meine-modell-ueberschreiben"
           bind:value={importModelOverride}
-          class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                 bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                 px-3 py-2 text-sm"
+          class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2 text-sm"
         >
           <option value="">Modell aus Datei übernehmen</option>
           {#each availableModels as m}

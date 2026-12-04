@@ -163,10 +163,7 @@
         <div class="pt-2">
             <a
                 href={`/knowledge/curriculum/new${subjectFachCode ? `?fach_code=${encodeURIComponent(subjectFachCode)}` : ''}`}
-                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium
-                       border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx-2 dark:text-dark-tx-2
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                class="knopf-zweit inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
             >
                 <Plus class="w-4 h-4" />
                 Neues Curriculum
@@ -176,10 +173,7 @@
             <button
                 type="button"
                 onclick={() => (importOffen = true)}
-                class="ml-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium
-                       border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx-2 dark:text-dark-tx-2
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                class="knopf-zweit ml-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-sm font-medium hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
             >
                 <FileUp class="w-4 h-4" />
                 Aus YAML importieren

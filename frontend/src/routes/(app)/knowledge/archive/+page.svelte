@@ -165,8 +165,7 @@
     <!-- Schuljahr-Filter -->
     <select
       bind:value={schuljahr}
-      class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-             bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+      class="auswahl px-3 py-1.5 text-sm"
     >
       <option value="">Alle Schuljahre</option>
       {#each availableSchuljahre as sj}
@@ -177,8 +176,7 @@
     <!-- Kategorie-Filter -->
     <select
       bind:value={selectedCategory}
-      class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-             bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+      class="auswahl px-3 py-1.5 text-sm"
     >
       <option value="">Alle Typen</option>
       {#each Object.keys(CONTENT_TYPES) as cat}

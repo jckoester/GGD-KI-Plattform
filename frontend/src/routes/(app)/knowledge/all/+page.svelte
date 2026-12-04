@@ -22,10 +22,7 @@
              Aufräumen —, nicht eine gefilterte Ansicht dieser hier. -->
         <a
             href="/knowledge/mine"
-            class="shrink-0 flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg
-                   border border-light-ui-3 dark:border-dark-ui-3
-                   text-light-tx dark:text-dark-tx
-                   hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+            class="knopf-zweit shrink-0 flex items-center gap-2 px-3 py-1.5 text-sm rounded-lg hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
         >
             <FolderHeart class="w-4 h-4" />
             Meine Bausteine

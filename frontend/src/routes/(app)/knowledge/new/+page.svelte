@@ -238,8 +238,7 @@
       <select id="neu-kategorie"
         bind:value={category}
         onchange={() => { contentType = '' }}
-        class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+        class="auswahl w-full px-3 py-2 text-sm"
       >
         <option value="">-- Bitte wählen --</option>
         {#each Object.entries(CATEGORY_LABELS) as [cat, label]}
@@ -259,8 +258,7 @@
         </label>
         <select id="neu-typ"
           bind:value={contentType}
-          class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                 bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+          class="auswahl w-full px-3 py-2 text-sm"
         >
           <option value="">-- Bitte wählen --</option>
           {#each contentTypeOptions as ct}
@@ -318,8 +316,7 @@
             </label>
             <select id="neu-sprache"
               bind:value={signatur.sprache}
-              class="w-full px-2 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+              class="auswahl w-full px-2 py-1.5 text-sm"
             >
               <option value="arduino_cpp">Arduino C++</option>
               <option value="python">Python</option>
@@ -498,8 +495,7 @@
           <select id="neu-lese-sichtbarkeit"
             bind:value={readScope}
             onchange={readScopeGewechselt}
-            class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+            class="auswahl w-full px-3 py-2 text-sm"
           >
             <option value="private">Privat</option>
             <option value="group">Gruppe</option>
@@ -516,8 +512,7 @@
             </label>
             <select id="neu-read-gruppe"
               bind:value={readScopeGroupId}
-              class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+              class="auswahl w-full px-3 py-2 text-sm"
             >
               <option value={null}>-- Keine Auswahl --</option>
               {#each readGroupOptions as group}
@@ -535,8 +530,7 @@
           <select id="neu-schreib-sichtbarkeit"
             bind:value={writeScope}
             onchange={writeScopeGewechselt}
-            class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+            class="auswahl w-full px-3 py-2 text-sm"
           >
             {#each writeScopes as scope}
               <option value={scope}>{scope}</option>
@@ -552,8 +546,7 @@
             </label>
             <select id="neu-write-gruppe"
               bind:value={writeScopeGroupId}
-              class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+              class="auswahl w-full px-3 py-2 text-sm"
             >
               <option value={null}>-- Keine Auswahl --</option>
               {#each writeGroupOptions as group}
@@ -620,8 +613,7 @@
             </label>
             <select id="neu-fach"
               bind:value={subjectId}
-              class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+              class="auswahl w-full px-3 py-2 text-sm"
             >
               <option value={null}>— fächerübergreifend —</option>
               {#each $subjects as s (s.id)}

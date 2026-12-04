@@ -193,7 +193,7 @@ describe('Leseansicht (Jan, 15.11.2026)', () => {
   })
   it('jeder Knopf mit Icon', () => {
     // Jeder Knopf der Seite trägt die Flex-Klasse für Icon + Text — und davon gibt es so viele wie Icons.
-    const knoepfe = seite.match(/class="inline-flex items-center gap-1.5 px-4/g) ?? []
+    const knoepfe = seite.match(/class="(?:knopf-zweit )?inline-flex items-center gap-1.5 px-4/g) ?? []   // knopf-zweit: BU Schritt 2
     const icons = seite.match(/<(?:Pencil|RefreshCw|Trash2|FileDown|X) class="w-4 h-4" \/>/g) ?? []
     expect(knoepfe).toHaveLength(13)
     expect(icons).toHaveLength(13)

@@ -381,11 +381,7 @@
                     <a
                         href={bausteinPfad(item.baustein_id, $page.url)}
                         title="Zum Baustein „{item.baustein_titel}“"
-                        class="mt-1 inline-flex items-center gap-1 self-start max-w-full
-                               text-xs px-1.5 py-0.5 rounded-full
-                               border border-light-ui-3 dark:border-dark-ui-3
-                               text-light-bl dark:text-dark-bl
-                               hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                        class="knopf-zweit mt-1 inline-flex items-center gap-1 self-start max-w-full text-xs px-1.5 py-0.5 rounded-full text-light-bl dark:text-dark-bl hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                     >
                         <Share2 class="w-3 h-3 shrink-0" />
                         <span class="truncate">als Baustein übernommen →</span>
@@ -667,8 +663,7 @@
                     <select
                         value={ansicht.sort}
                         onchange={(e) => ansichtSetzen({ sort: e.currentTarget.value })}
-                        class="px-2 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                        class="auswahl px-2 py-1.5 text-sm"
                     >
                         {#each SORTIERUNGEN as s (s.id)}
                             <option value={s.id}>{s.label}</option>
@@ -697,8 +692,7 @@
                         value={filter.subjectId == null ? '' : String(filter.subjectId)}
                         onchange={(e) => setzeFilter({ subjectId: e.currentTarget.value === '' ? null : Number(e.currentTarget.value) })}
                         aria-label="Fach"
-                        class="px-2 py-1 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                        class="auswahl px-2 py-1"
                     >
                         <option value="">Alle Fächer</option>
                         {#each faecherImBestand as f (f.id)}
@@ -711,8 +705,7 @@
                         value={filter.topic ?? ''}
                         onchange={(e) => setzeFilter({ topic: e.currentTarget.value || null })}
                         aria-label="Thema"
-                        class="px-2 py-1 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                        class="auswahl px-2 py-1"
                     >
                         <option value="">Alle Themen</option>
                         {#each themen as t (t)}
@@ -790,9 +783,7 @@
                     type="button"
                     onclick={() => load({ anhaengen: true })}
                     disabled={mehrLaedt}
-                    class="text-sm px-4 py-1.5 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2
-                           disabled:opacity-50"
+                    class="knopf-zweit text-sm px-4 py-1.5 rounded-lg hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 disabled:opacity-50"
                 >
                     {mehrLaedt ? 'Lädt…' : `Mehr laden (${items.length} von ${total})`}
                 </button>

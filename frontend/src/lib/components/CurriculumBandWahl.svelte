@@ -31,8 +31,7 @@
             <select
                 value={gueltig}
                 onchange={(e) => onchange?.(e.currentTarget.value || null)}
-                class="px-2 py-1 rounded-md border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                       text-light-tx dark:text-dark-tx"
+                class="auswahl px-2 py-1"
             >
                 <option value="">– nicht gewählt –</option>
                 {#each wahl as b (b.schluessel)}

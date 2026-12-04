@@ -137,7 +137,7 @@
                 </div>
                 <label class="text-xs text-light-tx-2 dark:text-dark-tx-2">
                     Curriculum (wahlweise)
-                    <select class={feld} value={form.curriculum_id}
+                    <select class="auswahl {feld}" value={form.curriculum_id}
                             onchange={(e) => { form.curriculum_id = e.target.value; curriculumGewaehlt(); }} disabled={!curricula.length}>
                         <option value="">{form.kapitel_titel && !form.curriculum_id ? `– bisher: ${form.kapitel_titel} –` : "– ganzes Fach –"}</option>
                         {#each curricula as c (c.id)}<option value={c.id}>{c.text}</option>{/each}
@@ -147,7 +147,7 @@
                     Kapitel
                     <!-- Ohne Bindung: Beim Bearbeiten ist das Curriculum des gespeicherten Kapitels nicht
                          bekannt; die Kennung bleibt stehen, bis jemand ein anderes wählt. -->
-                    <select class={feld} value={form.kapitel_id}
+                    <select class="auswahl {feld}" value={form.kapitel_id}
                             onchange={(e) => { form.kapitel_id = e.target.value; kapitelGewaehlt(); }} disabled={!kapitel.length}>
                         <option value="">– wählen –</option>
                         {#each kapitel as k (k.id)}<option value={k.id}>{k.titel}</option>{/each}
@@ -156,7 +156,7 @@
             </div>
             <label class="block text-xs text-light-tx-2 dark:text-dark-tx-2">
                 Art
-                <select class={feld} bind:value={form.art}>
+                <select class="auswahl {feld}" bind:value={form.art}>
                     {#each ARTEN as art (art)}<option value={art}>{ART_AUSWAHL[art]}</option>{/each}
                 </select>
             </label>

@@ -156,10 +156,7 @@
               <button
                 onclick={() => doAction(req.id, "deny")}
                 disabled={processing === req.id}
-                class="px-4 py-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-lg text-sm
-                       text-light-tx-2 dark:text-dark-tx-2
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                class="knopf-zweit px-4 py-2 rounded-lg text-sm hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Ablehnen
               </button>

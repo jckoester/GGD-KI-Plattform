@@ -143,8 +143,7 @@
       <select
         bind:value={status}
         onchange={applyFilters}
-        class="ml-1 px-2 py-1 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-               bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx text-sm"
+        class="auswahl ml-1 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
       >
         <option value="">Alle</option>
         <option value="open">Offen</option>
@@ -158,8 +157,7 @@
       <select
         bind:value={severity}
         onchange={applyFilters}
-        class="ml-1 px-2 py-1 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-               bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx text-sm"
+        class="auswahl ml-1 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
       >
         <option value="">Alle</option>
         <option value="alert">Alarm</option>
@@ -175,8 +173,7 @@
         <select
           bind:value={category}
           onchange={applyFilters}
-          class="ml-1 px-2 py-1 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                 bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx text-sm"
+          class="auswahl ml-1 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
         >
           <option value="">Alle</option>
           {#each kategorien as k (k)}
@@ -272,18 +269,14 @@
         <button
           onclick={prevPage}
           disabled={offset === 0}
-          class="px-3 py-1 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                 hover:bg-light-ui dark:hover:bg-dark-ui transition-colors
-                 disabled:opacity-40 disabled:cursor-not-allowed"
+          class="knopf-zweit px-3 py-1 rounded-md hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Zurück
         </button>
         <button
           onclick={nextPage}
           disabled={offset + limit >= total}
-          class="px-3 py-1 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                 hover:bg-light-ui dark:hover:bg-dark-ui transition-colors
-                 disabled:opacity-40 disabled:cursor-not-allowed"
+          class="knopf-zweit px-3 py-1 rounded-md hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
         >
           Weiter
         </button>
@@ -341,8 +334,7 @@
       <select
         id="access-window"
         bind:value={windowHours}
-        class="mb-5 px-2 py-1 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-               bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx text-sm"
+        class="auswahl mb-5 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
       >
         <option value={24}>24 Stunden</option>
         <option value={48}>48 Stunden</option>
@@ -358,10 +350,7 @@
         <button
           onclick={closeRequest}
           disabled={submitting}
-          class="px-4 py-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-lg
-                 text-light-tx-2 dark:text-dark-tx-2
-                 hover:bg-light-ui dark:hover:bg-dark-ui transition-colors
-                 disabled:opacity-50 disabled:cursor-not-allowed"
+          class="knopf-zweit px-4 py-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Abbrechen
         </button>

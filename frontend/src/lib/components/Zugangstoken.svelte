@@ -180,7 +180,7 @@
                 >{frisch}</code
             >
             <button
-                class="flex items-center gap-1 rounded px-2 py-1 text-sm border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx"
+                class="knopf-zweit flex items-center gap-1 rounded px-2 py-1 text-sm"
                 onclick={kopieren}
             >
                 {#if kopiert}<Check size={14} />Kopiert{:else}<Copy size={14} />Kopieren{/if}
@@ -345,14 +345,14 @@
                     {sendet ? "Wird angelegt…" : "Token anlegen"}
                 </button>
                 <button
-                    class="rounded px-3 py-1 text-sm border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx"
+                    class="knopf-zweit rounded px-3 py-1 text-sm"
                     onclick={() => (formularOffen = false)}>Abbrechen</button
                 >
             </div>
         </div>
     {:else}
         <button
-            class="flex items-center gap-1 rounded px-3 py-1 text-sm border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx"
+            class="knopf-zweit flex items-center gap-1 rounded px-3 py-1 text-sm"
             onclick={() => (formularOffen = true)}
         >
             <Plus size={14} /> Neues Token

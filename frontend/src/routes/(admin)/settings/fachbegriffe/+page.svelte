@@ -77,9 +77,7 @@
             <select
                 id="fachbegriffe-fach"
                 bind:value={slug}
-                class="w-full max-w-sm px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                       focus:outline-none focus:ring-2 focus:ring-primary"
+                class="auswahl w-full max-w-sm px-3 py-2 bg-light-ui dark:bg-dark-ui"
             >
                 <option value="">— kein Fach —</option>
                 {#each $subjects as s (s.slug)}
@@ -89,9 +87,7 @@
         </div>
         <button
             onclick={() => (importDialog = true)}
-            class="px-3 py-2 text-sm rounded-md border border-light-ui-3
-                   dark:border-dark-ui-3 text-light-tx dark:text-dark-tx
-                   whitespace-nowrap inline-flex items-center gap-1.5"
+            class="knopf-zweit px-3 py-2 text-sm rounded-md whitespace-nowrap inline-flex items-center gap-1.5"
         >
             <Upload size="16" /> Aus Dateien
         </button>
@@ -101,9 +97,7 @@
             title={fach
                 ? `Alle Fachbegriffe und Stoffsteckbriefe aus ${fach.name} als Zip`
                 : "Erst ein Fach wählen"}
-            class="px-3 py-2 text-sm rounded-md border border-light-ui-3
-                   dark:border-dark-ui-3 text-light-tx dark:text-dark-tx
-                   whitespace-nowrap inline-flex items-center gap-1.5 disabled:opacity-50"
+            class="knopf-zweit px-3 py-2 text-sm rounded-md whitespace-nowrap inline-flex items-center gap-1.5 disabled:opacity-50"
         >
             <Download size="16" /> Als Zip
         </button>

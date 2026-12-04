@@ -364,9 +364,7 @@
             value={orteLeiste.rest.some((o) => o.id === ortFilter) ? ortFilter : ''}
             onchange={(e) => (ortFilter = e.currentTarget.value)}
             aria-label="Weitere Einsatzorte"
-            class="px-2 py-1 text-xs rounded-full border
-                   border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg dark:bg-dark-bg text-light-tx-2 dark:text-dark-tx-2"
+            class="auswahl px-2 py-1 text-xs rounded-full text-light-tx-2 dark:text-dark-tx-2"
           >
             <option value="">+{orteLeiste.weitere} weitere …</option>
             {#each orteLeiste.rest as o (o.id)}

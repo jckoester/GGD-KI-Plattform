@@ -277,9 +277,7 @@
                     bind:value={fachId}
                     onchange={inDieUrl}
                     aria-label="Fach"
-                    class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3
-                           dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                           text-light-tx dark:text-dark-tx"
+                    class="auswahl px-3 py-1.5 text-sm"
                 >
                     <option value="">Alle Fächer</option>
                     {#each $subjects as fach}
@@ -292,9 +290,7 @@
                     bind:value={feldwert}
                     onchange={inDieUrl}
                     aria-label={feldSpalte?.label ?? feldFilter}
-                    class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3
-                           dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                           text-light-tx dark:text-dark-tx"
+                    class="auswahl px-3 py-1.5 text-sm"
                 >
                     <option value="">Alle ({feldSpalte?.label ?? feldFilter})</option>
                     {#each feldwerte as wert}
@@ -307,9 +303,7 @@
                     bind:value={status}
                     onchange={inDieUrl}
                     aria-label="Status"
-                    class="px-3 py-1.5 text-sm rounded-md border border-light-ui-3
-                           dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
-                           text-light-tx dark:text-dark-tx"
+                    class="auswahl px-3 py-1.5 text-sm"
                 >
                     <option value="active">Aktiv</option>
                     <option value="archived">Archiv</option>

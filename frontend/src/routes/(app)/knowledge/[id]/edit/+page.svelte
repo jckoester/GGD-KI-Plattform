@@ -545,9 +545,7 @@
                         contentType = "";
                     }}
                     disabled={!canEdit}
-                    class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-               bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-               disabled:opacity-50 disabled:cursor-not-allowed"
+                    class="auswahl w-full px-3 py-2 text-sm"
                 >
                     <option value="">-- Bitte wählen --</option>
                     {#each Object.entries(CATEGORY_LABELS) as [cat, label]}
@@ -572,9 +570,7 @@
                     <select id="bearb-typ"
                         bind:value={contentType}
                         disabled={!canEdit}
-                        class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                   bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                   disabled:opacity-50 disabled:cursor-not-allowed"
+                        class="auswahl w-full px-3 py-2 text-sm"
                     >
                         <option value="">-- Bitte wählen --</option>
                         {#each contentTypeOptions as ct}
@@ -649,9 +645,7 @@
                             <select id="bearb-sprache"
                                 bind:value={signatur.sprache}
                                 disabled={!canEdit}
-                                class="w-full px-2 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="auswahl w-full px-2 py-1.5 text-sm"
                             >
                                 <option value="arduino_cpp">Arduino C++</option>
                                 <option value="python">Python</option>
@@ -904,9 +898,7 @@
                             bind:value={readScope}
                                 onchange={readScopeGewechselt}
                             disabled={!canEdit}
-                            class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                     disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="auswahl w-full px-3 py-2 text-sm"
                         >
                             <option value="private">Privat</option>
                             <option value="group">Gruppe</option>
@@ -928,9 +920,7 @@
                             <select id="bearb-read-gruppe"
                                 bind:value={readScopeGroupId}
                                 disabled={!canEdit}
-                                class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="auswahl w-full px-3 py-2 text-sm"
                             >
                                 <option value={null}>-- Keine Auswahl --</option
                                 >
@@ -954,9 +944,7 @@
                             bind:value={writeScope}
                                 onchange={writeScopeGewechselt}
                             disabled={!canEdit}
-                            class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                     disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="auswahl w-full px-3 py-2 text-sm"
                         >
                             {#each writeScopes as scope}
                                 <option value={scope}>{scope}</option>
@@ -977,9 +965,7 @@
                             <select id="bearb-write-gruppe"
                                 bind:value={writeScopeGroupId}
                                 disabled={!canEdit}
-                                class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx
-                       disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="auswahl w-full px-3 py-2 text-sm"
                             >
                                 <option value={null}>-- Keine Auswahl --</option
                                 >
@@ -1053,8 +1039,7 @@
                             {#if canEdit}
                                 <select id="bearb-fach"
                                     bind:value={subjectId}
-                                    class="w-full px-3 py-2 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                           bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx"
+                                    class="auswahl w-full px-3 py-2 text-sm"
                                 >
                                     <option value={null}
                                         >— fächerübergreifend —</option
@@ -1165,19 +1150,14 @@
                             onclick={() => {
                                 showArchiveConfirm = true;
                             }}
-                            class="text-sm px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     text-light-tx-2 dark:text-dark-tx-2
-                     hover:border-light-re dark:hover:border-dark-re
-                     hover:text-light-re dark:hover:text-dark-re transition-colors"
+                            class="knopf-zweit text-sm px-3 py-1.5 rounded-md hover:border-light-re dark:hover:border-dark-re hover:text-light-re dark:hover:text-dark-re transition-colors"
                         >
                             Archivieren
                         </button>
                     {:else}
                         <button
                             onclick={restore}
-                            class="text-sm px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     text-light-tx-2 dark:text-dark-tx-2
-                     hover:border-primary dark:hover:border-primary-dark transition-colors"
+                            class="knopf-zweit text-sm px-3 py-1.5 rounded-md hover:border-primary dark:hover:border-primary-dark transition-colors"
                         >
                             Wiederherstellen
                         </button>
@@ -1189,9 +1169,7 @@
                             copyValidUntil = "";
                             showCopyDialog = true;
                         }}
-                        class="text-sm px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                   text-light-tx-2 dark:text-dark-tx-2
-                   hover:border-primary dark:hover:border-primary-dark transition-colors"
+                        class="knopf-zweit text-sm px-3 py-1.5 rounded-md hover:border-primary dark:hover:border-primary-dark transition-colors"
                     >
                         Als Vorlage kopieren
                     </button>
@@ -1253,8 +1231,7 @@
                             onclick={() => {
                                 showArchiveConfirm = false;
                             }}
-                            class="px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     text-sm text-light-tx-2 dark:text-dark-tx-2 hover:border-primary transition-colors"
+                            class="knopf-zweit px-3 py-1.5 rounded-md text-sm hover:border-primary transition-colors"
                         >
                             Abbrechen
                         </button>
@@ -1322,8 +1299,7 @@
                                 showCopyDialog = false;
                                 copyError = null;
                             }}
-                            class="px-3 py-1.5 rounded-md border border-light-ui-3 dark:border-dark-ui-3
-                     text-sm text-light-tx-2 dark:text-dark-tx-2 hover:border-primary transition-colors"
+                            class="knopf-zweit px-3 py-1.5 rounded-md text-sm hover:border-primary transition-colors"
                         >
                             Abbrechen
                         </button>

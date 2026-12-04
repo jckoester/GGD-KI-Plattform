@@ -1156,10 +1156,7 @@
                         <button
                             onclick={toggleActivate}
                             disabled={saving}
-                            class="px-3 py-1.5 text-sm rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx dark:text-dark-tx
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                       flex items-center gap-1.5 disabled:opacity-50"
+                            class="knopf-zweit px-3 py-1.5 text-sm rounded-lg hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors flex items-center gap-1.5 disabled:opacity-50"
                         >
                             {#if form.status === "active"}
                                 <EyeOff class="w-4 h-4" />
@@ -1422,9 +1419,7 @@
                             bind:value={form.subject_id}
                             disabled={!canEdit || gruppenFach !== null}
                             aria-describedby={gruppenFach !== null ? "ae-subject-hinweis" : undefined}
-                            class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                     bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                     px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
                         >
                             <option value="">— Kein Fach —</option>
                             {#each faecherAuswahl as subject (subject.id)}
@@ -1542,9 +1537,7 @@
                                 id="ae-audience"
                                 bind:value={form.audience}
                                 disabled={!canEdit}
-                                class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                       px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
                             >
                                 {#each AUDIENCE_OPTIONS as opt}
                                     <option value={opt.value}
@@ -1564,9 +1557,7 @@
                                 id="ae-scope"
                                 bind:value={form.scope}
                                 disabled={!canEdit}
-                                class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                       px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
                             >
                                 {#each SCOPE_OPTIONS as opt}
                                     <option value={opt.value}
@@ -1643,9 +1634,7 @@
                                     id="ae-scope-group"
                                     bind:value={form.scope_group_id}
                                     disabled={!canEdit}
-                                    class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                         bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                         px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                    class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
                                 >
                                     <option value=""
                                         >— Gruppe auswählen —</option
@@ -1728,9 +1717,7 @@
                             id="ae-visibility"
                             bind:value={form.visibility}
                             disabled={!canEdit}
-                            class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                       px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                            class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
                         >
                             {#each VISIBILITY_OPTIONS as opt (opt.value)}
                                 <option value={opt.value}>{opt.label}</option>
@@ -1984,9 +1971,7 @@
                                 id="ae-suggest"
                                 bind:value={form.suggest}
                                 disabled={!canEdit}
-                                class="w-full rounded border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                       px-3 py-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                                class="auswahl w-full bg-light-bg-2 dark:bg-dark-bg-2 px-3 py-2"
                             >
                                 {#each SUGGEST_OPTIONS as opt (opt.value)}
                                     <option value={opt.value}>{opt.label}</option>
@@ -2455,7 +2440,7 @@
                             <button
                                 type="button"
                                 onclick={alsSchuelerinTesten}
-                                class="flex items-center gap-1 px-2 py-1 rounded border border-light-ui-3 dark:border-dark-ui-3 text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+                                class="knopf-zweit flex items-center gap-1 px-2 py-1 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
                             >
                                 <Eye class="w-3.5 h-3.5" /> Als Schüler:in testen
                             </button>

@@ -94,7 +94,7 @@
                 Rolle:
                 <select
                     bind:value={roleFilter}
-                    class="bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3 rounded px-2 py-1 text-light-tx dark:text-dark-tx"
+                    class="auswahl bg-light-bg-2 dark:bg-dark-bg-2 px-2 py-1"
                 >
                     <option value="">alle</option>
                     <option value="admin">admin</option>
@@ -181,7 +181,7 @@
                                             </button>
                                             <button
                                                 onclick={() => (confirming = null)}
-                                                class="text-xs px-2 py-1 rounded border border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2"
+                                                class="knopf-zweit text-xs px-2 py-1 rounded"
                                             >
                                                 Abbrechen
                                             </button>
@@ -189,7 +189,7 @@
                                     {:else}
                                         <button
                                             onclick={() => (confirming = u.pseudonym)}
-                                            class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded border border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx transition-colors"
+                                            class="knopf-zweit inline-flex items-center gap-1 text-xs px-2 py-1 rounded hover:text-light-tx dark:hover:text-dark-tx transition-colors"
                                         >
                                             <ShieldOff class="w-3.5 h-3.5" /> Sitzungen beenden
                                         </button>

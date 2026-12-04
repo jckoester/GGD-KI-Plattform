@@ -151,26 +151,26 @@
                         {@const quellen = ausgangspunkte(antwort?.plaene, fach.id, Number(f.stufe), f.schuljahr)}
                         <form class="mt-3 flex flex-wrap items-end gap-2" onsubmit={(e) => { e.preventDefault(); anlegen(fach) }}>
                             <label class="text-xs text-light-tx-2 dark:text-dark-tx-2">Klassenstufe
-                                <select class="{feld} block" bind:value={f.stufe} required>
+                                <select class="auswahl {feld} block" bind:value={f.stufe} required>
                                     <option value="" disabled>wählen</option>
                                     {#each Array.from({ length: 9 }, (_, k) => k + 5) as s (s)}<option value={s}>{s}</option>{/each}
                                 </select>
                             </label>
                             <label class="text-xs text-light-tx-2 dark:text-dark-tx-2">Schuljahr
-                                <select class="{feld} block" bind:value={f.schuljahr}>
+                                <select class="auswahl {feld} block" bind:value={f.schuljahr}>
                                     {#each jahre as j (j)}<option value={j}>{j}</option>{/each}
                                 </select>
                             </label>
                             {#if !f.quelle}
                                 <label class="text-xs text-light-tx-2 dark:text-dark-tx-2">Planung
-                                    <select class="{feld} block" bind:value={f.planungsart}>
+                                    <select class="auswahl {feld} block" bind:value={f.planungsart}>
                                         {#each PLANUNGSARTEN as p (p.wert)}<option value={p.wert}>{p.text}</option>{/each}
                                     </select>
                                 </label>
                             {/if}
                             {#if quellen.length}
                                 <label class="text-xs text-light-tx-2 dark:text-dark-tx-2">Ausgangspunkt
-                                    <select class="{feld} block" bind:value={f.quelle}>
+                                    <select class="auswahl {feld} block" bind:value={f.quelle}>
                                         <option value="">leer</option>
                                         {#each quellen as q (q.id)}<option value={q.id}>Plan {q.schuljahr} übernehmen</option>{/each}
                                     </select>

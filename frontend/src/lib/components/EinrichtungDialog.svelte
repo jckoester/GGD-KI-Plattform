@@ -341,12 +341,10 @@
                 {#each wege as w (w.text)}
                     {#if w.href}
                         <a href={w.href} onclick={() => wegGehen(w)}
-                           class="px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 text-center
-                                  hover:bg-light-bg-2 dark:hover:bg-dark-bg-2">{w.text}</a>
+                           class="knopf-zweit px-3 py-2 rounded-lg text-center hover:bg-light-bg-2 dark:hover:bg-dark-bg-2">{w.text}</a>
                     {:else}
                         <button type="button" onclick={() => wegGehen(w)}
-                                class="px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                                       hover:bg-light-bg-2 dark:hover:bg-dark-bg-2">{w.text}</button>
+                                class="knopf-zweit px-3 py-2 rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2">{w.text}</button>
                     {/if}
                 {/each}
             </div>

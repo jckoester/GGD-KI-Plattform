@@ -167,8 +167,7 @@
           <select id="ue-curriculum-kapitel"
             bind:value={selectedKapitelId}
             onchange={onKapitelChange}
-            class="w-full px-3 py-2 text-sm bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3 rounded-lg
-                   text-light-tx dark:text-dark-tx outline-none focus:border-primary dark:focus:border-primary-dark transition-colors"
+            class="auswahl w-full px-3 py-2 text-sm bg-light-bg-2 dark:bg-dark-bg-2 outline-none transition-colors"
           >
             <option value="">— Kein Kapitel —</option>
             {#if unit?.kapitel_archiviert && unit?.kapitel_node_id}

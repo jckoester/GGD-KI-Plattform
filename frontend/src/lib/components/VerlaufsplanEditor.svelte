@@ -125,7 +125,7 @@
                     aria-label="Thema von Abschnitt {i + 1}"
                     oninput={(ev) => aendern(i, 'titel', ev.currentTarget.value)}
                 />
-                <button type="button" class="{knopf} text-xs px-2 border border-light-ui-3 dark:border-dark-ui-3"
+                <button type="button" class="knopf-zweit {knopf} text-xs px-2"
                     disabled={!lage || !l?.beginn}
                     title="Abschnitt an den nächsten Ferien enden lassen"
                     onclick={() => { vonHand.add(a.id); bisZuDenFerien(i) }}>bis zu den Ferien</button>
@@ -197,7 +197,6 @@
 </ol>
 
 <button type="button" onclick={hinzufuegen}
-    class="mt-3 inline-flex items-center gap-1 px-3 py-1.5 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3
-           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
+    class="knopf-zweit mt-3 inline-flex items-center gap-1 px-3 py-1.5 text-sm rounded-md hover:bg-light-ui-2 dark:hover:bg-dark-ui-2">
     <Plus size={16} /> Abschnitt
 </button>

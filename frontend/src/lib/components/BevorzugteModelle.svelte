@@ -71,9 +71,7 @@
                     id="vorliebe-{f.schluessel}"
                     value={preferences?.[f.schluessel] ?? ""}
                     onchange={(e) => speichern(f.schluessel, e.target.value || null)}
-                    class="w-full max-w-sm px-3 py-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3
-                       bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                       focus:outline-none focus:ring-2 focus:ring-primary"
+                    class="auswahl w-full max-w-sm px-3 py-2 bg-light-ui dark:bg-dark-ui"
                     disabled={loading}
                 >
                     <option value="">{f.vorgabe}</option>
