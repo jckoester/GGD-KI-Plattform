@@ -7,8 +7,9 @@
      * Für Planungs-Assistenten nur Modelle mit Funktionen (⚙) — der Server prüft das beim
      * Speichern auch (`pruefe_bevorzugtes_modell`).
      *
-     * Gestaltung wie die übrigen Abschnitte des Profils (Überschrift, Beschriftung, Auswahlfeld,
-     * Hinweis) — nicht `ModellWahl`, dessen volle Fassung zum Assistenten-Editor gehört.
+     * Gestaltung wie die übrigen Abschnitte des Profils (Beschriftung, Auswahlfeld, Hinweis) — nicht
+     * `ModellWahl`, dessen volle Fassung zum Assistenten-Editor gehört. Die Überschrift setzt die
+     * Profilseite (`ProfilAbschnitt`, seit 04.12.2026).
      *
      * Props:
      *   preferences — die geladenen Einstellungen
@@ -52,10 +53,7 @@
     ]);
 </script>
 
-<section class="mb-8">
-    <h2 class="text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2">
-        Bevorzugte Modelle
-    </h2>
+<div>
     {#if fehler}
         <p class="text-sm text-light-re dark:text-dark-re mb-2">{fehler}</p>
     {/if}
@@ -90,4 +88,4 @@
             Im Chat kannst du jederzeit umstellen; die Wahl dort gilt für die eine Unterhaltung.
         </p>
     </div>
-</section>
+</div>

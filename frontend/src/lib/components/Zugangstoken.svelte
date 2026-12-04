@@ -156,9 +156,7 @@
     }
 </script>
 
-<h2 class="text-base font-semibold mb-1 text-light-tx-2 dark:text-dark-tx-2">
-    Zugangstoken
-</h2>
+<!-- Die Überschrift setzt die Profilseite (`ProfilAbschnitt`, seit 04.12.2026). -->
 <p class="text-sm mb-3 text-light-tx-2 dark:text-dark-tx-2">
     Für Programme außerhalb des Browsers, die auf deine Unterrichtsplanung oder deine
     Bausteine zugreifen sollen. Ein Token kann nicht chatten und nichts verwalten.
@@ -200,7 +198,7 @@
 {:else}
     {#if liste.programme.length}
         <!-- Verbundene Programme (0.55, AX, F11): per OAuth verbunden, etwa Claude -->
-        <h3 class="text-sm font-medium mb-1 text-light-tx dark:text-dark-tx">Verbundene Programme</h3>
+        <h4 class="text-sm font-medium mb-1 text-light-tx dark:text-dark-tx">Verbundene Programme</h4>
         <ul class="mb-4 flex flex-col gap-2">
             {#each liste.programme as eintrag (eintrag.id)}
                 <li class="flex items-start gap-3 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-3">
@@ -230,7 +228,7 @@
                 </li>
             {/each}
         </ul>
-        <h3 class="text-sm font-medium mb-1 text-light-tx dark:text-dark-tx">Eigene Zugangstoken</h3>
+        <h4 class="text-sm font-medium mb-1 text-light-tx dark:text-dark-tx">Eigene Zugangstoken</h4>
     {/if}
     {#if liste.eigene.length === 0}
         <InfoBanner message="Du hast noch keine Zugangstoken angelegt." />

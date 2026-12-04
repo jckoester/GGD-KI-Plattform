@@ -1,7 +1,7 @@
 <script>
     /**
-     * Eine Einstellung im Profil (Profilseite aufräumen, Schritt 1, 04.12.2026): Überschrift mit
-     * Icon, Inhalt darunter.
+     * Eine Einstellung im Profil (Profilseite aufräumen, Schritt 1, 04.12.2026): Überschrift `h3` mit
+     * Icon, Inhalt darunter. Steht in einer `ProfilGruppe` (`h2`).
      *
      * Die Quittung „✓ Gespeichert / Nicht gespeichert“ steht hier an einer Stelle. Vorher war sie
      * zehnmal in die Überschriften kopiert. Warum sie am Feld steht und nicht als Seitenbanner und
@@ -29,7 +29,7 @@
 </script>
 
 <section class="mb-8">
-    <h2
+    <h3
         {id}
         class="flex items-center gap-1.5 text-base font-semibold mb-3 text-light-tx-2 dark:text-dark-tx-2"
     >
@@ -41,6 +41,6 @@
         {:else if schluessel && quittungFehler === schluessel}
             <span class="ml-1 text-xs font-medium text-light-re dark:text-dark-re" aria-live="polite">Nicht gespeichert</span>
         {/if}
-    </h2>
+    </h3>
     {@render children?.()}
 </section>
