@@ -5,6 +5,22 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Gibt es eine neue Version der Plattform, erscheint ein Hinweis mit Knopf „Neu laden“; der nächste Seitenwechsel lädt
+  sie von selbst.
+
+### Geändert
+
+- Dunkelmodus: Gefüllte Knöpfe und Menüpunkte sind hell mit dunkler Schrift; Hilfe-Texte haben dieselben Farben wie der
+  Rest der Oberfläche.
+- Auswahlfelder und Knöpfe mit Rahmen sehen überall gleich aus; Rahmen und Schrift sind kräftiger.
+
+### Behoben
+
+- Auswahlfelder: Der Pfeil steht nicht mehr im Text.
+- Profil: Die Leiste oben hat keinen senkrechten Scrollbalken mehr.
+
 ## [0.83.0] – 2026-12-04
 
 ### Neu

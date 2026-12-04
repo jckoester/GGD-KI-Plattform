@@ -17,6 +17,7 @@
     import FeedbackDialog from "$lib/components/FeedbackDialog.svelte";
     import { feedbackDialog, schliesseFeedback } from "$lib/stores/feedbackDialog.js";
     import AppHeader from "$lib/components/AppHeader.svelte";
+    import NeueVersionHinweis from "$lib/components/NeueVersionHinweis.svelte";
     import StepUpFehler from "$lib/components/StepUpFehler.svelte";
     import VorschauBand from "$lib/components/VorschauBand.svelte";
     import VorschauDialog from "$lib/components/VorschauDialog.svelte";
@@ -146,6 +147,7 @@
     <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
         <VorschauBand />
         <AppHeader {sidebarOpen} onToggle={toggleSidebar} />
+        <NeueVersionHinweis />
         <StepUpFehler />
         <main class="flex-1 overflow-hidden bg-light-bg-2 dark:bg-dark-bg-2">
             {@render children()}

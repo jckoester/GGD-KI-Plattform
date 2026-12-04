@@ -14,6 +14,7 @@
     import VorschauDialog from "$lib/components/VorschauDialog.svelte";
     import { vorschauDialog, schliesseVorschau } from "$lib/stores/vorschauDialog.js";
     import AppHeader from "$lib/components/AppHeader.svelte";
+    import NeueVersionHinweis from "$lib/components/NeueVersionHinweis.svelte";
 
     let { children } = $props();
 
@@ -108,6 +109,7 @@
             textClass={$page.data.headerTextColor ??
                 "text-light-tx dark:text-light-tx-1"}
         />
+        <NeueVersionHinweis />
         <main
             class="flex-1 overflow-hidden bg-light-bg-2 dark:bg-dark-bg-2"
         >
