@@ -10,6 +10,8 @@
     import ProfilAbschnitt from "$lib/components/ProfilAbschnitt.svelte";
     import ProfilGruppe from "$lib/components/ProfilGruppe.svelte";
     import { branding } from "$lib/branding.js";
+    import ProfilNavigation from "$lib/components/ProfilNavigation.svelte";
+    import { sichtbareGruppen } from "$lib/profil_gruppen.js";
     import { themePref } from "$lib/stores/theme.js";
     import { user } from "$lib/stores/user.js";
     import { budget } from "$lib/stores/budget.js";
@@ -175,6 +177,8 @@
             <User class="w-6 h-6 " />
             <h1 class="text-2xl font-semibold">Profil</h1>
         </div>
+
+        <ProfilNavigation gruppen={sichtbareGruppen($user?.roles)} />
 
         <EinrichtungEintrag />
 
