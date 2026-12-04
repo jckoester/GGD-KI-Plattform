@@ -49,3 +49,13 @@ describe("⚠️ die Hilfe schreibt Hinweise so, wie GitHub sie kennt", () => {
         })
     }
 })
+
+describe("Zeilenumbrüche", () => {
+    it("Hilfe: ein Umbruch in der Quelle ist kein <br>, auch im Kasten", () => {
+        const html = renderMarkdown("Ein Satz\nläuft weiter.\n\n> [!NOTE]\n> Auch hier\n> weiter.", { dokuLinks: true })
+        expect(html).not.toContain("<br")
+    })
+    it("Chat: ein Umbruch bleibt ein Umbruch", () => {
+        expect(renderMarkdown("Zeile eins\nZeile zwei")).toContain("<br")
+    })
+})

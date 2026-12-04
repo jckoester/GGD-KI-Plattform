@@ -29,6 +29,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Hilfe: Überschriften so groß wie auf den anderen Seiten.
 
+### Behoben
+
+- Hilfe: Sätze brechen nicht mehr mitten in der Zeile um.
+- Hilfe: Eine neu geöffnete Seite beginnt oben statt auf der Höhe der vorigen.
+
 ## [0.81.0] – 2026-12-03
 
 ### Neu

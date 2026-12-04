@@ -5,7 +5,7 @@
     import { ArrowUp, ChevronDown, ChevronRight, ListTree, Menu, Search } from '@lucide/svelte';
     import { suchbestand, suche, sinnTreffer, SINN_AB_WENIGER_ALS } from '$lib/hilfe_suche.js';
     import { holeHilfeNachSinn } from '$lib/api.js';
-    import { goto } from '$app/navigation';
+    import { afterNavigate, goto } from '$app/navigation';
     import { tick } from 'svelte';
     import { abschnitteDerSeite } from '$lib/help-abschnitte.js';
     import InfoBanner from '$lib/components/InfoBanner.svelte';
@@ -49,6 +49,15 @@
     }
 
     let nachObenZeigen = $state(false);
+
+    // Die Hilfe scrollt in `<main>`, nicht im Fenster. SvelteKit setzt bei einem Seitenwechsel
+    // nur das Fenster nach oben; ohne das hier bliebe die neue Seite auf der Höhe der alten
+    // stehen. Mit Anker springt SvelteKit selbst an die Stelle (`scrollIntoView`).
+    afterNavigate(({ from, to }) => {
+        if (!hauptteil || to?.url.hash) return;
+        if (from?.url.pathname === to?.url.pathname) return;
+        hauptteil.scrollTop = 0;
+    });
 
     function nachOben() {
         const ruhig = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

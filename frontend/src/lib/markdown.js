@@ -71,6 +71,9 @@ let _dokuLinks = false;
 
 /** Chat-Antwort: Hilfe-Links bekommen `?von=chat` (BN Schritt 5, `hilfe_link.js`). */
 let _ausChat = false;
+// Zeilenumbruch der Quelle = <br> (Chat), nicht aber in der Hilfe: Deren Quelltext ist
+// fest umbrochen, dort hieße das ein Umbruch mitten im Satz (Jan, 04.12.2026).
+let _breaks = true;
 
 /**
  * `erste-schritte.md` → `/help/erste-schritte`, `faecher.md#archiv` → `/help/faecher#archiv`.
@@ -216,7 +219,7 @@ renderer.blockquote = function (token) {
     const m = _HINWEIS.exec(String(token.text ?? '').replace(/^\s+/, ''));
     if (!m) return `<blockquote>\n${this.parser.parse(token.tokens)}</blockquote>\n`;
     const art = HINWEIS_ARTEN[m[1]];
-    const inhalt = this.parser.parse(marked.lexer(m[2]));
+    const inhalt = this.parser.parse(marked.lexer(m[2], { ...marked.defaults, breaks: _breaks }));
     return `<div class="hinweis hinweis-${m[1].toLowerCase()}" role="note">` +
         `<p class="hinweis-titel">${art.symbol}<span>${art.name}</span></p>${inhalt}</div>\n`;
 };
@@ -436,6 +439,7 @@ export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieI
     if (!text) return '';
     _dokuLinks = dokuLinks;
     _ausChat = ausChat;
+    _breaks = !dokuLinks;
     _ohneBildPlatzhalter = ohneBildPlatzhalter;
     _ohneFett = ohneFett;
     _wieImExport = wieImExport;
@@ -444,7 +448,7 @@ export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieI
     _mathCount = 0;
     _mathNonce = Math.random().toString(36).slice(2, 10);
 
-    const clean = DOMPurify.sanitize(marked.parse(text), {
+    const clean = DOMPurify.sanitize(marked.parse(text, { breaks: _breaks }), {
         ADD_TAGS: ['div'],
         ADD_ATTR: ['data-lang', 'class', 'target', 'rel'],
         // `style` ist DOMPurify-Voreinstellung, hier aber unerwünscht: Eine LLM-Antwort
