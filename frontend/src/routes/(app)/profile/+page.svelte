@@ -9,6 +9,7 @@
     } from "@lucide/svelte";
     import ProfilAbschnitt from "$lib/components/ProfilAbschnitt.svelte";
     import ProfilGruppe from "$lib/components/ProfilGruppe.svelte";
+    import { branding } from "$lib/branding.js";
     import { themePref } from "$lib/stores/theme.js";
     import { user } from "$lib/stores/user.js";
     import { budget } from "$lib/stores/budget.js";
@@ -394,18 +395,20 @@
                  Nutzermenü; die Fächerauswahl gehört hierher, weil sie eine
                  Anzeige-Einstellung ist. -->
             {#if $user?.roles?.includes('teacher')}
-            <section class="mb-8">
-                <a
-                    href="/profile/subjects"
-                    class="flex items-center gap-2 px-4 py-3 rounded-lg
-                           bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                           hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
-                >
-                    <Eye class="w-4 h-4" />
-                    <span>Fächer in der Seitenleiste</span>
-                    <ChevronRight class="w-4 h-4 ml-auto" />
-                </a>
-            </section>
+                <ProfilAbschnitt icon={Eye} titel="Fächer in der Seitenleiste">
+                    <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
+                        Welche deiner Fächer unter „Meine Fächer“ erscheinen. Ausgeblendete Fächer
+                        kannst du jederzeit wieder einblenden.
+                    </p>
+                    <a
+                        href="/profile/subjects"
+                        class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm border border-light-ui-3 dark:border-dark-ui-3
+                           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                    >
+                        Fächer auswählen
+                        <ChevronRight class="w-4 h-4" aria-hidden="true" />
+                    </a>
+                </ProfilAbschnitt>
             {/if}
 
             <ProfilAbschnitt icon={PanelLeft} titel="Chats in der Seitenleiste" schluessel="sidebar_recent_chats_limit" {quittung} {quittungFehler}>
@@ -551,19 +554,23 @@
         {/if}
 
         <ProfilGruppe icon={Shield} titel="Daten und Konto" id="daten">
-            <!-- „Meine Daten“ (0.72, Päckchen BP): Auskunft nach Art. 15 DSGVO, für alle Rollen. -->
-            <section class="mb-8">
+            <!-- „Meine Daten“ (0.72, Päckchen BP): Auskunft nach Art. 15 DSGVO, für alle Rollen.
+                 Seit 04.12.2026 mit Überschrift und Infotext statt einer nackten Link-Zeile. -->
+            <ProfilAbschnitt icon={Database} titel="Meine Daten">
+                <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
+                    Alles, was {branding.name} zu dir speichert — unter deinem Pseudonym, nicht unter
+                    deinem Namen. Dort lädst du eine Kopie als Datei herunter oder löschst deine
+                    eigenen Inhalte.
+                </p>
                 <a
                     href="/profile/data"
-                    class="flex items-center gap-2 px-4 py-3 rounded-lg
-                           bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                           hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
+                    class="inline-flex items-center gap-1 px-3 py-2 rounded-lg text-sm border border-light-ui-3 dark:border-dark-ui-3
+                           text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                 >
-                    <Database class="w-4 h-4" />
-                    <span>Meine Daten</span>
-                    <ChevronRight class="w-4 h-4 ml-auto" />
+                    Meine Daten ansehen
+                    <ChevronRight class="w-4 h-4" aria-hidden="true" />
                 </a>
-            </section>
+            </ProfilAbschnitt>
 
             <!-- SSO-Diagnose: rohe Gruppen/Rollen vom Anmeldedienst, für alle sichtbar -->
             <section class="mb-8">
