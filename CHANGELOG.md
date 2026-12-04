@@ -5,6 +5,31 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.83.0] – 2026-12-04
+
+### Neu
+
+- Profil: Die Seite ist in fünf Bereiche gegliedert (Budget und Kosten, Darstellung, Chat, Verbindungen, Daten und
+  Konto); eine Leiste oben springt dorthin und markiert den Bereich, in dem du gerade bist.
+- Profil: Jede Überschrift hat ein Symbol; „Meine Daten“ und „Fächer in der Seitenleiste“ haben eine eigene Überschrift
+  und einen kurzen Text.
+
+### Geändert
+
+- Profil: Kostenanzeige steht beim Budget; „Darstellungsmodus“ heißt „Erscheinungsbild“, „Chat-Sidebar“ heißt „Chats in
+  der Seitenleiste“.
+- Profil: „Dein Verbrauch“ heißt „Mein Verbrauch“; auf „Meine Daten“ heißt die Überschrift „Was gespeichert ist“.
+- Hilfe: Die Seite „Profil & Budget“ folgt den Bereichen des Profils.
+
+### Behoben
+
+- Profil: Abstände des Zurück-Links.
+
+### Nach dem Update
+
+- Keine Migration.
+- Beim ersten Start bettet der Abgleich der Hilfe die geänderten Abschnitte des Profils neu ein.
+
 ## [0.82.0] – 2026-12-04
 
 ### Neu

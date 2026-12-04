@@ -806,3 +806,14 @@
     Seite springst du direkt zu ihren Abschnitten. An einigen Stellen der Plattform führt ein
     kleines „?“ an die passende Stelle der Hilfe.
   link: /help
+
+- id: "0.83-profil-geordnet"
+  version: "0.83.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-12-04
+  rollen: [student, teacher, admin]
+  titel: "Dein Profil ist neu geordnet"
+  text: >-
+    Die Einstellungen im Profil stehen jetzt in Bereichen: Budget und Kosten, Darstellung,
+    Chat und Daten und Konto. Eine Leiste oben auf der Seite bringt dich direkt dorthin.
+  link: /help/profil
