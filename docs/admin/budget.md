@@ -364,7 +364,7 @@ der Hilfe, eine Einbettung je Suche, Bruchteile eines Cents am Tag).
 
 ## Persönliche Statistik im Profil *(seit 0.81)*
 
-Jede Person sieht im Profil unter „Dein Verbrauch“ ihren eigenen Verbrauch je Woche (bis
+Jede Person sieht im Profil unter „Mein Verbrauch“ ihren eigenen Verbrauch je Woche (bis
 13 Wochen) und je Modell und Assistent im Schuljahr. Grundlage sind nur ihre eigenen Chats;
 die Summe des Schuljahres kommt vom Proxy, die Differenz erscheint als „in Chats, die nicht
 mehr da sind“. Es gibt keine Vergleiche mit anderen und keine neue Zählung je Person.

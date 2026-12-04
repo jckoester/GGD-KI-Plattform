@@ -73,6 +73,22 @@ eigene Rahmen. Der Rahmen ist schmal; die Textspalte darin bleibt mit `max-w-pro
 Der Wächter `src/lib/seitenbreiten.test.js` findet jeden zentrierten Seitenrahmen außerhalb dieser
 Regeln.
 
+## Ansprache: „Mein…“ und „du“
+
+Die Oberfläche duzt (siehe CLAUDE.md, „Anrede: du“). Für Namen gilt eine Ausnahme
+(entschieden 04.12.2026, Profilseite aufräumen):
+
+- **Namen von Orten und Überschriften** sprechen aus Sicht der Person: „Meine Bausteine“,
+  „Meine Fächer“, „Meine Daten“, „Mein Verbrauch“, „Alle meine Inhalte löschen“. So heißt
+  der Ort überall gleich, ob im Menü, in der Überschrift oder in der Hilfe („unter **Meine
+  Daten**“).
+- **Fließtext, Beschriftungen und Meldungen** sprechen die Person an: „Deine Kennung: …“,
+  „Welche deiner Fächer …“, „Deine Inhalte wurden gelöscht.“
+
+Nicht mischen: Eine Überschrift „Deine Daten“ auf der Seite „Meine Daten“ liest sich wie
+ein zweiter Ort. Eine Überschrift, die ein ganzer Satz ist („Deine Daten ansehen,
+herunterladen, löschen“ in der Hilfe), ist Fließtext und bleibt beim „du“.
+
 ## CSS: Semantische Farb-Tokens
 
 `frontend/src/routes/layout.css` definiert zwei Abstraktionsebenen:

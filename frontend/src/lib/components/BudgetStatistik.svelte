@@ -40,7 +40,8 @@
     }
 </script>
 
-<!-- Gestaltung wie „SSO-Mitgliedschaften“ im Profil: die ganze Box klappt auf. -->
+<!-- Gestaltung wie „SSO-Mitgliedschaften“ im Profil: die ganze Box klappt auf. Titel „Mein …“ wie
+     alle Namen von Orten (bis 04.12.2026 „Dein Verbrauch“, docs/dev/frontend-konventionen.md). -->
 <details
     class="rounded-lg border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg-2 dark:bg-dark-bg-2"
     ontoggle={umschalten}
@@ -48,7 +49,7 @@
     <summary
         class="cursor-pointer select-none px-4 py-3 text-sm font-medium text-light-tx dark:text-dark-tx"
     >
-        Dein Verbrauch
+        Mein Verbrauch
     </summary>
 
     <div class="px-4 pb-4 pt-1 space-y-4 text-sm text-light-tx-2 dark:text-dark-tx-2">

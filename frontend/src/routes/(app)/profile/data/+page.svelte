@@ -118,7 +118,7 @@
         <LoadingBanner />
     {:else}
         <section class="mb-8">
-            <h2 class="text-lg font-semibold mb-3 text-light-tx dark:text-dark-tx">Deine Daten</h2>
+            <h2 class="text-lg font-semibold mb-3 text-light-tx dark:text-dark-tx">Was gespeichert ist</h2>
             {@render tabelle(mit(daten.eigene))}
         </section>
 
