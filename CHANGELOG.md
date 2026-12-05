@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.85.0] – 2026-12-05
+
 ### Neu
 
 - Skript `krisenfall_zuordnen.py` für Admins: ordnet einen Krisenfall mit offenem Auftrag einer Person zu und
