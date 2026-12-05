@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from typing import Literal, Optional
 
@@ -14,25 +14,26 @@ from app.auth.dependencies import require_any_role
 from app.auth.jwt import JwtPayload
 from app.budget.exchange import get_current_rate
 from app.budget.forecast import Hochrechnung, hochrechnen, verlauf
-from app.budget import wochenstatistik
+from app.budget import haushalt, wochenstatistik
 from app.budget.schulwochen import anzahl_unterrichtswochen, unterrichtswochen, wochen_bis
 from app.budget.tiers import (
     _load_budget_tiers,
     _stufe,
     einheiten_je_euro,
     invalidate_budget_tiers_cache,
+    system_anteil,
 )
 from app.budget.zuschlag import buche_auf
 from app.config import settings
 from app.core.paths import aufloesen
 from app.core.schreibbar import schreibschutz
-from app.db.models import Group, GroupMembership, PseudonymAudit
+from app.db.models import BudgetAnsatz, Group, GroupMembership, PseudonymAudit
 from app.db.session import get_db
 from app.planning.calendar import load_school_year
 from app.litellm import systemkonto
 from app.litellm.client import LiteLLMClient
 from app.litellm.teams import STUDENT_TEAM_PREFIX, TEACHER_TEAM_ID, VALID_GRADES
-from app.core.audit import audit_getrennt
+from app.core.audit import audit, audit_getrennt
 
 logger = logging.getLogger(__name__)
 
@@ -118,6 +119,32 @@ async def get_budget_grades(
     Gibt die Budget-Einstellungen pro Jahrgang/Rolle zurück.
     Enthält auch die Nutzerzahlen aus der pseudonym_audit-Tabelle.
     """
+    rows = await _stufenzeilen(db)
+
+    # EUR/USD-Kurs
+    eur_usd_rate = await get_current_rate(db)
+
+    wochen: Optional[int] = None
+    try:
+        wochen = anzahl_unterrichtswochen()
+    except Exception:
+        # Fehlende oder kaputte school_year.yaml darf die Budget-Seite nicht
+        # unbenutzbar machen — die Oberfläche lässt die Jahressumme dann weg.
+        logger.exception("Unterrichtswochen nicht ermittelbar")
+
+    hochrechnung, verlauf_punkte = await _hochrechnung(db, rows, wochen, eur_usd_rate)
+    return BudgetGradesResponse(
+        grades=rows, eur_usd_rate=eur_usd_rate, unterrichtswochen=wochen,
+        hochrechnung=hochrechnung, verlauf=verlauf_punkte,
+        # Zuletzt: Scheitert die Abfrage (Migration fehlt), ist die Sitzung danach
+        # unbrauchbar — davor stehende Abfragen wären mit ihr gescheitert.
+        system=await _systemverbrauch(db, eur_usd_rate),
+        schreibschutz=schreibschutz(aufloesen(settings.budget_tiers_path)),
+    )
+
+
+async def _stufenzeilen(db: AsyncSession) -> list[GradeInfo]:
+    """Wochenbetrag und angemeldete Konten je Jahrgang, Lehrkräfte am Ende."""
     # YAML laden
     config = _load_budget_tiers()
 
@@ -146,27 +173,7 @@ async def get_budget_grades(
         max_budget_eur=_stufe(config.get("roles", {}).get("teacher", {})) or 0.0,
         user_count=teacher_count,
     ))
-
-    # EUR/USD-Kurs
-    eur_usd_rate = await get_current_rate(db)
-
-    wochen: Optional[int] = None
-    try:
-        wochen = anzahl_unterrichtswochen()
-    except Exception:
-        # Fehlende oder kaputte school_year.yaml darf die Budget-Seite nicht
-        # unbenutzbar machen — die Oberfläche lässt die Jahressumme dann weg.
-        logger.exception("Unterrichtswochen nicht ermittelbar")
-
-    hochrechnung, verlauf_punkte = await _hochrechnung(db, rows, wochen, eur_usd_rate)
-    return BudgetGradesResponse(
-        grades=rows, eur_usd_rate=eur_usd_rate, unterrichtswochen=wochen,
-        hochrechnung=hochrechnung, verlauf=verlauf_punkte,
-        # Zuletzt: Scheitert die Abfrage (Migration fehlt), ist die Sitzung danach
-        # unbrauchbar — davor stehende Abfragen wären mit ihr gescheitert.
-        system=await _systemverbrauch(db, eur_usd_rate),
-        schreibschutz=schreibschutz(aufloesen(settings.budget_tiers_path)),
-    )
+    return rows
 
 
 async def _systemverbrauch(db: AsyncSession, eur_usd: float) -> Optional[SystemInfo]:
@@ -382,6 +389,129 @@ async def update_budget_grades(
                          daten={"wochenbetrag_eur": {g.key: g.max_budget_eur for g in body.grades},
                                 "konten_aktualisiert": success})
     return BudgetGradesUpdateResult(ok=True, updated_users=success)
+
+
+# ── Haushaltsansatz (Päckchen AI, Teil B, Schritt 1) ─────────────────────────
+#
+# Drei Posten je Haushaltsjahr (E27), eingetragen in Euro. Den Vorschlag rechnet die Seite
+# selbst aus der Grundlage unten — mit einer Personenzahl, die die Verwaltung überschreiben
+# kann (E25): Wochenbetrag × Personen × Unterrichtswochen, Systemposten als Anteil (E22).
+
+
+class AnsatzJahr(BaseModel):
+    haushaltsjahr: int
+    von: date
+    bis: date
+    eingetragen: bool
+    bearbeitbar: bool
+    schueler_eur: Optional[float] = None
+    lehrkraefte_eur: Optional[float] = None
+    system_eur: Optional[float] = None
+    summe_eur: Optional[float] = None
+    geaendert_am: Optional[datetime] = None
+
+
+class AnsatzGrundlage(BaseModel):
+    """Woraus die Seite den Vorschlag rechnet."""
+
+    unterrichtswochen: Optional[int]
+    #: Mittlerer Wochenbetrag der Schüler:innen, gewichtet mit den angemeldeten Konten.
+    schueler_wochenbetrag_eur: float
+    schueler_konten: int
+    lehrkraefte_wochenbetrag_eur: float
+    lehrkraefte_konten: int
+    system_anteil: float
+
+
+class AnsatzAntwort(BaseModel):
+    laufendes_jahr: int
+    #: Nächstes und laufendes Jahr immer (auch ohne Eintrag), danach das Archiv absteigend.
+    jahre: list[AnsatzJahr]
+    grundlage: AnsatzGrundlage
+
+
+class AnsatzEintrag(BaseModel):
+    schueler_eur: float = Field(ge=0, le=1_000_000)
+    lehrkraefte_eur: float = Field(ge=0, le=1_000_000)
+    system_eur: float = Field(ge=0, le=1_000_000)
+
+
+def _grundlage(rows: list[GradeInfo]) -> AnsatzGrundlage:
+    schueler = [r for r in rows if r.grade is not None]
+    lehrkraefte = next((r for r in rows if r.grade is None), None)
+    konten = sum(r.user_count for r in schueler)
+    if konten:
+        schnitt = sum(r.max_budget_eur * r.user_count for r in schueler) / konten
+    else:
+        # Noch niemand angemeldet: einfacher Mittelwert, damit der Vorschlag nicht 0 ist.
+        schnitt = sum(r.max_budget_eur for r in schueler) / len(schueler) if schueler else 0.0
+    try:
+        wochen = anzahl_unterrichtswochen()
+    except Exception:
+        logger.exception("Unterrichtswochen nicht ermittelbar")
+        wochen = None
+    return AnsatzGrundlage(
+        unterrichtswochen=wochen,
+        schueler_wochenbetrag_eur=round(schnitt, 4),
+        schueler_konten=konten,
+        lehrkraefte_wochenbetrag_eur=lehrkraefte.max_budget_eur if lehrkraefte else 0.0,
+        lehrkraefte_konten=lehrkraefte.user_count if lehrkraefte else 0,
+        system_anteil=system_anteil(),
+    )
+
+
+def _jahr(jahr: int, zeile, heute: date) -> AnsatzJahr:
+    von, bis = haushalt.zeitraum(jahr)
+    werte = {}
+    if zeile is not None:
+        a = haushalt.Ansatz.aus_zeile(zeile)
+        werte = dict(schueler_eur=a.schueler_eur, lehrkraefte_eur=a.lehrkraefte_eur,
+                     system_eur=a.system_eur, summe_eur=a.summe_eur,
+                     geaendert_am=zeile.geaendert_am)
+    return AnsatzJahr(haushaltsjahr=jahr, von=von, bis=bis, eingetragen=zeile is not None,
+                      bearbeitbar=haushalt.bearbeitbar(jahr, heute), **werte)
+
+
+@router.get("/ansatz", response_model=AnsatzAntwort)
+async def ansatz_lesen(
+    _: JwtPayload = Depends(require_any_role(["budget", "admin"])),
+    db: AsyncSession = Depends(get_db),
+) -> AnsatzAntwort:
+    heute = date.today()
+    laufend = haushalt.haushaltsjahr(heute)
+    eingetragen = await haushalt.alle(db)
+    jahre = [_jahr(j, eingetragen.get(j), heute) for j in (laufend + 1, laufend)]
+    jahre += [_jahr(j, eingetragen[j], heute)
+              for j in sorted(eingetragen, reverse=True) if j < laufend]
+    return AnsatzAntwort(laufendes_jahr=laufend, jahre=jahre,
+                         grundlage=_grundlage(await _stufenzeilen(db)))
+
+
+@router.put("/ansatz/{jahr}", response_model=AnsatzJahr)
+async def ansatz_setzen(
+    jahr: int,
+    body: AnsatzEintrag,
+    current_user: JwtPayload = Depends(require_any_role(["budget", "admin"])),
+    db: AsyncSession = Depends(get_db),
+) -> AnsatzJahr:
+    heute = date.today()
+    neu = haushalt.Ansatz(body.schueler_eur, body.lehrkraefte_eur, body.system_eur)
+    try:
+        alt = await haushalt.setzen(db, jahr, neu, heute=heute)
+    except haushalt.NichtBearbeitbar as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+
+    def _posten(a):
+        return None if a is None else {"schueler": a.schueler_eur, "lehrkraefte": a.lehrkraefte_eur,
+                                       "system": a.system_eur}
+
+    await audit(db, "admin", "budget_plan_changed", akteur=current_user,
+                ziel=("haushaltsjahr", jahr),
+                daten={"vorher_eur": _posten(alt), "nachher_eur": _posten(neu)})
+    await db.commit()
+    zeile = await db.get(BudgetAnsatz, jahr)
+    await db.refresh(zeile)
+    return _jahr(jahr, zeile, heute)
 
 
 # ── Zuschläge von Hand (0.12, Paket 2, AP1) ───────────────────────────────────

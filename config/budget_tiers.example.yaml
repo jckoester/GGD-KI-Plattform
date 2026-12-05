@@ -47,6 +47,11 @@ nachschlag:
   kontingent_je_halbjahr: 5
   schwelle_anteil: 0.15
 
+# Systemposten im Haushaltsansatz (seit 0.86): Was die Plattform selbst verbraucht
+# (Aufgabenerkennung und Assistenten-Vorschlag im Schüler-Chat, Einbettungen), schlägt
+# /budget als diesen Anteil des Schüleransatzes vor. Eingetragen wird der Ansatz auf /budget.
+system_anteil: 0.15
+
 # Die Beträge unten sind ein BEISPIEL. Der eigene Wert ergibt sich aus dem Jahrestopf der
 # Schule, geteilt durch die Unterrichtswochen und verteilt auf die Stufen — nicht
 # umgekehrt. Die Oberfläche rechnet die Jahressumme beim Eintragen vor.

@@ -65,6 +65,8 @@ EREIGNISSE: dict[str, frozenset[str]] = {
         "model_access_changed",
         "budget_changed",
         "budget_granted",
+        # Haushaltsansatz eingetragen oder geändert (0.86, Päckchen AI Teil B)
+        "budget_plan_changed",
         "guardrail_changed",
         "site_text_changed",
         "holidays_changed",

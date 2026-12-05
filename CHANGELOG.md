@@ -5,6 +5,15 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- `/budget`: Haushaltsansatz je Haushaltsjahr (Dezember bis November) in drei Posten — Schüler:innen, Lehrkräfte,
+  System — mit Vorschlag aus den Wochenbeträgen; eintragbar für das laufende und das nächste Jahr.
+
+### Nach dem Update
+
+- Migration 0123 (Haushaltsansatz). Den Ansatz für 2027 auf `/budget` eintragen.
+
 ## [0.85.0] – 2026-12-05
 
 ### Neu

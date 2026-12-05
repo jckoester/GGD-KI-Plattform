@@ -834,6 +834,27 @@ export async function saveBudgetGrades(grades) {
   return res.json(); // { ok, updated_users }
 }
 
+// Haushaltsansatz je Haushaltsjahr (0.86, Päckchen AI Teil B)
+export async function getBudgetAnsatz() {
+  const res = await fetch(`${BASE}/admin/budgets/ansatz`, { credentials: "include" });
+  if (!res.ok)
+    throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail);
+  return res.json(); // { laufendes_jahr, jahre: [...], grundlage: {...} }
+}
+
+export async function saveBudgetAnsatz(jahr, posten) {
+  // posten: { schueler_eur, lehrkraefte_eur, system_eur }
+  const res = await fetch(`${BASE}/admin/budgets/ansatz/${jahr}`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(posten),
+  });
+  if (!res.ok)
+    throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail);
+  return res.json(); // das gespeicherte Jahr
+}
+
 // Zuschläge von Hand (0.12) — Gruppen, auf die sich aufbuchen lässt
 export async function getZuschlagGruppen() {
   const res = await fetch(`${BASE}/admin/budgets/grants/gruppen`, { credentials: "include" });

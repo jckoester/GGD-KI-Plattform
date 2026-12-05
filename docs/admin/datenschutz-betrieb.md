@@ -219,6 +219,7 @@ Personenbezug und bleibt.
 | `budget_accruals` | gelöscht — die Zuteilungshistorie des Wochenmodells |
 | `budget_grants` | gelöscht — von Hand aufgebuchte Zuschläge und geholte Nachschläge (seit 0.81, `art = 'nachschlag'`) samt ihrem Protokoll (wer, wann, warum); hat die Person Zuschläge **vergeben**, bleiben diese für die Empfänger:in stehen, `erstellt_von` wird `NULL` (seit 0.70) |
 | `budget_topf`, `budget_wochen` | **bleiben** — Schultopf und Wochenstatistik (seit 0.81) tragen kein Pseudonym: Topfbuchungen nennen nur Topf, Art und Betrag, die Statistik nur Woche und Stufe |
+| `budget_ansatz` | **bleibt** — der Haushaltsansatz (seit 0.86) nennt nur Haushaltsjahr und drei Beträge |
 | `artifacts` | gelöscht, Datenbankzeilen **und** Dateien — die Werkstatt ist strikt privat |
 | `node_engagement` | gelöscht — persönlicher Lernzustand; der Zustand je Gruppe bleibt |
 | `group_memberships` | gelöscht, alle Herkünfte |

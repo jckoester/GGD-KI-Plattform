@@ -1,0 +1,96 @@
+"""Haushaltsansatz — gegen die echte Datenbank (Päckchen AI, Teil B, Schritt 1).
+
+Zusagen:
+- Ein Eintrag je Haushaltsjahr; Ändern überschreibt, das Audit-Log hält vorher/nachher fest.
+- Vergangene Jahre sind gesperrt (409) und bleiben als Archiv sichtbar (E35).
+- Die Liste zeigt nächstes und laufendes Jahr immer, auch ohne Eintrag.
+"""
+from datetime import date
+
+import pytest
+import pytest_asyncio
+from fastapi import HTTPException
+from sqlalchemy import select
+
+from app.api.admin import budgets
+from app.api.admin.budgets import AnsatzEintrag, ansatz_lesen, ansatz_setzen
+from app.auth.jwt import JwtPayload
+from app.budget import haushalt
+from app.db.models import AuditLog, BudgetAnsatz
+
+pytestmark = pytest.mark.asyncio
+
+ADMIN = JwtPayload(sub="admin-1", roles=["admin"], grade=None, jti="j", iat=1, exp=9999999999)
+HEUTE = date(2026, 12, 5)  # laufendes Haushaltsjahr 2027
+
+
+class _Datum(date):
+    @classmethod
+    def today(cls):
+        return HEUTE
+
+
+@pytest_asyncio.fixture
+async def db(db_session, monkeypatch):
+    async def _flush():
+        await db_session.flush()
+    monkeypatch.setattr(db_session, "commit", _flush)
+    monkeypatch.setattr(budgets, "date", _Datum)
+    monkeypatch.setattr(budgets, "anzahl_unterrichtswochen", lambda: 40)
+    return db_session
+
+
+async def _setzen(db, jahr, s=1000.0, l=500.0, sy=150.0):
+    return await ansatz_setzen(jahr=jahr, body=AnsatzEintrag(schueler_eur=s, lehrkraefte_eur=l,
+                                                             system_eur=sy),
+                               current_user=ADMIN, db=db)
+
+
+async def test_eintragen_und_aendern_mit_audit(db):
+    erst = await _setzen(db, 2027)
+    assert erst.eingetragen and erst.bearbeitbar
+    assert erst.summe_eur == 1650.0
+    assert (erst.von, erst.bis) == (date(2026, 12, 1), date(2027, 11, 30))
+
+    zweit = await _setzen(db, 2027, s=1200.0)
+    assert zweit.schueler_eur == 1200.0
+    assert (await db.execute(select(BudgetAnsatz))).scalars().all().__len__() == 1
+
+    eintraege = (await db.execute(
+        select(AuditLog).where(AuditLog.event_type == "budget_plan_changed")
+        .order_by(AuditLog.id)
+    )).scalars().all()
+    assert len(eintraege) == 2
+    assert eintraege[0].payload["vorher_eur"] is None
+    assert eintraege[1].payload["vorher_eur"]["schueler"] == 1000.0
+    assert eintraege[1].payload["nachher_eur"]["schueler"] == 1200.0
+    assert eintraege[1].target_id == "2027"
+
+
+async def test_naechstes_jahr_eintragbar(db):
+    assert (await _setzen(db, 2028)).bearbeitbar
+
+
+@pytest.mark.parametrize("jahr", [2026, 2029])
+async def test_andere_jahre_409(db, jahr):
+    with pytest.raises(HTTPException) as exc:
+        await _setzen(db, jahr)
+    assert exc.value.status_code == 409
+
+
+async def test_liste_mit_archiv(db):
+    db.add(BudgetAnsatz(haushaltsjahr=2026, schueler_eur=800, lehrkraefte_eur=400, system_eur=0))
+    await db.flush()
+    await _setzen(db, 2027)
+    antwort = await ansatz_lesen(_=ADMIN, db=db)
+    assert antwort.laufendes_jahr == 2027
+    assert [(j.haushaltsjahr, j.eingetragen, j.bearbeitbar) for j in antwort.jahre] == [
+        (2028, False, True), (2027, True, True), (2026, True, False),
+    ]
+    assert antwort.grundlage.unterrichtswochen == 40
+    assert 0 <= antwort.grundlage.system_anteil <= 1
+
+
+async def test_negativer_posten_wird_abgelehnt(db):
+    with pytest.raises(ValueError):
+        await haushalt.setzen(db, 2027, haushalt.Ansatz(-1, 0, 0), heute=HEUTE)

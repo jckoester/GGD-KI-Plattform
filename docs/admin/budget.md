@@ -283,6 +283,34 @@ unter der vierten Nachkommastelle liegt, steht als „< 0,0001 €" da, nie als 
 Gezählt wird aus dem Kostenkopf jeder Proxy-Antwort, also auch, solange der eigene
 Schlüssel noch fehlt ([Installation, Systemschlüssel](installation.md#systemschlüssel)).
 
+## Haushaltsansatz *(seit 0.86)*
+
+Was die Schule je **Haushaltsjahr** für die Plattform einplant, tragen Sie auf `/budget` im
+Abschnitt **„Haushaltsansatz"** ein — in drei Posten:
+
+| Posten | Wofür |
+|---|---|
+| Schüler:innen | Wochenbeträge der Jahrgänge 5–12 |
+| Lehrkräfte | Wochenbeträge der Lehrkräfte |
+| System | Was die Plattform selbst verbraucht (Aufgabenerkennung und Assistenten-Vorschlag im Schüler-Chat, Einbettungen; siehe oben, Zeile „System") |
+
+**Haushaltsjahr.** Das im Dezember zugewiesene Budget gilt für das folgende Kalenderjahr. Der
+Verbrauch von Dezember bis November zählt deshalb gegen den Ansatz des *folgenden* Jahres:
+Haushaltsjahr 2027 = 01.12.2026 bis 30.11.2027. Im Dezember wird das neue Jahr geplant und
+das alte noch abgerechnet.
+
+**Eintragen.** Bearbeitbar sind das laufende und das nächste Haushaltsjahr. Ältere Einträge
+bleiben als Archiv stehen und lassen sich nicht mehr ändern. Jede Änderung steht im Audit-Log
+(„Haushaltsansatz geändert", mit den Werten vorher und nachher).
+
+**Vorschlag.** Die Seite rechnet je Topf *Wochenbetrag × Personen × Unterrichtswochen*. Vorbelegt
+sind die angemeldeten Konten; tragen Sie ein, wie viele Personen es im Haushaltsjahr
+voraussichtlich sind. Für die Schüler:innen gilt der mittlere Wochenbetrag, gewichtet mit den
+Konten je Jahrgang. Den Systemposten schlägt die Seite als Anteil des Schüleransatzes vor
+(`system_anteil` in `budget_tiers.yaml`, Vorgabe 15 %).
+
+Ist für das laufende Haushaltsjahr nichts eingetragen, zeigt `/budget` einen Hinweis.
+
 ## Schultopf und Nachschlag *(seit 0.81)*
 
 **Wozu.** Wer mehr als `vorsprung_wochen` Wochenbeträge im Voraus hätte, bekommt den Rest

@@ -6,6 +6,7 @@
     import ErrorBanner from '$lib/components/ErrorBanner.svelte';
     import WarningBanner from '$lib/components/WarningBanner.svelte';
     import ZuschlagAufbuchen from '$lib/components/ZuschlagAufbuchen.svelte';
+    import HaushaltsAnsatz from '$lib/components/HaushaltsAnsatz.svelte';
     import BudgetVerlauf from '$lib/components/BudgetVerlauf.svelte';
     import { zeigbar } from '$lib/budgetverlauf.js';
     import { SYSTEM_BESCHREIBUNG, systemText } from '$lib/systemkosten.js';
@@ -321,6 +322,8 @@
         </div>
 
     {/if}
+
+    <HaushaltsAnsatz />
 
     <ZuschlagAufbuchen />
 </div>

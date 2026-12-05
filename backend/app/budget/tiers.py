@@ -94,6 +94,24 @@ def nachschlag_schwelle() -> float:
     return zahl
 
 
+#: Systemposten des Haushaltsansatzes als Anteil am Schüleransatz (E22). Die Systemkosten
+#: hängen fast nur an den Zügen der Schüler:innen (Aufgabenerkennung, Assistenten-Vorschlag).
+SYSTEM_ANTEIL_DEFAULT = 0.15
+
+
+def system_anteil() -> float:
+    """Anteil des Schüleransatzes, den `/budget` als Systemposten vorschlägt (E22)."""
+    wert = _load_budget_tiers().get("system_anteil", SYSTEM_ANTEIL_DEFAULT)
+    try:
+        zahl = float(wert)
+    except (TypeError, ValueError):
+        zahl = -1.0
+    if not 0 <= zahl <= 1:
+        logger.warning("system_anteil=%r unbrauchbar, nutze %s", wert, SYSTEM_ANTEIL_DEFAULT)
+        return SYSTEM_ANTEIL_DEFAULT
+    return zahl
+
+
 def einheiten_je_euro() -> int:
     """Wie viele **Einheiten** ein Euro sind. Vorgabe 10 000 — ein Hundertstelcent.
 

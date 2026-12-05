@@ -1268,6 +1268,34 @@ class BudgetTopf(Base):
     )
 
 
+class BudgetAnsatz(Base):
+    """Haushaltsansatz eines Haushaltsjahres — **ohne Pseudonym** (Päckchen AI, Teil B, 0123).
+
+    Drei Posten in Euro: Schüler:innen, Lehrkräfte, System (E20, E27). Das Haushaltsjahr
+    2027 zählt den Verbrauch vom 01.12.2026 bis 30.11.2027 (E26, `app/budget/haushalt.py`).
+    Bearbeitbar sind das laufende und das nächste Jahr; ältere bleiben als Archiv (E35).
+    Wer geändert hat, steht im Audit-Log (`budget_plan_changed`), nicht hier.
+    """
+
+    __tablename__ = "budget_ansatz"
+
+    haushaltsjahr: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    schueler_eur: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+    lehrkraefte_eur: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+    system_eur: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+    geaendert_am: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "schueler_eur >= 0 AND lehrkraefte_eur >= 0 AND system_eur >= 0",
+            name="check_budget_ansatz_nicht_negativ",
+        ),
+        CheckConstraint("haushaltsjahr BETWEEN 2000 AND 2999", name="check_budget_ansatz_jahr"),
+    )
+
+
 class BudgetWoche(Base):
     """Verbrauch je Kalenderwoche und Gruppe — **ohne Pseudonym** (Päckchen AI, 0119).
 
