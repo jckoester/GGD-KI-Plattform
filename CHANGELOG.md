@@ -9,18 +9,21 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Skript `krisenfall_zuordnen.py` für Admins: ordnet einen Krisenfall mit offenem Auftrag einer Person zu und
   nennt nur den passenden Kontonamen.
+- Hilfe: Seite „Krisenteam“ (für das Krisenteam und Admins sichtbar).
 
 ### Geändert
 
 - Krisenfälle: Das Krisenteam sieht die Meldungen, öffnet und liest einen Fall selbst (neue Anmeldung, Zeitfenster,
   Protokoll) und schließt ihn ab. Braucht es die Person, erteilt es dem Admin einen Auftrag zur Identifizierung. Der
   Admin sieht keine Inhalte mehr; die Zweitfreigabe entfällt.
+- Hilfe „Datenschutz“: Wer Chats im Krisenfall lesen darf, beschreibt den neuen Ablauf.
 
 ### Nach dem Update
 
 - Migration 0122 (Auftrag zur Identifizierung im Krisenfall).
 - **Mail-Empfänger tauschen** in der `.env`: `CRISIS_REVIEW_NOTIFY_TO` bekommt jetzt neue und offene Krisenfälle
   (Krisenteam), `CRISIS_NOTIFY_TO` die Aufträge zur Identifizierung (Admins). Bis 0.84 war es umgekehrt.
+- Beim ersten Start bettet der Abgleich der Hilfe die geänderten Abschnitte der Datenschutz-Seite neu ein.
 
 ## [0.84.0] – 2026-12-05
 

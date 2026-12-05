@@ -804,9 +804,10 @@ Häufige Meldungen und ihre Bedeutung:
 
 **Die erneute Anmeldung vor der Krisen-Einsicht scheitert** *(seit 0.18.1 protokolliert, seit
 0.18.4 mit 2FA-Pflicht)*
-Vor Freigabe, Einsicht und Export meldet man sich beim Schulkonto noch einmal an
+Vor dem Öffnen eines Falls, der Einsicht und dem Export meldet sich das Krisenteam beim
+Schulkonto noch einmal an
 ([Ablauf](content-moderation.md#erneute-anmeldung-beim-schulkonto-seit-0184)). Scheitert das,
-steht im Backend-Log eine Zeile mit dem Grund — Lehrkräfte bekommen dazu die Uhrzeit angezeigt.
+steht im Backend-Log eine Zeile mit dem Grund — die Person bekommt dazu die Uhrzeit angezeigt.
 Angenommene Anmeldungen ohne Anmeldezeitpunkt stehen ebenfalls im Log:
 
 ```bash

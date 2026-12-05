@@ -44,6 +44,8 @@ def test_rollen_der_seiten():
     assert s["curriculum"].fuer == "teacher"
     assert s["chat"].fuer == "alle"
     assert s["guardrails"].geschuetzt and not s["guardrails"].uebernommen
+    # Die Anleitung des Krisenteams (0.85) gehört nicht in Antworten des Chats an alle.
+    assert s["krisenteam"].fuer == "review" and not s["krisenteam"].uebernommen
     assert s[""].file == "README"
 
 

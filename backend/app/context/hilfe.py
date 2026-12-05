@@ -112,15 +112,16 @@ class Seite:
     label: str
     slug: str
     file: str
-    fuer: str = "alle"            # alle | teacher | admin
+    fuer: str = "alle"            # alle | teacher | admin | review (Krisenteam, seit 0.85)
     geschuetzt: bool = False
     gruppe: str = ""              # Zwischenüberschrift im Verzeichnis (BN, 0.82)
     abschnitt_ebene: int = 2      # ab dieser Ebene ein Chat-Abschnitt je Überschrift (2 = ##)
 
     @property
     def uebernommen(self) -> bool:
-        """Kommt die Seite in den Chat? Nicht, was nur Admins betrifft oder gesperrt ist."""
-        return not self.geschuetzt and self.fuer != "admin"
+        """Kommt die Seite in den Chat? Nicht, was nur Admins oder das Krisenteam betrifft
+        oder gesperrt ist. Die Anleitung des Krisenteams gehört nicht in Antworten an alle."""
+        return not self.geschuetzt and self.fuer not in ("admin", "review")
 
 
 def seiten(verzeichnis: Path | None = None) -> list[Seite]:
@@ -130,7 +131,7 @@ def seiten(verzeichnis: Path | None = None) -> list[Seite]:
     ergebnis = []
     for e in daten:
         fuer = e.get("fuer") or "alle"
-        if fuer not in ("alle", "teacher", "admin"):
+        if fuer not in ("alle", "teacher", "admin", "review"):
             raise ValueError(f"hilfe.yaml: unbekannte Rolle {fuer!r} bei {e.get('file')!r}")
         if not str(e.get("gruppe") or "").strip():
             raise ValueError(f"hilfe.yaml: Gruppe fehlt bei {e.get('file')!r}")

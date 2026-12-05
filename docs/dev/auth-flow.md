@@ -167,7 +167,9 @@ Schulkonto kein neuer Login. Ein **entsperrtes, angemeldetes Gerät** schon — 
 entschieden (Jan, 19.10.2026), weil das Schulkonto keine frische Anmeldung nachweist
 (`auth_time` fehlt, `prompt=login` wird übergangen). Bis 0.18.2 lief das Anlegen über ein
 ressourcenloses Step-up (`create_token`); das ist entfernt, jede Step-up-Aktion ist jetzt an
-einen Krisen-Antrag gebunden.
+eine Ressource des Krisenverfahrens gebunden: `open` an das Flag (`require_fresh_stepup_for(
+"open", pfad="flag_id")`), `read` und `export` an die Einsicht. `approve`/`deny` gibt es seit
+0.85 nicht mehr (Päckchen BV, Krisenteam statt Zweitfreigabe).
 
 ### Step-up im Redirect-Modus: Frische ohne `auth_time` *(0.18.4)*
 

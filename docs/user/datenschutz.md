@@ -87,18 +87,20 @@ Deine Gespräche sind für andere Nutzerinnen und Nutzer — auch für Lehrkräf
 einsehbar. In zwei eng geregelten Ausnahmefällen ist ein Zugriff möglich:
 
 - **Hinweis auf eine Krise:** Erkennt die Plattform Anzeichen einer Notlage (siehe
-  „Hinweis auf Hilfsangebote"), kann die Schule in begründeten Fällen Einsicht in das
-  betroffene Gespräch nehmen — aber nur im **Vier-Augen-Prinzip**: Zwei berechtigte
-  Personen (die Administration und eine beratende Person, z. B. die Schulsozialarbeit)
-  müssen **beide** zustimmen. Der Zugriff ist zeitlich befristet, erfolgt **nur lesend**,
-  und **jeder** Zugriff wird protokolliert. Eine Nachricht, die du später bearbeitet und
+  „Hinweis auf Hilfsangebote"), kann das **Krisenteam** der Schule in das betroffene
+  Gespräch sehen — Personen, die dafür ausgebildet und benannt sind, etwa die
+  Schulsozialarbeit. Wer einen Fall öffnet, muss sich dafür neu anmelden. Der Zugriff ist
+  zeitlich befristet, erfolgt **nur lesend**, und **jeder** Zugriff wird protokolliert.
+  Die Administration der Plattform sieht deine Gespräche dabei nicht. Eine Nachricht, die du später bearbeitet und
   ersetzt hast, ist in dieser Einsicht weiterhin zu sehen (als ersetzt gekennzeichnet) —
   in deinem eigenen Verlauf nicht mehr.
 - **Rechtliche Verpflichtung:** etwa auf richterliche Anordnung.
 
 Die Plattform kann ein Gespräch **nicht** von sich aus deiner Person zuordnen: Die
-Verbindung zwischen dem anonymen Code und einer Person liegt allein auf dem Schulserver
-und wird nur in diesen geregelten Verfahren — und außerhalb der Software — hergestellt.
+Verbindung zwischen dem anonymen Code und einer Person liegt allein auf dem Schulserver.
+Braucht das Krisenteam sie, um dir helfen zu können, bittet es die Administration darum.
+Auch das wird protokolliert, und auch dann sieht die Administration nicht, was du
+geschrieben hast.
 
 ## Wie lange bleiben meine Daten?
 

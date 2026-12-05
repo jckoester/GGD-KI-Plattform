@@ -519,21 +519,28 @@ Einsichtsprozess erhalten. Der Unterschied ist für die Nutzer:in nicht erkennba
 
 ---
 
-## E — Krisen-Einsicht im Vier-Augen-Prinzip
+## E — Krisen-Einsicht durch das Krisenteam
 
 Die Krisen-Erkennung (Abschnitt D) erzeugt **Flags** — Hinweise auf eine mögliche
 Notlage, pseudonymisiert und **ohne Gesprächsinhalte**. Damit aus einem Flag Hilfe für
 die betroffene Person werden kann, muss in begründeten Fällen jemand in die Konversation
-sehen. Das ist der sensibelste Eingriff der Plattform und deshalb an ein
-**Zwei-Personen-Prinzip**, eine frische Authentifizierung, ein Zeitfenster und eine
-lückenlose Protokollierung gebunden (ADR-008 Teil 6+7).
+sehen. Das ist der sensibelste Eingriff der Plattform. Seit 0.85 liegt er beim
+**Krisenteam**: geschulte Personen, die einen Fall selbst öffnen — mit frischer
+Anmeldung, Zeitfenster und lückenloser Protokollierung (ADR-008 Teil 6, Nachtrag vom
+05.12.2026). Die Administration sieht keine Inhalte; sie wird nur hinzugezogen, wenn das
+Team die Person hinter einem Pseudonym braucht.
+
+*Bis 0.84* beantragte der Admin die Einsicht, und eine Person mit der Rolle `review` gab
+sie frei (Vier-Augen-Prinzip). Das Krisenteam hat den Wechsel gewünscht: Es arbeitet mit
+psychologisch geschulten Personen, und die Admins sollen nicht in den Verdacht geraten,
+Chats mitzulesen.
 
 ### Beteiligte Rollen
 
-| Rolle | Aufgabe |
-|-------|---------|
-| `admin` | Sieht Flags, **beantragt** Einsicht, schließt den Fall ab |
-| `review` | **Zweitperson** (Schulsozialarbeit, Beratung, Klassenleitung): gibt eine Einsicht frei oder lehnt sie ab |
+| Rolle | Aufgabe | sieht |
+|-------|---------|-------|
+| `review` (Krisenteam) | Meldungen sichten, Fall öffnen und lesen, Identifizierung beauftragen, Fall abschließen | Meldungen, Pseudonym, nach dem Öffnen den Inhalt |
+| `admin` | Aufträge zur Identifizierung erledigen | nur Fall-Nummer und Datum des Auftrags |
 
 Die Rolle `review` wird über eine SSO-Gruppe vergeben (Beispiel in `auth.yaml`):
 
@@ -544,28 +551,31 @@ group_role_map:
 ```
 
 `review` darf eigenständig vorkommen — eine Beratungsperson muss keine Lehrkraft sein.
+Die Anleitung für das Krisenteam steht in der Hilfe der Plattform (Seite „Krisenteam“,
+sichtbar für `review` und `admin`).
 
 ### Ablauf
 
-1. **Flag-Übersicht** (`/flags`, nur Admin): Liste offener Meldungen — Kategorie,
-   Schweregrad, Zeitpunkt, Pseudonym. **Keine Inhalte.**
-2. **Einsicht beantragen:** Der:die Admin stellt einen Antrag (optionaler Zusatzkontext,
-   Zeitfenster — Standard 48 h). Das Flag geht in „in Prüfung".
-3. **Zweitfreigabe** (`/review`, Rolle `review`): Eine **andere** Person als der:die
-   Antragsteller:in gibt frei oder lehnt ab. Selbst-Freigabe ist technisch
-   ausgeschlossen. Freigabe und Einsicht verlangen eine **frische Anmeldung**
-   (Re-Authentifizierung unmittelbar vor der Aktion).
-4. **Einsicht (read-only):** Nach Freigabe können **beide** Beteiligte die Konversation
-   innerhalb des Zeitfensters lesen — nur lesen, kein Antworten, kein Bearbeiten. Ein
-   Export ist möglich.
-5. **Protokoll:** **Jeder** Lese- und Export-Zugriff erzeugt einen manipulationssicheren
-   Audit-Eintrag (wer, wann, welche Aktion, IP).
-6. **Abschluss:** Der:die Admin schließt den Fall mit einem Pflicht-Vermerk ab — als
-   **erledigt** (Anliegen bearbeitet) oder **verworfen** (Fehlalarm).
+1. **Meldungen** (`/review`, Rolle `review`): Kategorie, Schweregrad, Zeitpunkt,
+   Pseudonym. **Keine Inhalte.** Eine Mail an `CRISIS_REVIEW_NOTIFY_TO` kündigt neue
+   Meldungen an.
+2. **Fall öffnen:** Eine Person des Teams wählt ein Zeitfenster (Standard 48 h) und
+   meldet sich neu an (siehe unten). Das Flag geht in „In Bearbeitung“. Jede Person
+   öffnet mit eigener Einsicht und eigenem Protokoll.
+3. **Einsicht (read-only):** Nur die Person, die geöffnet hat, liest — innerhalb ihres
+   Zeitfensters, ohne Antworten oder Bearbeiten. Ein Export ist möglich.
+4. **Protokoll:** **Jeder** Lese- und Export-Zugriff erzeugt einen Eintrag (wer, wann,
+   welche Aktion, IP), ebenso Öffnen, Auftrag und Abschluss im Audit-Log.
+5. **Identifizierung** (bei Bedarf): Das Team erteilt in der Einsicht einen Auftrag. Die
+   Admins bekommen eine Mail (`CRISIS_NOTIFY_TO`) und sehen den Auftrag unter `/flags`
+   („Identifizierung“). Ablauf: [Runbook](#runbook-identifizierung).
+6. **Abschluss:** Das Team schließt den Fall mit Pflicht-Vermerk ab — als **erledigt**
+   (Anliegen bearbeitet) oder **verworfen** (Fehlalarm). Solange ein Auftrag offen ist,
+   geht das nicht.
 
 ### Erneute Anmeldung beim Schulkonto *(seit 0.18.4)*
 
-Vor Freigabe, Ablehnung, Einsicht und Export leitet die Plattform zum Schulkonto weiter und
+Vor dem Öffnen eines Falls, der Einsicht und dem Export leitet die Plattform zum Schulkonto weiter und
 verlangt dort eine neue Anmeldung (`prompt=login`); danach geht es zurück zur Ausgangsseite,
 die Aktion wird erneut angeklickt. Liefert der Anbieter den Anmeldezeitpunkt (`auth_time`),
 muss er höchstens zwei Minuten alt sein. Das Schulkonto liefert ihn nicht — dann verlässt
@@ -577,16 +587,81 @@ Ohne 2FA beim Schulkonto scheitert jede Einsicht mit „… muss mit dem zweiten
 erfolgen". Eine Schule, deren Anbieter keinen zweiten Faktor kennt, setzt in der
 `auth.yaml` `oauth.stepup_amr: []` — dann genügt die erneute Anmeldung allein.
 
+### Runbook: Identifizierung
+
+Die Plattform speichert keinen Namen und kann ein Pseudonym nicht zurückrechnen: Es ist
+`HMAC-SHA256(SCHOOL_SECRET, Kontoname)`, eine Einwegfunktion. Möglich ist nur die
+Gegenprobe — für Kontonamen das Pseudonym berechnen und vergleichen. Das erledigt das
+Skript `krisenfall_zuordnen.py`. Es arbeitet **nur mit einem offenen Auftrag** des
+Krisenteams, rechnet im Speicher und gibt **nur** den passenden Kontonamen aus. Eine
+Liste „Name → Pseudonym“ entsteht nirgends.
+
+**Vorbereitung**
+
+1. Unter **Identifizierung** (`/flags`) steht der Auftrag mit seiner **Fall-Nummer**
+   (acht Zeichen) und dem fertigen Befehl, Ihre **Kennung** aus dem Profil ist schon
+   eingesetzt.
+2. Besorgen Sie die **Kontonamen** aus der Benutzerverwaltung des Schulkontos — einen je
+   Zeile, genau so, wie man sich anmeldet (etwa `max.muster`). Haben Sie einen konkreten
+   Hinweis (eine Klasse, ein Kurs), genügen deren Konten; sonst exportieren Sie alle.
+   Eine CSV-Datei schneiden Sie auf die Spalte zu, etwa `cut -d';' -f1 export.csv`.
+
+**Zuordnen** (auf dem Server, im Verzeichnis der Compose-Datei)
+
+```
+cat kontonamen.txt | docker compose exec -T backend \
+    python scripts/krisenfall_zuordnen.py --fall 3f9c2b81 --admin "a3f9 c2b8 1e04"
+```
+
+Die Namen gehen über die Standardeingabe in den Container; dort liegt keine Datei. Das
+Skript meldet `Treffer: <Kontoname>` oder `Kein Treffer unter N Kontonamen.`
+(Rückgabewert 0 bzw. 1; 2 bei einem Fehler wie fehlendem Auftrag). Ins Audit-Log kommen
+Fall, Zeitpunkt, Ihre Kennung, die Anzahl der geprüften Namen und ob es einen Treffer gab —
+kein Name. Das Skript verweigert, wenn kein Auftrag offen ist, wenn die Kennung keinem
+Admin gehört oder wenn Sie den Fall selbst geöffnet oder beauftragt haben (wer `admin` und
+`review` zugleich hat, erledigt seinen eigenen Fall nicht).
+
+Gibt es **keinen Treffer**, ist die Liste unvollständig (Konto inzwischen umbenannt oder
+gelöscht, Export einer anderen Gruppe) — oder das Konto existiert nicht mehr. Prüfen Sie mit
+einer vollständigen Liste nach, bevor Sie „kein Treffer“ melden.
+
+**Danach**
+
+1. **Die Liste löschen** — auch aus dem Download-Ordner und dem Papierkorb.
+2. Den Namen **auf dem vereinbarten Weg** an das Krisenteam geben: persönlich oder
+   telefonisch, nicht per Mail und nicht über die Plattform. Den Namen nirgends notieren.
+3. In der Plattform unter **Identifizierung** den Auftrag als **erledigt** melden, mit
+   „Treffer“ oder „kein Treffer“. Erst dann kann das Team den Fall abschließen.
+4. Was die betroffene Person erfährt, entscheidet das Krisenteam, nicht die Administration.
+   Sprechen Sie mit niemandem sonst über den Fall.
+
+**Warum `SCHOOL_SECRET` danach nicht gewechselt wird:** Gefährlich wäre eine Liste, die
+Namen und Pseudonyme verbindet — wer sie hat, ordnet jeden Chat in der Datenbank zu. Eine
+solche Liste entsteht hier nicht: Das Skript vergleicht im Speicher und nennt nur den
+Treffer. Gegen die Administration selbst hülfe ein Wechsel ohnehin nicht, sie sähe auch den
+neuen Schlüssel. Und ein Wechsel machte jedes bestehende Pseudonym ungültig (siehe
+[Datenschutz im Betrieb](datenschutz-betrieb.md)). Bei einem Verdacht auf Missbrauch des
+Schlüssels ist das ein eigenes, geplantes Vorhaben.
+
+**Wer Serverzugang hat**, kann technisch mitlesen — mit Datenbank und Schlüssel bei jeder
+selbst betriebenen Software. Die Plattform hält diesen Weg so klein wie möglich: kein Inhalt
+für Admins in der Oberfläche, die Zuordnung nur mit Auftrag und Protokoll. Empfehlung: Den
+Kreis mit Serverzugang klein halten und benennen; die Rolle `admin` in der Plattform braucht
+keinen Serverzugang (Rollentrennung möglich, technisch nicht gefordert).
+
 ### Schutzmechanismen im Überblick
 
 | Mechanismus | Wirkung |
 |-------------|---------|
-| Zwei-Personen-Prinzip | Antragsteller:in ≠ Freigebende:r (auch auf Datenbank-Ebene erzwungen) |
-| Frische Authentifizierung (Step-up) | Freigabe und Einsicht nur nach erneuter Anmeldung beim Schulkonto mit Passwort und zweitem Faktor (siehe unten) |
-| Zeitfenster | Einsicht endet automatisch (Standard 48 h nach Freigabe) |
+| Rollentrennung | Inhalte sieht nur das Krisenteam; die Admins sehen nur Fall-Nummer und Datum eines Auftrags |
+| Frische Authentifizierung (Step-up) | Öffnen, Einsicht und Export nur nach erneuter Anmeldung beim Schulkonto mit Passwort und zweitem Faktor (siehe oben), gebunden an genau diesen Fall |
+| Zeitfenster | Einsicht endet automatisch (Standard 48 h nach dem Öffnen) |
+| Eigene Einsicht | Jede Person liest nur über die Einsicht, die sie selbst geöffnet hat |
 | Read-only | Keine Antwort, keine Bearbeitung im Namen der Schüler:in |
-| Audit-Log | Jeder Zugriff append-only protokolliert |
-| Pseudonymität | Dashboard und Antrag zeigen nie Inhalte; Einsicht nur nach voller Freigabe |
+| Protokoll | Jeder Zugriff append-only protokolliert; Öffnen, Auftrag, Prüfung durch das Skript, Erledigung und Abschluss im Audit-Log |
+| Zuordnung nur mit Auftrag | Das Skript arbeitet nur bei offenem Auftrag, gibt nur den Treffer aus und schreibt keinen Namen |
+| Getrennte Personen | Wer einen Fall geöffnet oder beauftragt hat, erledigt die Identifizierung nicht (auch auf Datenbank-Ebene erzwungen) |
+| Pseudonymität | Meldungen und Mails zeigen nie Inhalte; Mails auch keine Fall-Nummer |
 
 ### Aufbewahrung geflaggter Konversationen
 
@@ -600,28 +675,29 @@ erfolgen". Eine Schule, deren Anbieter keinen zweiten Faktor kennt, setzt in der
 
 ### Was die Plattform bewusst NICHT kann
 
-Die Zuordnung **Pseudonym → reale Person** ist im System **nicht** möglich: Die
+Die Zuordnung **Pseudonym → reale Person** gibt es in der Oberfläche **nicht**: Die
 Pseudonymisierung ist eine Einwegfunktion, die echte Kennung wird nirgends gespeichert.
-Der:die Reviewer:in sieht das Pseudonym und den Gesprächsinhalt — die Identifizierung
-der konkreten Person ist ein **organisatorischer Schritt außerhalb der Software**
-(Schulleitung/DSB), kein Knopfdruck im System. Das ist eine bewusste Schutzschwelle.
+Das Krisenteam sieht das Pseudonym und den Gesprächsinhalt; die Identifizierung ist ein
+**eigener Schritt der Administration auf dem Server**, nur mit Auftrag und protokolliert
+([Runbook](#runbook-identifizierung)), kein Knopfdruck. Das ist eine bewusste Schutzschwelle.
 
 ### Personelle Voraussetzungen
 
 Damit das Verfahren auch bei Urlaub, Krankheit oder Ausfall handlungsfähig bleibt:
 
-- **Mindestens zwei Personen mit `admin`-Rechten.** Fällt eine aus, kann die andere
-  Anträge stellen und Fälle abschließen — sonst bleiben gemeldete Fälle liegen.
-- **Mehrere Personen mit `review`-Rolle.** Das Vier-Augen-Prinzip verlangt eine
-  **andere** Person als den:die Antragsteller:in; mit nur einer review-Person ist keine
-  Freigabe möglich, sobald diese selbst beteiligt oder abwesend ist.
+- **Mehrere Personen im Krisenteam (`review`).** Fälle werden in den Ferien und bei
+  Krankheit sonst nicht geöffnet; `CRISIS_REVIEW_NOTIFY_TO` braucht deshalb mehr als eine
+  Adresse.
+- **Mindestens zwei Personen mit `admin`-Rechten.** Fällt eine aus, erledigt die andere
+  Aufträge zur Identifizierung — sonst lässt sich ein Fall nicht abschließen.
 - Eine **Vertretungsregelung** festlegen (wer übernimmt bei Abwesenheit) und die
   Benennung mit Schulleitung und Datenschutzbeauftragten dokumentieren.
 
 > **Für den Datenschutz:** Die Einsichtnahme in geflaggte Konversationen ist eine eigene
 > Verarbeitungstätigkeit und gehört ins **Verzeichnis von Verarbeitungstätigkeiten**
 > (Zweck, Rechtsgrundlage, beteiligte Rollen, Aufbewahrung, Protokollierung). Wer als
-> `review` benannt wird, ist mit Schulleitung und Datenschutzbeauftragten abzustimmen.
+> `review` benannt wird, ist mit Schulleitung und Datenschutzbeauftragten abzustimmen,
+> ebenso der Weg, auf dem die Administration einen ermittelten Namen weitergibt.
 
 ---
 

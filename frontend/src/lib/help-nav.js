@@ -15,7 +15,7 @@ import yaml from 'js-yaml'
 import roh from '$docs/hilfe.yaml?raw'
 import { branding } from '$lib/branding.js'
 
-/** @type {{ label: string, slug: string, file: string, gruppe: string, fuer?: 'teacher'|'admin', geschuetzt?: boolean, path: string }[]} */
+/** @type {{ label: string, slug: string, file: string, gruppe: string, fuer?: 'teacher'|'admin'|'review', geschuetzt?: boolean, path: string }[]} */
 export const helpNav = /** @type {any[]} */ (yaml.load(roh))
     .map((e) => ({ ...e, path: e.slug ? `/help/${e.slug}` : '/help' }))
 
@@ -43,6 +43,8 @@ export function sichtbareHilfe(rollen) {
     const hat = (r) => (rollen ?? []).includes(r)
     return helpNav.filter((e) => {
         if (e.fuer === 'admin') return hat('admin')
+        // Krisenteam (0.85, BV): die Anleitung des Teams; Admins sehen wie überall alles.
+        if (e.fuer === 'review') return hat('review') || hat('admin')
         if (e.fuer === 'teacher') return hat('teacher') || hat('admin')
         return true
     })

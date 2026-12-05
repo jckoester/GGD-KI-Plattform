@@ -231,7 +231,7 @@ Personenbezug und bleibt.
 | `assistants` (geteilt) | **bleibt** und läuft weiter, `created_by` und `updated_by_pseudonym` werden `NULL`; die Verwaltung zeigt ihn als „ohne Eigentümer:in“, bearbeiten können ihn nur Admins (seit 0.70) |
 | `slot_plan_snapshots`, `curriculum_snapshots` | **bleiben** — Stände für „Rückgängig“ gehören zur Gruppe bzw. zum Curriculum; `created_by` wird `NULL` (seit 0.70) |
 | `site_config` | **bleibt** — Site-Texte und Guardrail-Prompt; `updated_by` wird `NULL`, wer geändert hat, steht im Audit-Log (seit 0.70) |
-| `conversation_access_requests`, `conversation_access_audit` | **bleiben** mit Pseudonym — Antrag, Zweitfreigabe und Einsicht der Krisen-Einsicht. Wer in den Chat eines Kindes gesehen hat, bleibt nachvollziehbar, auch wenn diese Person die Schule verlässt; die Zeilen gehen mit dem Chat der Schüler:in nach den Fristen der Krisen-Einsicht |
+| `conversation_access_requests`, `conversation_access_audit` | **bleiben** mit Pseudonym — Einsicht des Krisenteams, Auftrag zur Identifizierung (wer ihn erteilt und erledigt hat) und Protokoll. Wer in den Chat eines Kindes gesehen hat, bleibt nachvollziehbar, auch wenn diese Person die Schule verlässt; die Zeilen gehen mit dem Chat der Schüler:in nach den Fristen der Krisen-Einsicht |
 | `group_join_codes.erstellt_von` | auf `NULL` — der Code gehört der Gruppe, nicht der Person |
 | `audit_log` | **bleibt** bis zum Ende der Frist; bei Anmelde- und Moderationsereignissen wird das Pseudonym `NULL`, die Rolle bleibt. Verwaltungsereignisse behalten es (siehe [Audit-Log](#audit-log-seit-028)) |
 
@@ -524,15 +524,18 @@ es keiner Person zu.
 
 ### Ein Pseudonym einer Person zuordnen
 
-Eine Funktion dafür hat die Plattform nicht, auch nicht für Admins. Das Pseudonym ist
+In der Oberfläche gibt es dafür keine Funktion, auch nicht für Admins. Das Pseudonym ist
 eine Einwegfunktion der Nutzer-ID aus dem Schulkonto (siehe
 [Pseudonymisierungskonzept](#pseudonymisierungskonzept)). Möglich ist nur die Gegenprobe:
 Wer `SCHOOL_SECRET` und die Nutzer-ID eines Schulkontos kennt, berechnet dessen Pseudonym
-und sucht es. Das geschieht außerhalb der Plattform und wird nicht protokolliert. Wann das
-zulässig ist und wer es tun darf, gehört in das Datenschutzkonzept der Schule.
+und sucht es. Außerhalb des Weges unten wird das nicht protokolliert. Wann das zulässig ist
+und wer es tun darf, gehört in das Datenschutzkonzept der Schule.
 
-Für Einblicke in geflaggte Chats gibt es den geregelten Weg mit zweiter Freigabe; er hat
-eine eigene Spur (`conversation_access_audit`), siehe [Inhaltsmoderation](content-moderation.md).
+Für einen Krisenfall gibt es seit 0.85 einen geregelten Weg: Das Krisenteam erteilt einen
+Auftrag, und das Skript `krisenfall_zuordnen.py` ordnet nur mit diesem Auftrag zu, nennt nur
+den Treffer und schreibt ins Audit-Log — siehe [Runbook
+Identifizierung](content-moderation.md#runbook-identifizierung). Einblicke in geflaggte Chats
+hat nur das Krisenteam, mit eigener Spur (`conversation_access_audit`).
 
 ## Widerspruch und Auskunft (seit 0.72)
 

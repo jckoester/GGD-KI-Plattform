@@ -80,6 +80,12 @@ describe("Wer welchen Eintrag sieht", () => {
         expect(sicht).not.toContain("guardrails")
     })
 
+    it("Das Krisenteam sieht seine Anleitung, Lehrkräfte und Schüler:innen nicht (0.85)", () => {
+        expect(slugs(["review"])).toContain("krisenteam")
+        expect(slugs(["teacher"])).not.toContain("krisenteam")
+        expect(slugs(["student"])).not.toContain("krisenteam")
+    })
+
     it("Admins sehen alles", () => {
         expect(slugs(["teacher", "admin"]).length).toBe(helpNav.length)
     })

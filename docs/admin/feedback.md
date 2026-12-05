@@ -140,11 +140,11 @@ System, in der Pseudonym und Klarname in einer Zeile stehen können. Daraus folg
   Kontaktaufnahme zu anderen Zwecken.
 - Beim Abschluss der Meldung wird sie automatisch gelöscht — ohne Behalten-Option.
 
-## Abgrenzung zur 4-Augen-Einsicht
+## Abgrenzung zur Krisen-Einsicht
 
 Ein angehängter Chat ist eine **vom Opt-in gedeckte Kopie**, die die meldende Person
 selbst mitgeschickt hat. Das ist etwas anderes als die Einsichtnahme nach
-ADR-008: Die verlangt Antrag, Zweitfreigabe
+ADR-008: Die nimmt nur das Krisenteam vor, mit erneuter Anmeldung, Zeitfenster
 und Protokollierung.
 
 Wichtig ist die Richtung: Der Anhang berechtigt **nicht** zu weiterer Einsicht. Wer

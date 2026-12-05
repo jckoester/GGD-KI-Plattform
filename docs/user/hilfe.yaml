@@ -13,8 +13,8 @@
 # - label: Eintrag im Verzeichnis.
 # - slug: Pfad unter /help ('' ist die Übersicht).
 # - file: Datei ohne .md.
-# - fuer: teacher oder admin. Bestimmt, für wen der Eintrag im Verzeichnis erscheint, und im
-#   Chat, wer die Abschnitte bekommt. Die Seite selbst bleibt erreichbar: Sie ist nicht geheim,
+# - fuer: teacher, admin oder review (Krisenteam, seit 0.85). Bestimmt, für wen der Eintrag im
+#   Verzeichnis erscheint, und im Chat, wer die Abschnitte bekommt (review: niemand). Die Seite selbst bleibt erreichbar: Sie ist nicht geheim,
 #   nur unpassend. Fehlt das Feld, gilt die Seite für alle.
 # - geschuetzt: Die Seite weist Nicht-Admins ab. Der Chat übernimmt sie nicht.
 # - gruppe: Zwischenüberschrift im Verzeichnis (seit 0.82, Päckchen BN). Pflicht. Die Einträge einer
@@ -53,4 +53,5 @@
 - {gruppe: Konto und Datenschutz, label: Profil & Budget,        slug: profil,               file: profil, kurz: 'Budget, Erscheinungsbild, Einstellungen', abschnitt_ebene: 3}
 - {gruppe: Konto und Datenschutz, label: Datenschutz,            slug: datenschutz,          file: datenschutz, kurz: 'was gespeichert wird und was nicht'}
 - {gruppe: Konto und Datenschutz, label: 'Als Schüler:in ansehen', slug: vorschau,           file: vorschau,             fuer: teacher, kurz: 'die Plattform aus Schülersicht ausprobieren'}
+- {gruppe: Konto und Datenschutz, label: Krisenteam,             slug: krisenteam,           file: krisenteam,           fuer: review, kurz: 'Meldungen der Krisenerkennung öffnen, lesen, abschließen'}
 - {gruppe: Konto und Datenschutz, label: Inhaltsrichtlinien,     slug: guardrails,           file: guardrails,           fuer: admin, geschuetzt: true, kurz: 'wie die Schutzregeln der Modelle wirken'}

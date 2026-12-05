@@ -34,7 +34,7 @@ Entwickelt für ein Gymnasium in Baden-Württemberg (rund 750 Schüler:innen, 75
 
 - **Budget** in Euro je Unterrichtswoche, nach Rolle und Jahrgang; automatische Umrechnung nach EZB-Kurs
 - **Modellfreigabe** je Gruppe, schulweite Leitplanken und Jugendschutz-Filter
-- **Krisenerkennung**: Hinweise auf Hilfsangebote im Chat, Einsicht in gemeldete Gespräche nur im Vier-Augen-Verfahren
+- **Krisenerkennung**: Hinweise auf Hilfsangebote im Chat, Einsicht in gemeldete Gespräche nur durch das Krisenteam, mit erneuter Anmeldung und Protokoll
 - **Datenlebenszyklus**: Löschung nach Fristen (Konten nach 90 Tagen ohne Anmeldung, Chats nach 93 Tagen), Widerspruch, Auskunft und Löschen eigener Inhalte, Audit-Log, tägliche Datensicherung
 - **Betrieb überwachen**: Zustand der automatischen Läufe, Speicherplatz und Jugendschutz-Filter, Mail bei Problemen
 - Anmeldung über das Schulkonto (OAuth2/OIDC), anpassbares Branding
