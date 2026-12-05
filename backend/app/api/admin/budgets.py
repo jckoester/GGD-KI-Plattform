@@ -560,6 +560,20 @@ class ZweckSicht(BaseModel):
     anfragen: int
 
 
+class BremseInfo(BaseModel):
+    """Haushaltsbremse eines Topfs (E19.2, E31): pausiert Nachschläge, wenn der Spielraum fehlt."""
+
+    topf: Literal["schueler", "lehrkraefte"]
+    eingetragen: bool
+    #: Schüler:innen: ihr Posten plus der Systemposten.
+    posten_eur: Optional[float]
+    verbraucht_eur: float
+    #: Bis Ende November noch zugesagte Sockel (Schüler:innen mit Systemzuschlag).
+    ausstehend_eur: float
+    spielraum_eur: Optional[float]
+    gebremst: bool
+
+
 class HaushaltsjahrSicht(BaseModel):
     haushaltsjahr: int
     von: date
@@ -576,6 +590,8 @@ class HaushaltsjahrSicht(BaseModel):
     lehrkraefte_konten: int
     posten: list[PostenSicht]
     system_zwecke: list[ZweckSicht]
+    #: Nur für das laufende Haushaltsjahr — für andere gibt es keine Bremse.
+    bremse: list[BremseInfo] = []
 
 
 def _r(x: Optional[float]) -> Optional[float]:
@@ -656,7 +672,18 @@ async def haushaltsjahr_sicht(
               for k in ("schueler", "lehrkraefte", "system")]
     posten.append(_posten("summe", sum(verbrauch.values()), _summe(zusage), _summe(hoechst)))
 
+    bremse: list[BremseInfo] = []
+    if jahr == laufend:
+        lagen = await haushalt.bremslagen(db, heute, eur_usd, frisch=True)
+        bremse = [
+            BremseInfo(topf=b.topf, eingetragen=b.eingetragen, posten_eur=b.posten_eur,
+                       verbraucht_eur=b.verbraucht_eur, ausstehend_eur=b.ausstehend_eur,
+                       spielraum_eur=b.spielraum_eur, gebremst=b.bremst())
+            for b in lagen.values()
+        ]
+
     return HaushaltsjahrSicht(
+        bremse=bremse,
         haushaltsjahr=jahr, von=von, bis=bis, eingetragen=ansatz is not None,
         wochen_vergangen=vergangen, wochen_gesamt=gesamt,
         wochen_geschaetzt=sch.geschaetzt if sch else None,

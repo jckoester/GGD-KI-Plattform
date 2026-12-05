@@ -70,6 +70,7 @@ Was bei anderen ungenutzt verfällt — mehr, als sich ansparen lässt —, land
 
 - Höchstens **einen je Woche** und **fünf je Halbjahr** (die Schule kann die Zahl ändern). Im neuen Halbjahr zählt es von vorn.
 - Nur, solange der Topf reicht. Ob er gut gefüllt, knapp oder leer ist, steht im grauen Kasten.
+- Ist das Budget der Schule für das Jahr so gut wie verplant, sind Nachschläge eine Zeit lang **pausiert**. Dein Wochenbetrag kommt trotzdem jeden Montag.
 - Den Knopf „Nachschlag holen“ siehst du im Profil, unten in der Seitenleiste und unter der Meldung „Budget aufgebraucht“ im Chat — aber nur, wenn ein Nachschlag gerade möglich ist. Sonst nennt das Profil den Grund.
 
 Ein Nachschlag kommt wie ein Zuschlag obendrauf: Dein Wochenbetrag wächst danach normal weiter.

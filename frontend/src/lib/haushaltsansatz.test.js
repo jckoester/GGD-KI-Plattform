@@ -10,6 +10,7 @@ import {
     hinweise,
     grundlagenText,
     planAusEingaben,
+    bremsText,
     weichtAb,
 } from "./haushaltsansatz.js";
 
@@ -154,4 +155,19 @@ it("weichtAb vergleicht nur geplante Schlüssel", () => {
     expect(weichtAb(null, GRADES)).toBe(false);
     expect(weichtAb({ betraege: { "jahrgang-5": 0.04 } }, GRADES)).toBe(false);
     expect(weichtAb({ betraege: { lehrkraefte: 1.2 } }, GRADES)).toBe(true);
+});
+
+describe("Haushaltsbremse", () => {
+    const fmt = (x) => `${x} €`;
+    it("Texte je Zustand", () => {
+        expect(bremsText({ topf: "schueler", eingetragen: false }, fmt)).toMatch(/ohne Haushaltsansatz/);
+        expect(bremsText({ topf: "schueler", eingetragen: true, gebremst: false, spielraum_eur: 240 }, fmt))
+            .toBe("Schüler:innen: Nachschläge möglich — Spielraum 240 €");
+        expect(bremsText({ topf: "lehrkraefte", eingetragen: true, gebremst: true, spielraum_eur: -20 }, fmt))
+            .toBe("Lehrkräfte: Nachschläge pausiert — es fehlen 20 €");
+    });
+    it("gebremster Topf erscheint als Warnung", () => {
+        const h = hinweise({ ...SICHT, bremse: [{ topf: "schueler", gebremst: true }] });
+        expect(h.some((x) => /Schüler:innen sind pausiert/.test(x.text))).toBe(true);
+    });
 });

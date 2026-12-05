@@ -4,6 +4,7 @@ Zusagen:
 - Erst unter der Schwelle (15 % des Wochenbetrags), dann ein Wochenbetrag aus dem Topf.
 - Höchstens einer je Woche, höchstens das Kontingent je Halbjahr; das neue Halbjahr zählt neu.
 - Ohne Deckung im Topf keiner; Konten ohne Grenze keiner.
+- Greift die Haushaltsbremse des Topfs, keiner (0.86); ohne Ansatz bremst nichts.
 - Ein gebuchter Nachschlag steht am Proxy, in `budget_grants` (Art `nachschlag`), im Topf (negativ)
   und in der Wochenstatistik.
 """
@@ -16,7 +17,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.budget import nachschlag, topf
-from app.db.models import BudgetGrant, BudgetTopf, BudgetWoche, PseudonymAudit
+from app.db.models import BudgetAnsatz, BudgetGrant, BudgetTopf, BudgetWoche, PseudonymAudit
 from app.planning.calendar import load_school_year
 
 pytestmark = pytest.mark.asyncio
@@ -35,6 +36,7 @@ async def fabrik(async_engine):
         async with f() as db:
             await db.execute(delete(BudgetGrant).where(BudgetGrant.pseudonym.in_([P, L])))
             await db.execute(delete(BudgetTopf))
+            await db.execute(delete(BudgetAnsatz).where(BudgetAnsatz.haushaltsjahr == 2027))
             await db.execute(delete(BudgetWoche).where(BudgetWoche.montag == MONTAG))
             await db.execute(delete(PseudonymAudit).where(PseudonymAudit.pseudonym.in_([P, L])))
             await db.commit()
@@ -215,3 +217,35 @@ async def test_anzeige_trennt_zuschlag_und_nachschlag(fabrik):
         await db.commit()
         assert await zuschlag_usd(db, P, jahr) == pytest.approx(1.06)
         assert await zuschlag_usd(db, P, jahr, art="zuschlag") == pytest.approx(1.0)
+
+
+async def _ansatz(f, schueler, system=0.0, lehrkraefte=1000.0):
+    async with f() as db:
+        db.add(BudgetAnsatz(haushaltsjahr=2027, schueler_eur=schueler,
+                            lehrkraefte_eur=lehrkraefte, system_eur=system))
+        await db.commit()
+
+
+async def test_haushaltsbremse_pausiert_nachschlaege(fabrik):
+    await _reserve(fabrik, 10.0)
+    await _ansatz(fabrik, schueler=0.01)  # reicht nicht einmal für die ausstehenden Sockel
+    client, stand = _proxy(1.0, 1.0)
+    e = await _hole(fabrik, client)
+    assert not e.gebucht and e.lage.grund == "haushalt"
+    assert "pausiert" in e.lage.als_dict()["grund_text"]
+    assert stand["max_budget"] == 1.0
+
+
+async def test_ausreichender_ansatz_bremst_nicht(fabrik):
+    await _reserve(fabrik, 10.0)
+    await _ansatz(fabrik, schueler=1_000_000.0, system=150_000.0)
+    client, _ = _proxy(1.0, 1.0)
+    assert (await _hole(fabrik, client)).gebucht
+
+
+async def test_bremse_je_topf(fabrik):
+    """Ein knapper Lehrkräfte-Posten bremst die Schüler:innen nicht (E31)."""
+    await _reserve(fabrik, 10.0)
+    await _ansatz(fabrik, schueler=1_000_000.0, system=0.0, lehrkraefte=0.0)
+    client, _ = _proxy(1.0, 1.0)
+    assert (await _hole(fabrik, client)).gebucht

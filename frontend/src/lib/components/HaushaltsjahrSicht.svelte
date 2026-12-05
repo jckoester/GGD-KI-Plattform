@@ -7,6 +7,7 @@
         POSTEN_NAME,
         ZWECK_NAME,
         grundlagenText,
+        bremsText,
         hinweise,
         zeitraumText,
     } from "$lib/haushaltsansatz.js";
@@ -97,6 +98,30 @@
             Vorsprung von {sicht.vorsprung_wochen} Wochen. System: {Math.round(sicht.system_anteil * 100)} %
             des Schülerpostens. Eine Woche zählt zu dem Haushaltsjahr, in dem ihr Montag liegt.
         </p>
+
+        {#if sicht.bremse.length}
+            <h4 class="text-sm font-semibold text-light-tx dark:text-dark-tx mt-4 mb-1">
+                Haushaltsbremse
+            </h4>
+            <ul class="text-sm space-y-0.5">
+                {#each sicht.bremse as b (b.topf)}
+                    <li class={b.gebremst ? "text-light-re dark:text-dark-re" : "text-light-tx-2 dark:text-dark-tx-2"}>
+                        {bremsText(b, betrag)}
+                        {#if b.eingetragen}
+                            <span class="text-xs text-light-tx-3 dark:text-dark-tx-3">
+                                (Posten {betrag(b.posten_eur)}, verbraucht {betrag(b.verbraucht_eur)},
+                                noch zugesagt {betrag(b.ausstehend_eur)})
+                            </span>
+                        {/if}
+                    </li>
+                {/each}
+            </ul>
+            <p class="text-xs mt-1 text-light-tx-3 dark:text-dark-tx-3 max-w-prose">
+                Gebremst werden nur Nachschläge aus dem Schultopf; die Wochenbeträge laufen weiter.
+                Bei den Schüler:innen zählen Systemposten und Systemverbrauch mit. Schon zugeteilte,
+                noch nicht verbrauchte Guthaben sind nicht eingerechnet.
+            </p>
+        {/if}
 
         {#if sicht.system_zwecke.length}
             <h4 class="text-sm font-semibold text-light-tx dark:text-dark-tx mt-4 mb-1">

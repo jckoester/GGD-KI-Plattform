@@ -43,8 +43,14 @@ MONTAGE = [date(2026, 12, 7), date(2026, 12, 14)] + [date(2027, 1, 11) + timedel
 @pytest_asyncio.fixture
 async def db(db_session, monkeypatch):
     monkeypatch.setattr(budgets, "date", _Datum)
-    monkeypatch.setattr(budgets, "unterrichtswochen",
-                        lambda: [_woche(i, m) for i, m in enumerate(MONTAGE, 1)])
+    wochen = lambda: [_woche(i, m) for i, m in enumerate(MONTAGE, 1)]  # noqa: E731
+    monkeypatch.setattr(budgets, "unterrichtswochen", wochen)
+    monkeypatch.setattr("app.budget.schulwochen.unterrichtswochen", wochen)
+    monkeypatch.setattr("app.budget.tiers.system_anteil", lambda: 0.1)
+
+    async def _wochensumme(_db):
+        return {"schueler": 5.0, "lehrkraefte": 10.0}
+    monkeypatch.setattr(haushalt, "wochensumme_je_topf", _wochensumme)
     monkeypatch.setattr(budgets, "vorsprung_wochen", lambda: 5)
     monkeypatch.setattr(budgets, "system_anteil", lambda: 0.1)
 
@@ -117,12 +123,22 @@ async def test_sicht_mit_ansatz(db):
     assert [z.zweck for z in s.system_zwecke] == ["aufgabe", "einbettung"]
     assert s.system_zwecke[0].anfragen == 10
 
+    # Bremse: Schüler:innen 40 + 2 = 42 € Posten, 6,6 € verbraucht, 5 € × 8 Wochen × 1,1 = 44 € offen
+    b = {x.topf: x for x in s.bremse}
+    assert b["schueler"].posten_eur == 42.0
+    assert b["schueler"].verbraucht_eur == pytest.approx(6.6)
+    assert b["schueler"].ausstehend_eur == 44.0
+    assert b["schueler"].gebremst
+    # Lehrkräfte: 100 € − 4 € − 80 € = 16 € Spielraum
+    assert b["lehrkraefte"].spielraum_eur == 16.0 and not b["lehrkraefte"].gebremst
+
 
 async def test_sicht_ohne_ansatz_und_fuer_naechstes_jahr(db):
     s = await haushaltsjahr_sicht(jahr=2028, _=ADMIN, db=db)
     assert not s.eingetragen
     assert s.wochen_vergangen == 0 and s.wochen_geschaetzt == 10
     assert all(p.ansatz_eur is None and p.erwartet_eur is None for p in s.posten)
+    assert s.bremse == []  # nur fürs laufende Jahr
 
 
 async def test_jahr_zu_weit_voraus_422(db):

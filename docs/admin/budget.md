@@ -367,6 +367,29 @@ des Haushaltsjahres verbrauchen. Ob die Schule das einplant, entscheidet sie bei
 Zweck (Aufgabenerkennung, Assistenten-Vorschlag, Einbettungen …). Daraus ergibt sich nach einem
 Jahr der gemessene Anteil, der die Vorgabe von 15 % ersetzen kann.
 
+### Haushaltsbremse
+
+Die Bremse pausiert **Nachschläge** aus dem Schultopf, wenn der Ansatz nur noch für die
+zugesagten Wochenbeträge reicht. Die Wochenbeträge selbst laufen immer weiter — gebremst wird nur
+die nicht garantierte Schicht. Sie gilt **je Topf**:
+
+| Topf | Posten | gegen |
+|---|---|---|
+| Schüler:innen | Schülerposten **plus** Systemposten | Verbrauch der Schüler:innen + Systemverbrauch + ausstehende Wochenbeträge × (1 + `system_anteil`) |
+| Lehrkräfte | Lehrkräfteposten | Verbrauch der Lehrkräfte + ausstehende Wochenbeträge |
+
+*Ausstehend* sind die Wochenbeträge der angemeldeten Konten für die restlichen Unterrichtswochen
+bis Ende November. Ein Nachschlag ist pausiert, sobald der Spielraum (Posten − Verbrauch −
+ausstehend) kleiner ist als der Nachschlag selbst. Wer dann den Knopf erwartet, liest im Profil:
+„Nachschläge sind pausiert". Ist kein Ansatz eingetragen, bremst nichts.
+
+`/budget` zeigt im Block „Haushaltsansatz" je Topf den Spielraum oder, rot, den Fehlbetrag. Die
+Lage wird für Nachschläge zehn Minuten zwischengespeichert; `/budget` rechnet immer frisch.
+
+**Nicht eingerechnet** ist Guthaben, das schon zugeteilt, aber noch nicht verbraucht ist
+(Vorsprung, offene Nachschläge) — dafür müsste die Plattform jedes Konto am Proxy abfragen. Diese
+Lücke zeigt der Höchstfall der Haushaltsjahr-Sicht.
+
 ## Schultopf und Nachschlag *(seit 0.81)*
 
 **Wozu.** Wer mehr als `vorsprung_wochen` Wochenbeträge im Voraus hätte, bekommt den Rest

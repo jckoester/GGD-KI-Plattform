@@ -51,6 +51,15 @@ def _loeschprotokoll_im_tmp(monkeypatch, tmp_path_factory):
 
 
 @pytest.fixture(autouse=True)
+def _frische_haushaltsbremse():
+    """Die Bremslage (0.86) liegt zehn Minuten im Speicher — jeder Test rechnet neu."""
+    from app.budget import haushalt
+    haushalt.zwischenspeicher_leeren()
+    yield
+    haushalt.zwischenspeicher_leeren()
+
+
+@pytest.fixture(autouse=True)
 def _frischer_namensindex():
     """Der Namensindex der Begriffsnennung (0.16) liegt 60 s im Speicher. Ohne Verwerfen
     sähe ein Test die Knoten des vorigen — und seine eigenen, eben angelegten, nicht."""

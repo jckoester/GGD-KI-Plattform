@@ -5,6 +5,8 @@ Regeln (Budget-Schultopf-Plan):
 - Erst, wenn das Guthaben unter `schwelle_anteil` des Wochenbetrags liegt (E28, Vorgabe 15 %).
 - Höchstens einer je Kalenderwoche (Tempobremse) und `kontingent_je_halbjahr` je Halbjahr (E5).
 - Nur, wenn der Topf der eigenen Rolle ihn deckt (E3).
+- Nicht, solange die Haushaltsbremse des Topfs greift (`haushalt.bremslagen`, E19.2, E31): Der
+  Haushaltsansatz reicht dann nur noch für die zugesagten Sockel.
 - Konten ohne Grenze und ohne Wochenbetrag bekommen keinen.
 
 **Ablauf wie beim Zuschlag** (`zuschlag.py`): erst sperren, dann prüfen, dann der Proxy, dann die
@@ -27,6 +29,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.budget import haushalt
 from app.budget import topf as topf_mod
 from app.budget import wochenstatistik
 from app.budget.sperre import sperre, sperre_topf
@@ -50,6 +53,10 @@ TEXTE = {
     "diese_woche": "Diese Woche hast du schon einen Nachschlag geholt. Nächste Woche geht es wieder.",
     "kontingent": "Du hast alle Nachschläge dieses Halbjahres genutzt.",
     "topf_leer": "Im Schultopf ist gerade nichts übrig. Dein Wochenbetrag kommt am Montag wie immer.",
+    "haushalt": (
+        "Das Budget der Schule für dieses Jahr ist so gut wie verplant — Nachschläge sind "
+        "pausiert. Dein Wochenbetrag kommt am Montag wie immer."
+    ),
     "proxy": "Dein Budget ist gerade nicht erreichbar. Versuch es gleich noch einmal.",
 }
 
@@ -174,6 +181,9 @@ async def lage(
         return ergebnis("kontingent", rest)
     if stufe == "leer":
         return ergebnis("topf_leer", rest)
+    bremse = (await haushalt.bremslagen(db, heute, eur_usd))[topf]
+    if bremse.bremst(betrag / eur_usd):
+        return ergebnis("haushalt", rest)
     return ergebnis(None, rest)
 
 

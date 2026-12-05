@@ -158,6 +158,14 @@ export function hinweise(sicht) {
             text: "System: Bei diesem Tempo wird der Systemansatz überschritten. Ein Limit gibt es dafür bewusst nicht — sonst fielen Suche und Aufgabenerkennung aus. Den Ansatz anheben oder die Schätzung prüfen.",
         });
     }
+    for (const b of sicht.bremse ?? []) {
+        if (b.gebremst) {
+            aus.push({
+                art: "warnung",
+                text: `Nachschläge für ${POSTEN_NAME[b.topf]} sind pausiert: Der Ansatz reicht nur noch für die zugesagten Wochenbeträge.`,
+            });
+        }
+    }
     if (p.summe?.hoechstfall_ueber_ansatz) {
         aus.push({
             art: "info",
@@ -183,4 +191,15 @@ export function grundlagenText(sicht) {
         `Zusage mit ${sicht.schueler_konten} Schüler:innen- und ${sicht.lehrkraefte_konten} Lehrkräfte-Konten (angemeldet)`,
     );
     return teile.join("; ") + ".";
+}
+
+/**
+ * Eine Zeile zur Haushaltsbremse eines Topfs, z. B.
+ * „Schüler:innen: Nachschläge möglich — Spielraum 240,00 €“.
+ */
+export function bremsText(b, fmt) {
+    const name = POSTEN_NAME[b.topf];
+    if (!b.eingetragen) return `${name}: keine Bremse ohne Haushaltsansatz`;
+    if (b.gebremst) return `${name}: Nachschläge pausiert — es fehlen ${fmt(-b.spielraum_eur)}`;
+    return `${name}: Nachschläge möglich — Spielraum ${fmt(b.spielraum_eur)}`;
 }

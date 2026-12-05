@@ -16,7 +16,9 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Iterable, Optional
 
-from sqlalchemy import func, select
+import time
+
+from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.budget import wochenstatistik
@@ -203,3 +205,116 @@ async def system_je_zweck(db: AsyncSession, jahr: int) -> dict[str, tuple[float,
         .group_by(SystemSpend.zweck)
     )).all()
     return {zweck: (float(betrag or 0), int(anzahl or 0)) for zweck, betrag, anzahl in zeilen}
+
+
+# ── Haushaltsbremse (Teil B, Schritt 3; E19.2, E31, E34) ─────────────────────
+#
+# Gebremst wird nur die nicht garantierte Schicht: Nachschläge eines Topfs pausieren, wenn der
+# Posten nicht mehr reicht für das, was schon verbraucht ist, plus die Sockel, die bis Ende
+# November noch zugesagt sind. Die Schüler:innen rechnen gegen ihren Posten **plus** den
+# Systemposten und zählen dafür den Systemverbrauch mit; ihre ausstehenden Sockel tragen den
+# Systemzuschlag (`system_anteil`, E22). Die Lehrkräfte rechnen gegen ihren Posten allein (E31).
+# Ohne eingetragenen Ansatz bremst nichts (E34).
+#
+# Nicht mitgezählt: Guthaben, das schon zugeteilt, aber noch nicht verbraucht ist (Vorsprung,
+# offene Nachschläge) — das wären 800 Abfragen am Proxy. Diese Lücke zeigt die Haushaltsjahr-
+# Sicht als Höchstfall.
+
+#: So lange gilt eine berechnete Bremslage. `/budget/me` fragt bei jedem Seitenaufruf; die
+#: Rechnung liest den Verbrauch des ganzen Haushaltsjahres.
+BREMSE_GUELTIG_SEKUNDEN = 600
+
+
+@dataclass(frozen=True)
+class Bremslage:
+    topf: str
+    eingetragen: bool
+    posten_eur: Optional[float] = None
+    verbraucht_eur: float = 0.0
+    ausstehend_eur: float = 0.0
+
+    @property
+    def spielraum_eur(self) -> Optional[float]:
+        if not self.eingetragen:
+            return None
+        return round(self.posten_eur - self.verbraucht_eur - self.ausstehend_eur, 2)
+
+    def bremst(self, betrag_eur: float = 0.0) -> bool:
+        """Pausiert ein Nachschlag über ``betrag_eur``? Ohne Ansatz nie."""
+        spiel = self.spielraum_eur
+        if spiel is None:
+            return False
+        return spiel <= 0 or spiel < betrag_eur
+
+
+async def wochensumme_je_topf(db: AsyncSession) -> dict[str, float]:
+    """Σ Wochenbetrag × angemeldete Konten je Topf, in Euro."""
+    from app.budget.tiers import get_budget_for
+    from app.budget.topf import topf_von
+
+    summen = {"schueler": 0.0, "lehrkraefte": 0.0}
+    zeilen = (await db.execute(text(
+        "SELECT role, grade, COUNT(*)::int FROM pseudonym_audit GROUP BY role, grade"
+    ))).all()
+    for role, grade, n in zeilen:
+        summen[topf_von(role)] += (get_budget_for([role], grade) or 0.0) * n
+    return summen
+
+
+def bremslagen_rechnen(
+    *, ansatz: Optional[Ansatz], verbrauch_eur: dict[str, float], system_eur: float,
+    wochensumme_eur: dict[str, float], wochen_rest: int, anteil: float,
+) -> dict[str, Bremslage]:
+    """Die reine Rechnung — ohne Datenbank, damit sie sich prüfen lässt."""
+    if ansatz is None:
+        return {t: Bremslage(t, False) for t in ("schueler", "lehrkraefte")}
+    return {
+        "schueler": Bremslage(
+            "schueler", True,
+            posten_eur=ansatz.schueler_eur + ansatz.system_eur,
+            verbraucht_eur=round(verbrauch_eur.get("schueler", 0.0) + system_eur, 2),
+            ausstehend_eur=round(wochensumme_eur["schueler"] * wochen_rest * (1 + anteil), 2),
+        ),
+        "lehrkraefte": Bremslage(
+            "lehrkraefte", True,
+            posten_eur=ansatz.lehrkraefte_eur,
+            verbraucht_eur=round(verbrauch_eur.get("lehrkraefte", 0.0), 2),
+            ausstehend_eur=round(wochensumme_eur["lehrkraefte"] * wochen_rest, 2),
+        ),
+    }
+
+
+_zwischenspeicher: dict[int, tuple[float, dict[str, Bremslage]]] = {}
+
+
+def zwischenspeicher_leeren() -> None:
+    _zwischenspeicher.clear()
+
+
+async def bremslagen(
+    db: AsyncSession, heute: date, eur_usd: float, *, frisch: bool = False
+) -> dict[str, Bremslage]:
+    """Bremslage beider Töpfe im laufenden Haushaltsjahr (zwischengespeichert)."""
+    from app.budget.schulwochen import unterrichtswochen
+    from app.budget.tiers import system_anteil
+
+    jahr = haushaltsjahr(heute)
+    gemerkt = _zwischenspeicher.get(jahr)
+    if gemerkt and not frisch and time.monotonic() - gemerkt[0] < BREMSE_GUELTIG_SEKUNDEN:
+        return gemerkt[1]
+
+    ansatz = await lesen(db, jahr)
+    if ansatz is None:
+        lagen = bremslagen_rechnen(ansatz=None, verbrauch_eur={}, system_eur=0.0,
+                                   wochensumme_eur={}, wochen_rest=0, anteil=0.0)
+    else:
+        sch = schablone((w.montag for w in unterrichtswochen()), jahr)
+        verbrauch = {k: v / eur_usd for k, v in (await verbrauch_je_topf(db, jahr)).items()}
+        system = sum(b for b, _ in (await system_je_zweck(db, jahr)).values()) / eur_usd
+        lagen = bremslagen_rechnen(
+            ansatz=ansatz, verbrauch_eur=verbrauch, system_eur=system,
+            wochensumme_eur=await wochensumme_je_topf(db),
+            wochen_rest=max(sch.gesamt - sch.vergangen(heute), 0), anteil=system_anteil(),
+        )
+    _zwischenspeicher[jahr] = (time.monotonic(), lagen)
+    return lagen

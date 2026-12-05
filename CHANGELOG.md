@@ -14,6 +14,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   im neuen Haushaltsjahr zum Übernehmen angeboten.
 - `/budget`: Haushaltsjahr-Sicht — Verbrauch seit Dezember je Posten gegen den Ansatz, Hochrechnung, Zusage und
   Höchstfall, Systemkosten nach Zweck; Warnung, wenn ein Posten absehbar überschritten wird.
+- Haushaltsbremse: Nachschläge eines Topfs pausieren, wenn der Haushaltsansatz nur noch für die zugesagten
+  Wochenbeträge reicht; das Profil nennt den Grund, `/budget` zeigt den Spielraum.
 
 ### Geändert
 
