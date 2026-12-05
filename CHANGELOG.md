@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Skript `krisenfall_zuordnen.py` für Admins: ordnet einen Krisenfall mit offenem Auftrag einer Person zu und
+  nennt nur den passenden Kontonamen.
+
 ### Geändert
 
 - Krisenfälle: Das Krisenteam sieht die Meldungen, öffnet und liest einen Fall selbst (neue Anmeldung, Zeitfenster,
