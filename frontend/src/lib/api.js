@@ -935,84 +935,14 @@ export async function getBetrieb() {
   return res.json();
 }
 
-// Admin: Krisen-/Moderations-Flags (pseudonymisiert, ohne Chat-Inhalte)
-export async function getFlags({
-  status = null,
-  severity = null,
-  category = null,
-  limit = 25,
-  offset = 0,
-} = {}) {
-  const params = new URLSearchParams({ limit, offset });
-  if (status) params.set("status", status);
-  if (severity) params.set("severity", severity);
-  if (category) params.set("category", category);
-  const res = await fetch(`${BASE}/admin/flags?${params}`, {
-    credentials: "include",
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, data.detail);
-  }
-  return res.json(); // { items: [...], total, limit, offset, kategorien }
-}
+// ── Krisenfälle (seit 0.85, Päckchen BV) ─────────────────────────────────────
+// Das Krisenteam (Rolle `review`) sieht die Meldungen, öffnet und liest einen Fall und
+// schließt ihn ab. Die Admins bekommen nur Aufträge zur Identifizierung, ohne Inhalt.
 
-// Admin: Einsicht in eine geflaggte Konversation beantragen (4-Augen-Prinzip)
-export async function createAccessRequest(flagId, { reason = null, windowHours = 48 }) {
-  const res = await fetch(`${BASE}/admin/flags/${flagId}/access-requests`, {
-    method: "POST",
-    credentials: "include",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ reason, window_hours: windowHours }),
-  });
+async function _json(res) {
   if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, data.detail);
-  }
-  return res.json(); // { id, flag_id, conversation_id, status, requested_at, access_window_hours }
-}
-
-// Leichtgewichtige Zähler für den UI-Hinweis auf offene Krisen-Fälle.
-export async function getFlagSummary() {
-  const res = await fetch(`${BASE}/admin/flags/summary`, { credentials: "include" });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, data.detail);
-  }
-  return res.json(); // { open, in_review }
-}
-
-export async function getPendingRequestCount() {
-  const res = await fetch(`${BASE}/access-requests/pending-count`, { credentials: "include" });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, data.detail);
-  }
-  return res.json(); // { count }
-}
-
-// review-Rolle: offene Einsicht-Anträge (pseudonymisiert, ohne Inhalte)
-export async function getAccessRequests(status = "pending") {
-  const params = new URLSearchParams({ status });
-  const res = await fetch(`${BASE}/access-requests?${params}`, {
-    credentials: "include",
-  });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new ApiError(res.status, data.detail);
-  }
-  return res.json(); // { items: [...] }
-}
-
-// Wirft einen Fehler mit `stepUpRequired = true`, wenn das Backend eine frische
-// Authentifizierung verlangt (401 + X-Stepup-Required) — das Frontend öffnet dann
-// den Step-up-Dialog und wiederholt die Aktion.
-async function _accessAction(id, action) {
-  const res = await fetch(`${BASE}/access-requests/${id}/${action}`, {
-    method: "POST",
-    credentials: "include",
-  });
-  if (!res.ok) {
+    // 401 + X-Stepup-Required: Das Frontend öffnet den Dialog zur erneuten Anmeldung und
+    // wiederholt die Aktion.
     if (res.status === 401 && res.headers.get("X-Stepup-Required")) {
       const err = new ApiError(401, "Re-Authentifizierung erforderlich");
       err.stepUpRequired = true;
@@ -1024,10 +954,65 @@ async function _accessAction(id, action) {
   return res.json();
 }
 
-export const approveAccessRequest = (id) => _accessAction(id, "approve");
-export const denyAccessRequest = (id) => _accessAction(id, "deny");
+// Krisenteam: Meldungen (pseudonymisiert, ohne Chat-Inhalte)
+export async function getCrisisFlags({
+  status = null,
+  severity = null,
+  category = null,
+  limit = 25,
+  offset = 0,
+} = {}) {
+  const params = new URLSearchParams({ limit, offset });
+  if (status) params.set("status", status);
+  if (severity) params.set("severity", severity);
+  if (category) params.set("category", category);
+  return _json(await fetch(`${BASE}/crisis/flags?${params}`, { credentials: "include" }));
+  // { items: [{ …, einsicht_id, einsicht_von_mir, meine_einsicht_id, meine_einsicht_bis, identifizierung }], total, limit, offset, kategorien }
+}
 
-// Admin: Fall abschließen — Flag → resolved/dismissed, Antrag abgeschlossen.
+// Krisenteam: Zähler neuer und laufender Fälle
+export async function getCrisisSummary() {
+  return _json(await fetch(`${BASE}/crisis/flags/summary`, { credentials: "include" })); // { open, in_review }
+}
+
+// Krisenteam: Fall öffnen. Verlangt eine erneute Anmeldung (Aktion `open`, an das Flag gebunden).
+export async function openCrisisCase(flagId, windowHours = 48) {
+  return _json(await fetch(`${BASE}/crisis/flags/${flagId}/open`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ window_hours: windowHours }),
+  })); // { id, flag_id, access_granted_until }
+}
+
+// Krisenteam: Auftrag zur Identifizierung an die Admins
+export async function requestIdentification(einsichtId) {
+  return _json(await fetch(`${BASE}/access-requests/${einsichtId}/identification`, {
+    method: "POST",
+    credentials: "include",
+  })); // { request_id, identifizierung }
+}
+
+// Admin: offene Aufträge zur Identifizierung (nur Fall-Nummer und Datum)
+export async function getIdentificationOrders() {
+  return _json(await fetch(`${BASE}/admin/flags/identifications`, { credentials: "include" })); // { items: [{ id, fall_nummer, erteilt_am }] }
+}
+
+export async function getIdentificationCount() {
+  return _json(await fetch(`${BASE}/admin/flags/identifications/count`, { credentials: "include" })); // { count }
+}
+
+// Admin: Auftrag erledigt melden — `treffer` oder `kein_treffer`, nie ein Name
+export async function markIdentificationDone(einsichtId, ergebnis) {
+  return _json(await fetch(`${BASE}/admin/flags/identifications/${einsichtId}/done`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ ergebnis }),
+  }));
+}
+
+// Krisenteam: Fall abschließen — Flag → resolved/dismissed, alle Einsichten geschlossen.
 export async function resolveAccessRequest(id, { outcome, note }) {
   const res = await fetch(`${BASE}/access-requests/${id}/resolve`, {
     method: "POST",

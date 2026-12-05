@@ -11,6 +11,7 @@
         Info,
         Handshake,
         TriangleAlert,
+        UserSearch,
         ChartNoAxesCombined,
         ChartColumn,
         ReceiptEuro,
@@ -43,7 +44,7 @@
         refreshFeedbackAlerts,
     } from "$lib/stores/feedbackAlerts.js";
     import { betriebProbleme, refreshBetriebAlerts } from "$lib/stores/betriebAlerts.js";
-    import { openFlagCount, inReviewFlagCount } from "$lib/stores/crisisAlerts.js";
+    import { identificationCount } from "$lib/stores/crisisAlerts.js";
 
     // Der Ferienkalender erscheint nur, wenn eine Stundenplanquelle eingerichtet ist —
     // eine Schule ohne WebUntis soll den Menüpunkt gar nicht sehen (Plan §0).
@@ -248,34 +249,24 @@
         {/if}
         {/if}
 
-        <!-- Krisen-Meldungen (operativer Bereich, nicht unter Einstellungen) -->
+        <!-- Identifizierung: Aufträge des Krisenteams (seit 0.85; bis 0.84 Krisen-Meldungen) -->
         {#if $canSeeSettings}
         <div class="mt-2 border-t border-light-ui-3 dark:border-dark-ui-3 pt-3">
             <SidebarLink href="/flags" haupt aktiv={istPfad("/flags")}>
-                <TriangleAlert class="w-4 h-4 text-light-re dark:text-dark-re" />
-                Krisen-Meldungen
-                <!-- Dieselben zwei Zahlen wie im Nutzermenü (0.76): offen und in Prüfung. -->
-                <span class="ml-auto flex items-center gap-1">
-                    {#if $openFlagCount > 0}
-                        <span title="offen (neu)"
-                              class="text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                     bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
-                            {$openFlagCount}
-                        </span>
-                    {/if}
-                    {#if $inReviewFlagCount > 0}
-                        <span title="in Prüfung (laufend)"
-                              class="text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                     bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">
-                            {$inReviewFlagCount}
-                        </span>
-                    {/if}
-                </span>
+                <UserSearch class="w-4 h-4 text-light-re dark:text-dark-re" />
+                Identifizierung
+                {#if $identificationCount > 0}
+                    <span title="offene Aufträge"
+                          class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
+                                 bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
+                        {$identificationCount}
+                    </span>
+                {/if}
             </SidebarLink>
         </div>
         {/if}
 
-        <!-- Rückmeldungen (operativer Bereich wie die Krisen-Meldungen) -->
+        <!-- Rückmeldungen (operativer Bereich wie die Identifizierung) -->
         {#if $canSeeSettings}
         <div class="mt-2 border-t border-light-ui-3 dark:border-dark-ui-3 pt-3">
             <SidebarLink href="/feedback/manage" haupt aktiv={istPfad("/feedback/manage")}>

@@ -10,6 +10,7 @@
         ChartNoAxesCombined,
         Info,
         TriangleAlert,
+        UserSearch,
         Megaphone,
         MessageSquareText,
         Inbox,
@@ -26,7 +27,7 @@
     import {
         openFlagCount,
         inReviewFlagCount,
-        pendingRequestCount,
+        identificationCount,
     } from "$lib/stores/crisisAlerts.js";
     import { onMount } from "svelte";
 
@@ -93,31 +94,22 @@
         </a>
     {/if}
 
-    <!-- Krisen-Meldungen (nur bei admin-Rolle) -->
+    <!-- Identifizierung: Aufträge des Krisenteams (nur admin, seit 0.85) -->
     {#if $user?.roles.includes("admin")}
         <a
             href="/flags"
             onclick={onClose}
             class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
-            <TriangleAlert class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
-            Krisen-Meldungen
-            <span class="ml-auto flex items-center gap-1">
-                {#if $openFlagCount > 0}
-                    <span title="offen (neu)"
-                          class="text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                 bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
-                        {$openFlagCount}
-                    </span>
-                {/if}
-                {#if $inReviewFlagCount > 0}
-                    <span title="in Prüfung (laufend)"
-                          class="text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                 bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">
-                        {$inReviewFlagCount}
-                    </span>
-                {/if}
-            </span>
+            <UserSearch class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
+            Identifizierung
+            {#if $identificationCount > 0}
+                <span title="offene Aufträge"
+                      class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
+                             bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
+                    {$identificationCount}
+                </span>
+            {/if}
         </a>
     {/if}
 
@@ -139,21 +131,31 @@
         </a>
     {/if}
 
-    <!-- Krisen-Freigaben (nur bei review-Rolle) -->
+    <!-- Krisenteam (nur bei review-Rolle): Meldungen, offen und in Bearbeitung -->
     {#if $user?.roles.includes("review")}
         <a
             href="/review"
             onclick={onClose}
             class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
-            <Eye class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
-            Krisen-Freigaben
-            {#if $pendingRequestCount > 0}
-                <span class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                             bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
-                    {$pendingRequestCount}
-                </span>
-            {/if}
+            <TriangleAlert class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
+            Krisenteam
+            <span class="ml-auto flex items-center gap-1">
+                {#if $openFlagCount > 0}
+                    <span title="neu"
+                          class="text-xs font-semibold px-1.5 py-0.5 rounded-full
+                                 bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
+                        {$openFlagCount}
+                    </span>
+                {/if}
+                {#if $inReviewFlagCount > 0}
+                    <span title="in Bearbeitung"
+                          class="text-xs font-semibold px-1.5 py-0.5 rounded-full
+                                 bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">
+                        {$inReviewFlagCount}
+                    </span>
+                {/if}
+            </span>
         </a>
     {/if}
 

@@ -1,188 +1,90 @@
 <script>
+  // Identifizierung (seit 0.85, Päckchen BV): Aufträge des Krisenteams an die Admins.
+  // Bis 0.84 lagen hier die Krisen-Meldungen; die gehören jetzt dem Krisenteam (`/review`).
+  // Der Admin sieht keinen Inhalt, keine Kategorie, kein Pseudonym (F3) — nur die
+  // Fall-Nummer für das Skript `krisenfall_zuordnen.py` und das Datum.
   import PageBody from "$lib/components/PageBody.svelte";
-  import { mitRueckweg } from "$lib/rueckweg.js";
-  import { page } from "$app/stores";
+  import Dialog from "$lib/components/Dialog.svelte";
   import { onMount } from "svelte";
-  import { goto } from "$app/navigation";
-  import { TriangleAlert } from "@lucide/svelte";
-  import { getFlags, createAccessRequest } from "$lib/api.js";
+  import { UserSearch } from "@lucide/svelte";
+  import { getIdentificationOrders, markIdentificationDone } from "$lib/api.js";
   import { refreshCrisisAlerts } from "$lib/stores/crisisAlerts.js";
-  import {
-    severityLabel,
-    severityClass,
-    categoryLabel,
-  } from "$lib/crisis_labels.js";
+  import { user } from "$lib/stores/user.js";
+  import { kennung } from "$lib/zuschlag.js";
   import ErrorBanner from "$lib/components/ErrorBanner.svelte";
 
   let items = $state([]);
-  let total = $state(0);
   let loading = $state(true);
   let error = $state(null);
 
-  let status = $state("");
-  let severity = $state("");
-  let category = $state("");
-  // Wonach sich filtern lässt — kommt vom Server, damit die Liste nicht hier
-  // zum vierten Mal gepflegt werden muss (DB-CHECK, Modell, Konfiguration, Frontend).
-  let kategorien = $state([]);
-  let offset = $state(0);
-  const limit = 25;
+  let erledigen = $state(null); // der Auftrag
+  let ergebnis = $state("treffer");
+  let sendet = $state(false);
+  let erledigenFehler = $state(null);
 
-  // Einsicht-Antrag-Dialog
-  let requestFor = $state(null); // das Flag, für das ein Antrag gestellt wird
-  let reason = $state("");
-  let windowHours = $state(48);
-  let submitting = $state(false);
-  let submitError = $state(null);
+  let meineKennung = $derived(kennung($user?.pseudonym) ?? "<deine Kennung>");
 
-  const CLOSED = new Set(["resolved", "dismissed"]);
-
-  const STATUS = {
-    open: "Offen",
-    under_review: "In Prüfung",
-    resolved: "Erledigt",
-    dismissed: "Verworfen",
-  };
-  let rangeFrom = $derived(total === 0 ? 0 : offset + 1);
-  let rangeTo = $derived(Math.min(offset + limit, total));
+  function befehl(nummer) {
+    return (
+      "cat kontonamen.txt | docker compose exec -T backend \\\n" +
+      `    python scripts/krisenfall_zuordnen.py --fall ${nummer} --admin "${meineKennung}"`
+    );
+  }
 
   async function load() {
     loading = true;
     error = null;
     try {
-      const data = await getFlags({
-        status: status || null,
-        severity: severity || null,
-        category: category || null,
-        limit,
-        offset,
-      });
-      items = data.items;
-      total = data.total;
-      kategorien = data.kategorien ?? [];
+      items = (await getIdentificationOrders()).items;
     } catch (e) {
-      error = e.message ?? "Meldungen konnten nicht geladen werden.";
+      error = e.message ?? "Aufträge konnten nicht geladen werden.";
       items = [];
-      total = 0;
     } finally {
       loading = false;
     }
   }
 
-  function applyFilters() {
-    offset = 0;
-    load();
+  function fragErledigt(a) {
+    erledigen = a;
+    ergebnis = "treffer";
+    erledigenFehler = null;
   }
 
-  function prevPage() {
-    if (offset === 0) return;
-    offset = Math.max(0, offset - limit);
-    load();
-  }
-
-  function nextPage() {
-    if (offset + limit >= total) return;
-    offset += limit;
-    load();
+  async function doErledigt() {
+    if (!erledigen || sendet) return;
+    sendet = true;
+    erledigenFehler = null;
+    try {
+      await markIdentificationDone(erledigen.id, ergebnis);
+      erledigen = null;
+      refreshCrisisAlerts();
+      await load();
+    } catch (e) {
+      erledigenFehler = e.message ?? "Das ließ sich nicht speichern.";
+    } finally {
+      sendet = false;
+    }
   }
 
   function fmtDate(s) {
     return new Date(s).toLocaleString("de-DE");
   }
 
-  function openRequest(flag) {
-    requestFor = flag;
-    reason = "";
-    windowHours = 48;
-    submitError = null;
-  }
-
-  function closeRequest() {
-    if (submitting) return;
-    requestFor = null;
-  }
-
-  async function submitRequest() {
-    if (submitting) return;
-    submitting = true;
-    submitError = null;
-    try {
-      await createAccessRequest(requestFor.id, {
-        reason: reason.trim() || null,
-        windowHours,
-      });
-      requestFor = null;
-      await load();
-      refreshCrisisAlerts();
-    } catch (e) {
-      submitError = e.message ?? "Antrag konnte nicht gestellt werden.";
-    } finally {
-      submitting = false;
-    }
-  }
-
   onMount(load);
 </script>
-<PageBody breit>
-<div>
+
+<PageBody>
   <div class="flex items-center gap-2 mb-2 text-light-tx dark:text-dark-tx">
-    <TriangleAlert class="w-6 h-6" />
-    <h1 class="text-2xl font-semibold">Krisen-Meldungen</h1>
+    <UserSearch class="w-6 h-6" />
+    <h1 class="text-2xl font-semibold">Identifizierung</h1>
   </div>
-
-  <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-6">
-    Automatisch erkannte Krisen-Hinweise auf Konversationen — <strong>pseudonymisiert</strong>
-    und <strong>ohne Gesprächsinhalte</strong>. Die Inhalte werden erst nach einer
-    Einsichtnahme im Vier-Augen-Prinzip sichtbar.
+  <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-6 max-w-prose">
+    Aufträge des Krisenteams: Es braucht die Person hinter dem Pseudonym eines Krisenfalls.
+    Du siehst nur die Fall-Nummer, keinen Inhalt. Zugeordnet wird auf dem Server mit dem
+    Skript unten; danach gibst du den Namen auf dem vereinbarten Weg an das Krisenteam und
+    meldest den Auftrag hier als erledigt. Den Ablauf beschreibt die Admin-Doku
+    (Inhaltsmoderation, Abschnitt E).
   </p>
-
-  <!-- Filter -->
-  <div class="flex flex-wrap gap-3 mb-4">
-    <label class="text-sm text-light-tx-2 dark:text-dark-tx-2">
-      Status
-      <select
-        bind:value={status}
-        onchange={applyFilters}
-        class="auswahl ml-1 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
-      >
-        <option value="">Alle</option>
-        <option value="open">Offen</option>
-        <option value="under_review">In Prüfung</option>
-        <option value="resolved">Erledigt</option>
-        <option value="dismissed">Verworfen</option>
-      </select>
-    </label>
-    <label class="text-sm text-light-tx-2 dark:text-dark-tx-2">
-      Schweregrad
-      <select
-        bind:value={severity}
-        onchange={applyFilters}
-        class="auswahl ml-1 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
-      >
-        <option value="">Alle</option>
-        <option value="alert">Alarm</option>
-        <option value="warning">Warnung</option>
-        <option value="info">Hinweis</option>
-      </select>
-    </label>
-    <!-- Erst ab zwei Kategorien: Bei einer gibt es nichts zu trennen, und ein
-         Auswahlfeld ohne Wahl ist nur ein Bedienelement mehr. -->
-    {#if kategorien.length > 1}
-      <label class="text-sm text-light-tx-2 dark:text-dark-tx-2">
-        Kategorie
-        <select
-          bind:value={category}
-          onchange={applyFilters}
-          class="auswahl ml-1 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
-        >
-          <option value="">Alle</option>
-          {#each kategorien as k (k)}
-            <option value={k}>{categoryLabel(k)}</option>
-          {/each}
-        </select>
-      </label>
-    {/if}
-  </div>
 
   {#if error}
     <ErrorBanner message={error} />
@@ -192,179 +94,62 @@
     <div class="text-center py-8 text-light-tx-2 dark:text-dark-tx-2">Laden...</div>
   {:else if items.length === 0}
     <div class="text-center py-12 text-light-tx-2 dark:text-dark-tx-2 text-sm">
-      Keine Meldungen für die aktuelle Auswahl.
+      Derzeit keine offenen Aufträge.
     </div>
   {:else}
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm border-collapse">
-        <thead>
-          <tr class="border-b border-light-ui-3 dark:border-dark-ui-3
-                     text-left text-light-tx-2 dark:text-dark-tx-2">
-            <th class="pb-2 pr-4 font-medium">Schweregrad</th>
-            <th class="pb-2 pr-4 font-medium">Kategorie</th>
-            <th class="pb-2 pr-4 font-medium">Pseudonym</th>
-            <th class="pb-2 pr-4 font-medium">Zeitpunkt</th>
-            <th class="pb-2 pr-4 font-medium">Status</th>
-            <th class="pb-2 pr-4 font-medium">Antrag</th>
-            <th class="pb-2 font-medium"></th>
-          </tr>
-        </thead>
-        <tbody>
-          {#each items as f (f.id)}
-            <tr class="border-b border-light-ui-3 dark:border-dark-ui-3
-                       text-light-tx dark:text-dark-tx">
-              <td class="py-2 pr-4">
-                <span class="inline-block px-2 py-0.5 rounded-full text-xs font-medium
-                             text-light-tx dark:text-dark-tx
-                             {severityClass(f.severity)}">
-                  {severityLabel(f.severity)}
-                </span>
-              </td>
-              <td class="py-2 pr-4">{categoryLabel(f.flag_category)}</td>
-              <td class="py-2 pr-4 font-mono text-xs text-light-tx-2 dark:text-dark-tx-2">
-                {f.pseudonym.slice(0, 10)}…
-              </td>
-              <td class="py-2 pr-4 text-xs text-light-tx-2 dark:text-dark-tx-2">
-                {fmtDate(f.flagged_at)}
-              </td>
-              <td class="py-2 pr-4 text-xs">{STATUS[f.status] ?? f.status}</td>
-              <td class="py-2 pr-4 text-xs">
-                {#if f.active_request_status === "approved"}
-                  <span class="text-light-gr dark:text-dark-gr">freigegeben</span>
-                {:else if f.has_active_request}
-                  <span class="text-light-bl dark:text-dark-bl">läuft</span>
-                {:else}
-                  <span class="text-light-tx-2 dark:text-dark-tx-2">—</span>
-                {/if}
-              </td>
-              <td class="py-2 text-xs">
-                {#if f.active_request_status === "approved"}
-                  <button
-                    onclick={() => goto(mitRueckweg(`/access-requests/${f.active_request_id}`, $page.url))}
-                    class="text-light-gr dark:text-dark-gr hover:underline"
-                  >
-                    Einsehen
-                  </button>
-                {:else if f.has_active_request || CLOSED.has(f.status)}
-                  <span class="text-light-tx-2 dark:text-dark-tx-2">—</span>
-                {:else}
-                  <button
-                    onclick={() => openRequest(f)}
-                    class="text-light-bl dark:text-dark-bl hover:underline"
-                  >
-                    Einsicht beantragen
-                  </button>
-                {/if}
-              </td>
-            </tr>
-          {/each}
-        </tbody>
-      </table>
-    </div>
-
-    <!-- Pagination -->
-    <div class="flex items-center justify-between mt-4 text-sm text-light-tx-2 dark:text-dark-tx-2">
-      <span>{rangeFrom}–{rangeTo} von {total}</span>
-      <div class="flex gap-2">
-        <button
-          onclick={prevPage}
-          disabled={offset === 0}
-          class="knopf-zweit px-3 py-1 rounded-md hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          Zurück
-        </button>
-        <button
-          onclick={nextPage}
-          disabled={offset + limit >= total}
-          class="knopf-zweit px-3 py-1 rounded-md hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-        >
-          Weiter
-        </button>
-      </div>
+    <div class="space-y-3">
+      {#each items as a (a.id)}
+        <div class="border border-light-ui-3 dark:border-dark-ui-3 rounded-lg p-4 bg-light-ui dark:bg-dark-ui">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div class="text-sm text-light-tx dark:text-dark-tx">
+              Fall <span class="font-mono font-semibold">{a.fall_nummer}</span>
+              <span class="text-light-tx-2 dark:text-dark-tx-2">· beauftragt am {fmtDate(a.erteilt_am)}</span>
+            </div>
+            <button onclick={() => fragErledigt(a)}
+                    class="px-3 py-1.5 bg-primary dark:bg-primary-dark text-on-fill rounded-lg text-sm hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors">
+              Erledigt melden
+            </button>
+          </div>
+          <pre class="text-xs font-mono whitespace-pre-wrap break-all p-3 rounded bg-light-bg dark:bg-dark-bg text-light-tx dark:text-dark-tx border border-light-ui-3 dark:border-dark-ui-3">{befehl(a.fall_nummer)}</pre>
+        </div>
+      {/each}
     </div>
   {/if}
-</div>
-
-<!-- Einsicht-Antrag-Dialog -->
-{#if requestFor}
-  <div class="fixed inset-0 z-50 flex items-center justify-center p-4">
-    <button
-      class="absolute inset-0 bg-black/50"
-      onclick={closeRequest}
-      aria-label="Dialog schließen"
-    ></button>
-    <div
-      class="relative bg-light-bg dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3
-             rounded-lg shadow-lg w-full max-w-lg p-6"
-    >
-      <h2 class="text-lg font-semibold text-light-tx dark:text-dark-tx mb-1">
-        Einsicht beantragen
-      </h2>
-      <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-4">
-        Anlass ist die Meldung
-        <strong>{categoryLabel(requestFor.flag_category)}</strong>
-        ({severityLabel(requestFor.severity)}) vom
-        {fmtDate(requestFor.flagged_at)}. Die Einsicht wird erst nach Freigabe durch
-        eine zweite Person (Vier-Augen-Prinzip) und nur innerhalb des Zeitfensters
-        möglich; jeder Zugriff wird protokolliert.
-      </p>
-
-      <label
-        for="access-reason"
-        class="block text-sm font-medium text-light-tx dark:text-dark-tx mb-1"
-      >
-        Zusätzlicher Kontext <span class="font-normal text-light-tx-2 dark:text-dark-tx-2">(optional)</span>
-      </label>
-      <textarea
-        id="access-reason"
-        bind:value={reason}
-        rows="3"
-        placeholder="Nur ausfüllen, wenn weitere Hinweise vorliegen (z. B. Meldung einer Lehrkraft, wiederholtes Muster)."
-        class="w-full p-3 border border-light-ui-3 dark:border-dark-ui-3 rounded-lg
-               bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx text-sm
-               focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark resize-y mb-4"
-      ></textarea>
-
-      <label
-        for="access-window"
-        class="block text-sm font-medium text-light-tx dark:text-dark-tx mb-1"
-      >
-        Zeitfenster
-      </label>
-      <select
-        id="access-window"
-        bind:value={windowHours}
-        class="auswahl mb-5 px-2 py-1 bg-light-ui dark:bg-dark-ui text-sm"
-      >
-        <option value={24}>24 Stunden</option>
-        <option value={48}>48 Stunden</option>
-        <option value={72}>72 Stunden</option>
-        <option value={168}>1 Woche</option>
-      </select>
-
-      {#if submitError}
-        <p class="text-sm text-light-re dark:text-dark-re mb-3">{submitError}</p>
-      {/if}
-
-      <div class="flex justify-end gap-3">
-        <button
-          onclick={closeRequest}
-          disabled={submitting}
-          class="knopf-zweit px-4 py-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          Abbrechen
-        </button>
-        <button
-          onclick={submitRequest}
-          disabled={submitting}
-          class="px-4 py-2 bg-primary dark:bg-primary-dark text-on-fill rounded-lg
-                 hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors
-                 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {submitting ? "Wird gestellt..." : "Antrag stellen"}
-        </button>
-      </div>
-    </div>
-  </div>
-{/if}
 </PageBody>
+
+<Dialog open={!!erledigen} onClose={() => { if (!sendet) erledigen = null; }}
+        titelId="erledigt-titel" breite="max-w-lg mx-4">
+  {#if erledigen}
+    <h2 id="erledigt-titel" class="text-lg font-semibold text-light-tx dark:text-dark-tx mb-1">
+      Fall {erledigen.fall_nummer}: erledigt melden
+    </h2>
+    <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-4">
+      Gespeichert wird nur, ob es einen Treffer gab — kein Name. Melde erst, wenn das
+      Krisenteam das Ergebnis hat.
+    </p>
+    <fieldset class="mb-5">
+      <legend class="sr-only">Ergebnis</legend>
+      <label class="flex items-center gap-2 text-sm text-light-tx dark:text-dark-tx mb-1">
+        <input type="radio" bind:group={ergebnis} value="treffer" />
+        Treffer — Person ermittelt und weitergegeben
+      </label>
+      <label class="flex items-center gap-2 text-sm text-light-tx dark:text-dark-tx">
+        <input type="radio" bind:group={ergebnis} value="kein_treffer" />
+        Kein Treffer unter den geprüften Konten
+      </label>
+    </fieldset>
+    {#if erledigenFehler}
+      <p class="text-sm text-light-re dark:text-dark-re mb-3">{erledigenFehler}</p>
+    {/if}
+    <div class="flex justify-end gap-3">
+      <button onclick={() => (erledigen = null)} disabled={sendet}
+              class="knopf-zweit px-4 py-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui transition-colors disabled:opacity-50">
+        Abbrechen
+      </button>
+      <button onclick={doErledigt} disabled={sendet}
+              class="px-4 py-2 bg-primary dark:bg-primary-dark text-on-fill rounded-lg hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+        {sendet ? "Speichert…" : "Erledigt melden"}
+      </button>
+    </div>
+  {/if}
+</Dialog>

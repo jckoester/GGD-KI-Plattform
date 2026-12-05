@@ -1,6 +1,6 @@
 <script>
   // Wiederverwendbarer Re-Authentifizierungs-Dialog (Step-up, Phase 12, Schritt 5).
-  // Wird vor sensiblen Aktionen (Krisen-Freigabe, Reader-View) geöffnet, wenn das
+  // Wird vor sensiblen Aktionen (Krisenfall öffnen, Einsicht) geöffnet, wenn das
   // Backend 401 mit X-Stepup-Required liefert. Behandelt beide Adapter-Modi:
   //   direct  → Passwort-Re-Entry im Dialog
   //   redirect→ Weiterleitung zum SSO-Provider (prompt=login) und zurück
@@ -11,7 +11,7 @@
   // Rahmen aus Dialog.svelte (0.34): Rolle, Escape (= Abbrechen), Fokus im Dialog und zurück.
   import Dialog from "$lib/components/Dialog.svelte";
 
-  // action (approve|deny|read|export) + resourceId (request_id) binden das Step-up-Token
+  // action (open|read|export) + resourceId (Flag bzw. Einsicht) binden das Step-up-Token
   // an genau diese Aktion/Ressource (Sicherheits-Audit #3).
   let { onSuccess, onCancel, action, resourceId } = $props();
 
