@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.84.0] – 2026-12-05
+
 ### Neu
 
 - Gibt es eine neue Version der Plattform, erscheint ein Hinweis mit Knopf „Neu laden“; der nächste Seitenwechsel lädt
@@ -28,15 +30,19 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Auswahlfelder: Der Pfeil steht nicht mehr im Text.
 - Profil: Die Leiste oben hat keinen senkrechten Scrollbalken mehr.
-- Dunkelmodus: einzelne Rahmen, Fokusringe und markierte Knöpfe hatten noch Farben des hellen Modus.
-- Dunkelmodus: Kästchen zum Ankreuzen leuchten nicht mehr weiß.
+- Dunkelmodus: Einzelne Rahmen, Fokusringe und markierte Knöpfe haben keine Farben des hellen Modus mehr; Kästchen
+  zum Ankreuzen leuchten nicht mehr weiß; Schrift ohne eigene Farbe (etwa der Ausklapp-Pfeil am Rahmen eines
+  Curriculums) ist nicht mehr schwarz.
 - Blasse Texte sind überall kräftiger, etwa das Datum im Verlauf und die Angaben in der Werkstatt; Einträge im
   Nutzermenü und im Inhaltsverzeichnis der Hilfe haben die volle Textfarbe.
 - Profil: Die Leiste oben markiert beim Scrollen und nach einem Klick den richtigen Bereich, auch „Chat“.
-- Dunkelmodus: Schrift ohne eigene Farbe (etwa der Ausklapp-Pfeil am Rahmen eines Curriculums) ist nicht mehr schwarz.
 - Bausteine: Text bricht nicht mehr mitten im Satz um.
 - Einstellungen: Die Einträge der Seitentexte in der Seitenleiste wechseln den Text.
 - Bausteine: „Zurück“ führt nach einem Abstecher in die Graphansicht wieder an den Ausgangspunkt, nicht in den Graphen.
+
+### Nach dem Update
+
+- Keine Migration; geändert ist nur das Frontend.
 
 ## [0.83.0] – 2026-12-04
 

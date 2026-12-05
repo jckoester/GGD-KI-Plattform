@@ -106,6 +106,7 @@ herunterladen, löschen“ in der Hilfe), ist Fließtext und bleibt beim „du�
 | Erhöhter Hintergrund | `bg-light-bg-2` | `dark:bg-dark-bg-2` |
 | Primärer Text | `text-light-tx` | `dark:text-dark-tx` |
 | Sekundärer Text | `text-light-tx-2` | `dark:text-dark-tx-2` |
+| Blasser Text (Platzhalter, Nebenangaben; ≈ 3:1) | `text-light-tx-3` | `dark:text-dark-tx-3` |
 | Rahmen / UI-Elemente | `border-light-ui-3` | `dark:border-dark-ui-3` |
 | Primärfarbe (Buttons) | `bg-primary` | `dark:bg-primary-dark` |
 | Schrift auf gefüllter Fläche Primär/Rot | `text-on-fill` (weiß) | (gleich, ohne `dark:`; wird schwarz) |
@@ -140,6 +141,13 @@ Zwei Klassen in `routes/layout.css` (Ebene `components`) statt Handgestaltung an
 - **`knopf-zweit`** für sekundäre Knöpfe (Rahmen, keine Fläche): Rahmen `ui-4` (hell base-500, dunkel
   base-600; dunkel 3,75:1 gegen den Grund, `ui-3` nur 1,8:1), Schrift `tx`. Rundung, Abstand und Hover
   setzt die Stelle; eine eigene Schriftfarbe dort (rot für Löschen) geht vor.
+
+**Kästchen und Optionsfelder** (`checkbox`, `radio`) brauchen keine Klasse: Eine Regel in `@layer base`
+gibt ihnen Rahmen `ui-4`, Fläche `light-karte` bzw. dunkel `bg-2` und angehakt die Primärfarbe.
+`@tailwindcss/forms` malte sie sonst auch im Dunkelmodus weiß.
+
+**Grundschrift:** `html` trägt `tx`, `html.dark` `dark-tx`. Text ohne eigene Farbe (auch Ausklapp-Pfeile
+von `<summary>`) ist damit im Dunkelmodus nicht mehr schwarz.
 
 `ui-3` bleibt der Rahmen von Karten, Feldern und Trennlinien. Wächter: `lib/bedienelemente.test.js`
 (erkennt sekundäre Knöpfe an Rahmen `ui-3` mit kleinem Innenabstand; Karten mit `p-3` und mehr nicht).
@@ -191,8 +199,10 @@ kein `history.back()` in Seiten; der Wächter dafür steht in `zurueck.test.js`.
   der Bibliothek führen auf `/knowledge`.
 - **Seiten mit `?back=`** setzen `href={rueckwegAus(…) ?? <Oberseite>}`.
 - **`echt`** nur dort, wo man von Seite zu Seite derselben Art geht (Baustein zu Baustein). Der
-  Klick geht dann per `history.back()`, sofern dieser Tab vorher eine Seite der Plattform gezeigt
-  hat; sonst gilt der Link.
+  Klick geht dann per `history.back()`, sofern die vorige Seite genau das Ziel des Links ist
+  (`istVorigeSeite` in `lib/rueckweg.js`, seit 0.84); sonst gilt der Link. Vorher genügte irgendeine
+  Seite der Plattform — nach Baustein → Graphansicht → „Zurück zum Knoten“ führte „Zurück“ so wieder
+  in den Graphen.
 
 ### Pfade der Verwaltung
 

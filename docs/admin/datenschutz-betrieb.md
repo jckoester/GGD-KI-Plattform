@@ -553,8 +553,8 @@ Schulkonto:
    - weist die Anmeldung ab und zeigt die Seite `/access-disabled`.
 
    Andere Sitzungen der Person enden mit: Ohne Kontozeile gilt keine Sitzung mehr.
-4. Den Text „Wieder Zugang bekommen“ auf dieser Seite pflegen Sie unter **Einstellungen → Texte →
-   Zugang nach Widerspruch**. Leer steht dort „Wende dich an deine Schule.“
+4. Den Text „Wieder Zugang bekommen“ auf dieser Seite pflegen Sie unter **Einstellungen → Seitentexte →
+   Hinweise**, Reiter „Zugang nach Widerspruch“. Leer steht dort „Wende dich an deine Schule.“
 
 **Grenze:** Die Plattform erfährt die Gruppe nur bei einer Anmeldung. Meldet sich die Person nie
 wieder an, läuft eine bestehende Sitzung bis zu ihrem Ablauf (höchstens 30 Tage) weiter, und der

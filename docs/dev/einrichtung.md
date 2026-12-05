@@ -36,7 +36,7 @@ und eine Neuigkeit mit Link.
   `_ACCOUNT_RETENTION_DAYS` in `app/crons/cleanup_service.py`); ein Test bindet sie aneinander.
 - **Hinweis** ist je Rolle ein Site-Text (`HINWEIS_SCHLUESSEL`): `einrichtung_hinweis` für
   Lehrkräfte (Migration 0105), `einrichtung_hinweis_schueler` für Schüler:innen (Migration 0111);
-  beide als Reiter unter `/settings/texts`. Leer → `null`.
+  beide als Reiter der Gruppe „Hinweise“ unter `/settings/texts`. Leer → `null`.
 - **Vorschau** (F6 a): Es gilt die simulierte Rolle `student` (also deren Hinweis); `GET` liefert
   `faellig: false` und `stand: null` —
   der Stand der Lehrkraft gehört nicht in die Schülersicht. Der Dialog geht nur über den Kasten im
@@ -78,6 +78,6 @@ So kamen in 0.47 die Schüler:innen dazu:
    sie entscheidet bei Doppelrollen.
 2. **Eigener Stichtag** in `EINRICHTUNG_AB`, sonst bekäme der ganze Bestand den Dialog. Der
    Bestand erfährt über eine Neuigkeit davon.
-3. Site-Text für den Hinweis (Migration, `VALID_KEYS` in beiden Routern, Reiter unter
-   `/settings/texts`) und Eintrag in `HINWEIS_SCHLUESSEL`.
+3. Site-Text für den Hinweis (Migration, `VALID_KEYS` in beiden Routern, Name und Gruppe in
+   `frontend/src/lib/seitentexte.js`) und Eintrag in `HINWEIS_SCHLUESSEL`.
 4. Seitenliste in `SEITEN_JE_ROLLE`, Inhalte in `EinrichtungDialog.svelte` hinter der Rolle.

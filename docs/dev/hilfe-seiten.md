@@ -32,7 +32,7 @@ beiden Richtungen gleich.
   gefiltert (`sichtbareHilfe`). Die Marke steht unter `## Inhaltsverzeichnis`; diesen Abschnitt
   übernehmen weder der Chat noch die Suche.
 
-Darüber steht der Kasten „Von deiner Schule“ aus dem Site-Text `hilfe` (Einstellungen → Texte).
+Darüber steht der Kasten „Von deiner Schule“ aus dem Site-Text `hilfe` (Einstellungen → Seitentexte → Hinweise).
 
 ## Navigation im Layout (`routes/(app)/help/+layout.svelte`)
 
@@ -52,7 +52,8 @@ Darüber steht der Kasten „Von deiner Schule“ aus dem Site-Text `hilfe` (Ein
 
 - Links auf `seite.md#anker` werden zu `/help/seite#anker`.
 - **Kein `breaks`:** Die Hilfe ist im Quelltext fest umbrochen; ein Zeilenumbruch ist dort kein
-  `<br>`. Im Chat bleibt `breaks: true`.
+  `<br>`. Im Chat bleibt `breaks: true`. Andere fest umbrochene Texte (Bausteine, seit 0.84) setzen
+  `renderMarkdown(text, { festUmbrochen: true })`.
 - Hinweiskästen `> [!NOTE]` usw. wirken überall, nicht nur in der Hilfe.
 - Überschriftengrößen: `HILFE_TEXT` in `lib/help-abschnitte.js`, für beide Hilfeseiten.
 
