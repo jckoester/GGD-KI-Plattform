@@ -11,7 +11,7 @@ import { describe, it, expect } from "vitest"
 import { readFileSync } from "node:fs"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
-import { PROFIL_GRUPPEN, sichtbareGruppen, aktiveGruppe } from "./profil_gruppen.js"
+import { PROFIL_GRUPPEN, sichtbareGruppen, aktiveGruppe, leseLinie } from "./profil_gruppen.js"
 
 describe("sichtbareGruppen", () => {
     it("Schüler:innen sehen „Verbindungen“ nicht", () => {
@@ -27,16 +27,34 @@ describe("sichtbareGruppen", () => {
 describe("aktiveGruppe", () => {
     const oben = [{ id: "a", top: 100 }, { id: "b", top: 500 }, { id: "c", top: 900 }]
     it("oben auf der Seite die erste", () => {
-        expect(aktiveGruppe(oben, 60, false)).toBe("a")
+        expect(aktiveGruppe(oben, 60)).toBe("a")
     })
-    it("die letzte, deren Anfang die Grenze erreicht hat", () => {
-        expect(aktiveGruppe([{ id: "a", top: -400 }, { id: "b", top: 40 }, { id: "c", top: 400 }], 60, false)).toBe("b")
-    })
-    it("ganz unten die letzte, auch wenn sie nicht nach oben kommt", () => {
-        expect(aktiveGruppe(oben, 60, true)).toBe("c")
+    it("die letzte, deren Anfang die Leselinie erreicht hat", () => {
+        expect(aktiveGruppe([{ id: "a", top: -400 }, { id: "b", top: 40 }, { id: "c", top: 400 }], 60)).toBe("b")
     })
     it("ohne Gruppen nichts", () => {
-        expect(aktiveGruppe([], 60, false)).toBe("")
+        expect(aktiveGruppe([], 60)).toBe("")
+    })
+})
+
+describe("leseLinie", () => {
+    // Navigation endet bei 100, Rahmen bei 900: 800 sichtbar, Ruhelage 300.
+    it("mitten auf der Seite ein Viertel unter der Navigation", () => {
+        expect(leseLinie(100, 900, 5000)).toBe(300)
+    })
+    it("wandert auf der letzten Bildschirmhöhe bis an den unteren Rand", () => {
+        expect(leseLinie(100, 900, 400)).toBe(500)
+        expect(leseLinie(100, 900, 0)).toBe(900)
+    })
+    it("kurze Gruppen am Ende kommen der Reihe nach dran (Chat wurde nie markiert)", () => {
+        // Seitenende: Darstellung lang, dann Chat und Daten kurz und beide im Bild.
+        const lage = (rest) => [
+            { id: "darstellung", top: -300 + rest },
+            { id: "chat", top: 500 + rest },
+            { id: "daten", top: 750 + rest },
+        ]
+        const folge = [600, 150, 100, 0].map((rest) => aktiveGruppe(lage(rest), leseLinie(100, 900, rest)))
+        expect(folge).toEqual(["darstellung", "chat", "chat", "daten"])
     })
 })
 

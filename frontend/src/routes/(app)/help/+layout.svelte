@@ -270,7 +270,7 @@
                                 class="flex items-center gap-2 px-3 py-2 rounded text-sm transition-colors
                                     {$page.url.pathname === item.path
                                         ? 'bg-primary text-on-fill dark:bg-primary-dark'
-                                        : 'text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'
+                                        : 'text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'
                                     }"
                             >
                                 {#if $page.url.pathname === item.path}

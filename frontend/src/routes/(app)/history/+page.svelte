@@ -224,7 +224,7 @@
                                     </div>
                                 </td>
                                 <td
-                                    class="px-4 py-3 text-sm text-light-tx-3 dark:text-dark-tx-3"
+                                    class="px-4 py-3 text-sm text-light-tx-2 dark:text-dark-tx-2"
                                 >
                                     {formatDateTime(conv.last_message_at)}
                                 </td>

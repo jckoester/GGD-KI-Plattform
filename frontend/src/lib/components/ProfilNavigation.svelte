@@ -12,22 +12,34 @@
      * Props: gruppen — `[{ id, titel }]` aus `sichtbareGruppen()`.
      */
     import { onMount } from 'svelte';
-    import { aktiveGruppe } from '$lib/profil_gruppen.js';
+    import { aktiveGruppe, leseLinie } from '$lib/profil_gruppen.js';
 
     let { gruppen } = $props();
 
     let leiste = $state();
     let aktiv = $state('');
+    // Nach einem Klick gilt die gewählte Gruppe, bis die Nutzer:in selbst scrollt — sonst
+    // markierte ein Klick auf eine kurze Gruppe am Ende deren Nachbarn.
+    let gewaehlt = '';
 
     function markiere(rahmen) {
+        if (gewaehlt) {
+            aktiv = gewaehlt;
+            return;
+        }
         const grenze = leiste.getBoundingClientRect().bottom + 8;
+        const unten = rahmen.getBoundingClientRect().bottom;
+        const rest = rahmen.scrollHeight - rahmen.clientHeight - rahmen.scrollTop;
         const oben = gruppen
             .map((g) => ({ id: g.id, el: document.getElementById(g.id) }))
             .filter((g) => g.el)
             .map((g) => ({ id: g.id, top: g.el.getBoundingClientRect().top }));
-        const ganzUnten = rahmen.scrollTop > 0
-            && rahmen.scrollTop + rahmen.clientHeight >= rahmen.scrollHeight - 4;
-        aktiv = aktiveGruppe(oben, grenze, ganzUnten);
+        aktiv = aktiveGruppe(oben, leseLinie(grenze, unten, rest));
+    }
+
+    function waehle(id) {
+        gewaehlt = id;
+        aktiv = id;
     }
 
     onMount(() => {
@@ -42,9 +54,17 @@
                 markiere(rahmen);
             });
         };
+        const selbstGescrollt = () => {
+            gewaehlt = '';
+        };
+        const eingaben = ['wheel', 'touchstart', 'keydown', 'mousedown'];
         markiere(rahmen);
         rahmen.addEventListener('scroll', beimScrollen, { passive: true });
-        return () => rahmen.removeEventListener('scroll', beimScrollen);
+        for (const e of eingaben) rahmen.addEventListener(e, selbstGescrollt, { passive: true });
+        return () => {
+            rahmen.removeEventListener('scroll', beimScrollen);
+            for (const e of eingaben) rahmen.removeEventListener(e, selbstGescrollt);
+        };
     });
 </script>
 
@@ -60,6 +80,7 @@
             <li class="shrink-0">
                 <a
                     href="#{g.id}"
+                    onclick={() => waehle(g.id)}
                     aria-current={aktiv === g.id ? 'location' : undefined}
                     class="block px-3 py-2.5 text-sm whitespace-nowrap border-b-2 transition-colors
                         {aktiv === g.id

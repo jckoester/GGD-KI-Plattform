@@ -250,7 +250,7 @@
                 {#if info.source}
                     <section class="text-sm">
                         <h2 class="font-medium text-light-tx dark:text-dark-tx">Bildbeschreibung</h2>
-                        <p class="text-light-tx-2 dark:text-dark-tx-2 whitespace-pre-wrap">{info.source}</p>
+                        <p class="text-light-tx dark:text-dark-tx whitespace-pre-wrap">{info.source}</p>
                         <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-1">Vom Sprachmodell formuliert, nicht von dir.</p>
                     </section>
                 {/if}

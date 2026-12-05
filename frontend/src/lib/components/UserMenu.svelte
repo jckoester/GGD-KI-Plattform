@@ -67,7 +67,7 @@
     {#if $user?.roles.includes("admin")}
         <a
             href="/settings"
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <Settings class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Einstellungen
@@ -79,7 +79,7 @@
         <a
             href="/operations"
             onclick={onClose}
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <ServerCog class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Betrieb
@@ -98,7 +98,7 @@
         <a
             href="/flags"
             onclick={onClose}
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <TriangleAlert class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Krisen-Meldungen
@@ -126,7 +126,7 @@
         <a
             href="/feedback/manage"
             onclick={onClose}
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <Inbox class="w-4 h-4 mr-3 text-light-bl dark:text-dark-bl" />
             Rückmeldungen
@@ -144,7 +144,7 @@
         <a
             href="/review"
             onclick={onClose}
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <Eye class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Krisen-Freigaben
@@ -161,7 +161,7 @@
     {#if $user?.roles.some((r) => ["budget", "admin"].includes(r))}
         <a
             href="/budget"
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <PiggyBank class="w-4 h-4 mr-3 text-light-ma dark:text-dark-ma" />
             Budget
@@ -172,7 +172,7 @@
     {#if $user?.roles.some((r) => ["statistics", "admin"].includes(r))}
         <a
             href="/statistics"
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <ChartNoAxesCombined
                 class="w-4 h-4 mr-3 text-light-gr dark:text-dark-gr"
@@ -195,7 +195,7 @@
             oeffneFeedback();
             onClose();
         }}
-        class="w-full flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+        class="w-full flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
     >
         <Megaphone class="w-4 h-4 mr-3" />
         Feedback geben
@@ -204,7 +204,7 @@
     <a
         href="/feedback"
         onclick={onClose}
-        class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+        class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
     >
         <MessageSquareText class="w-4 h-4 mr-3" />
         <!-- Seit 0.31 mehr als die eigenen Meldungen: bekannte Probleme, Neuigkeiten. -->
@@ -218,7 +218,7 @@
     <a
         href="/help"
         onclick={onClose}
-        class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+        class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
     >
         <HelpCircle class="w-4 h-4 mr-3" />
         Hilfe
@@ -228,7 +228,7 @@
     <a
         href="/about"
         onclick={onClose}
-        class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+        class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
     >
         <Info class="w-4 h-4 mr-3" />
         Über diese Software
@@ -247,7 +247,7 @@
     <a
         href="/profile"
         onclick={onClose}
-        class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+        class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
     >
         <User class="w-4 h-4 mr-3" />
         Profil
@@ -260,7 +260,7 @@
                 oeffneVorschau();
                 onClose();
             }}
-            class="w-full flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="w-full flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <Eye class="w-4 h-4 mr-3" />
             Als Schüler:in ansehen…
@@ -271,7 +271,7 @@
         <a
             href="/teaching"
             onclick={onClose}
-            class="flex items-center px-4 py-2 text-sm text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
+            class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <BookOpen class="w-4 h-4 mr-3" />
             Unterricht

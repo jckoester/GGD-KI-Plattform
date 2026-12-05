@@ -23,6 +23,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Auswahlfelder: Der Pfeil steht nicht mehr im Text.
 - Profil: Die Leiste oben hat keinen senkrechten Scrollbalken mehr.
 - Dunkelmodus: einzelne Rahmen, Fokusringe und markierte Knöpfe hatten noch Farben des hellen Modus.
+- Dunkelmodus: Kästchen zum Ankreuzen leuchten nicht mehr weiß.
+- Blasse Texte sind überall kräftiger, etwa das Datum im Verlauf und die Angaben in der Werkstatt; Einträge im
+  Nutzermenü und im Inhaltsverzeichnis der Hilfe haben die volle Textfarbe.
+- Profil: Die Leiste oben markiert beim Scrollen und nach einem Klick den richtigen Bereich, auch „Chat“.
 
 ## [0.83.0] – 2026-12-04
 

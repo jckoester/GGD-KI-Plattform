@@ -140,6 +140,12 @@ describe("⚠️ Wächter: Bedienelemente", () => {
         expect(CSS).toMatch(/\.knopf-zweit\s*\{[^}]*border-light-ui-4[^}]*dark:border-dark-ui-4/);
     });
 
+    it("Kästchen haben im Dunkelmodus eine dunkle Fläche, angehakt bleiben sie gefüllt", () => {
+        // `@tailwindcss/forms` malt sie weiß, auch im Dunkelmodus (Durchgang 05.12.2026).
+        expect(CSS).toMatch(/\.dark input\[type='checkbox'\],\s*\.dark input\[type='radio'\]\s*\{[^}]*background-color:\s*var\(--color-dark-bg-2\)/);
+        expect(CSS).toMatch(/\.dark input\[type='checkbox'\]:checked[^{]*\{[^}]*background-color:\s*currentColor/);
+    });
+
     it("der Parser übersteht Pfeilfunktionen und erkennt Karten nicht als Knopf (Gegenprobe)", () => {
         const probe = `<select onchange={(e) => x = e.target.value} class="auswahl w-full">`;
         const [{ tag }] = oeffnendeTags(probe, "select");

@@ -56,6 +56,12 @@ describe("⚠️ Wächter: einheitliche Oberfläche", () => {
         expect(CSS).toMatch(/--color-bild-grund:\s*var\(--color-white\)/);
     });
 
+    it("blasser Text `tx-3` bleibt lesbar (nicht zurück auf base-300/base-700)", () => {
+        // Durchgang 05.12.2026: mit 1,7:1 bzw. 2,9:1 verschwanden Datum und Angaben.
+        expect(CSS).toMatch(/--color-light-tx-3:\s*var\(--color-base-500\)/);
+        expect(CSS).toMatch(/--color-dark-tx-3:\s*var\(--color-base-600\)/);
+    });
+
     it("Primärfarbe nie ohne Dunkel-Gegenstück", () => {
         const funde = [];
         for (const { rel, text } of DATEIEN) {

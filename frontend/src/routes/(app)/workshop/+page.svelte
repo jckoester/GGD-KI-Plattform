@@ -328,7 +328,7 @@
                                  text-light-tx-2 dark:text-dark-tx-2">
                         {kindLabel(item.kind)}
                     </span>
-                    <span class="text-xs text-light-tx-3 dark:text-dark-tx-3">
+                    <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">
                         {formatBytes(item.byte_size)}
                     </span>
                 </div>
@@ -369,7 +369,7 @@
                         </p>
                     {/if}
                 {/if}
-                <p class="text-xs text-light-tx-3 dark:text-dark-tx-3 mt-0.5">
+                <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-0.5">
                     Bearbeitet {fmtDate(item.updated_at ?? item.created_at)} · gültig bis {fmtDate(item.expires_at)}
                 </p>
                 <!-- Die Verknüpfung in die Gegenrichtung (AP8): Von hier
@@ -390,7 +390,7 @@
                 <!-- Hier dauerhaft sichtbar, anders als im Chat: Die Bibliothek
                      ist der Ort, an dem man nachsieht, was man zitieren muss. -->
                 {#if zitiername(item.provider_model)}
-                    <p class="text-xs text-light-tx-3 dark:text-dark-tx-3">
+                    <p class="text-xs text-light-tx-2 dark:text-dark-tx-2">
                         Erzeugt mit <span class="font-mono">{zitiername(item.provider_model)}</span>
                     </p>
                 {/if}
