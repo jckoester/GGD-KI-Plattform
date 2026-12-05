@@ -233,7 +233,7 @@
     {:else if plan}
         <div class="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
-                <h1 class="flex items-center gap-2 text-2xl font-bold text-light-tx dark:text-dark-tx">
+                <h1 class="flex items-center gap-2 text-2xl font-semibold text-light-tx dark:text-dark-tx">
                     {plan.titel}
                     <HilfeLink ziel="jahresverlaufsplan#abschnitte" titel="Hilfe zum Jahresverlaufsplan" />
                 </h1>

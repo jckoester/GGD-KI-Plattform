@@ -81,7 +81,7 @@
             onclick={leeren}
             aria-label="{gewaehlt.name} abwählen"
             class="rounded text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx
-                   focus:outline-none focus:ring-2 focus:ring-primary"
+                   focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
         >
             <X class="w-3.5 h-3.5" />
         </button>
@@ -106,7 +106,7 @@
             autocomplete="off"
             class="w-full text-sm rounded border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg
                    text-light-tx dark:text-dark-tx px-2 py-1 placeholder:text-light-tx-2 dark:placeholder:text-dark-tx-2
-                   focus:outline-none focus:ring-2 focus:ring-primary"
+                   focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
         />
         {#if offen && liste.length > 0}
             <ul

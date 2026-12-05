@@ -204,14 +204,14 @@
 
             {#if saveSuccess === activeKey}
                 <span
-                    class="px-3 py-2 text-sm text-green-600 dark:text-green-400"
+                    class="px-3 py-2 text-sm text-light-gr dark:text-dark-gr"
                 >
                     Gespeichert
                 </span>
             {/if}
 
             {#if saveError}
-                <span class="px-3 py-2 text-sm text-red-600 dark:text-red-400">
+                <span class="px-3 py-2 text-sm text-light-re dark:text-dark-re">
                     {saveError}
                 </span>
             {/if}

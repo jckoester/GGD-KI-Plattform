@@ -213,7 +213,7 @@
         <div class="flex items-start justify-between gap-4 mb-4">
             <div>
                 <h1
-                    class="text-2xl font-bold text-light-tx dark:text-dark-tx
+                    class="text-2xl font-semibold text-light-tx dark:text-dark-tx
                            flex items-center gap-2"
                 >
                     <NodeTypeIcon contentType={typ} size={22} />

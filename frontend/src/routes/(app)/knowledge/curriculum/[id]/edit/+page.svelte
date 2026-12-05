@@ -639,7 +639,7 @@
             <!-- Curriculum-Tabelle im Edit-Mode -->
             {#if draft}
                 <div
-                    class="bg-white dark:bg-dark-bg rounded-lg"
+                    class="bg-light-karte dark:bg-dark-bg rounded-lg"
                 >
                     <CurriculumTable
                         curriculum={draft}

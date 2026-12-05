@@ -209,7 +209,7 @@
 </script>
 
 <PageBody>
-  <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx mb-6">Neuen Baustein anlegen</h1>
+  <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx mb-6">Neuen Baustein anlegen</h1>
 
   <form onsubmit={e => { e.preventDefault(); save() }} class="space-y-6">
     <!-- Titel -->

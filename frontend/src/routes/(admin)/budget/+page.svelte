@@ -134,7 +134,7 @@
             <div class="mb-6"><WarningBanner message={data.schreibschutz} /></div>
         {/if}
         {#if saveResult}
-            <div class="bg-green-100 dark:bg-green-900/30 border border-green-400 dark:border-green-600 text-green-700 dark:text-green-300 px-4 py-3 rounded mb-6">
+            <div class="bg-light-gr-bg dark:bg-dark-gr-bg border border-light-gr-2 dark:border-dark-gr text-light-gr dark:text-dark-gr px-4 py-3 rounded mb-6">
                 {saveResult.updated_users} LiteLLM-Budget(s) aktualisiert
             </div>
         {/if}

@@ -70,7 +70,7 @@
     <div class="flex items-center justify-between mb-6">
         <div>
             <ZurueckLink href="/knowledge" label="Bibliothek" />
-            <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+            <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
                 Bildungspläne
             </h1>
         </div>

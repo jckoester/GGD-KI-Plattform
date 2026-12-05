@@ -67,7 +67,7 @@
     <div class="bg-light-bg dark:bg-dark-ui rounded-2xl shadow-lg w-full max-w-md p-8 space-y-5">
         <div class="flex items-center gap-3">
             <ShieldCheck class="w-7 h-7 text-light-bl dark:text-dark-bl shrink-0" />
-            <h1 class="text-xl font-semibold text-light-tx dark:text-dark-tx">KI-Programm verbinden</h1>
+            <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">KI-Programm verbinden</h1>
         </div>
 
         {#if fehler}

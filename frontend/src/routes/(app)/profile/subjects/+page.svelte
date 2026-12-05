@@ -22,7 +22,7 @@
 <PageBody>
     <ZurueckLink href="/profile" label="Profil" />
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
             Fächer in der Seitenleiste
         </h1>
         <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
@@ -76,7 +76,7 @@
                             : `${s.name} einblenden`}
                     >
                         <span
-                            class="inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform
+                            class="inline-block h-3.5 w-3.5 transform rounded-full bg-on-color transition-transform
                                    {visible ? 'translate-x-[18px]' : 'translate-x-[3px]'}"
                         ></span>
                     </button>

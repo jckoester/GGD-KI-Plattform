@@ -25,7 +25,7 @@
 
 <main class="min-h-dvh bg-light-bg-2 dark:bg-dark-bg flex items-center justify-center p-4">
     <div class="bg-light-bg dark:bg-dark-bg-2 rounded-2xl shadow-lg w-full max-w-md p-8 space-y-4">
-        <h1 class="text-xl font-semibold text-light-tx dark:text-dark-tx">
+        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
             Für dich ist die KI-Plattform abgeschaltet
         </h1>
         <p class="text-light-tx dark:text-dark-tx">

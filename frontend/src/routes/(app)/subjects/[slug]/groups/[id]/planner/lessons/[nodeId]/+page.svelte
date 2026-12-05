@@ -575,7 +575,7 @@
               <span class="h-8 inline-flex items-center px-2 text-xs rounded-md border
                            {isAutoReviewed
                              ? 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2'
-                             : 'border-green-400 text-green-700 dark:text-green-300'}">
+                             : 'border-light-gr-2 dark:border-dark-gr text-light-gr dark:text-dark-gr'}">
                 {isAutoReviewed ? '✓ auto' : '✓ nachbereitet'}
               </span>
               <button
@@ -588,8 +588,8 @@
               <button
                 onclick={startReview}
                 class="h-8 inline-flex items-center gap-1 px-3 text-sm rounded-md border
-                       border-green-400 text-green-700 dark:text-green-300
-                       hover:bg-green-50 dark:hover:bg-green-950/20 transition-colors font-medium"
+                       border-light-gr-2 dark:border-dark-gr text-light-gr dark:text-dark-gr
+                       hover:bg-light-gr-bg dark:hover:bg-dark-gr-bg/20 transition-colors font-medium"
               >
                 ☑︎ Nachbereiten
               </button>
@@ -706,7 +706,7 @@
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-sm font-semibold text-light-tx dark:text-dark-tx">Verlaufsplan</h2>
           {#if reviewMode && reviewStep === 'phases'}
-            <span class="text-xs text-green-700 dark:text-green-300 font-medium">
+            <span class="text-xs text-light-gr dark:text-dark-gr font-medium">
               Nachbereiten: Status pro Phase setzen
             </span>
           {/if}
@@ -761,7 +761,7 @@
 
       <!-- Review-Footer: Phasen-Schritt -->
       {#if reviewMode && reviewStep === 'phases'}
-        <section class="border border-green-200 dark:border-green-900 rounded-lg p-4 space-y-3 bg-green-50/40 dark:bg-green-950/10">
+        <section class="border border-light-gr/30 dark:border-dark-gr/30 rounded-lg p-4 space-y-3 bg-light-gr-bg/40 dark:bg-dark-gr-bg/10">
           <h3 class="text-sm font-semibold text-light-tx dark:text-dark-tx">Kurzreflexion (optional)</h3>
           <textarea
             bind:value={reviewReflexion}
@@ -791,7 +791,7 @@
 
       <!-- Review-Footer: Refs-Schritt (bei offenen Phasen) -->
       {#if reviewMode && reviewStep === 'refs'}
-        <section class="border border-orange-200 dark:border-orange-900 rounded-lg p-4 space-y-3 bg-orange-50/40 dark:bg-orange-950/10">
+        <section class="border border-light-or/30 dark:border-dark-or/30 rounded-lg p-4 space-y-3 bg-light-or-bg/40 dark:bg-dark-or-bg/10">
           <h3 class="text-sm font-semibold text-light-tx dark:text-dark-tx">
             Welche Kompetenzen und Begriffe wurden durch die offenen Phasen nicht behandelt?
           </h3>
@@ -848,8 +848,8 @@
 
       <!-- Review-Ergebnis -->
       {#if reviewMode && reviewStep === 'done' && reviewResult}
-        <section class="border border-green-200 dark:border-green-900 rounded-lg p-4 space-y-2 bg-green-50/40 dark:bg-green-950/10">
-          <p class="text-sm font-medium text-green-700 dark:text-green-300">
+        <section class="border border-light-gr/30 dark:border-dark-gr/30 rounded-lg p-4 space-y-2 bg-light-gr-bg/40 dark:bg-dark-gr-bg/10">
+          <p class="text-sm font-medium text-light-gr dark:text-dark-gr">
             ✓ Stunde nachbereitet — {reviewResult.engagements_written} Engagement{reviewResult.engagements_written !== 1 ? 's' : ''} gespeichert.
           </p>
           {#if reviewResult.open_phases.length > 0}

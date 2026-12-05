@@ -164,6 +164,11 @@
     --color-on-color: var(--color-white);
     --color-light-bg: var(--color-base-100);
     --color-light-bg-2: var(--color-base-50);
+    /* Weiße Karte im Hellmodus, heller als `light-bg` (Curriculum-Ansicht, Wähler, Dialoge; BU 04.12.2026,
+     * vorher `bg-white`). Im Dunkelmodus setzt die Stelle `dark:bg-dark-bg` oder `dark:bg-dark-bg-2`. */
+    --color-light-karte: var(--color-white);
+    /* Grund unter Bildern und Zeichnungen, in beiden Modi weiß (transparente PNG, Schaltpläne). */
+    --color-bild-grund: var(--color-white);
     --color-light-secondary: var(--color-base-200);
     --color-dark-secondary: var(--color-base-900);
     --color-light-tx: var(--color-black);

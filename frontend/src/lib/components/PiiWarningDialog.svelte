@@ -86,8 +86,8 @@
             <input
                 type="checkbox"
                 bind:checked={suppress}
-                class="rounded border-light-ui-3 dark:border-dark-ui-3 text-primary
-                       focus:ring-primary"
+                class="rounded border-light-ui-3 dark:border-dark-ui-3 text-light-bl dark:text-dark-bl
+                       focus:ring-primary dark:focus:ring-primary-dark"
             />
             In dieser Konversation nicht erneut warnen
         </label>

@@ -221,7 +221,7 @@
       {/if}
 
       {#if saveSuccess}
-        <span class="text-sm text-green-600 dark:text-green-400">Gespeichert</span>
+        <span class="text-sm text-light-gr dark:text-dark-gr">Gespeichert</span>
       {/if}
       {#if saveError}
         <span class="text-sm text-light-re dark:text-dark-re">{saveError}</span>

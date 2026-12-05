@@ -300,7 +300,7 @@
     >
         <div class="flex items-center gap-2">
             <Bot class="w-6 h-6 text-light-bl dark:text-dark-bl" />
-            <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+            <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
                 Assistenten verwalten
             </h1>
         </div>

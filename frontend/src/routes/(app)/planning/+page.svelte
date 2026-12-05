@@ -43,7 +43,7 @@
 <svelte:head><title>Planung</title></svelte:head>
 <PageBody breit>
 <div class="space-y-4">
-    <h1 class="text-xl font-semibold text-light-tx dark:text-dark-tx">Planung</h1>
+    <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">Planung</h1>
     <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">
         Deine Unterrichtsgruppen in diesem Schuljahr. Eine Kachel öffnet die Jahresübersicht der Gruppe.
     </p>

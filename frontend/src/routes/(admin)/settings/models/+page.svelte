@@ -63,7 +63,7 @@
     <!-- Kopfzeile -->
     <div class="flex items-center gap-2 text-light-tx dark:text-dark-tx">
         <CloudCog />
-        <h1 class="text-2xl font-bold">Modell-Freischaltung</h1>
+        <h1 class="text-2xl font-semibold">Modell-Freischaltung</h1>
     </div>
 
     {#if orphaned.length > 0}

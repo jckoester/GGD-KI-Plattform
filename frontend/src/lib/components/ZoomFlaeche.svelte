@@ -33,7 +33,7 @@
     bind:this={flaeche}
     role="img"
     aria-label={titel}
-    class="relative w-full overflow-hidden rounded-lg border border-light-ui-3 dark:border-dark-ui-3 bg-white"
+    class="relative w-full overflow-hidden rounded-lg border border-light-ui-3 dark:border-dark-ui-3 bg-bild-grund"
     style="height: {hoehe}"
 >
     <!-- eslint-disable-next-line svelte/no-at-html-tags -- `svg` ist bereinigt (sanitizeSvg) -->

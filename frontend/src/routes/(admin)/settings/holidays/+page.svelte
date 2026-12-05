@@ -87,7 +87,7 @@
 <PageBody breit>
     <ZurueckLink href="/settings" label="Einstellungen" />
 
-    <h1 class="text-xl font-semibold text-light-tx dark:text-dark-tx mb-2 flex items-center gap-2">
+    <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx mb-2 flex items-center gap-2">
         <CalendarDays class="w-5 h-5" /> Ferienkalender
     </h1>
     <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-6 max-w-prose">

@@ -16,11 +16,13 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Rest der Oberfläche.
 - Auswahlfelder und Knöpfe mit Rahmen sehen überall gleich aus; Rahmen und Schrift sind kräftiger.
 - Curricula: Die Abdeckung zeigt je Kompetenz ein Symbol wie die Bilanz im Jahresverlaufsplan, mit Legende.
+- Seitenüberschriften sehen überall gleich aus; Erfolgs- und Fehlermeldungen nutzen überall dieselben Farben.
 
 ### Behoben
 
 - Auswahlfelder: Der Pfeil steht nicht mehr im Text.
 - Profil: Die Leiste oben hat keinen senkrechten Scrollbalken mehr.
+- Dunkelmodus: einzelne Rahmen, Fokusringe und markierte Knöpfe hatten noch Farben des hellen Modus.
 
 ## [0.83.0] – 2026-12-04
 

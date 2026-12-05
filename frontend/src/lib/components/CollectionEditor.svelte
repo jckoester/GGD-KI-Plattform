@@ -174,7 +174,7 @@
     >
         ← {label}
     </a>
-    <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx mb-6">
+    <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx mb-6">
         {node ? "Eintrag bearbeiten" : `Neuer Eintrag: ${label}`}
     </h1>
 

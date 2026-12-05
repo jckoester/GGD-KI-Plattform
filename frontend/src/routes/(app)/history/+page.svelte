@@ -129,7 +129,7 @@
 
         {#if loading && conversations.length === 0}
             <div class="flex items-center justify-center py-12">
-                <div class="flex flex-col items-center gap-2 text-gray-500">
+                <div class="flex flex-col items-center gap-2 text-light-tx-2 dark:text-dark-tx-2">
                     <Loader2 class="w-6 h-6 animate-spin" />
                     <p>Chats werden geladen...</p>
                 </div>

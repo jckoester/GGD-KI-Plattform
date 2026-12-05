@@ -36,7 +36,7 @@
 <PageBody breit>
 <div class="space-y-4">
     <div class="flex items-center justify-between gap-3 flex-wrap">
-        <h1 class="text-xl font-semibold text-light-tx dark:text-dark-tx">Archiv der Planung</h1>
+        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">Archiv der Planung</h1>
         <ArchivAnsicht bind:ansicht />
     </div>
     <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">

@@ -100,7 +100,7 @@
 <PageBody>
     <ZurueckLink href="/profile" label="Profil" />
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">Meine Daten</h1>
+        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">Meine Daten</h1>
         <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1 max-w-prose">
             Was die Plattform zu dir speichert — unter deinem Pseudonym, nicht unter deinem Namen.
             Die Liste ist vollständig: Sie entsteht aus derselben Aufstellung, nach der dein Konto

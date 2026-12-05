@@ -96,7 +96,7 @@
         <button
             onclick={save}
             disabled={saving || loading}
-            class="px-4 py-2 text-light-tx dark:text-dark-tx rounded border border-light-tx-2 bg-light-ui-3 hover:bg-light-gr-2 dark:bg-dark-ui-3 dark:hover:bg-dark-gr-2 disabled:opacity-50"
+            class="px-4 py-2 text-light-tx dark:text-dark-tx rounded border border-light-tx-2 dark:border-dark-tx-2 bg-light-ui-3 hover:bg-light-gr-2 dark:bg-dark-ui-3 dark:hover:bg-dark-gr-2 disabled:opacity-50"
         >
             <div class="flex items-center gap-2">
                 <Save class="w-4 h-4" />
@@ -172,7 +172,7 @@
         <button
             onclick={save}
             disabled={saving || loading}
-            class="px-4 py-2 text-light-tx dark:text-dark-tx rounded border border-light-tx-2 bg-light-ui-3 hover:bg-light-gr-2 dark:bg-dark-ui-3 dark:hover:bg-dark-gr-2 disabled:opacity-50"
+            class="px-4 py-2 text-light-tx dark:text-dark-tx rounded border border-light-tx-2 dark:border-dark-tx-2 bg-light-ui-3 hover:bg-light-gr-2 dark:bg-dark-ui-3 dark:hover:bg-dark-gr-2 disabled:opacity-50"
         >
             <div class="flex items-center gap-2">
                 <Save class="w-4 h-4" />

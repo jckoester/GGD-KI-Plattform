@@ -47,7 +47,7 @@
 
 <PageBody>
     <StufenHinweis eintrag="knowledge" />
-    <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">Bibliothek</h1>
+    <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">Bibliothek</h1>
     <p class="mt-1 mb-5 text-sm text-light-tx-2 dark:text-dark-tx-2">
         Bausteine, die du einem Chat als Wissen mitgeben kannst. Die Suche findet sie nach
         Namen und nach Thema.

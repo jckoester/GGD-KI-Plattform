@@ -1697,7 +1697,7 @@
             <div class="flex items-center justify-center h-full">
                 <div
                     class="flex items-start gap-2 bg-light-re-bg dark:bg-dark-re-bg/20
-                            border border-red-200 dark:border-red-900
+                            border border-light-re/30 dark:border-dark-re/40
                             rounded-lg px-4 py-3 text-light-re dark:text-dark-re max-w-md"
                 >
                     <AlertCircle class="w-4 h-4 mt-0.5 shrink-0" />
@@ -1996,7 +1996,7 @@
                            bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
                            px-3 py-2
                            disabled:opacity-50 disabled:cursor-not-allowed
-                           focus:outline-none focus:ring-2 focus:ring-primary"
+                           focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
                 ></textarea>
 
                 <!-- Formel-Knopf (0.38) -->

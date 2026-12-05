@@ -391,7 +391,7 @@
     <div class="flex-1 overflow-y-auto px-6 pt-4 {leisteUnten ? 'pb-36' : 'pb-12'}" bind:this={scroller}>
         <!-- Block 1: Überschrift (scrollt weg) -->
         <ZurueckLink href="/knowledge" label="Bibliothek" />
-        <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">Vernetzung der Fächer</h1>
+        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">Vernetzung der Fächer</h1>
         {#if ansicht === 'uebersicht'}
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
                 Welche Fächer einer Klassenstufe miteinander vernetzt sind: je Fächerpaar die Zahl der verbundenen Kapitel.
@@ -522,7 +522,7 @@
                                       style={fachToenung(f.color)} title="{f.name}{f.nur_bereich ? ' — nur über Bereiche' : ''}">
                                     <SubjectIcon name={f.icon} size={12} color={f.color} />
                                     {#if !lay.schmal}<span class="truncate">{f.name}</span>{/if}
-                                    <button type="button" class="rounded hover:text-light-tx dark:hover:text-dark-tx focus:outline-none focus:ring-2 focus:ring-primary"
+                                    <button type="button" class="rounded hover:text-light-tx dark:hover:text-dark-tx focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
                                             aria-label="{f.name} ausblenden" onclick={() => spurEntfernen(f.id)}><X class="w-3 h-3" /></button>
                                 </span>
                             </span>

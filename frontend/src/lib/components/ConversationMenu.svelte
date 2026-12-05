@@ -204,7 +204,7 @@
                             e.stopPropagation();
                             startDeleting();
                         }}
-                        class="w-full text-left px-4 py-2 rounded-b-lg text-sm text-light-re dark:text-dark-re hover:bg-red-100 dark:hover:bg-red-900/20 flex items-center gap-2"
+                        class="w-full text-left px-4 py-2 rounded-b-lg text-sm text-light-re dark:text-dark-re hover:bg-light-re-bg dark:hover:bg-dark-re-bg flex items-center gap-2"
                     >
                         <Trash2 size={14} />
                         Löschen
@@ -216,7 +216,7 @@
                         bind:value={newTitle}
                         type="text"
                         maxlength="100"
-                        class="w-full px-2 py-1 border border-light-ui-2 dark:border-dark-ui-2 rounded text-sm bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        class="w-full px-2 py-1 border border-light-ui-2 dark:border-dark-ui-2 rounded text-sm bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx focus:outline-none focus:ring-1 focus:ring-primary dark:focus:ring-primary-dark"
                         onkeydown={(e) => e.key === "Enter" && confirmRename()}
                     />
                     <div class="flex gap-2 mt-2">

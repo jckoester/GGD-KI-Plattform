@@ -209,7 +209,7 @@
                 <div>
                     <ZurueckLink href={rueckwegAus($page.url.searchParams) ?? "/knowledge/curricula"} label={rueckwegAus($page.url.searchParams) ? undefined : "Curricula"} />
                     <h1
-                        class="text-2xl font-bold text-light-tx dark:text-dark-tx"
+                        class="text-2xl font-semibold text-light-tx dark:text-dark-tx"
                     >
                         {curriculum.title}
                     </h1>
@@ -333,7 +333,7 @@
 
             <!-- Curriculum-Tabelle -->
             <div
-                class="bg-white dark:bg-dark-bg rounded-lg"
+                class="bg-light-karte dark:bg-dark-bg rounded-lg"
             >
                 <CurriculumTable {curriculum} editMode={false} />
             </div>
@@ -397,7 +397,7 @@
         class="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4"
     >
         <div
-            class="bg-white dark:bg-dark-bg-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-6 max-w-md w-full"
+            class="bg-light-karte dark:bg-dark-bg-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-6 max-w-md w-full"
         >
             <h3
                 class="text-lg font-semibold text-light-tx dark:text-dark-tx mb-3"
@@ -437,7 +437,7 @@
 
 {#if relinkPreview}
     <div class="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4">
-        <div class="bg-white dark:bg-dark-bg-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-6 max-w-md w-full">
+        <div class="bg-light-karte dark:bg-dark-bg-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-6 max-w-md w-full">
             <h3 class="text-lg font-semibold text-light-tx dark:text-dark-tx mb-3">
                 Bildungsplan aktualisieren
             </h3>

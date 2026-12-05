@@ -43,7 +43,7 @@
     <p class="text-xs text-light-re dark:text-dark-re">{fehler}</p>
 {:else if abdeckung}
     <details
-        class="bg-white dark:bg-dark-bg rounded-md border border-light-ui-3 dark:border-dark-ui-3 px-3 py-2 text-sm"
+        class="bg-light-karte dark:bg-dark-bg rounded-md border border-light-ui-3 dark:border-dark-ui-3 px-3 py-2 text-sm"
         data-uebersicht="abdeckung"
     >
         <summary class="cursor-pointer text-light-tx dark:text-dark-tx">

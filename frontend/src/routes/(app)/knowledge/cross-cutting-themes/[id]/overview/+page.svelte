@@ -84,7 +84,7 @@
 <PageBody>
     <div class="mb-6">
         <ZurueckLink href="/knowledge/cross-cutting-themes" label="Leitperspektiven" />
-        <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
             {u ? `${u.leitlinie.titel}` : 'Übersicht'}
         </h1>
         <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">

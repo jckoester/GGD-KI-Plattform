@@ -190,7 +190,7 @@
                            bg-light-bg dark:bg-dark-bg-2
                            text-light-tx dark:text-dark-tx
                            border border-light-ui-3 dark:border-dark-ui-3
-                           focus:outline-none focus:ring-2 focus:ring-primary"
+                           focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
                 ></textarea>
             </label>
             <p class="text-xs text-light-tx-2 dark:text-dark-tx-2">
@@ -229,7 +229,7 @@
                            bg-light-bg dark:bg-dark-bg-2
                            text-light-tx dark:text-dark-tx
                            border border-light-ui-3 dark:border-dark-ui-3
-                           focus:outline-none focus:ring-2 focus:ring-primary"
+                           focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
                 />
                 <span class="mt-1 block text-xs text-light-tx-2 dark:text-dark-tx-2">
                     Freiwillig. Für die Bearbeitung deiner Meldung ist das nicht nötig — du

@@ -138,7 +138,7 @@
                 type="button"
                 id={i === 0 ? `kap-${id}` : undefined}
                 class="kapitel absolute z-20 overflow-hidden rounded border text-left px-1.5 py-0.5 text-light-tx dark:text-dark-tx
-                       focus:outline-none focus:ring-2 focus:ring-primary transition-opacity
+                       focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark transition-opacity
                        {blk.quelle === 'geschaetzt' ? 'border-dashed' : ''}
                        {gewaehlt === id ? 'ring-2 ring-light-tx dark:ring-dark-tx' : ''} {blockKlasse(id, mitte, m)}"
                 style="left: {blk.x}px; top: {blk.y}px; width: {blk.b}px; height: {Math.max(blk.h, 8)}px; border-left-width: 4px; {fachToenung(fach?.color)}"
@@ -180,7 +180,7 @@
     {#each rand as r (`${r.kapitel}-${r.art}-${r.kuerzel}`)}
         <button type="button"
                 class="absolute z-20 -translate-y-1/2 flex items-center gap-1 text-[11px] whitespace-nowrap text-light-tx dark:text-dark-tx
-                       hover:underline focus:outline-none focus:ring-2 focus:ring-primary rounded
+                       hover:underline focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark rounded
                        {nah && !nah.has(r.kapitel) ? 'opacity-30' : ''}"
                 style="left: {r.x}px; top: {r.y}px"
                 title="{r.titel}{r.aspekte.length ? ` — ${r.aspekte.join(', ')}` : ''}"

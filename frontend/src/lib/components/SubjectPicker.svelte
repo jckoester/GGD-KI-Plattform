@@ -81,7 +81,7 @@
         placeholder="Fach suchen…"
         class="w-full bg-transparent text-light-tx dark:text-dark-tx
                placeholder:text-light-tx-2 dark:placeholder:text-dark-tx-2
-               focus:outline-none focus:ring-2 focus:ring-primary"
+               focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
         autocomplete="off"
       />
     </div>

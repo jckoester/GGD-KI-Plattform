@@ -575,7 +575,7 @@
 {#if showContextMenu}
     <div role="presentation" class="fixed inset-0 z-50 bg-black/10" onclick={hideMenu}></div>
     <div
-        class="fixed z-50 bg-white dark:bg-dark-bg-2 rounded-lg shadow-lg border border-light-ui-3 dark:border-dark-ui-3 py-2 min-w-[160px]"
+        class="fixed z-50 bg-light-karte dark:bg-dark-bg-2 rounded-lg shadow-lg border border-light-ui-3 dark:border-dark-ui-3 py-2 min-w-[160px]"
         style="left: {showContextMenu.x}px; top: {showContextMenu.y}px;"
         role="presentation"
         onclick={(e) => e.stopPropagation()}
@@ -615,7 +615,7 @@
         class="fixed inset-0 z-50 bg-black/30 flex items-center justify-center p-4"
     >
         <div
-            class="bg-white dark:bg-dark-bg-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-6 max-w-md w-full"
+            class="bg-light-karte dark:bg-dark-bg-2 rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-6 max-w-md w-full"
             role="dialog"
             aria-modal="true"
         >
@@ -657,7 +657,7 @@
 
 {#if fehlListe.fehlend.length || fehlListe.mehrdeutig.length}
     <details
-        class="rounded-md border border-light-ui-3 dark:border-dark-ui-3 bg-white dark:bg-dark-bg px-3 py-2 text-sm"
+        class="rounded-md border border-light-ui-3 dark:border-dark-ui-3 bg-light-karte dark:bg-dark-bg px-3 py-2 text-sm"
         data-uebersicht="begriffe"
     >
         <summary class="cursor-pointer text-light-tx dark:text-dark-tx">
@@ -718,7 +718,7 @@
 
 {#if absprachenDaten?.fach?.length}
     <!-- Absprachen anderer Fächer mit dem ganzen Fach, ohne Kapitel (0.63, AY Teil 2) -->
-    <div class="rounded-md border border-light-ui-3 dark:border-dark-ui-3 bg-white dark:bg-dark-bg px-3 py-2" data-uebersicht="absprachen">
+    <div class="rounded-md border border-light-ui-3 dark:border-dark-ui-3 bg-light-karte dark:bg-dark-bg px-3 py-2" data-uebersicht="absprachen">
         <AbsprachenAnzeige vonAussen={absprachenDaten.fach} titel="Absprachen anderer Fächer mit dem ganzen Fach" />
     </div>
 {/if}
@@ -1063,7 +1063,7 @@
                         <tr
                             class="border-b border-light-ui-3 dark:border-dark-ui-3
                                    {entryIndex % 2 === 0
-                                ? 'bg-white dark:bg-transparent'
+                                ? 'bg-light-karte dark:bg-transparent'
                                 : 'bg-light-bg-2/50 dark:bg-dark-bg-2/50'}"
                             draggable={editMode}
                             ondragstart={(e) => {

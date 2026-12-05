@@ -71,7 +71,7 @@
                                onmouseenter={() => (ueber = { r: i, s: j })} onfocus={() => (ueber = { r: i, s: j })}
                                style={gefuellt(c) ? `background-color: var(--diagramm-stufe-${c.farbe}); color: var(--diagramm-stufe-${c.farbe}-tx)` : undefined}
                                class="flex flex-col items-center justify-center h-11 min-w-14 px-1 rounded
-                                      focus:outline-none focus:ring-2 focus:ring-primary
+                                      focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark
                                       {gefuellt(c) ? 'hover:ring-2 hover:ring-light-tx dark:hover:ring-dark-tx'
                                                    : `${c.diagonal ? 'bg-light-ui-2 dark:bg-dark-ui-2' : 'bg-light-bg-2 dark:bg-dark-bg-2'} hover:bg-light-ui-3 dark:hover:bg-dark-ui-3`}
                                       {ueber && (ueber.r === i || ueber.s === j) && !gefuellt(c) ? 'ring-1 ring-light-ui-3 dark:ring-dark-ui-3' : ''}">

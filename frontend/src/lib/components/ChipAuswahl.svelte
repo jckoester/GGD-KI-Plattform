@@ -105,7 +105,7 @@
                     onclick={() => entferne(wert)}
                     aria-label="{f.name} entfernen"
                     class="rounded-full text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx
-                           dark:hover:text-dark-tx focus:outline-none focus:ring-2 focus:ring-primary"
+                           dark:hover:text-dark-tx focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark"
                 >
                     <X class="w-3.5 h-3.5" />
                 </button>

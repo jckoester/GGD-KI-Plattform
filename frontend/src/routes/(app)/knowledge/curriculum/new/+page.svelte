@@ -153,7 +153,7 @@
         >
             ← Curricula
         </a>
-        <h1 class="mt-2 text-2xl font-bold text-light-tx dark:text-dark-tx">
+        <h1 class="mt-2 text-2xl font-semibold text-light-tx dark:text-dark-tx">
             Neues Curriculum anlegen
         </h1>
         <p class="mt-1 text-sm text-light-tx-2 dark:text-dark-tx-2">

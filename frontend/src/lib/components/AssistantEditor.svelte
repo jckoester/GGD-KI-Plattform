@@ -1101,7 +1101,7 @@
             </a>
             <span class="text-light-tx-2 dark:text-dark-tx-2">/</span>
             <Bot class="w-5 h-5 text-light-bl dark:text-dark-bl" />
-            <h1 class="text-xl font-bold text-light-tx dark:text-dark-tx">
+            <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
                 {isNew
                     ? "Neuer Assistent"
                     : form.name || "Assistent bearbeiten"}

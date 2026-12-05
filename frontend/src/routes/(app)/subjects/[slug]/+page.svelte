@@ -157,7 +157,7 @@
     {#if subject}
         <div class="flex items-center gap-3 mb-6">
             <SubjectIcon name={subject.icon} size={28} color={subject.color} />
-            <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+            <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
                 {subject.name}
             </h1>
         </div>

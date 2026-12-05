@@ -8,7 +8,7 @@
 <PageBody breit>
     <div class="flex items-center justify-between gap-4 mb-6 flex-wrap">
         <div>
-            <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+            <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
                 Alle Bausteine
             </h1>
             <p class="mt-1 text-sm text-light-tx-2 dark:text-dark-tx-2">

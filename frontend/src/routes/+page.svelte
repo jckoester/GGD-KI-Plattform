@@ -130,7 +130,7 @@
                         required
                         class="w-full rounded-lg border-light-ui-3 dark:border-dark-ui-3
                         bg-light-bg dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                        focus:border-primary focus:ring-primary"
+                        focus:border-primary dark:focus:border-primary-dark focus:ring-primary dark:focus:ring-primary-dark"
                     />
                 </div>
                 <div class="space-y-1">
@@ -147,12 +147,12 @@
                         required
                         class="w-full rounded-lg border-light-ui-3 dark:border-dark-ui-3
                         bg-light-bg dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
-                        focus:border-primary focus:ring-primary"
+                        focus:border-primary dark:focus:border-primary-dark focus:ring-primary dark:focus:ring-primary-dark"
                     />
                 </div>
                 {#if error}
                     <p
-                        class="text-sm text-light-re dark:text-dark-re bg-red-50 dark:bg-dark-ui rounded-lg px-3 py-2"
+                        class="text-sm text-light-re dark:text-dark-re bg-light-re-bg dark:bg-dark-re-bg rounded-lg px-3 py-2"
                     >
                         {error}
                     </p>

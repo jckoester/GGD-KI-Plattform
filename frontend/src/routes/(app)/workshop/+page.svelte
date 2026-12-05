@@ -308,7 +308,7 @@
             <!-- Vorschau: führt wie der Titel in die Ansicht (Dokument: der Editor). Für
                  Tastatur und Vorleser genügt der Titel-Link, daher hier aus der Reihenfolge. -->
             <a href="/workshop/{item.id}" tabindex="-1" aria-hidden="true"
-               class="flex items-center justify-center bg-white h-40 overflow-hidden hover:opacity-90 transition-opacity">
+               class="flex items-center justify-center bg-bild-grund h-40 overflow-hidden hover:opacity-90 transition-opacity">
                 {#if isImageLike(item.mime_type)}
                     <img
                         src="/api/artifacts/{item.id}"
@@ -317,7 +317,7 @@
                         class="max-h-40 max-w-full object-contain"
                     />
                 {:else}
-                    <FileText class="w-10 h-10 text-light-tx-3" />
+                    <FileText class="w-10 h-10 text-light-tx-3 dark:text-dark-tx-3" />
                 {/if}
             </a>
 

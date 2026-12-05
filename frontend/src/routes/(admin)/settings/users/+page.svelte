@@ -154,7 +154,7 @@
                                         {#each u.roles as r}
                                             <span
                                                 class="px-1.5 py-0.5 rounded text-xs border {ELEVATED.has(r)
-                                                    ? 'border-primary text-light-bl dark:text-dark-bl bg-primary/10'
+                                                    ? 'border-primary dark:border-primary-dark text-light-bl dark:text-dark-bl bg-primary/10 dark:bg-primary-dark/10'
                                                     : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2'}"
                                             >
                                                 {r}

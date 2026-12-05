@@ -180,7 +180,7 @@
 <PageBody>
     <ZurueckLink href="/welcome" schliessen />
     <div class="mb-6">
-        <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
             Unterricht
         </h1>
         <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
@@ -192,9 +192,9 @@
 
     {#if error}
         <div
-            class="mb-4 p-3 bg-red-100 dark:bg-red-900/20 border border-red-300 dark:border-red-700 rounded-lg"
+            class="mb-4 p-3 bg-light-re-bg dark:bg-dark-re-bg border border-light-re-2 dark:border-dark-re-2 rounded-lg"
         >
-            <p class="text-sm text-red-700 dark:text-red-300">{error}</p>
+            <p class="text-sm text-light-re dark:text-dark-re">{error}</p>
         </div>
     {/if}
 
@@ -527,7 +527,7 @@
                                         group.id,
                                         e.currentTarget.checked,
                                     )}
-                                class="rounded border-light-ui-3 dark:border-dark-ui-3 text-primary"
+                                class="rounded border-light-ui-3 dark:border-dark-ui-3 text-light-bl dark:text-dark-bl"
                             />
                             Für Schüler:innen sichtbar
                         </label>
@@ -558,7 +558,7 @@
                 <button
                     onclick={() => handleDeleteGroup(group.id)}
                     class="p-1.5 rounded-lg text-light-re dark:text-dark-re
-         hover:bg-red-100 dark:hover:bg-red-900/20 transition-colors"
+         hover:bg-light-re-bg dark:hover:bg-dark-re-bg transition-colors"
                     title="Löschen"
                 >
                     <Trash2 size={16} />

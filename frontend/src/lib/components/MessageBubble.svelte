@@ -637,7 +637,7 @@
 {:else if message.role === 'error'}
     <div class="w-full">
         <div class="flex items-start gap-2 bg-light-re-bg dark:bg-dark-re-bg/20
-                    border border-red-200 dark:border-red-900
+                    border border-light-re/30 dark:border-dark-re/40
                     rounded-lg px-4 py-3 text-light-re dark:text-dark-re">
             <AlertCircle class="w-4 h-4 mt-0.5 shrink-0" />
             <p class="text-sm whitespace-pre-wrap">{message.content}</p>

@@ -371,7 +371,7 @@
                     {/if}
                 {:else}
                     <div class="flex items-center gap-3 flex-wrap">
-                        <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+                        <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
                             {@html renderInlineMath(node.title)}
                         </h1>
                         {#if isAdmin && isImported}

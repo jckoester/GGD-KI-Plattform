@@ -37,7 +37,7 @@
     <li>
         <button type="button" onclick={() => onwaehle(id)}
                 class="w-full text-left rounded border border-light-ui-3 dark:border-dark-ui-3 px-2 py-1
-                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 focus:outline-none focus:ring-2 focus:ring-primary">
+                       hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark">
             <span class="flex flex-wrap items-baseline gap-1.5">
                 {@render marke(faecherJe[x?.fach_id])}
                 <span class="font-medium text-light-tx dark:text-dark-tx">{x?.titel}</span>

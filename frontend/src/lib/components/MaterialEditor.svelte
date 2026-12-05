@@ -145,7 +145,7 @@
         {#if dropdownOpen && dropdownItems.length > 0}
             <div
                 class="absolute bottom-full left-0 right-0 mb-1 z-50
-                        bg-white dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3
+                        bg-light-karte dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3
                         rounded-md shadow-lg max-h-56 overflow-y-auto"
             >
                 {#if loading}

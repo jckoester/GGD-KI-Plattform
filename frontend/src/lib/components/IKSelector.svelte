@@ -273,7 +273,7 @@
         <!-- Dropdown mit Suchergebnissen -->
         {#if showDropdown && (searchResults.length > 0 || loading)}
             <div
-                class="absolute top-full left-0 right-0 mt-1 z-50 bg-white dark:bg-dark-bg-2
+                class="absolute top-full left-0 right-0 mt-1 z-50 bg-light-karte dark:bg-dark-bg-2
                         border border-light-ui-3 dark:border-dark-ui-3 rounded-md shadow-lg max-h-60 overflow-y-auto"
             >
                 {#if loading}

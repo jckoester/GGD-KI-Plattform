@@ -419,7 +419,7 @@
     {:else}
         <div class="mb-4">
             <div class="flex items-center gap-3">
-                <h1 class="text-2xl font-bold text-light-tx dark:text-dark-tx">
+                <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">
                     Baustein bearbeiten
                 </h1>
                 {#if node}
@@ -1179,8 +1179,8 @@
             <!-- Erfolgsmeldung -->
             {#if savedMessage}
                 <div
-                    class="mt-4 p-3 text-sm text-green-700 dark:text-green-400
-                    bg-green-100 dark:bg-green-900/30 rounded-md"
+                    class="mt-4 p-3 text-sm text-light-gr dark:text-dark-gr
+                    bg-light-gr-bg dark:bg-dark-gr-bg rounded-md"
                 >
                     {savedMessage}
                 </div>
@@ -1231,7 +1231,7 @@
                             onclick={() => {
                                 showArchiveConfirm = false;
                             }}
-                            class="knopf-zweit px-3 py-1.5 rounded-md text-sm hover:border-primary transition-colors"
+                            class="knopf-zweit px-3 py-1.5 rounded-md text-sm hover:border-primary dark:hover:border-primary-dark transition-colors"
                         >
                             Abbrechen
                         </button>
@@ -1299,7 +1299,7 @@
                                 showCopyDialog = false;
                                 copyError = null;
                             }}
-                            class="knopf-zweit px-3 py-1.5 rounded-md text-sm hover:border-primary transition-colors"
+                            class="knopf-zweit px-3 py-1.5 rounded-md text-sm hover:border-primary dark:hover:border-primary-dark transition-colors"
                         >
                             Abbrechen
                         </button>

@@ -153,6 +153,19 @@ Zwei Klassen in `routes/layout.css` (Ebene `components`) statt Handgestaltung an
 <p class="text-base-content">...</p>
 ```
 
+### Karten, Bilder, Überschriften (seit 0.84)
+
+- **Weiße Karte** im Hellmodus: `bg-light-karte` (weiß, heller als `light-bg`), dazu `dark:bg-dark-bg`
+  oder `dark:bg-dark-bg-2`. **Grund unter Bildern und Zeichnungen**, in beiden Modi weiß: `bg-bild-grund`.
+- **Erfolg, Fehler, Warnung als Fläche:** `bg-light-gr-bg dark:bg-dark-gr-bg` usw.; Rahmen in der Akzentfarbe
+  mit Deckkraft (`border-light-re/30 dark:border-dark-re/40`) oder `-2`.
+- **Primärfarbe** nie ohne Dunkel-Gegenstück: `focus:ring-primary dark:focus:ring-primary-dark`, als Schrift
+  `text-light-bl dark:text-dark-bl`.
+- **Seitenüberschrift** (`h1`): `text-2xl font-semibold`; Ausnahmen Kopfzeile und Willkommen.
+- Erlaubt bleiben `black/NN` und `white/NN` mit Deckkraft (Abdunklung hinter Dialogen, Schimmer auf Flächen).
+
+Wächter: `lib/einheitliche_oberflaeche.test.js` (rohe Palettenfarben, Primärfarbe ohne `dark:`, `h1`).
+
 ## Routing
 
 Alle Route-Pfade sind **englisch**, Kleinschreibung, Bindestriche statt Unterstriche.

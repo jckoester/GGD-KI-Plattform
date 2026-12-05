@@ -125,8 +125,8 @@
           onclick={() => { depth = d }}
           class="px-2.5 py-1 rounded text-xs border transition-colors
                  {depth === d
-                   ? 'bg-primary/10 border-primary text-primary font-medium'
-                   : 'border-light-ui-3 text-light-tx-2 dark:text-dark-tx-2'}"
+                   ? 'bg-primary/10 dark:bg-primary-dark/10 border-primary dark:border-primary-dark text-light-bl dark:text-dark-bl font-medium'
+                   : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2'}"
         >{d}</button>
       {/each}
     </div>
