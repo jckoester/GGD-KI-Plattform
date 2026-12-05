@@ -1,9 +1,0 @@
-{
- "lauf": "betrieb_pruefen",
- "beginn": "2026-11-30T18:41:08.412573+00:00",
- "ende": "2026-11-30T18:41:08.527752+00:00",
- "exit_code": 0,
- "ausgabe": [
-  "2026-11-30 19:41:08,513 - __main__ - INFO - betrieb_pruefen probleme=0 speicher_knapp=False mail=False "
- ]
-}

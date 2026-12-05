@@ -88,3 +88,6 @@ infra/litellm_config.dev.yaml.bak-2026-11-29-vor-eu
 # Auszüge der Datensicherung (Dienst `backup`, 0.73) — enthalten alle Daten der Plattform
 backups/
 config/school_year_2027_28.yaml
+data/cron_status/_budget_invariante.json
+data/cron_status/betrieb_pruefen.json
+data/cron_status/cleanup_oauth.json

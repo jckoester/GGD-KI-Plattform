@@ -5,30 +5,28 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.86.0] – 2026-12-05
+
 ### Neu
 
-- `/budget`: Haushaltsansatz je Haushaltsjahr (Dezember bis November), oben und einklappbar — ein Gesamtbetrag,
-  verteilt auf Schüler:innen, Lehrkräfte und System; eintragbar für das laufende und das nächste Jahr.
-- `/budget`: Wochenbeträge getrennt nach Schüler:innen und Lehrkräften mit „Verfügbar laut Ansatz“ und Rest; Reiter
-  „Planung“ rechnet gegen den Ansatz des nächsten Haushaltsjahres; die Planung wird mit dem Ansatz gespeichert und
-  im neuen Haushaltsjahr zum Übernehmen angeboten.
-- `/budget`: Haushaltsjahr-Sicht — Verbrauch seit Dezember je Posten gegen den Ansatz, Hochrechnung, Zusage und
-  Höchstfall, Systemkosten nach Zweck; Warnung, wenn ein Posten absehbar überschritten wird.
-- Haushaltsbremse: Nachschläge eines Topfs pausieren, wenn der Haushaltsansatz nur noch für die zugesagten
-  Wochenbeträge reicht; das Profil nennt den Grund, `/budget` zeigt den Spielraum.
-- `/budget`: Abschnitt „Schultopf“ — Stand je Topf, Reserve und Korrektur buchen (mit Vorschlag und Audit-Log);
-  bisher nur mit `scripts/budget_topf.py`.
-- Wächter im Montagslauf: prüft je Topf, ob Verbrauch, offene Guthaben, künftige Wochenbeträge und Schultopf in
-  den Haushaltsansatz passen; meldet eine Verletzung auf `/budget`, im System-Status und per Mail an `OPS_NOTIFY_TO`.
+- `/budget`: Haushaltsansatz je Haushaltsjahr (Dezember bis November) — ein Gesamtbetrag, verteilt auf
+  Schüler:innen, Lehrkräfte und System; oben auf der Seite, einklappbar, mit Verbrauch, Hochrechnung und Höchstfall.
+- `/budget`: Wochenbeträge mit „Verfügbar laut Ansatz“ je Topf; Reiter „Planung“ für das nächste Haushaltsjahr,
+  gespeichert und im neuen Jahr zum Übernehmen angeboten.
+- `/budget`: Abschnitt „Schultopf“ — Reserve und Korrektur buchen (bisher nur per Skript).
+- Haushaltsbremse: Nachschläge pausieren, wenn der Ansatz eines Topfs nur noch für die Wochenbeträge reicht.
+- Wächter im Montagslauf: meldet, wenn die Zusagen den Haushaltsansatz übersteigen (`/budget`, System-Status, Mail
+  an `OPS_NOTIFY_TO`).
 
 ### Geändert
 
-- Zeile „System“ auf `/budget` und `/statistics/costs`: nennt jetzt alle Systemaufrufe (Aufgabenerkennung,
-  Assistenten-Vorschlag, Einbettungen).
+- Zeile „System“ auf `/budget` und `/statistics/costs` nennt alle Systemaufrufe.
 
 ### Nach dem Update
 
-- Migration 0123 (Haushaltsansatz). Den Ansatz für 2027 auf `/budget` eintragen.
+- Migration 0123 (Haushaltsansatz).
+- Auf `/budget` den Haushaltsansatz 2027 eintragen — ohne Ansatz gibt es weder Bremse noch Wächter.
+- Optional in `budget_tiers.yaml`: `system_anteil` (Vorgabe 0.15) und `reserve_wochen` (Vorgabe 3).
 
 ## [0.85.0] – 2026-12-05
 

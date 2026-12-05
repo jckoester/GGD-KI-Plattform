@@ -40,6 +40,17 @@ _UUID_OID = 2950
 
 
 @pytest.fixture(autouse=True)
+def _cron_status_im_tmp(monkeypatch, tmp_path_factory):
+    """Statusdateien der Läufe (0.76) und der Stand des Budget-Wächters (0.86) landen je Test
+    in einem eigenen Verzeichnis, nie in `data/cron_status/`. Sonst schriebe jeder Test, der
+    den Montagslauf ausführt, `_budget_invariante.json` des Entwicklungsrechners — und der
+    System-Status zeigte danach Testwerte."""
+    from app.config import settings
+
+    monkeypatch.setattr(settings, "cron_status_dir", str(tmp_path_factory.mktemp("cron_status")))
+
+
+@pytest.fixture(autouse=True)
 def _loeschprotokoll_im_tmp(monkeypatch, tmp_path_factory):
     """Das Löschprotokoll (0.73) schreibt in ein Verzeichnis je Test, nie nach `data/`.
 

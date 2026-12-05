@@ -152,7 +152,7 @@ dazukommt. Jetzt prüft ein Test sie gegen die `docker-compose.yml`
 | `cleanup_generated_images` | täglich 04:30 Uhr | ✅ | Erzeugte Bilder nach Ablauf der Frist löschen |
 | `cleanup_artifacts` | täglich 04:45 Uhr | ✅ | Abgelaufene Produkte der Werkstatt löschen |
 | `node_lifecycle` | täglich 05:00 Uhr | ✅ | Abgelaufene Bausteine archivieren, lange archivierte löschen |
-| `weekly_budget_accrual` | montags 05:00 Uhr | — | Wochenguthaben zuteilen (idempotent; ein ausgefallener Lauf holt nach) |
+| `weekly_budget_accrual` | montags 05:00 Uhr | — | Wochenguthaben zuteilen (idempotent; ein ausgefallener Lauf holt nach); seit 0.86 danach der Budget-Wächter |
 | `sync_timetable` | Mo–Fr 05:30 Uhr | — | Stundenplan abgleichen: Entfall, Vertretung, Verlegung |
 | `crisis_reminders` | täglich 06:00 Uhr | — | An unerledigte Krisenfälle erinnern, vor der Löschgrenze warnen |
 | `betrieb_pruefen` | täglich 06:30 Uhr | — | Überfällige Läufe und knappen Speicherplatz per Mail an `OPS_NOTIFY_TO` melden (seit 0.76) |
