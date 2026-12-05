@@ -856,6 +856,27 @@ export async function saveBudgetPlanung(jahr, planung) {
   return res.json();
 }
 
+// Schultopf (0.86): Stand je Topf, Reserve und Korrektur buchen
+export async function getSchultopf() {
+  const res = await fetch(`${BASE}/admin/budgets/topf`, { credentials: "include" });
+  if (!res.ok)
+    throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail);
+  return res.json();
+}
+
+export async function postSchultopf(buchung) {
+  // buchung: { topf, art: "reserve" | "korrektur", betrag_eur, grund }
+  const res = await fetch(`${BASE}/admin/budgets/topf`, {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(buchung),
+  });
+  if (!res.ok)
+    throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail);
+  return res.json();
+}
+
 // Haushaltsjahr-Sicht (0.86): Verbrauch Dezember–November je Posten gegen den Ansatz
 export async function getHaushaltsjahr(jahr = null) {
   const q = jahr ? `?jahr=${jahr}` : "";

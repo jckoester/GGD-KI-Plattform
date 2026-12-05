@@ -11,6 +11,7 @@
     import ZuschlagAufbuchen from '$lib/components/ZuschlagAufbuchen.svelte';
     import HaushaltsAnsatz from '$lib/components/HaushaltsAnsatz.svelte';
     import WochenbetragTabelle from '$lib/components/WochenbetragTabelle.svelte';
+    import SchultopfVerwalten from '$lib/components/SchultopfVerwalten.svelte';
     import BudgetVerlauf from '$lib/components/BudgetVerlauf.svelte';
     import { zeigbar } from '$lib/budgetverlauf.js';
     import { SYSTEM_BESCHREIBUNG, systemText } from '$lib/systemkosten.js';
@@ -379,6 +380,8 @@
 
 
     {/if}
+
+    <SchultopfVerwalten />
 
     <ZuschlagAufbuchen />
 </div>

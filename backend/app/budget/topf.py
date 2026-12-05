@@ -81,3 +81,25 @@ def buchen(
     )
     db.add(zeile)
     return zeile
+
+
+async def summen_je_art(db: AsyncSession, schuljahr: str, topf: str) -> dict[str, float]:
+    """Summe der Buchungen je Art im Schuljahr (Nachschläge negativ)."""
+    zeilen = (await db.execute(
+        select(BudgetTopf.art, func.sum(BudgetTopf.betrag_usd))
+        .where(BudgetTopf.schuljahr == schuljahr, BudgetTopf.topf == topf)
+        .group_by(BudgetTopf.art)
+    )).all()
+    summen = {art: 0.0 for art in ARTEN}
+    summen.update({art: float(betrag or 0) for art, betrag in zeilen})
+    return summen
+
+
+async def letzte_buchungen(db: AsyncSession, schuljahr: str, anzahl: int = 10) -> list[BudgetTopf]:
+    """Die letzten Reserve- und Korrekturbuchungen (von Hand), neueste zuerst."""
+    return list((await db.execute(
+        select(BudgetTopf)
+        .where(BudgetTopf.schuljahr == schuljahr, BudgetTopf.art.in_(("reserve", "korrektur")))
+        .order_by(BudgetTopf.erstellt_am.desc(), BudgetTopf.id.desc())
+        .limit(anzahl)
+    )).scalars().all())

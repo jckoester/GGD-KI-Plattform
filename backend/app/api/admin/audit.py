@@ -53,6 +53,7 @@ BEZEICHNUNG: dict[str, str] = {
     "budget_changed": "Wochenbetrag geändert",
     "budget_granted": "Zuschlag gebucht",
     "budget_plan_changed": "Haushaltsansatz geändert",
+    "budget_pot_booked": "Schultopf gebucht",
     "guardrail_changed": "Guardrail geändert",
     "site_text_changed": "Site-Text geändert",
     "holidays_changed": "Ferienkalender geändert",

@@ -121,3 +121,9 @@ def test_schueler_gegen_posten_plus_system_mit_zuschlag():
 def test_genau_null_spielraum_bremst():
     a = haushalt.Ansatz(100, 0, 0)
     assert _lagen(a, verbrauch={"schueler": 100.0}, anteil=0.0)["schueler"].bremst()
+
+
+@pytest.mark.parametrize("wert, erwartet", [(None, 3), (5, 5), (-1, 0), ("x", 3)])
+def test_reserve_wochen(tiers_aus, wert, erwartet):
+    tiers_aus({} if wert is None else {"reserve_wochen": wert})
+    assert tiers.reserve_wochen() == erwartet

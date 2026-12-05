@@ -2,12 +2,13 @@
 """
 Schultopf ansehen und füllen (Päckchen AI, Teil A).
 
-Bis die Oberfläche auf /budget kommt (Teil B), bucht die Verwaltung Reserve und Korrekturen
-hier. Beträge in **Euro**; gebucht wird in der Währung des Proxys (Umrechnung mit dem
+Seit 0.86 bucht die Verwaltung Reserve und Korrekturen auf /budget (Abschnitt „Schultopf“,
+mit Eintrag im Audit-Log). Dieses Skript bleibt für den Betrieb ohne Oberfläche; es schreibt
+**kein** Audit-Log. Beträge in **Euro**; gebucht wird in der Währung des Proxys (Umrechnung mit dem
 aktuellen Kurs wie überall im Budget).
 
 Die Reserve ist ein fester Betrag je Topf (E25). Orientierung nach der Formel aus dem Plan:
-`reserve_wochen (3) × Summe der Wochenbeträge aller Personen des Topfs` — `stand` zeigt diesen
+`reserve_wochen` (Vorgabe 3) × Summe der Wochenbeträge aller Personen des Topfs` — `stand` zeigt diesen
 Wert für die heute angemeldeten Konten.
 
 Verwendung:
@@ -26,12 +27,11 @@ from sqlalchemy import select
 
 from app.budget import topf
 from app.budget.exchange import get_current_rate
-from app.budget.tiers import get_budget_for
+from app.budget.tiers import get_budget_for, reserve_wochen
 from app.db.models import PseudonymAudit
 from app.db.session import AsyncSessionLocal
 from app.planning.calendar import load_school_year
 
-RESERVE_WOCHEN = 3  # E6, Orientierung — die Reserve selbst trägt die Verwaltung ein (E25)
 
 
 async def stand() -> None:
@@ -46,12 +46,13 @@ async def stand() -> None:
             wochensumme[topf.topf_von(p.role)] += betrag
             anzahl[topf.topf_von(p.role)] += 1
         print(f"Schuljahr {schuljahr} · Kurs {kurs:.4f}")
+        reserve_n = reserve_wochen()  # E6, Orientierung — gebucht wird ein fester Betrag (E25)
         for t in topf.TOEPFE:
             s = await topf.stand(db, schuljahr, t)
             print(
                 f"  {t:12s} Stand {s / kurs:9.2f} € · {anzahl[t]} Konten · "
                 f"Wochensumme {wochensumme[t]:.2f} € · Reserve nach Formel "
-                f"{RESERVE_WOCHEN} × {wochensumme[t]:.2f} = {RESERVE_WOCHEN * wochensumme[t]:.2f} €"
+                f"{reserve_n} × {wochensumme[t]:.2f} = {reserve_n * wochensumme[t]:.2f} €"
             )
 
 

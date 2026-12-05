@@ -112,6 +112,20 @@ def system_anteil() -> float:
     return zahl
 
 
+#: Reserve als Startfüllung des Schultopfs: so viele Wochenbeträge je Person (E6). Nur ein
+#: Vorschlag auf `/budget` — gebucht wird ein fester Euro-Betrag (E25).
+RESERVE_WOCHEN_DEFAULT = 3
+
+
+def reserve_wochen() -> int:
+    wert = _load_budget_tiers().get("reserve_wochen", RESERVE_WOCHEN_DEFAULT)
+    try:
+        return max(0, int(wert))
+    except (TypeError, ValueError):
+        logger.warning("reserve_wochen=%r unbrauchbar, nutze %d", wert, RESERVE_WOCHEN_DEFAULT)
+        return RESERVE_WOCHEN_DEFAULT
+
+
 def einheiten_je_euro() -> int:
     """Wie viele **Einheiten** ein Euro sind. Vorgabe 10 000 — ein Hundertstelcent.
 

@@ -15,12 +15,14 @@ from app.auth.jwt import JwtPayload
 from app.budget.exchange import get_current_rate
 from app.budget.forecast import BELASTBAR_AB_WOCHEN, Hochrechnung, hochrechnen, verlauf
 from app.budget import haushalt, wochenstatistik
+from app.budget import topf as topf_mod
 from app.budget.schulwochen import anzahl_unterrichtswochen, unterrichtswochen, wochen_bis
 from app.budget.tiers import (
     _load_budget_tiers,
     _stufe,
     einheiten_je_euro,
     invalidate_budget_tiers_cache,
+    reserve_wochen,
     system_anteil,
     vorsprung_wochen,
 )
@@ -530,6 +532,107 @@ async def planung_speichern(
     zeile = await db.get(BudgetAnsatz, jahr)
     await db.refresh(zeile)
     return _jahr(jahr, zeile, heute)
+
+
+# ── Schultopf: Reserve und Korrektur (Päckchen AI, Teil B, Schritt 4; E25) ────
+#
+# Bis 0.85 nur über `scripts/budget_topf.py`. Beträge in Euro, gebucht in der Währung des
+# Proxys (aktueller Kurs). Den Vorschlag für die Reserve rechnet die Seite:
+# `reserve_wochen` × mittlerer Wochenbetrag × Personen (E6), die Personenzahl ist überschreibbar.
+
+
+class TopfBuchung(BaseModel):
+    art: str
+    betrag_eur: float
+    grund: Optional[str]
+    erstellt_am: datetime
+
+
+class TopfInfo(BaseModel):
+    topf: Literal["schueler", "lehrkraefte"]
+    stand_eur: float
+    #: Summen des Schuljahres je Art (reserve, verfall, nachschlag ≤ 0, korrektur).
+    summen_eur: dict[str, float]
+    konten: int
+    #: Mittlerer Wochenbetrag der angemeldeten Konten (ohne Konten: Mittel der Stufen).
+    wochenbetrag_schnitt_eur: float
+
+
+class TopfAntwort(BaseModel):
+    schuljahr: str
+    reserve_wochen: int
+    toepfe: list[TopfInfo]
+    #: Letzte Reserve- und Korrekturbuchungen, beide Töpfe, neueste zuerst.
+    buchungen: list[dict]
+
+
+class TopfEintrag(BaseModel):
+    topf: Literal["schueler", "lehrkraefte"]
+    art: Literal["reserve", "korrektur"]
+    betrag_eur: float = Field(ge=-100_000, le=100_000)
+    grund: str = Field(min_length=3, max_length=300)
+
+    @model_validator(mode="after")
+    def _vorzeichen(self) -> "TopfEintrag":
+        if self.art == "reserve" and self.betrag_eur <= 0:
+            raise ValueError("Eine Reserve muss größer als null sein.")
+        if self.betrag_eur == 0:
+            raise ValueError("Eine Buchung über 0 € ändert nichts.")
+        return self
+
+
+async def _topf_antwort(db: AsyncSession) -> TopfAntwort:
+    schuljahr = load_school_year().schuljahr
+    kurs = await get_current_rate(db)
+    rows = await _stufenzeilen(db)
+    toepfe = []
+    for name in topf_mod.TOEPFE:
+        eigene = [r for r in rows if (r.grade is None) == (name == "lehrkraefte")]
+        konten = sum(r.user_count for r in eigene)
+        if konten:
+            schnitt = sum(r.max_budget_eur * r.user_count for r in eigene) / konten
+        else:
+            schnitt = sum(r.max_budget_eur for r in eigene) / len(eigene) if eigene else 0.0
+        summen = await topf_mod.summen_je_art(db, schuljahr, name)
+        toepfe.append(TopfInfo(
+            topf=name, stand_eur=round(sum(summen.values()) / kurs, 2),
+            summen_eur={k: round(v / kurs, 2) for k, v in summen.items()},
+            konten=konten, wochenbetrag_schnitt_eur=round(schnitt, 4),
+        ))
+    buchungen = [
+        {"topf": b.topf, "art": b.art, "betrag_eur": round(float(b.betrag_usd) / kurs, 2),
+         "grund": b.grund, "erstellt_am": b.erstellt_am}
+        for b in await topf_mod.letzte_buchungen(db, schuljahr)
+    ]
+    return TopfAntwort(schuljahr=schuljahr, reserve_wochen=reserve_wochen(), toepfe=toepfe,
+                       buchungen=buchungen)
+
+
+@router.get("/topf", response_model=TopfAntwort)
+async def topf_lesen(
+    _: JwtPayload = Depends(require_any_role(["budget", "admin"])),
+    db: AsyncSession = Depends(get_db),
+) -> TopfAntwort:
+    return await _topf_antwort(db)
+
+
+@router.post("/topf", response_model=TopfAntwort)
+async def topf_buchen(
+    body: TopfEintrag,
+    current_user: JwtPayload = Depends(require_any_role(["budget", "admin"])),
+    db: AsyncSession = Depends(get_db),
+) -> TopfAntwort:
+    """Reserve oder Korrektur in einen Topf buchen (Korrektur auch negativ)."""
+    schuljahr = load_school_year().schuljahr
+    kurs = await get_current_rate(db)
+    topf_mod.buchen(db, schuljahr=schuljahr, topf=body.topf, art=body.art,
+                    betrag_usd=round(body.betrag_eur * kurs, 6), grund=body.grund.strip())
+    # Der Grund steht in der Buchung selbst; ins Protokoll nur die Handlung (wie beim Zuschlag).
+    await audit(db, "admin", "budget_pot_booked", akteur=current_user,
+                ziel=("topf", body.topf),
+                daten={"art": body.art, "betrag_eur": body.betrag_eur, "schuljahr": schuljahr})
+    await db.commit()
+    return await _topf_antwort(db)
 
 
 # ── Haushaltsjahr-Sicht (Päckchen AI, Teil B, Schritt 2) ─────────────────────

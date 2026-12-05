@@ -52,6 +52,10 @@ nachschlag:
 # /budget als diesen Anteil des Schüleransatzes vor. Eingetragen wird der Ansatz auf /budget.
 system_anteil: 0.15
 
+# Reserve für den Schultopf (seit 0.86): /budget schlägt so viele Wochenbeträge je Person als
+# Startfüllung vor. Gebucht wird ein fester Betrag auf /budget.
+reserve_wochen: 3
+
 # Die Beträge unten sind ein BEISPIEL. Der eigene Wert ergibt sich aus dem Jahrestopf der
 # Schule, geteilt durch die Unterrichtswochen und verteilt auf die Stufen — nicht
 # umgekehrt. Die Oberfläche rechnet die Jahressumme beim Eintragen vor.

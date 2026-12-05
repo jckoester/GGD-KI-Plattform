@@ -16,6 +16,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Höchstfall, Systemkosten nach Zweck; Warnung, wenn ein Posten absehbar überschritten wird.
 - Haushaltsbremse: Nachschläge eines Topfs pausieren, wenn der Haushaltsansatz nur noch für die zugesagten
   Wochenbeträge reicht; das Profil nennt den Grund, `/budget` zeigt den Spielraum.
+- `/budget`: Abschnitt „Schultopf“ — Stand je Topf, Reserve und Korrektur buchen (mit Vorschlag und Audit-Log);
+  bisher nur mit `scripts/budget_topf.py`.
 
 ### Geändert
 

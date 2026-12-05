@@ -404,25 +404,31 @@ nur der eigenen Gruppe; Lehrkräfte können Schüler:innen nichts wegnehmen und 
 | Art | Woher |
 |---|---|
 | `verfall` | der Montagslauf, je Topf und Woche summiert |
-| `reserve` | von der Verwaltung gebucht, `scripts/budget_topf.py reserve` |
-| `korrektur` | von der Verwaltung, `scripts/budget_topf.py korrektur` (auch negativ) |
+| `reserve` | von der Verwaltung gebucht, auf `/budget` (seit 0.86) oder mit `scripts/budget_topf.py reserve` |
+| `korrektur` | von der Verwaltung, ebenso (auch negativ) |
 | `nachschlag` | **heraus** — je geholtem Nachschlag ein Wochenbetrag |
 
 Der Stand ist die Summe aller Buchungen des Schuljahres (Tabelle `budget_topf`, ohne
 Pseudonym). ⚠️ **Mit dem neuen Schuljahr beginnt jeder Topf bei 0** — die Reserve ist
 jedes Schuljahr neu zu buchen.
 
-**Reserve buchen.** Bis die Oberfläche auf `/budget` kommt, über die Kommandozeile, Beträge
-in Euro:
+**Reserve buchen.** Auf `/budget` im Abschnitt **„Schultopf"** (seit 0.86): Die Tabelle zeigt
+je Topf den Stand und die Summen je Art im Schuljahr. Darunter wählen Sie Reserve oder Korrektur,
+den Topf, den Betrag in Euro und einen Grund; nach einer Rückfrage wird gebucht. Für die Reserve
+schlägt die Seite *`reserve_wochen` × mittlerer Wochenbetrag des Topfs × Personen* vor (Vorgabe
+3 Wochenbeträge, `budget_tiers.yaml`); die Personenzahl ist mit den angemeldeten Konten vorbelegt
+und lässt sich überschreiben. Jede Buchung steht im Audit-Log („Schultopf gebucht", ohne den
+Grund — der steht bei der Buchung selbst). Eine Buchung lässt sich nicht löschen, nur mit einer
+Korrektur ausgleichen.
+
+Ohne Oberfläche geht es weiter über die Kommandozeile, Beträge in Euro — dann **ohne** Eintrag
+im Audit-Log:
 
 ```bash
 docker compose exec backend python scripts/budget_topf.py stand
 docker compose exec backend python scripts/budget_topf.py reserve --topf schueler --betrag-eur 120 --grund "Haushalt 2027"
 docker compose exec backend python scripts/budget_topf.py korrektur --topf lehrkraefte --betrag-eur -5 --grund "Fehlbuchung"
 ```
-
-`stand` zeigt je Topf den Stand, die Zahl der Konten und als Orientierung für die Reserve
-drei Wochensummen des Topfs.
 
 **Regeln für den Nachschlag:**
 
