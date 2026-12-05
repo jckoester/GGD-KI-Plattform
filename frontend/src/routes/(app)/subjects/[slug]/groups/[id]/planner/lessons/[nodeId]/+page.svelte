@@ -41,6 +41,7 @@
   import KopierenDialog from '$lib/components/planner/KopierenDialog.svelte'
   import EinplanenDialog from '$lib/components/planner/EinplanenDialog.svelte'
   import LoeschenDialog from '$lib/components/planner/LoeschenDialog.svelte'
+  import { Trash2 } from '@lucide/svelte'
 
   const { data } = $props()
   const nodeId = $derived(data.nodeId)
@@ -357,8 +358,8 @@
 
   // Einheitliche Button-Höhe für die Kopf-Aktionen; Export-Buttons sind kleiner (eigene Zeile).
   const navBtn =
-    'h-8 inline-flex items-center gap-1 px-3 text-sm rounded-md border border-light-ui-3 dark:border-dark-ui-3 ' +
-    'text-light-tx-2 dark:text-dark-tx-2 hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 ' +
+    'knopf-zweit h-8 inline-flex items-center gap-1 px-3 text-sm rounded-md ' +
+    'hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 ' +
     'hover:text-light-bl dark:hover:text-dark-bl transition-colors'
   const exportBtn =
     'h-7 inline-flex items-center gap-1 px-2 text-xs rounded border border-light-ui-3 dark:border-dark-ui-3 ' +
@@ -548,7 +549,7 @@
             {#if lesson.darf_loeschen}
               <button type="button" onclick={() => (loeschenOffen = true)} class="{navBtn} hover:text-light-re dark:hover:text-dark-re"
                       title="Diesen Stundenentwurf endgültig löschen">
-                Löschen
+                <Trash2 class="w-3.5 h-3.5" /> Löschen
               </button>
             {/if}
 

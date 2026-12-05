@@ -65,8 +65,8 @@
 </script>
 
 {#snippet eintrag(a, grund = null)}
-    <li class="py-2 border-t first:border-t-0 border-light-ui-3 dark:border-dark-ui-3">
-        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+    <li class="py-3.5 border-t first:border-t-0 border-light-ui-3 dark:border-dark-ui-3">
+        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 mb-1">
             <a href={assistentLink(a)} class="font-medium text-light-bl dark:text-dark-bl hover:underline">
                 {a.name}
             </a>

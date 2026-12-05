@@ -17,6 +17,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Auswahlfelder und Knöpfe mit Rahmen sehen überall gleich aus; Rahmen und Schrift sind kräftiger.
 - Curricula: Die Abdeckung zeigt je Kompetenz ein Symbol wie die Bilanz im Jahresverlaufsplan, mit Legende.
 - Seitenüberschriften sehen überall gleich aus; Erfolgs- und Fehlermeldungen nutzen überall dieselben Farben.
+- Planer: Der Kopf hat zwei Zeilen, oben Ansicht und Hilfe, darunter die Werkzeuge.
+- Bausteine: Die Vernetzung ist klar vom Inhalt abgesetzt. Gruppenseite: mehr Abstand zwischen den Assistenten.
+  Stundenentwurf: „Löschen“ mit Symbol.
 
 ### Behoben
 
@@ -27,6 +30,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Blasse Texte sind überall kräftiger, etwa das Datum im Verlauf und die Angaben in der Werkstatt; Einträge im
   Nutzermenü und im Inhaltsverzeichnis der Hilfe haben die volle Textfarbe.
 - Profil: Die Leiste oben markiert beim Scrollen und nach einem Klick den richtigen Bereich, auch „Chat“.
+- Dunkelmodus: Schrift ohne eigene Farbe (etwa der Ausklapp-Pfeil am Rahmen eines Curriculums) ist nicht mehr schwarz.
+- Bausteine: Text bricht nicht mehr mitten im Satz um.
+- Bausteine: „Zurück“ führt nach einem Abstecher in die Graphansicht wieder an den Ausgangspunkt, nicht in den Graphen.
 
 ## [0.83.0] – 2026-12-04
 

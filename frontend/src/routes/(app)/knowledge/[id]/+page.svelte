@@ -174,7 +174,7 @@
     );
 
     const contentHtml = $derived(
-        node?.content ? renderMarkdown(node.content) : "",
+        node?.content ? renderMarkdown(node.content, { festUmbrochen: true }) : "",
     );
 
     const SCOPE_LABELS = {
@@ -626,9 +626,11 @@
             </p>
         {/if}
         <!-- ── Nachbarschaft (A3) + Verknüpfen (A8) ───────────────────────── -->
-        <section class="mb-5 mt-2">
-            <div class="flex items-center justify-between gap-3 mb-2">
-                <h2 class="text-sm font-semibold text-light-tx dark:text-dark-tx">
+        <!-- Klar abgesetzt vom Inhalt (BU-Durchgang 05.12.2026): Linie, Abstand und eine Überschrift
+             eine Stufe größer als die Abschnitte des Inhalts. -->
+        <section class="mb-5 mt-8 pt-5 border-t border-light-ui-3 dark:border-dark-ui-3">
+            <div class="flex items-center justify-between gap-3 mb-3">
+                <h2 class="text-base font-semibold text-light-tx dark:text-dark-tx">
                     Vernetzung
                 </h2>
                 <div class="flex items-center gap-3">

@@ -418,9 +418,13 @@ html:not(.dark) .prose {
  * hier derselbe Wert. */
 html {
     background-color: var(--color-base-50);
+    color: var(--color-light-tx);
 }
+/* Grundschrift (BU-Durchgang 05.12.2026): Ohne sie blieb alles ohne eigene Textklasse im
+ * Dunkelmodus schwarz — etwa der Ausklapp-Pfeil am „Rahmen“ eines Curriculums. */
 html.dark {
     background-color: var(--color-base-950);
+    color: var(--color-dark-tx);
 }
 
 :root {

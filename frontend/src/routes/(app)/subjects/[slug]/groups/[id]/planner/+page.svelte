@@ -614,10 +614,12 @@
 </svelte:head>
 
 <!-- Seitenkopf -->
-<div class="border-b border-light-ui-2 dark:border-dark-ui-2 px-6 py-4 flex-shrink-0">
-  <div class="flex items-center justify-between">
+<!-- Zwei Zeilen (BU-Durchgang 05.12.2026): In einer Zeile waren Knöpfe zweizeilig und das „?“
+     ging unter. Oben Ort, Ansicht und Hilfe, darunter die Werkzeuge der Planung. -->
+<div class="border-b border-light-ui-2 dark:border-dark-ui-2 px-6 py-4 flex-shrink-0 space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
     <div>
-      <div class="flex items-center gap-2 text-sm text-light-tx-2 dark:text-dark-tx-2 mb-1">
+      <div class="flex flex-wrap items-center gap-2 text-sm text-light-tx-2 dark:text-dark-tx-2">
         {#if subject}
           <a
             href={`/subjects/${subject.slug}`}
@@ -661,7 +663,10 @@
       {:else}
         <HilfeLink ziel="unterrichtsplanung#jahresübersicht" titel="Hilfe zur Jahresübersicht" />
       {/if}
+    </div>
+  </div>
 
+  <div class="flex flex-wrap items-center gap-2 [&>*]:whitespace-nowrap" role="toolbar" aria-label="Werkzeuge der Planung">
       <!-- Einstieg in die Vernetzung der Fächer (BE, Schritt 6): Fach und Stufe der Gruppe -->
       {#if group?.subject_id}
         <a href={vernetzungPfad({ fach: group.subject_id, stufe: group.jahrgang_wirksam ?? null })}
@@ -729,7 +734,6 @@
            auffällt, dass etwas nicht stimmt: Der nächtliche Cron sieht die morgens
            eingetragenen Änderungen erst am Folgetag. -->
       <TimetableSyncButton kompakt onFertig={loadOverview} {groupId} />
-    </div>
   </div>
 </div>
 

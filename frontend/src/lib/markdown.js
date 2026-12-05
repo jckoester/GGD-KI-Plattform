@@ -72,7 +72,9 @@ let _dokuLinks = false;
 /** Chat-Antwort: Hilfe-Links bekommen `?von=chat` (BN Schritt 5, `hilfe_link.js`). */
 let _ausChat = false;
 // Zeilenumbruch der Quelle = <br> (Chat), nicht aber in der Hilfe: Deren Quelltext ist
-// fest umbrochen, dort hieße das ein Umbruch mitten im Satz (Jan, 04.12.2026).
+// fest umbrochen, dort hieße das ein Umbruch mitten im Satz (Jan, 04.12.2026). Ebenso
+// Bausteine (`festUmbrochen`): Bildungsplan-Import und Seeds brechen mitten im Satz um
+// (BU-Durchgang 05.12.2026) — dort gilt wie in der Hilfe nur die Leerzeile als Absatz.
 let _breaks = true;
 
 /**
@@ -435,11 +437,11 @@ function escapeAttr(s) {
 // Anführungszeichen, `"[^"]*"` deckt sie deshalb ab.
 const TAG = '<(?:[^>"]|"[^"]*")*>';
 
-export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieImExport = false, ohneBildPlatzhalter = false, ausChat = false } = {}) {
+export function renderMarkdown(text, { dokuLinks = false, ohneFett = false, wieImExport = false, ohneBildPlatzhalter = false, ausChat = false, festUmbrochen = false } = {}) {
     if (!text) return '';
     _dokuLinks = dokuLinks;
     _ausChat = ausChat;
-    _breaks = !dokuLinks;
+    _breaks = !dokuLinks && !festUmbrochen;
     _ohneBildPlatzhalter = ohneBildPlatzhalter;
     _ohneFett = ohneFett;
     _wieImExport = wieImExport;

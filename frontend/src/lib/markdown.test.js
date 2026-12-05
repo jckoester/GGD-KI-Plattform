@@ -552,3 +552,15 @@ describe('Bild-Platzhalter im Chat (28.11.2026)', () => {
         expect(renderMarkdown(text)).toContain('src="bild"')     // außerhalb des Chats unverändert
     })
 })
+
+describe("renderMarkdown: fest umbrochene Bausteine (BU-Durchgang 05.12.2026)", () => {
+    const text = "Die Schülerinnen und Schüler entwickeln\ntragfähige Grundvorstellungen.\n\nZweiter Absatz."
+    it("ohne Schalter wird ein Zeilenumbruch zu <br> (Chat)", () => {
+        expect(renderMarkdown(text)).toContain("<br")
+    })
+    it("mit `festUmbrochen` bleibt der Satz zusammen, die Leerzeile trennt Absätze", () => {
+        const html = renderMarkdown(text, { festUmbrochen: true })
+        expect(html).not.toContain("<br")
+        expect(html.match(/<p>/g)).toHaveLength(2)
+    })
+})

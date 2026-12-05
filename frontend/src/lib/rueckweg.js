@@ -64,3 +64,25 @@ export function mitRueckweg(pfad, url) {
 export function bausteinPfad(id, url) {
     return mitRueckweg(`/knowledge/${id}`, url)
 }
+
+/**
+ * Ist die vorige Seite im Tab genau das Ziel des Zurück-Links? Nur dann geht `ZurueckLink echt`
+ * im Verlauf des Tabs zurück (BU-Durchgang 05.12.2026). Vorher ging es immer einen Schritt
+ * zurück, auch wenn man über einen Vorwärts-Link wiedergekommen war: Baustein → Graphansicht →
+ * „Zurück zum Knoten“ → „Zurück“ landete wieder in der Graphansicht statt im Bildungsplan.
+ *
+ * @param {URL|null|undefined} vorher  `from.url` aus `afterNavigate`
+ * @param {string} href                Ziel des Links (Pfad, ggf. mit Query)
+ * @returns {boolean}
+ */
+export function istVorigeSeite(vorher, href) {
+    if (!vorher || typeof href !== 'string') return false
+    try {
+        const ziel = new URL(href, vorher.origin)
+        return ziel.origin === vorher.origin
+            && ziel.pathname === vorher.pathname
+            && ziel.search === vorher.search
+    } catch {
+        return false
+    }
+}

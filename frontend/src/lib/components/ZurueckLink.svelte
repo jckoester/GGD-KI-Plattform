@@ -10,21 +10,25 @@
      * - `label` nennt das Ziel („Einstellungen“, „Bibliothek“); ohne steht „Zurück“.
      * - `schliessen`: × und „Schließen“ statt Pfeil, für Seiten aus dem Nutzermenü (Profil,
      *   Unterricht), die keine Elternseite haben.
-     * - `echt`: Hat dieser Tab vorher eine Seite der Plattform gezeigt, geht der Klick per
-     *   `history.back()` dorthin, über beliebig viele Schritte. Sonst gilt der Link. Nur dort,
-     *   wo man von Seite zu Seite derselben Art geht (Baustein zu Baustein, Jan 18.11.2026).
+     * - `echt`: Ist die vorige Seite im Tab genau das Ziel des Links, geht der Klick per
+     *   `history.back()` dorthin (Scroll-Position bleibt), über beliebig viele Schritte. Sonst
+     *   gilt der Link — auch wenn man über einen Vorwärts-Link zurückkam (Graphansicht →
+     *   „Zurück zum Knoten“, BU-Durchgang 05.12.2026). Nur dort, wo man von Seite zu Seite
+     *   derselben Art geht (Baustein zu Baustein, Jan 18.11.2026).
      */
     import { afterNavigate } from '$app/navigation';
     import { ArrowLeft, X } from '@lucide/svelte';
+    import { istVorigeSeite } from '$lib/rueckweg.js';
 
     let { href, label = undefined, schliessen = false, echt = false } = $props();
 
     // SvelteKit meldet beim Einhängen die Navigation, die hierher geführt hat; `from` fehlt,
     // wenn die Seite frisch geladen wurde (neuer Tab, Lesezeichen, Neuladen).
-    let vorgaenger = $state(false);
+    let vorher = $state(null);
     afterNavigate(({ from }) => {
-        vorgaenger = Boolean(from);
+        vorher = from?.url ?? null;
     });
+    const vorgaenger = $derived(istVorigeSeite(vorher, href));
 
     function klick(e) {
         if (!echt || !vorgaenger) return;

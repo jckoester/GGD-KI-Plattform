@@ -9,6 +9,7 @@ import { describe, it, expect } from 'vitest'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { istVorigeSeite } from './rueckweg.js'
 
 const SRC = dirname(dirname(fileURLToPath(import.meta.url)))
 const lies = (rel) => readFileSync(join(SRC, rel), 'utf8')
@@ -69,5 +70,19 @@ describe('Zurück', () => {
         expect(z).toContain('if (!echt || !vorgaenger) return;')
         expect(z).toMatch(/e\.metaKey \|\| e\.ctrlKey/)
         expect(z).toMatch(/afterNavigate\(\(\{ from \}\)/)
+        expect(z).toContain('istVorigeSeite(vorher, href)')
+    })
+
+    it('history.back() nur, wenn die vorige Seite das Ziel ist (Graphansicht-Schleife, 05.12.2026)', () => {
+        const o = 'https://ki.example'
+        const bp = '/knowledge/education-plans?subject=3'
+        // Bildungsplan → Baustein: zurück per Verlauf
+        expect(istVorigeSeite(new URL(bp, o), bp)).toBe(true)
+        // Baustein → Graph → „Zurück zum Knoten“ → Baustein: vorige Seite ist der Graph, also Link
+        expect(istVorigeSeite(new URL('/knowledge/12/graph?back=' + encodeURIComponent(bp), o), bp)).toBe(false)
+        // Baustein zu Baustein: Ziel trägt selbst einen Rückweg
+        const a = '/knowledge/7?back=' + encodeURIComponent(bp)
+        expect(istVorigeSeite(new URL(a, o), a)).toBe(true)
+        expect(istVorigeSeite(null, bp)).toBe(false)
     })
 })

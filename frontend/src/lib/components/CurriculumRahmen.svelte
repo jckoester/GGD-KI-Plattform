@@ -46,7 +46,7 @@
             type="button"
             onclick={() => (offen = !offen)}
             aria-expanded={offen}
-            class="w-full flex items-center gap-2 px-4 py-2 text-left"
+            class="w-full flex items-center gap-2 px-4 py-2 text-left text-light-tx-2 dark:text-dark-tx-2"
         >
             {#if offen}<ChevronDown class="w-4 h-4" />{:else}<ChevronRight class="w-4 h-4" />{/if}
             <h2 id="rahmen-titel" class="text-base font-semibold text-light-tx dark:text-dark-tx">Rahmen</h2>
