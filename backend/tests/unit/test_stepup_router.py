@@ -78,14 +78,14 @@ def _make_app(adapter, user=None):
 
 def test_get_stepup_direct_mode():
     app = _make_app(_DirectAdapter(None))
-    r = TestClient(app).get(f"/step-up?action=approve&resource_id={RID}")
+    r = TestClient(app).get(f"/step-up?action=open&resource_id={RID}")
     assert r.status_code == 200
     assert r.json() == {"mode": "direct"}
 
 
 def test_get_stepup_redirect_mode():
     app = _make_app(_RedirectAdapter())
-    r = TestClient(app).get(f"/step-up?action=approve&resource_id={RID}")
+    r = TestClient(app).get(f"/step-up?action=open&resource_id={RID}")
     assert r.status_code == 200
     data = r.json()
     assert data["mode"] == "redirect"
@@ -106,7 +106,7 @@ def test_post_stepup_success_sets_cookie():
     app = _make_app(_DirectAdapter(identity))
     r = TestClient(app).post(
         "/step-up",
-        json={"username": "sozial01", "password": "review.pw", "action": "approve", "resource_id": RID},
+        json={"username": "sozial01", "password": "review.pw", "action": "open", "resource_id": RID},
     )
     assert r.status_code == 200
     assert r.json() == {"ok": True}
@@ -124,7 +124,7 @@ def test_post_stepup_wrong_credentials_401():
     app = _make_app(_DirectAdapter(None))  # authenticate_direct → None
     r = TestClient(app).post(
         "/step-up",
-        json={"username": "sozial01", "password": "wrong", "action": "approve", "resource_id": RID},
+        json={"username": "sozial01", "password": "wrong", "action": "open", "resource_id": RID},
     )
     assert r.status_code == 401
     assert r.cookies.get("stepup") is None
@@ -136,7 +136,7 @@ def test_post_stepup_pseudonym_mismatch_401():
     app = _make_app(_DirectAdapter(identity))
     r = TestClient(app).post(
         "/step-up",
-        json={"username": "jemand_anderes", "password": "x", "action": "approve", "resource_id": RID},
+        json={"username": "jemand_anderes", "password": "x", "action": "open", "resource_id": RID},
     )
     assert r.status_code == 401
 

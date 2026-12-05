@@ -221,13 +221,13 @@ class TestStepupBleibtGebunden:
 
     async def test_aktion_ohne_ressource_wird_abgelehnt(self, test_client, auth_headers):
         resp = await test_client.get(
-            "/auth/step-up?action=approve&resource_id=", headers=auth_headers
+            "/auth/step-up?action=open&resource_id=", headers=auth_headers
         )
         assert resp.status_code == 400
 
     async def test_aktion_mit_ressource_geht(self, test_client, auth_headers):
         resp = await test_client.get(
-            "/auth/step-up?action=approve&resource_id=00000000-0000-0000-0000-000000000001",
+            "/auth/step-up?action=open&resource_id=00000000-0000-0000-0000-000000000001",
             headers=auth_headers,
         )
         assert resp.status_code == 200, resp.text

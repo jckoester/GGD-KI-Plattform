@@ -1,13 +1,16 @@
-"""Integrationstest für das Admin-Flag-Dashboard (Phase 12, Schritt 3).
+"""Integrationstest für die Meldungen des Krisenteams (bis 0.84 Admin-Dashboard).
 
-Prüft die echte Query (Pseudonym-Join, has_active_request via EXISTS, Status-/
-Severity-Filter, Pagination) gegen die Test-DB. Die Endpoint-Funktion wird direkt
-aufgerufen (require_role wird separat im Unit-Test geprüft). Erfordert TEST_DATABASE_URL.
+Prüft die echte Query (Pseudonym-Join, Einsichten je Fall, Auftrag zur Identifizierung,
+Status-/Severity-/Kategorie-Filter, Pagination) gegen die Test-DB. Die Endpoint-Funktion wird
+direkt aufgerufen (die Rolle prüft der Unit-Test). Erfordert TEST_DATABASE_URL.
 """
+
+from datetime import datetime, timedelta, timezone
+
 
 import pytest_asyncio
 
-from app.api.admin.flags import list_flags
+from app.api.review import list_flags
 from app.auth.jwt import JwtPayload
 from app.db.models import (
     Conversation,
@@ -16,8 +19,7 @@ from app.db.models import (
     Message,
 )
 
-ADMIN = JwtPayload(sub="p-admin", roles=["admin"], grade=None, jti="j", iat=1, exp=9999999999)
-REASON = "Begründung mit ausreichender Länge für den Einsicht-Antrag (>= 50 Zeichen)."
+TEAM = JwtPayload(sub="p-team", roles=["review"], grade=None, jti="j", iat=1, exp=9999999999)
 
 
 async def _flag(db, *, pseudonym, category, severity, status="open"):
@@ -53,58 +55,84 @@ async def seeded(db_session):
 
 async def test_lists_flags_pseudonymous(db_session, seeded):
     resp = await list_flags(
-        status=None, severity=None, category=None, limit=25, offset=0, db=db_session, _=ADMIN
+        status=None, severity=None, category=None, limit=25, offset=0, db=db_session, current_user=TEAM
     )
     pseudonyms = {i.pseudonym for i in resp.items}
     assert {"dash-alpha", "dash-beta"} <= pseudonyms
     assert resp.total >= 2
-    # Standardmäßig kein aktiver Antrag
+    # Ohne Einsicht: nichts geöffnet, kein Auftrag
     for item in resp.items:
-        assert item.has_active_request is False
+        assert item.einsicht_id is None
+        assert item.identifizierung is None
 
 
-async def test_has_active_request_reflects_pending(db_session, seeded):
-    a_conv, a_flag = seeded["a"]
+async def _einsicht(db, conv, flag, *, von, bis_in=timedelta(hours=1), **felder):
     req = ConversationAccessRequest(
-        conversation_id=a_conv.id,
-        flag_id=a_flag.id,
-        requested_by="p-admin",
-        reason=REASON,
-        status="pending",
+        conversation_id=conv.id, flag_id=flag.id, requested_by=von, status="approved",
+        access_granted_until=datetime.now(timezone.utc) + bis_in, **felder,
     )
-    db_session.add(req)
-    await db_session.flush()
+    db.add(req)
+    await db.flush()
+    return req
 
+
+async def _liste(db):
     resp = await list_flags(
-        status=None, severity=None, category=None, limit=25, offset=0, db=db_session, _=ADMIN
+        status=None, severity=None, category=None, limit=25, offset=0, db=db, current_user=TEAM
     )
-    by_id = {i.id: i for i in resp.items}
-    assert by_id[a_flag.id].has_active_request is True
-    assert by_id[seeded["b"][1].id].has_active_request is False
+    return {i.id: i for i in resp.items}
 
 
-async def test_denied_request_does_not_count_as_active(db_session, seeded):
+async def test_eigene_laufende_einsicht(db_session, seeded):
     a_conv, a_flag = seeded["a"]
-    req = ConversationAccessRequest(
-        conversation_id=a_conv.id,
-        flag_id=a_flag.id,
-        requested_by="p-admin",
-        reason=REASON,
-        status="denied",
-    )
-    db_session.add(req)
-    await db_session.flush()
+    req = await _einsicht(db_session, a_conv, a_flag, von="p-team")
+    item = (await _liste(db_session))[a_flag.id]
+    assert item.einsicht_id == req.id
+    assert item.einsicht_von_mir is True
+    assert item.meine_einsicht_id == req.id
+    assert item.meine_einsicht_bis is not None
 
-    resp = await list_flags(
-        status=None, severity=None, category=None, limit=25, offset=0, db=db_session, _=ADMIN
-    )
-    by_id = {i.id: i for i in resp.items}
-    assert by_id[a_flag.id].has_active_request is False
+
+async def test_einsicht_einer_anderen_person_ist_nicht_meine(db_session, seeded):
+    a_conv, a_flag = seeded["a"]
+    req = await _einsicht(db_session, a_conv, a_flag, von="p-team-2")
+    item = (await _liste(db_session))[a_flag.id]
+    assert item.einsicht_id == req.id
+    assert item.einsicht_von_mir is False
+    assert item.meine_einsicht_id is None
+
+
+async def test_abgelaufene_eigene_einsicht_laeuft_nicht(db_session, seeded):
+    a_conv, a_flag = seeded["a"]
+    await _einsicht(db_session, a_conv, a_flag, von="p-team", bis_in=timedelta(hours=-1))
+    item = (await _liste(db_session))[a_flag.id]
+    assert item.meine_einsicht_id is None
+
+
+async def test_auftrag_zur_identifizierung(db_session, seeded):
+    a_conv, a_flag = seeded["a"]
+    jetzt = datetime.now(timezone.utc)
+    await _einsicht(db_session, a_conv, a_flag, von="p-team",
+                    identification_requested_at=jetzt,
+                    identification_requested_by_pseudonym="p-team")
+    assert (await _liste(db_session))[a_flag.id].identifizierung == "offen"
+
+
+async def test_erledigter_auftrag_zeigt_das_ergebnis(db_session, seeded):
+    a_conv, a_flag = seeded["a"]
+    jetzt = datetime.now(timezone.utc)
+    await _einsicht(db_session, a_conv, a_flag, von="p-team",
+                    identification_requested_at=jetzt,
+                    identification_requested_by_pseudonym="p-team",
+                    identification_done_at=jetzt,
+                    identification_done_by_pseudonym="p-admin",
+                    identification_result="treffer")
+    assert (await _liste(db_session))[a_flag.id].identifizierung == "treffer"
 
 
 async def test_severity_filter(db_session, seeded):
     resp = await list_flags(
-        status=None, severity="alert", category=None, limit=25, offset=0, db=db_session, _=ADMIN
+        status=None, severity="alert", category=None, limit=25, offset=0, db=db_session, current_user=TEAM
     )
     assert all(i.severity == "alert" for i in resp.items)
     assert any(i.pseudonym == "dash-alpha" for i in resp.items)
@@ -113,14 +141,14 @@ async def test_severity_filter(db_session, seeded):
 
 async def test_status_filter(db_session, seeded):
     resp = await list_flags(
-        status="resolved", severity=None, category=None, limit=25, offset=0, db=db_session, _=ADMIN
+        status="resolved", severity=None, category=None, limit=25, offset=0, db=db_session, current_user=TEAM
     )
     assert all(i.status == "resolved" for i in resp.items)
 
 
 async def test_pagination_limits_items(db_session, seeded):
     resp = await list_flags(
-        status=None, severity=None, category=None, limit=1, offset=0, db=db_session, _=ADMIN
+        status=None, severity=None, category=None, limit=1, offset=0, db=db_session, current_user=TEAM
     )
     assert len(resp.items) == 1
     assert resp.limit == 1
@@ -135,7 +163,7 @@ async def test_category_filter(db_session, seeded):
     """
     resp = await list_flags(
         status=None, severity=None, category="mobbing", limit=25, offset=0,
-        db=db_session, _=ADMIN,
+        db=db_session, current_user=TEAM,
     )
     assert resp.items, "Testaufbau: es muss ein mobbing-Flag geben"
     assert all(i.flag_category == "mobbing" for i in resp.items)
@@ -145,7 +173,7 @@ async def test_category_filter(db_session, seeded):
 async def test_kategorien_kommen_vom_server(db_session, seeded):
     resp = await list_flags(
         status=None, severity=None, category=None, limit=25, offset=0,
-        db=db_session, _=ADMIN,
+        db=db_session, current_user=TEAM,
     )
     assert "suizidalitaet" in resp.kategorien
     assert "mobbing" in resp.kategorien
@@ -156,6 +184,6 @@ async def test_kategorienliste_schrumpft_nicht_mit_dem_filter(db_session, seeded
     man käme ohne Neuladen nicht mehr zu einer anderen Kategorie."""
     resp = await list_flags(
         status=None, severity=None, category="mobbing", limit=25, offset=0,
-        db=db_session, _=ADMIN,
+        db=db_session, current_user=TEAM,
     )
     assert "suizidalitaet" in resp.kategorien

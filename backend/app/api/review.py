@@ -1,9 +1,16 @@
-"""Zweitfreigabe-Endpunkte für die Rolle `review` (Krisen-Einsicht Phase 12, Schritt 6).
+"""Krisenteam: Fälle sehen, öffnen, lesen, Identifizierung beauftragen, abschließen.
 
-Personen mit Rolle `review` (Schulsozialarbeit/Beratung) sehen offene Einsicht-Anträge
-(pseudonymisiert, **ohne Chat-Inhalte**) und geben sie im Vier-Augen-Prinzip frei oder
-lehnen ab. Freigabe/Ablehnung verlangen eine frische Authentifizierung (Step-up) und
-schließen Selbst-Freigabe aus (Antragsteller ≠ Zweitperson).
+Seit 0.85 (Päckchen BV, ADR-008 Nachtrag 05.12.2026) liegt der Krisenfall beim **Krisenteam**
+(Rolle `review`). Eine Person des Teams öffnet den Fall selbst — mit erneuter Anmeldung, für ein
+Zeitfenster, jeder Zugriff protokolliert. Eine Zweitfreigabe gibt es nicht mehr (Wunsch des
+Teams, F1). Braucht das Team die Person hinter dem Pseudonym, erteilt es dem Admin einen
+**Auftrag zur Identifizierung**; der Admin sieht nie einen Inhalt (`app/api/admin/flags.py`).
+
+Zwei Router:
+- `/crisis/flags` — die Meldungen (pseudonymisiert, ohne Inhalt) und das Öffnen eines Falls.
+- `/access-requests` — eine geöffnete Einsicht: lesen, exportieren, Auftrag, Abschluss.
+
+Bis 0.84 beantragte der Admin die Einsicht, und `review` gab sie frei (`approve`/`deny`).
 """
 
 import logging
@@ -16,189 +23,252 @@ from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.dependencies import require_any_role, require_fresh_stepup_for, require_role
+from app.auth.dependencies import require_any_role, require_fresh_stepup_for
 from app.auth.jwt import JwtPayload
+from app.config import settings
+from app.core.audit import audit
+from app.core.client_ip import client_ip
 from app.db.models import (
+    NACHRICHTEN_FOLGE,
     Conversation,
     ConversationAccessAudit,
     ConversationAccessRequest,
     ConversationFlag,
     Message,
-    NACHRICHTEN_FOLGE,
 )
-from app.config import settings
-from app.core.client_ip import client_ip
 from app.db.session import get_db
-from app.core.audit import audit
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/access-requests", tags=["access-requests"])
+router = APIRouter(prefix="/access-requests", tags=["krisenteam"])
+faelle_router = APIRouter(prefix="/crisis/flags", tags=["krisenteam"])
+
+_krisenteam = require_any_role(["review"])
+
+# Flag-Zustände, in denen ein Fall noch bearbeitet wird.
+_OFFENE_FLAGS = ("open", "under_review")
+# Einsichten, die noch nicht abgeschlossen sind (`pending` nur aus der Zeit vor 0.85).
+_LAUFENDE_EINSICHTEN = ("pending", "approved")
 
 
-class AccessRequestItem(BaseModel):
+def _jetzt() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _einsicht_laeuft(req: ConversationAccessRequest, jetzt: datetime) -> bool:
+    return (
+        req.status == "approved"
+        and req.access_granted_until is not None
+        and jetzt < req.access_granted_until
+    )
+
+
+def _identifizierung(req: ConversationAccessRequest) -> str | None:
+    """`offen`, `treffer`, `kein_treffer` oder None (kein Auftrag)."""
+    if req.identification_requested_at is None:
+        return None
+    return req.identification_result or "offen"
+
+
+# ---------- Meldungen ----------
+
+
+class FlagItem(BaseModel):
     id: UUID
     conversation_id: UUID
-    flag_id: UUID
-    subject_pseudonym: str  # Pseudonym der betroffenen Konversation (Schüler:in)
+    pseudonym: str  # Pseudonym, keine reale Identität
+    flag_source: str
     flag_category: str
     severity: str
+    trigger_rule: str | None
     flagged_at: datetime
-    requested_by: str  # Pseudonym der antragstellenden Person (i. d. R. Admin)
-    requested_at: datetime
-    reason: str | None  # optionaler Zusatzkontext
-    access_window_hours: int
     status: str
+    # Die jüngste Einsicht in diesen Fall (von wem auch immer) — für Abschluss und Auftrag.
+    einsicht_id: UUID | None = None
+    einsicht_von_mir: bool = False
+    # Bis wann **ich** lesen darf; None = keine laufende eigene Einsicht.
+    meine_einsicht_bis: datetime | None = None
+    meine_einsicht_id: UUID | None = None
+    identifizierung: str | None = None  # offen | treffer | kein_treffer
 
 
-class AccessRequestListResponse(BaseModel):
-    items: list[AccessRequestItem]
+class FlagListResponse(BaseModel):
+    items: list[FlagItem]
+    total: int
+    limit: int
+    offset: int
+    #: Kategorien, nach denen sich filtern lässt — **ungefiltert** erhoben, sonst schrumpfte
+    #: die Auswahlliste auf den gerade gewählten Eintrag. Quelle ist der Bestand.
+    kategorien: list[str] = []
 
 
-class CountResponse(BaseModel):
-    count: int
+class FlagSummaryResponse(BaseModel):
+    open: int  # neu gemeldet, noch nicht geöffnet
+    in_review: int  # geöffnet, noch nicht abgeschlossen
 
 
-@router.get("/pending-count", response_model=CountResponse)
-async def pending_request_count(
+@faelle_router.get("/summary", response_model=FlagSummaryResponse)
+async def flag_summary(
     db: AsyncSession = Depends(get_db),
-    _: JwtPayload = Depends(require_any_role(["review"])),
-) -> CountResponse:
-    """Leichtgewichtige Anzahl offener Einsicht-Anträge — für den UI-Hinweis."""
-    n = await db.scalar(
-        select(func.count())
-        .select_from(ConversationAccessRequest)
-        .where(ConversationAccessRequest.status == "pending")
+    _: JwtPayload = Depends(_krisenteam),
+) -> FlagSummaryResponse:
+    """Zähler für Avatar und Nutzermenü: neue und laufende Fälle."""
+    rows = (
+        await db.execute(
+            select(ConversationFlag.status, func.count())
+            .where(ConversationFlag.status.in_(_OFFENE_FLAGS))
+            .group_by(ConversationFlag.status)
+        )
+    ).all()
+    counts = {status: n for status, n in rows}
+    return FlagSummaryResponse(open=counts.get("open", 0), in_review=counts.get("under_review", 0))
+
+
+@faelle_router.get("", response_model=FlagListResponse)
+async def list_flags(
+    status: str | None = Query(default=None),
+    severity: str | None = Query(default=None),
+    category: str | None = Query(default=None),
+    limit: int = Query(default=25, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+    db: AsyncSession = Depends(get_db),
+    current_user: JwtPayload = Depends(_krisenteam),
+) -> FlagListResponse:
+    bedingungen = []
+    if status is not None:
+        bedingungen.append(ConversationFlag.status == status)
+    if severity is not None:
+        bedingungen.append(ConversationFlag.severity == severity)
+    if category is not None:
+        bedingungen.append(ConversationFlag.flag_category == category)
+
+    total = await db.scalar(select(func.count()).select_from(ConversationFlag).where(*bedingungen))
+    rows = (
+        await db.execute(
+            select(ConversationFlag, Conversation.pseudonym)
+            .join(Conversation, ConversationFlag.conversation_id == Conversation.id)
+            .where(*bedingungen)
+            .order_by(ConversationFlag.flagged_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+    ).all()
+
+    # Einsichten der Seite in einer Abfrage, jüngste zuerst.
+    flag_ids = [flag.id for flag, _ in rows]
+    einsichten: dict[UUID, list[ConversationAccessRequest]] = {}
+    if flag_ids:
+        for req in (
+            await db.execute(
+                select(ConversationAccessRequest)
+                .where(ConversationAccessRequest.flag_id.in_(flag_ids))
+                .order_by(ConversationAccessRequest.requested_at.desc())
+            )
+        ).scalars():
+            einsichten.setdefault(req.flag_id, []).append(req)
+
+    jetzt = _jetzt()
+    items = []
+    for flag, pseudonym in rows:
+        reqs = einsichten.get(flag.id, [])
+        juengste = reqs[0] if reqs else None
+        meine = next(
+            (r for r in reqs if r.requested_by == current_user.sub and _einsicht_laeuft(r, jetzt)),
+            None,
+        )
+        auftraege = [_identifizierung(r) for r in reqs if r.identification_requested_at]
+        identifizierung = "offen" if "offen" in auftraege else (auftraege[0] if auftraege else None)
+        items.append(FlagItem(
+            id=flag.id,
+            conversation_id=flag.conversation_id,
+            pseudonym=pseudonym,
+            flag_source=flag.flag_source,
+            flag_category=flag.flag_category,
+            severity=flag.severity,
+            trigger_rule=flag.trigger_rule,
+            flagged_at=flag.flagged_at,
+            status=flag.status,
+            einsicht_id=juengste.id if juengste else None,
+            einsicht_von_mir=bool(juengste and juengste.requested_by == current_user.sub),
+            meine_einsicht_bis=meine.access_granted_until if meine else None,
+            meine_einsicht_id=meine.id if meine else None,
+            identifizierung=identifizierung,
+        ))
+
+    kategorien = sorted(
+        (await db.execute(select(ConversationFlag.flag_category).distinct())).scalars().all()
     )
-    return CountResponse(count=n or 0)
+    return FlagListResponse(items=items, total=total or 0, limit=limit, offset=offset,
+                            kategorien=kategorien)
 
 
-class ApprovalResponse(BaseModel):
-    id: UUID
-    status: str
-    coreviewer: str | None
-    access_granted_until: datetime | None
+# ---------- Fall öffnen ----------
 
 
-@router.get("", response_model=AccessRequestListResponse)
-async def list_access_requests(
-    status: str = Query(default="pending"),
+class FallOeffnen(BaseModel):
+    window_hours: int = Field(default=48, ge=1, le=168)
+
+
+class FallOeffnenResponse(BaseModel):
+    id: UUID  # die Einsicht
+    flag_id: UUID
+    access_granted_until: datetime
+
+
+@faelle_router.post("/{flag_id}/open", response_model=FallOeffnenResponse, status_code=201)
+async def fall_oeffnen(
+    flag_id: UUID,
+    body: FallOeffnen,
     db: AsyncSession = Depends(get_db),
-    _: JwtPayload = Depends(require_any_role(["review"])),
-) -> AccessRequestListResponse:
-    stmt = (
-        select(
-            ConversationAccessRequest,
-            ConversationFlag.flag_category,
-            ConversationFlag.severity,
-            ConversationFlag.flagged_at,
-            Conversation.pseudonym,
+    current_user: JwtPayload = Depends(_krisenteam),
+    _frisch: JwtPayload = Depends(require_fresh_stepup_for("open", pfad="flag_id")),
+) -> FallOeffnenResponse:
+    """Eine Person des Krisenteams öffnet den Fall: eigene Einsicht mit Zeitfenster.
+
+    Läuft schon eine eigene Einsicht, gilt sie weiter (keine zweite Zeile). Eine andere
+    Person des Teams kann den Fall zugleich öffnen; jede liest mit eigener Spur.
+    """
+    flag = await db.get(ConversationFlag, flag_id)
+    if flag is None:
+        raise HTTPException(status_code=404, detail="Meldung nicht gefunden.")
+    if flag.status not in _OFFENE_FLAGS:
+        raise HTTPException(status_code=409, detail="Dieser Fall ist bereits abgeschlossen.")
+
+    jetzt = _jetzt()
+    for req in (
+        await db.execute(
+            select(ConversationAccessRequest).where(
+                ConversationAccessRequest.flag_id == flag_id,
+                ConversationAccessRequest.requested_by == current_user.sub,
+            )
         )
-        .join(ConversationFlag, ConversationAccessRequest.flag_id == ConversationFlag.id)
-        .join(Conversation, ConversationAccessRequest.conversation_id == Conversation.id)
-        .where(ConversationAccessRequest.status == status)
-        .order_by(ConversationAccessRequest.requested_at.desc())
+    ).scalars():
+        if _einsicht_laeuft(req, jetzt):
+            return FallOeffnenResponse(id=req.id, flag_id=flag_id,
+                                       access_granted_until=req.access_granted_until)
+
+    req = ConversationAccessRequest(
+        conversation_id=flag.conversation_id,
+        flag_id=flag.id,
+        requested_by=current_user.sub,
+        access_window_hours=body.window_hours,
+        access_granted_until=jetzt + timedelta(hours=body.window_hours),
+        status="approved",
     )
-    rows = (await db.execute(stmt)).all()
-    items = [
-        AccessRequestItem(
-            id=req.id,
-            conversation_id=req.conversation_id,
-            flag_id=req.flag_id,
-            subject_pseudonym=pseudonym,
-            flag_category=category,
-            severity=severity,
-            flagged_at=flagged_at,
-            requested_by=req.requested_by,
-            requested_at=req.requested_at,
-            reason=req.reason,
-            access_window_hours=req.access_window_hours,
-            status=req.status,
-        )
-        for req, category, severity, flagged_at, pseudonym in rows
-    ]
-    return AccessRequestListResponse(items=items)
-
-
-@router.post("/{request_id}/approve", response_model=ApprovalResponse)
-async def approve_access_request(
-    request_id: UUID,
-    db: AsyncSession = Depends(get_db),
-    current_user: JwtPayload = Depends(require_any_role(["review"])),
-    _fresh: JwtPayload = Depends(require_fresh_stepup_for("approve")),
-) -> ApprovalResponse:
-    req = await db.get(ConversationAccessRequest, request_id)
-    if req is None:
-        raise HTTPException(status_code=404, detail="Antrag nicht gefunden.")
-    if req.status != "pending":
-        raise HTTPException(status_code=409, detail="Antrag ist nicht offen.")
-    # Vier-Augen-Prinzip / Gewaltenteilung (Audit #3): Die Zweitperson muss eine
-    # **unabhängige** Review-Person sein — nicht die antragstellende Person und (weil Rollen
-    # additiv sind) auch nicht Admin. Sonst könnte eine Person mit admin+review die eigene
-    # (als Admin gestellte) Anfrage freigeben bzw. die Unabhängigkeit unterlaufen.
-    if req.requested_by == current_user.sub:
-        raise HTTPException(
-            status_code=403, detail="Selbst-Freigabe ist nicht zulässig."
-        )
-    if "admin" in current_user.roles:
-        raise HTTPException(
-            status_code=403,
-            detail="Freigabe nur durch eine unabhängige Review-Person (nicht Admin).",
-        )
-
-    now = datetime.now(timezone.utc)
-    req.coreviewer = current_user.sub
-    req.coreviewer_approved_at = now
-    req.status = "approved"
-    req.access_granted_until = now + timedelta(hours=req.access_window_hours)
+    db.add(req)
+    flag.status = "under_review"
+    await db.flush()
+    await audit(db, "moderation", "crisis_case_opened", akteur=current_user,
+                ziel=("flag", flag.id),
+                daten={"antrag_id": str(req.id), "fenster_stunden": body.window_hours})
     await db.commit()
-    await db.refresh(req)
-
-    logger.info(
-        "Krisen-Einsicht: Antrag freigegeben (request=%s, conv=%s, bis=%s)",
-        req.id,
-        req.conversation_id,
-        req.access_granted_until,
-    )
-    return ApprovalResponse(
-        id=req.id,
-        status=req.status,
-        coreviewer=req.coreviewer,
-        access_granted_until=req.access_granted_until,
-    )
+    logger.info("Krisenteam: Fall geöffnet (flag=%s, einsicht=%s, bis=%s)",
+                flag.id, req.id, req.access_granted_until)
+    return FallOeffnenResponse(id=req.id, flag_id=flag.id,
+                               access_granted_until=req.access_granted_until)
 
 
-@router.post("/{request_id}/deny", response_model=ApprovalResponse)
-async def deny_access_request(
-    request_id: UUID,
-    db: AsyncSession = Depends(get_db),
-    current_user: JwtPayload = Depends(require_any_role(["review"])),
-    _fresh: JwtPayload = Depends(require_fresh_stepup_for("deny")),
-) -> ApprovalResponse:
-    req = await db.get(ConversationAccessRequest, request_id)
-    if req is None:
-        raise HTTPException(status_code=404, detail="Antrag nicht gefunden.")
-    if req.status != "pending":
-        raise HTTPException(status_code=409, detail="Antrag ist nicht offen.")
-
-    req.status = "denied"
-    # Flag aus dem Review zurück auf 'open' (wieder bearbeitbar/abschließbar).
-    flag = await db.get(ConversationFlag, req.flag_id)
-    if flag is not None and flag.status == "under_review":
-        flag.status = "open"
-    await db.commit()
-    await db.refresh(req)
-
-    logger.info("Krisen-Einsicht: Antrag abgelehnt (request=%s)", req.id)
-    return ApprovalResponse(
-        id=req.id,
-        status=req.status,
-        coreviewer=req.coreviewer,
-        access_granted_until=req.access_granted_until,
-    )
-
-
-# ---------- Reader-View (read-only) + Audit (Schritt 7) ----------
+# ---------- Lesen (read-only) + Protokoll ----------
 
 
 class ReaderMessage(BaseModel):
@@ -213,11 +283,14 @@ class ReaderMessage(BaseModel):
 
 class ReaderConversationResponse(BaseModel):
     request_id: UUID
+    flag_id: UUID
     conversation_id: UUID
     subject_pseudonym: str
     flag_category: str
     severity: str
+    flag_status: str
     access_granted_until: datetime
+    identifizierung: str | None = None
     messages: list[ReaderMessage]
 
 
@@ -229,18 +302,19 @@ def _client_ip(request: Request) -> str | None:
 async def _authorize_reader(
     request_id: UUID, current_user: JwtPayload, db: AsyncSession
 ) -> ConversationAccessRequest:
-    """Prüft Beteiligung, Freigabe und Zeitfenster. Wirft 403/404/410."""
+    """Nur das Krisenteam, nur die Person, die geöffnet hat, nur im Zeitfenster. 403/404/410."""
+    if "review" not in current_user.roles:
+        # Seit 0.85 liest der Admin nie mit (F3) — auch nicht eine alte Einsicht.
+        raise HTTPException(status_code=403, detail="Lesen darf nur das Krisenteam.")
     req = await db.get(ConversationAccessRequest, request_id)
     if req is None:
-        raise HTTPException(status_code=404, detail="Antrag nicht gefunden.")
-    # Nur die beiden Beteiligten (Antragsteller UND Zweitperson) dürfen einsehen.
-    if current_user.sub not in (req.requested_by, req.coreviewer):
-        raise HTTPException(status_code=403, detail="Kein Zugriff auf diesen Antrag.")
+        raise HTTPException(status_code=404, detail="Einsicht nicht gefunden.")
+    if current_user.sub != req.requested_by:
+        raise HTTPException(status_code=403, detail="Diese Einsicht hat eine andere Person geöffnet.")
     if req.status != "approved":
-        raise HTTPException(status_code=403, detail="Einsicht ist nicht freigegeben.")
-    now = datetime.now(timezone.utc)
-    if req.access_granted_until is None or now >= req.access_granted_until:
-        raise HTTPException(status_code=410, detail="Das Einsicht-Zeitfenster ist abgelaufen.")
+        raise HTTPException(status_code=403, detail="Diese Einsicht ist nicht offen.")
+    if req.access_granted_until is None or _jetzt() >= req.access_granted_until:
+        raise HTTPException(status_code=410, detail="Das Zeitfenster der Einsicht ist abgelaufen.")
     return req
 
 
@@ -276,7 +350,7 @@ async def _build_reader_payload(
                           ersetzt=m.ersetzt_am is not None, abgebrochen=m.abgebrochen)
         )
 
-    # Append-only-Audit: JEDER Zugriff wird protokolliert.
+    # Append-only-Protokoll: JEDER Zugriff wird festgehalten.
     db.add(
         ConversationAccessAudit(
             access_request_id=req.id,
@@ -286,21 +360,19 @@ async def _build_reader_payload(
         )
     )
     await db.commit()
-    logger.info(
-        "Krisen-Einsicht: %s (request=%s, conv=%s, viewer=%s)",
-        action,
-        req.id,
-        req.conversation_id,
-        current_user.sub,
-    )
+    logger.info("Krisenteam: %s (einsicht=%s, conv=%s, viewer=%s)",
+                action, req.id, req.conversation_id, current_user.sub)
 
     return ReaderConversationResponse(
         request_id=req.id,
+        flag_id=flag.id,
         conversation_id=conv.id,
         subject_pseudonym=conv.pseudonym,
         flag_category=flag.flag_category,
         severity=flag.severity,
+        flag_status=flag.status,
         access_granted_until=req.access_granted_until,
+        identifizierung=_identifizierung(req),
         messages=messages,
     )
 
@@ -323,19 +395,58 @@ async def export_conversation(
     db: AsyncSession = Depends(get_db),
     current_user: JwtPayload = Depends(require_fresh_stepup_for("export")),
 ) -> ReaderConversationResponse:
-    # Gleiche Zugriffskontrolle; protokolliert action='export'. Den eigentlichen
-    # Download baut das Frontend aus der Antwort.
+    # Gleiche Zugriffskontrolle; protokolliert action='export'. Den Download baut das Frontend.
     req = await _authorize_reader(request_id, current_user, db)
     return await _build_reader_payload(req, current_user, db, request, action="export")
 
 
-# ---------- Resolution (Schritt 8, ADR-008 Teil 7) ----------
+# ---------- Auftrag zur Identifizierung ----------
+
+
+class AuftragResponse(BaseModel):
+    request_id: UUID
+    identifizierung: str
+
+
+async def _offener_fall(req_id: UUID, db: AsyncSession) -> tuple[ConversationAccessRequest, ConversationFlag]:
+    req = await db.get(ConversationAccessRequest, req_id)
+    if req is None:
+        raise HTTPException(status_code=404, detail="Einsicht nicht gefunden.")
+    flag = await db.get(ConversationFlag, req.flag_id)
+    if flag is None or flag.status not in _OFFENE_FLAGS:
+        raise HTTPException(status_code=409, detail="Dieser Fall ist bereits abgeschlossen.")
+    return req, flag
+
+
+@router.post("/{request_id}/identification", response_model=AuftragResponse, status_code=201)
+async def identifizierung_beauftragen(
+    request_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    current_user: JwtPayload = Depends(_krisenteam),
+) -> AuftragResponse:
+    """Das Krisenteam braucht die Person hinter dem Pseudonym: Auftrag an den Admin.
+
+    Gespeichert wird nur wer und wann — nie ein Name. Erledigen darf ihn nur jemand anderes
+    (F10, CHECK in der Datenbank).
+    """
+    req, flag = await _offener_fall(request_id, db)
+    if req.identification_requested_at is not None:
+        raise HTTPException(status_code=409, detail="Für diese Einsicht gibt es schon einen Auftrag.")
+    req.identification_requested_at = _jetzt()
+    req.identification_requested_by_pseudonym = current_user.sub
+    await audit(db, "moderation", "crisis_identification_requested", akteur=current_user,
+                ziel=("flag", flag.id), daten={"antrag_id": str(req.id)})
+    await db.commit()
+    logger.info("Krisenteam: Identifizierung beauftragt (flag=%s, einsicht=%s)", flag.id, req.id)
+    return AuftragResponse(request_id=req.id, identifizierung="offen")
+
+
+# ---------- Abschluss (ADR-008 Teil 7) ----------
 
 
 class ResolveRequest(BaseModel):
     outcome: Literal["resolved", "dismissed"]
-    # Resolutions-Notiz ist hier PFLICHT — anders als der Antrags-Kontext ist sie der
-    # eigentliche, fachlich gehaltvolle Abschlussvermerk (nach Sichtung des Falls).
+    # Pflicht: der fachliche Abschlussvermerk nach Sichtung des Falls.
     note: str = Field(min_length=1, max_length=2000)
 
     @field_validator("note")
@@ -343,7 +454,7 @@ class ResolveRequest(BaseModel):
     def note_not_blank(cls, v: str) -> str:
         stripped = v.strip()
         if not stripped:
-            raise ValueError("Resolutions-Notiz darf nicht leer sein.")
+            raise ValueError("Der Vermerk darf nicht leer sein.")
         return stripped
 
 
@@ -358,34 +469,32 @@ async def resolve_access_request(
     request_id: UUID,
     body: ResolveRequest,
     db: AsyncSession = Depends(get_db),
-    current_user: JwtPayload = Depends(require_role("admin")),
+    current_user: JwtPayload = Depends(_krisenteam),
 ) -> ResolveResponse:
-    req = await db.get(ConversationAccessRequest, request_id)
-    if req is None:
-        raise HTTPException(status_code=404, detail="Antrag nicht gefunden.")
-    if req.status not in ("pending", "approved"):
-        raise HTTPException(status_code=409, detail="Antrag ist bereits abgeschlossen.")
+    """Das Krisenteam schließt den Fall ab (F5) — nicht, solange ein Auftrag offen ist."""
+    req, flag = await _offener_fall(request_id, db)
+    alle = (
+        await db.execute(
+            select(ConversationAccessRequest).where(ConversationAccessRequest.flag_id == flag.id)
+        )
+    ).scalars().all()
+    if any(r.identification_requested_at and r.identification_done_at is None for r in alle):
+        raise HTTPException(
+            status_code=409,
+            detail="Der Auftrag zur Identifizierung ist noch offen. Erst wenn er erledigt ist, "
+                   "lässt sich der Fall abschließen.",
+        )
 
-    now = datetime.now(timezone.utc)
+    jetzt = _jetzt()
     req.resolution_note = body.note
-    req.status = "expired"  # Antrag abgeschlossen (Zugriff nicht mehr nötig)
-
-    flag = await db.get(ConversationFlag, req.flag_id)
-    flag_status = ""
-    if flag is not None:
-        flag.status = body.outcome  # 'resolved' | 'dismissed'
-        flag.resolved_at = now  # startet die 180-Tage-Aufbewahrung
-        flag_status = flag.status
-        await audit(db, "moderation", "crisis_flag_resolved", akteur=current_user,
-                    ziel=("flag", flag.id), daten={"ergebnis": flag.status, "antrag_id": str(req.id)})
-
+    for r in alle:
+        if r.status in _LAUFENDE_EINSICHTEN:
+            r.status = "expired"  # Zugriff nicht mehr nötig
+    flag.status = body.outcome  # 'resolved' | 'dismissed'
+    flag.resolved_at = jetzt  # startet die 180-Tage-Aufbewahrung
+    await audit(db, "moderation", "crisis_flag_resolved", akteur=current_user,
+                ziel=("flag", flag.id), daten={"ergebnis": flag.status, "antrag_id": str(req.id)})
     await db.commit()
-    logger.info(
-        "Krisen-Einsicht: Antrag aufgelöst (request=%s, flag=%s, outcome=%s)",
-        req.id,
-        req.flag_id,
-        body.outcome,
-    )
-    return ResolveResponse(
-        request_id=req.id, request_status=req.status, flag_status=flag_status
-    )
+    logger.info("Krisenteam: Fall abgeschlossen (flag=%s, einsicht=%s, ergebnis=%s)",
+                flag.id, req.id, body.outcome)
+    return ResolveResponse(request_id=req.id, request_status=req.status, flag_status=flag.status)

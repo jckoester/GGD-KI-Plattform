@@ -1,7 +1,8 @@
-"""Unit-Tests für die Zweitfreigabe-Guards (Phase 12, Schritt 6).
+"""Unit-Tests für die Guards des Krisenteams (Phase 12, seit 0.85 Päckchen BV).
 
-Rollen- und Step-up-Erzwingung mit TestClient; die Freigabe-Logik selbst deckt der
-Integrationstest test_crisis_approval.py ab.
+Rolle, erneute Anmeldung und Eingabeprüfung mit TestClient; den Ablauf selbst decken die
+Integrationstests `test_krisenteam_ablauf.py`, `test_crisis_reader.py` und
+`test_crisis_flag_dashboard.py` ab.
 """
 
 import os
@@ -17,7 +18,7 @@ os.environ.setdefault("SCHOOL_SECRET", "test-secret")
 os.environ.setdefault("JWT_SECRET", "test-jwt")
 os.environ.setdefault("PUBLIC_STUDENT_GRADES", "[5,6,7,8,9,10,11,12]")
 
-from app.api.review import router
+from app.api.review import faelle_router, router
 from app.auth.dependencies import get_current_user
 from app.auth.jwt import JwtPayload
 from app.auth.stepup import issue_stepup_token
@@ -32,6 +33,7 @@ ADMIN = JwtPayload(sub="p-admin", roles=["teacher", "admin"], grade=None, jti="j
 def _make_app(user, db=None):
     app = FastAPI()
     app.include_router(router)
+    app.include_router(faelle_router)
 
     async def fake_user():
         return user
@@ -44,193 +46,172 @@ def _make_app(user, db=None):
     return app
 
 
-def _empty_db():
+def _stepup_cookie(sub, action, rid):
+    return issue_stepup_token(settings.jwt_secret, sub, action, str(rid))
+
+
+# ---------- Meldungen: nur das Krisenteam ----------
+
+
+def _leere_liste_db():
     db = AsyncMock()
+    db.scalar = AsyncMock(return_value=0)
     result = MagicMock()
     result.all.return_value = []
+    result.scalars.return_value.all.return_value = []
     db.execute = AsyncMock(return_value=result)
     return db
 
 
-# ---------- GET /access-requests (Liste, nur review) ----------
-
-def test_list_requires_review_role():
-    app = _make_app(TEACHER)
-    r = TestClient(app).get("/access-requests")
-    assert r.status_code == 403
-
-
-def test_list_allowed_for_review():
-    app = _make_app(REVIEW, db=_empty_db())
-    r = TestClient(app).get("/access-requests")
+def test_meldungen_fuer_das_krisenteam():
+    r = TestClient(_make_app(REVIEW, db=_leere_liste_db())).get("/crisis/flags")
     assert r.status_code == 200
-    assert r.json() == {"items": []}
+    assert r.json()["items"] == []
 
 
-def test_pending_count_review():
+def test_meldungen_nicht_fuer_admins():
+    """F4: Die Meldungen gehören seit 0.85 dem Krisenteam."""
+    assert TestClient(_make_app(ADMIN)).get("/crisis/flags").status_code == 403
+    assert TestClient(_make_app(ADMIN)).get("/crisis/flags/summary").status_code == 403
+
+
+def test_meldungen_nicht_fuer_lehrkraefte():
+    assert TestClient(_make_app(TEACHER)).get("/crisis/flags").status_code == 403
+
+
+def test_zusammenfassung():
     db = AsyncMock()
-    db.scalar = AsyncMock(return_value=2)
-    app = _make_app(REVIEW, db=db)
-    r = TestClient(app).get("/access-requests/pending-count")
-    assert r.status_code == 200
-    assert r.json() == {"count": 2}
+    result = MagicMock()
+    result.all.return_value = [("open", 2), ("under_review", 1)]
+    db.execute = AsyncMock(return_value=result)
+    r = TestClient(_make_app(REVIEW, db=db)).get("/crisis/flags/summary")
+    assert r.json() == {"open": 2, "in_review": 1}
 
 
-def test_pending_count_requires_review():
-    app = _make_app(TEACHER)
-    r = TestClient(app).get("/access-requests/pending-count")
-    assert r.status_code == 403
-
-
-# ---------- approve/deny: Rolle + Step-up ----------
-
-def _stepup_cookie(sub, action="approve", rid=None):
-    return issue_stepup_token(settings.jwt_secret, sub, action, rid or str(uuid4()))
-
-
-def _stepup_db(req, rowcount=1):
-    """db-Mock, das den Nonce-Verbrauch (db.execute→rowcount) und db.get(req) bedient."""
+def test_meldungen_ohne_inhalt():
+    flag = SimpleNamespace(
+        id=uuid4(), conversation_id=uuid4(), flag_source="auto_crisis",
+        flag_category="suizidalitaet", severity="alert", trigger_rule=None,
+        flagged_at="2026-12-05T10:00:00+00:00", status="open",
+    )
+    zeilen = MagicMock()
+    zeilen.all.return_value = [(flag, "pseudo-x")]
+    einsichten = MagicMock()
+    einsichten.scalars.return_value = iter([])
+    kategorien = MagicMock()
+    kategorien.scalars.return_value.all.return_value = ["suizidalitaet"]
     db = AsyncMock()
-    db.get = AsyncMock(return_value=req)
+    db.scalar = AsyncMock(return_value=1)
+    db.execute = AsyncMock(side_effect=[zeilen, einsichten, kategorien])
+    r = TestClient(_make_app(REVIEW, db=db)).get("/crisis/flags")
+    item = r.json()["items"][0]
+    assert item["pseudonym"] == "pseudo-x"
+    assert "content" not in item and "messages" not in item
+
+
+# ---------- Fall öffnen: Rolle + erneute Anmeldung, an das Flag gebunden ----------
+
+
+def _nonce_db(rowcount=1):
+    db = AsyncMock()
     db.execute = AsyncMock(return_value=SimpleNamespace(rowcount=rowcount))
-    db.commit = AsyncMock()
-    db.refresh = AsyncMock()
+    db.get = AsyncMock(return_value=None)
     return db
 
 
-def test_approve_requires_review_role():
-    # Lehrkraft mit frischem Step-up → trotzdem 403 (keine review-Rolle)
-    app = _make_app(TEACHER)
-    client = TestClient(app)
-    client.cookies.set("stepup", _stepup_cookie("p-teacher"))
-    r = client.post(f"/access-requests/{uuid4()}/approve")
-    assert r.status_code == 403
-
-
-def test_approve_requires_fresh_stepup():
-    # review-Rolle, aber ohne Step-up-Cookie → 401 mit Hinweis-Header
-    app = _make_app(REVIEW)
-    r = TestClient(app).post(f"/access-requests/{uuid4()}/approve")
+def test_oeffnen_verlangt_neue_anmeldung():
+    r = TestClient(_make_app(REVIEW)).post(f"/crisis/flags/{uuid4()}/open", json={})
     assert r.status_code == 401
     assert r.headers.get("X-Stepup-Required") == "1"
 
 
-def test_deny_requires_fresh_stepup():
-    app = _make_app(REVIEW)
-    r = TestClient(app).post(f"/access-requests/{uuid4()}/deny")
-    assert r.status_code == 401
+def test_oeffnen_nicht_fuer_admins():
+    fid = uuid4()
+    client = TestClient(_make_app(ADMIN, db=_nonce_db()))
+    client.cookies.set("stepup", _stepup_cookie("p-admin", "open", fid))
+    assert client.post(f"/crisis/flags/{fid}/open", json={}).status_code == 403
 
 
-def test_deny_requires_review_role():
-    app = _make_app(TEACHER)
-    client = TestClient(app)
-    client.cookies.set("stepup", _stepup_cookie("p-teacher"))
-    r = client.post(f"/access-requests/{uuid4()}/deny")
-    assert r.status_code == 403
+def test_anmeldung_fuer_eine_andere_meldung_gilt_nicht():
+    client = TestClient(_make_app(REVIEW, db=_nonce_db()))
+    client.cookies.set("stepup", _stepup_cookie("p-review", "open", uuid4()))
+    assert client.post(f"/crisis/flags/{uuid4()}/open", json={}).status_code == 401
 
 
-# ---------- Gewaltenteilung / Vier-Augen (Audit #3) ----------
-
-REVIEW_ADMIN = JwtPayload(
-    sub="p-review-admin", roles=["review", "admin"], grade=None, jti="j", iat=1, exp=9999999999
-)
-
-
-def _pending_req(requested_by="p-antragsteller"):
-    from datetime import datetime, timezone
-    return SimpleNamespace(
-        id=uuid4(), conversation_id=uuid4(), flag_id=uuid4(),
-        requested_by=requested_by, status="pending", access_window_hours=24,
-        coreviewer=None, coreviewer_approved_at=None, access_granted_until=None,
-        requested_at=datetime.now(timezone.utc),
-    )
+def test_anmeldung_fuer_eine_andere_aktion_gilt_nicht():
+    fid = uuid4()
+    client = TestClient(_make_app(REVIEW, db=_nonce_db()))
+    client.cookies.set("stepup", _stepup_cookie("p-review", "read", fid))
+    assert client.post(f"/crisis/flags/{fid}/open", json={}).status_code == 401
 
 
-def test_approve_rejected_for_self():
-    rid = uuid4()
-    db = _stepup_db(_pending_req(requested_by="p-review"))
-    app = _make_app(REVIEW, db=db)
-    client = TestClient(app)
-    client.cookies.set("stepup", _stepup_cookie("p-review", "approve", str(rid)))
-    r = client.post(f"/access-requests/{rid}/approve")
-    assert r.status_code == 403
-    assert "Selbst-Freigabe" in r.json()["detail"]
+def test_oeffnen_mit_frischer_anmeldung_erreicht_die_pruefung():
+    fid = uuid4()
+    client = TestClient(_make_app(REVIEW, db=_nonce_db()))
+    client.cookies.set("stepup", _stepup_cookie("p-review", "open", fid))
+    # db.get → None: die Meldung gibt es nicht. Die Guards sind also durch.
+    assert client.post(f"/crisis/flags/{fid}/open", json={}).status_code == 404
 
 
-def test_approve_rejected_for_admin_reviewer():
-    # additive Rollen review+admin: darf NICHT freigeben (Unabhängigkeit)
-    rid = uuid4()
-    db = _stepup_db(_pending_req(requested_by="p-antragsteller"))
-    app = _make_app(REVIEW_ADMIN, db=db)
-    client = TestClient(app)
-    client.cookies.set("stepup", _stepup_cookie("p-review-admin", "approve", str(rid)))
-    r = client.post(f"/access-requests/{rid}/approve")
-    assert r.status_code == 403
-    assert "Admin" in r.json()["detail"]
+def test_oeffnen_replay_abgelehnt():
+    fid = uuid4()
+    client = TestClient(_make_app(REVIEW, db=_nonce_db(rowcount=0)))
+    client.cookies.set("stepup", _stepup_cookie("p-review", "open", fid))
+    assert client.post(f"/crisis/flags/{fid}/open", json={}).status_code == 401
 
 
-def test_approve_allowed_for_independent_reviewer():
-    rid = uuid4()
-    db = _stepup_db(_pending_req(requested_by="p-antragsteller"))
-    app = _make_app(REVIEW, db=db)
-    client = TestClient(app)
-    client.cookies.set("stepup", _stepup_cookie("p-review", "approve", str(rid)))
-    r = client.post(f"/access-requests/{rid}/approve")
-    assert r.status_code == 200
-    assert r.json()["status"] == "approved"
-    assert r.json()["coreviewer"] == "p-review"
+def test_zeitfenster_begrenzt():
+    fid = uuid4()
+    client = TestClient(_make_app(REVIEW, db=_nonce_db()))
+    client.cookies.set("stepup", _stepup_cookie("p-review", "open", fid))
+    assert client.post(f"/crisis/flags/{fid}/open", json={"window_hours": 500}).status_code == 422
 
 
-def test_approve_replay_rejected():
-    # Bereits eingelöstes Step-up-Token (Nonce verbraucht, rowcount=0) → 401
-    rid = uuid4()
-    db = _stepup_db(_pending_req(), rowcount=0)
-    app = _make_app(REVIEW, db=db)
-    client = TestClient(app)
-    client.cookies.set("stepup", _stepup_cookie("p-review", "approve", str(rid)))
-    r = client.post(f"/access-requests/{rid}/approve")
-    assert r.status_code == 401
+# ---------- Lesen: erneute Anmeldung ----------
 
 
-# ---------- Reader-View: Step-up erzwungen (Schritt 7) ----------
-
-def test_read_conversation_requires_fresh_stepup():
-    app = _make_app(REVIEW)
-    r = TestClient(app).get(f"/access-requests/{uuid4()}/conversation")
+def test_lesen_verlangt_neue_anmeldung():
+    r = TestClient(_make_app(REVIEW)).get(f"/access-requests/{uuid4()}/conversation")
     assert r.status_code == 401
     assert r.headers.get("X-Stepup-Required") == "1"
 
 
-def test_export_requires_fresh_stepup():
-    app = _make_app(REVIEW)
-    r = TestClient(app).post(f"/access-requests/{uuid4()}/export")
-    assert r.status_code == 401
+def test_export_verlangt_neue_anmeldung():
+    assert TestClient(_make_app(REVIEW)).post(f"/access-requests/{uuid4()}/export").status_code == 401
 
 
-# ---------- Resolution: nur Admin, Notiz Pflicht (Schritt 8) ----------
+# ---------- Auftrag und Abschluss: nur das Krisenteam ----------
 
-def test_resolve_requires_admin():
-    app = _make_app(REVIEW)  # review, aber kein admin
-    r = TestClient(app).post(
-        f"/access-requests/{uuid4()}/resolve",
-        json={"outcome": "resolved", "note": "abgeschlossen"},
+
+def test_auftrag_nur_krisenteam():
+    r = TestClient(_make_app(ADMIN)).post(f"/access-requests/{uuid4()}/identification")
+    assert r.status_code == 403
+
+
+def test_abschluss_nur_krisenteam():
+    """F5: Bis 0.84 schloss der Admin ab, seit 0.85 das Krisenteam."""
+    r = TestClient(_make_app(ADMIN)).post(
+        f"/access-requests/{uuid4()}/resolve", json={"outcome": "resolved", "note": "x"}
     )
     assert r.status_code == 403
 
 
-def test_resolve_blank_note_422():
-    app = _make_app(ADMIN)
-    r = TestClient(app).post(
-        f"/access-requests/{uuid4()}/resolve",
-        json={"outcome": "resolved", "note": "   "},
+def test_abschluss_leerer_vermerk_422():
+    r = TestClient(_make_app(REVIEW)).post(
+        f"/access-requests/{uuid4()}/resolve", json={"outcome": "resolved", "note": "   "}
     )
     assert r.status_code == 422
 
 
-def test_resolve_invalid_outcome_422():
-    app = _make_app(ADMIN)
-    r = TestClient(app).post(
-        f"/access-requests/{uuid4()}/resolve",
-        json={"outcome": "bogus", "note": "x"},
+def test_abschluss_unbekanntes_ergebnis_422():
+    r = TestClient(_make_app(REVIEW)).post(
+        f"/access-requests/{uuid4()}/resolve", json={"outcome": "bogus", "note": "x"}
     )
     assert r.status_code == 422
+
+
+def test_zweitfreigabe_gibt_es_nicht_mehr():
+    client = TestClient(_make_app(REVIEW))
+    for weg in ("approve", "deny"):
+        assert client.post(f"/access-requests/{uuid4()}/{weg}").status_code in (404, 405)
+    assert client.get("/access-requests").status_code in (404, 405)

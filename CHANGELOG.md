@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Krisenfälle: Das Krisenteam sieht die Meldungen, öffnet und liest einen Fall selbst (neue Anmeldung, Zeitfenster,
+  Protokoll) und schließt ihn ab. Braucht es die Person, erteilt es dem Admin einen Auftrag zur Identifizierung. Der
+  Admin sieht keine Inhalte mehr; die Zweitfreigabe entfällt.
+
 ### Nach dem Update
 
 - Migration 0122 (Auftrag zur Identifizierung im Krisenfall).

@@ -23,7 +23,9 @@ from jose import JWTError, jwt
 # es nur eine frische Sitzung (`require_frische_sitzung`): Das Schulkonto liefert kein
 # `auth_time`, und der Weg über Abmelden beim Schulkonto war für Lehrkräfte zu umständlich
 # (Jan, 19.10.2026).
-ALLOWED_STEPUP_ACTIONS = frozenset({"approve", "deny", "read", "export"})
+# Seit 0.85 (BV): `open` — eine Person des Krisenteams öffnet einen Fall, gebunden an das Flag.
+# `approve`/`deny` (Zweitfreigabe) gibt es nicht mehr.
+ALLOWED_STEPUP_ACTIONS = frozenset({"open", "read", "export"})
 
 # Gültigkeitsdauer des Step-up-Tokens (Zeitfenster für die sensible Aktion).
 STEPUP_TTL_SECONDS = 300  # 5 Minuten

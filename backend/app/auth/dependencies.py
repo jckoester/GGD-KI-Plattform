@@ -153,20 +153,20 @@ async def _stepup_pruefen(
     return current_user
 
 
-def require_fresh_stepup_for(action: str) -> Callable:
+def require_fresh_stepup_for(action: str, pfad: str = "request_id") -> Callable:
     """Dependency-Fabrik: verlangt ein frisches Step-up-Token, das an **genau diese**
-    `action` und den Pfad-Parameter `request_id` (Ressource) gebunden ist, und löst es
+    `action` und den Pfad-Parameter `pfad` (Ressource) gebunden ist, und löst es
     **einmalig** ein (Nonce). Schließt Cross-Action-Reuse und Replay (Audit #3 Teil B/C).
 
-    Ersetzt das frühere, nur an `sub` gebundene `require_fresh_stepup`.
+    `pfad` ist `request_id` (Einsicht) oder `flag_id` (Fall öffnen, seit 0.85).
     """
     async def _guard(
         request: Request,
-        request_id: UUID = Path(...),
+        ressource: UUID = Path(..., alias=pfad),
         current_user: JwtPayload = Depends(get_current_user),
         db: AsyncSession = Depends(get_db),
     ) -> JwtPayload:
-        return await _stepup_pruefen(request, action, str(request_id), current_user, db)
+        return await _stepup_pruefen(request, action, str(ressource), current_user, db)
 
     return _guard
 

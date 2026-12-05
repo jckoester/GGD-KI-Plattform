@@ -1,6 +1,6 @@
-"""Integrationstests für den Reader-View + Audit (Phase 12, Schritt 7).
+"""Integrationstests für das Lesen einer Einsicht + Protokoll (Phase 12, seit 0.85 Krisenteam).
 
-Zugriffskontrolle (Beteiligte/Status/Zeitfenster) und Audit-Protokollierung gegen die
+Zugriffskontrolle (Krisenteam, Person der Einsicht, Status, Zeitfenster) und Protokoll gegen die
 Test-DB. Endpoint-Funktionen direkt aufgerufen (Step-up im Unit-Test). require_fresh_stepup
 wird beim Direktaufruf umgangen. Erfordert TEST_DATABASE_URL.
 """
@@ -27,12 +27,12 @@ from app.db.models import (
     Message,
 )
 
-REQUESTER = "admin-pseudo"
-REVIEWER = "review-pseudo"
+REQUESTER = "team-pseudo"   # hat die Einsicht geöffnet
+REVIEWER = REQUESTER         # Lesen ist seit 0.85 an die Person der Einsicht gebunden
 
 
-def _user(sub):
-    return JwtPayload(sub=sub, roles=["review"], grade=None, jti="j", iat=1, exp=9999999999)
+def _user(sub, roles=("review",)):
+    return JwtPayload(sub=sub, roles=list(roles), grade=None, jti="j", iat=1, exp=9999999999)
 
 
 def _req(ip="10.0.0.5", fwd=None):
@@ -68,7 +68,6 @@ async def _make_request(db, *, status="approved", granted_delta=timedelta(hours=
         conversation_id=conv.id,
         flag_id=flag.id,
         requested_by=REQUESTER,
-        coreviewer=REVIEWER if status == "approved" else None,
         access_window_hours=48,
         status=status,
         access_granted_until=(now + granted_delta) if status == "approved" else None,
@@ -98,12 +97,26 @@ async def test_requester_can_read(db):
     assert resp.messages[0].content == "Mir geht es schlecht."
 
 
-async def test_coreviewer_can_read(db):
+async def test_andere_person_im_team_liest_nicht(db):
+    """Jede Person liest über ihre eigene Einsicht (eigene Spur)."""
     conv, flag, req = await _make_request(db)
-    resp = await read_conversation(
-        request_id=req.id, request=_req(), db=db, current_user=_user(REVIEWER)
-    )
-    assert len(resp.messages) == 2
+    with pytest.raises(HTTPException) as exc:
+        await read_conversation(
+            request_id=req.id, request=_req(), db=db, current_user=_user("team-andere")
+        )
+    assert exc.value.status_code == 403
+
+
+async def test_admin_liest_nie(db):
+    """F3: Auch ein Admin, der die Einsicht (vor 0.85) selbst beantragt hatte, liest nicht."""
+    conv, flag, req = await _make_request(db)
+    with pytest.raises(HTTPException) as exc:
+        await read_conversation(
+            request_id=req.id, request=_req(), db=db,
+            current_user=_user(REQUESTER, roles=("teacher", "admin")),
+        )
+    assert exc.value.status_code == 403
+    assert await _audit_count(db, req.id) == 0
 
 
 async def _audit_ip(db, req_id):
