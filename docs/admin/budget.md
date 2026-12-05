@@ -388,7 +388,35 @@ Lage wird für Nachschläge zehn Minuten zwischengespeichert; `/budget` rechnet 
 
 **Nicht eingerechnet** ist Guthaben, das schon zugeteilt, aber noch nicht verbraucht ist
 (Vorsprung, offene Nachschläge) — dafür müsste die Plattform jedes Konto am Proxy abfragen. Diese
-Lücke zeigt der Höchstfall der Haushaltsjahr-Sicht.
+Lücke zeigt der Höchstfall der Haushaltsjahr-Sicht; genau rechnet sie der Wächter (unten).
+
+### Wächter
+
+Der Montagslauf (`weekly_budget_accrual`) liest ohnehin für jede Person Grenze und Verbrauch am
+Proxy. Daraus prüft er zum Schluss je Topf:
+
+    Verbrauch + offene Guthaben + künftige Wochenbeträge + Schultopf  ≤  Posten
+
+- *Verbrauch* im Haushaltsjahr, bei den Schüler:innen mit Systemverbrauch;
+- *offene Guthaben*: Grenze − Verbrauch aller Konten — zugeteilt, noch nicht verbraucht;
+- *künftige Wochenbeträge*: wie bei der Bremse, Schüler:innen mit Systemzuschlag;
+- *Schultopf*: was für Nachschläge bereitliegt;
+- *Posten*: Schüler:innen = Schülerposten + Systemposten, Lehrkräfte = Lehrkräfteposten.
+
+Ist die Ungleichung verletzt (mehr als einen Cent), hat die Schule mehr zugesagt, als der Ansatz
+hergibt — etwa durch Zuschläge von Hand, eine zu große Reserve, höhere Wochenbeträge oder mehr
+Konten. Der Wächter **ändert nichts**, er meldet:
+
+- im Block „Haushaltsansatz" auf `/budget` (Abschnitt „Wächter", je Topf mit allen Summanden);
+- als Problem unter **Betrieb → System-Status**;
+- per Mail an `OPS_NOTIFY_TO`, sofort aus dem Montagslauf und danach täglich, je höchstens
+  einmal in 24 Stunden.
+
+Abhilfe: Ansatz anheben, Wochenbeträge oder Reserve senken (Korrektur im Schultopf) — oder
+bewusst hinnehmen; die Meldung kommt dann jeden Tag, bis der nächste Montagslauf eingehalten
+meldet. Ohne Ansatz prüft der Wächter nicht. Der Stand liegt in
+`data/cron_status/_budget_invariante.json`; ein Probelauf (`--dry-run`) schreibt ihn nicht, ein
+Lauf für eine einzelne Person (`--pseudonym`) prüft nicht.
 
 ## Schultopf und Nachschlag *(seit 0.81)*
 

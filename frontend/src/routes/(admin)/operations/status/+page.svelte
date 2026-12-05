@@ -13,11 +13,13 @@
     import SuccessBanner from "$lib/components/SuccessBanner.svelte";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
     import { onMount } from "svelte";
-    import { Activity, HardDrive, ShieldCheck } from "@lucide/svelte";
+    import { Activity, HardDrive, PiggyBank, ShieldCheck } from "@lucide/svelte";
     import GuardrailZustand from "$lib/components/GuardrailZustand.svelte";
     import { getBetrieb } from "$lib/api.js";
     import { dauer, gesamtstatus, groesse, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
     import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
+    import { POSTEN_NAME, waechterText } from "$lib/haushaltsansatz.js";
+    import { betrag } from "$lib/kostendiagramm.js";
 
     let daten = $state(null);
     let laedt = $state(true);
@@ -95,6 +97,29 @@
                 weiter — für Schüler:innen wird die Antwort zurückgehalten.
             </p>
             <GuardrailZustand g={daten.guardrail} />
+        </section>
+    {/if}
+
+    {#if daten.budget?.eingetragen}
+        <section class="mb-8">
+            <h2 class="flex items-center gap-2 text-lg font-semibold mb-1 text-light-tx dark:text-dark-tx">
+                <PiggyBank class="w-5 h-5" /> Budget
+            </h2>
+            <p class="text-sm {daten.budget.verletzt ? 'text-light-re dark:text-dark-re' : 'text-light-tx dark:text-dark-tx'}">
+                {waechterText(daten.budget)}
+            </p>
+            {#if daten.budget.verletzt}
+                <ul class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
+                    {#each daten.budget.toepfe.filter((t) => t.verletzt) as t (t.topf)}
+                        <li>{POSTEN_NAME[t.topf]}: {betrag(t.ueberschuss_eur)} über dem Posten</li>
+                    {/each}
+                </ul>
+            {/if}
+            <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-2">
+                Der Montagslauf prüft, ob Verbrauch, offene Guthaben, künftige Wochenbeträge und
+                Schultopf in den Haushaltsansatz passen. Einzelheiten unter
+                <a href="/budget" class="text-light-bl dark:text-dark-bl hover:underline">Budget</a>.
+            </p>
         </section>
     {/if}
 

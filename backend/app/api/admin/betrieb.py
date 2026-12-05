@@ -49,6 +49,25 @@ class GuardrailRead(BaseModel):
     counters: dict[str, int]
 
 
+class BudgetTopfRead(BaseModel):
+    topf: str
+    posten_eur: float
+    zusagen_eur: float
+    ueberschuss_eur: float
+    verletzt: bool
+
+
+class BudgetRead(BaseModel):
+    """Letzte Prüfung der Budget-Invariante im Montagslauf (seit 0.86)."""
+
+    geprueft_am: datetime
+    haushaltsjahr: int
+    eingetragen: bool
+    verletzt: bool
+    unvollstaendig: int
+    toepfe: list[BudgetTopfRead]
+
+
 class BetriebRead(BaseModel):
     in_ordnung: bool
     probleme: int
@@ -56,6 +75,7 @@ class BetriebRead(BaseModel):
     laeufe: list[LaufRead]
     speicher: SpeicherRead | None
     guardrail: GuardrailRead | None
+    budget: BudgetRead | None = None
 
 
 @router.get("", response_model=BetriebRead)
@@ -72,4 +92,17 @@ async def betrieb(_: JwtPayload = Depends(require_role("admin"))) -> BetriebRead
                               knapp=s.knapp, warn_prozent=settings.disk_warn_percent,
                               warn_gb=settings.disk_warn_gb) if s else None,
         guardrail=GuardrailRead(**asdict(z.guardrail)) if z.guardrail else None,
+        budget=_budget(z.budget),
+    )
+
+
+def _budget(p) -> BudgetRead | None:
+    if p is None:
+        return None
+    return BudgetRead(
+        geprueft_am=p.geprueft_am, haushaltsjahr=p.haushaltsjahr, eingetragen=p.eingetragen,
+        verletzt=p.verletzt, unvollstaendig=p.unvollstaendig,
+        toepfe=[BudgetTopfRead(topf=t.topf, posten_eur=t.posten_eur, zusagen_eur=t.zusagen_eur,
+                               ueberschuss_eur=t.ueberschuss_eur, verletzt=t.verletzt)
+                for t in p.toepfe],
     )

@@ -21,10 +21,13 @@ import shutil
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Callable, Literal
+from typing import TYPE_CHECKING, Callable, Literal
 
 from app.betrieb.guardrail import GuardrailZustand
 from app.betrieb.laeufe import LAEUFE, Lauf, Takt
+
+if TYPE_CHECKING:
+    from app.budget.invariante import Pruefung
 
 Zustand = Literal["ok", "fehler", "ueberfaellig", "nie"]
 
@@ -76,6 +79,9 @@ class Betriebszustand:
     verzeichnis_fehlt: bool
     #: Jugendschutz-Filter (seit 0.76, `app/betrieb/guardrail.py`); None = nicht ermittelt.
     guardrail: GuardrailZustand | None = None
+    #: Letzte Prüfung der Budget-Invariante im Montagslauf (seit 0.86, `app/budget/invariante.py`);
+    #: None = noch nie geprüft.
+    budget: Pruefung | None = None
 
     @property
     def probleme(self) -> list[LaufZustand]:
@@ -83,9 +89,11 @@ class Betriebszustand:
 
     @property
     def anzahl_probleme(self) -> int:
-        """Für die Zahl an „Betrieb“: Läufe, dazu knapper Speicher und gestörter Filter je eins."""
+        """Für die Zahl an „Betrieb“: Läufe, dazu knapper Speicher, gestörter Filter und
+        verletzte Budget-Invariante je eins."""
         return (len(self.probleme) + bool(self.speicher and self.speicher.knapp)
-                + bool(self.guardrail and self.guardrail.problem))
+                + bool(self.guardrail and self.guardrail.problem)
+                + bool(self.budget and self.budget.problem))
 
     @property
     def in_ordnung(self) -> bool:
@@ -165,9 +173,11 @@ def aktuell() -> Betriebszustand:
 
     from app.betrieb import guardrail
     from app.betrieb.laeufe import status_verzeichnis
+    from app.budget import invariante
     from app.config import settings
 
     jetzt = datetime.now(timezone.utc)
-    z = ermittle(status_verzeichnis(), jetzt,
+    verzeichnis = status_verzeichnis()
+    z = ermittle(verzeichnis, jetzt,
                  warn_prozent=settings.disk_warn_percent, warn_gb=settings.disk_warn_gb)
-    return replace(z, guardrail=guardrail.aktuell(jetzt))
+    return replace(z, guardrail=guardrail.aktuell(jetzt), budget=invariante.lies(verzeichnis))

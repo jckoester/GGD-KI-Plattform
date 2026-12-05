@@ -15,6 +15,11 @@ In Ferienwochen teilt er nichts zu.
 Danach schließt er die Wochenstatistik der letzten Wochen ab (Verbrauch je Woche und Stufe,
 ohne Pseudonym; `app/budget/wochenstatistik.py`) — auch in den Ferien.
 
+Zuletzt prüft er als **Wächter** die Budget-Invariante (seit 0.86, `app/budget/invariante.py`):
+Verbrauch + offene Guthaben + künftige Sockel + Topfstand ≤ Haushaltsansatz, je Topf. Die offenen
+Guthaben summiert er aus den Grenzen und Verbräuchen, die er ohnehin von jeder Person liest. Ist
+sie verletzt, meldet er es (Betrieb, Mail an OPS_NOTIFY_TO, /budget) — ändern tut er nichts.
+
 **Zum Schuljahreswechsel** beginnt die Zählung von vorn: Beim ersten Lauf eines neuen
 Schuljahres (erkannt am `schuljahr`-Feld des Merkpostens) werden Obergrenze **und
 Verbrauch** zurückgesetzt. Reste wandern also nicht ins nächste Schuljahr — das ist die
@@ -40,7 +45,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from sqlalchemy import select
 
-from app.budget import topf, wochenstatistik
+from app.budget import haushalt, invariante, topf, wochenstatistik
 from app.budget.accrual import merke, plane
 from app.budget.sperre import sperre
 from app.budget.exchange import get_current_rate
@@ -61,6 +66,12 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
               neuaufbau: bool = False) -> None:
     cfg = load_school_year()
     counters: dict[str, int] = defaultdict(int)
+    # Offene Guthaben je Topf (Grenze − Verbrauch nach diesem Lauf) für den Wächter.
+    offen_usd: dict[str, float] = defaultdict(float)
+
+    def guthaben(user, grenze, verbrauch) -> None:
+        if grenze is not None:  # ohne Grenze: unbegrenzt, gehört in keinen Ansatz
+            offen_usd[topf.topf_von(user.role)] += max(0.0, grenze - (verbrauch or 0.0))
 
     async with AsyncSessionLocal() as db:
         eur_usd = await get_current_rate(db)
@@ -128,7 +139,11 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
 
                     if not zuteilung.zu_tun:
                         counters[zuteilung.grund or "nichts zu tun"] += 1
+                        guthaben(user, info.get("max_budget"), info.get("spend"))
                         continue
+
+                    # Nach dem Lauf: neue Grenze; beim Jahreswechsel ist der Verbrauch genullt.
+                    verbrauch_danach = 0.0 if zuteilung.jahreswechsel else info.get("spend")
 
                     if dry_run:
                         logger.info(
@@ -142,6 +157,7 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                         counters["gebucht"] += 1
                         if zuteilung.jahreswechsel:
                             counters["jahreswechsel"] += 1
+                        guthaben(user, zuteilung.neue_grenze_usd, verbrauch_danach)
                         continue
 
                     try:
@@ -155,6 +171,7 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                         # obwohl die Grenze unverändert ist, und niemand holt sie nach.
                         logger.exception("Aufstockung fehlgeschlagen pseudonym=%s", user.pseudonym)
                         counters["fehler"] += 1
+                        guthaben(user, info.get("max_budget"), info.get("spend"))
                         continue
 
                     await merke(
@@ -177,6 +194,7 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                     counters["gebucht"] += 1
                     if zuteilung.jahreswechsel:
                         counters["jahreswechsel"] += 1
+                    guthaben(user, zuteilung.neue_grenze_usd, verbrauch_danach)
                 finally:
                     if not dry_run:
                         await db.commit()
@@ -203,6 +221,16 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                 logger.exception("Wochenstatistik nicht abgeschlossen")
                 counters["fehler"] += 1
 
+        # Wächter (E36): nur im vollen Lauf — ein Lauf für eine Person kennt nicht alle Guthaben.
+        if not pseudonym_filter:
+            try:
+                await _waechter(db, stichtag, eur_usd, cfg.schuljahr, offen_usd,
+                                unvollstaendig=counters["fehler"], dry_run=dry_run)
+            except Exception:
+                await db.rollback()
+                logger.exception("Budget-Invariante nicht geprüft")
+                counters["fehler"] += 1
+
     logger.info(
         "weekly_budget_accrual done total=%d gebucht=%d ohne_budget=%d fehler=%d %s",
         counters["total"], counters["gebucht"], counters["ohne_budget"],
@@ -212,6 +240,38 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
             if k not in {"total", "gebucht", "ohne_budget", "fehler"}
         ),
     )
+
+
+async def _waechter(db, stichtag: date, eur_usd: float, schuljahr: str,
+                    offen_usd: dict[str, float], *, unvollstaendig: int, dry_run: bool) -> None:
+    """Prüft die Invariante, schreibt den Stand für Betrieb und /budget, meldet eine Verletzung."""
+    from datetime import datetime, timezone
+
+    from app.betrieb.laeufe import status_verzeichnis
+    from app.betrieb.meldung import melde_budget
+
+    lagen = await haushalt.bremslagen(db, stichtag, eur_usd, frisch=True)
+    topf_eur = {t: await topf.stand(db, schuljahr, t) / eur_usd for t in topf.TOEPFE}
+    pruefung = invariante.rechnen(
+        lagen=lagen, offen_eur={t: v / eur_usd for t, v in offen_usd.items()}, topf_eur=topf_eur,
+        geprueft_am=datetime.now(timezone.utc), haushaltsjahr=haushalt.haushaltsjahr(stichtag),
+        unvollstaendig=unvollstaendig,
+    )
+    if not pruefung.eingetragen:
+        logger.info("Budget-Invariante: kein Haushaltsansatz %d — nicht geprüft", pruefung.haushaltsjahr)
+    for t in pruefung.toepfe:
+        (logger.warning if t.verletzt else logger.info)(
+            "Budget-Invariante %s: zugesagt %.2f € (Verbrauch %.2f, offen %.2f, künftig %.2f, "
+            "Topf %.2f) gegen Posten %.2f € → %s",
+            t.topf, t.zusagen_eur, t.verbraucht_eur, t.offen_eur, t.ausstehend_eur, t.topf_eur,
+            t.posten_eur, "VERLETZT" if t.verletzt else "eingehalten",
+        )
+    if dry_run:
+        return
+    verzeichnis = status_verzeichnis()
+    invariante.schreibe(verzeichnis, pruefung)
+    if pruefung.problem:
+        await melde_budget(verzeichnis, pruefung)
 
 
 async def _umstellung_bereits_gelaufen() -> bool:

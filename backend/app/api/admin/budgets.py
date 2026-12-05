@@ -14,7 +14,7 @@ from app.auth.dependencies import require_any_role
 from app.auth.jwt import JwtPayload
 from app.budget.exchange import get_current_rate
 from app.budget.forecast import BELASTBAR_AB_WOCHEN, Hochrechnung, hochrechnen, verlauf
-from app.budget import haushalt, wochenstatistik
+from app.budget import haushalt, invariante, wochenstatistik
 from app.budget import topf as topf_mod
 from app.budget.schulwochen import anzahl_unterrichtswochen, unterrichtswochen, wochen_bis
 from app.budget.tiers import (
@@ -695,6 +695,8 @@ class HaushaltsjahrSicht(BaseModel):
     system_zwecke: list[ZweckSicht]
     #: Nur für das laufende Haushaltsjahr — für andere gibt es keine Bremse.
     bremse: list[BremseInfo] = []
+    #: Letzte Prüfung der Invariante im Montagslauf, wenn sie dieses Haushaltsjahr betraf.
+    waechter: Optional[dict] = None
 
 
 def _r(x: Optional[float]) -> Optional[float]:
@@ -785,8 +787,11 @@ async def haushaltsjahr_sicht(
             for b in lagen.values()
         ]
 
+    pruefung = invariante.aktuell()
+    waechter = pruefung.als_dict() if pruefung and pruefung.haushaltsjahr == jahr else None
+
     return HaushaltsjahrSicht(
-        bremse=bremse,
+        bremse=bremse, waechter=waechter,
         haushaltsjahr=jahr, von=von, bis=bis, eingetragen=ansatz is not None,
         wochen_vergangen=vergangen, wochen_gesamt=gesamt,
         wochen_geschaetzt=sch.geschaetzt if sch else None,

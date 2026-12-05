@@ -78,6 +78,8 @@ export function hinweis(betrieb) {
   const g = betrieb.guardrail?.zustand;
   if (g === "gestoert") teile.push("der Jugendschutz-Filter ist gestört");
   if (g === "veraltet") teile.push("der Jugendschutz-Filter meldet sich nicht mehr");
+  if (betrieb.budget?.eingetragen && betrieb.budget?.verletzt)
+    teile.push("die Budget-Zusagen übersteigen den Haushaltsansatz");
   if (!teile.length) return null;
   const satz = teile.join(", und ");
   return `Betrieb: ${satz.charAt(0).toUpperCase()}${satz.slice(1)}.`;

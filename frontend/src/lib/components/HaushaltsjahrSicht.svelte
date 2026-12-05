@@ -9,6 +9,7 @@
         grundlagenText,
         bremsText,
         hinweise,
+        waechterText,
         zeitraumText,
     } from "$lib/haushaltsansatz.js";
     import { betrag } from "$lib/kostendiagramm.js";
@@ -121,6 +122,25 @@
                 Bei den Schüler:innen zählen Systemposten und Systemverbrauch mit. Schon zugeteilte,
                 noch nicht verbrauchte Guthaben sind nicht eingerechnet.
             </p>
+        {/if}
+
+        {#if sicht.waechter}
+            <h4 class="text-sm font-semibold text-light-tx dark:text-dark-tx mt-4 mb-1">Wächter</h4>
+            <p class="text-sm {sicht.waechter.verletzt && sicht.waechter.eingetragen ? 'text-light-re dark:text-dark-re' : 'text-light-tx-2 dark:text-dark-tx-2'}">
+                {waechterText(sicht.waechter)}
+            </p>
+            {#if sicht.waechter.eingetragen}
+                <ul class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-1 space-y-0.5">
+                    {#each sicht.waechter.toepfe as t (t.topf)}
+                        <li class={t.verletzt ? "text-light-re dark:text-dark-re" : ""}>
+                            {POSTEN_NAME[t.topf]}: {betrag(t.zusagen_eur)} zugesagt
+                            (verbraucht {betrag(t.verbraucht_eur)}, offen {betrag(t.offen_eur)},
+                            künftig {betrag(t.ausstehend_eur)}, Topf {betrag(t.topf_eur)})
+                            gegen {betrag(t.posten_eur)}
+                        </li>
+                    {/each}
+                </ul>
+            {/if}
         {/if}
 
         {#if sicht.system_zwecke.length}

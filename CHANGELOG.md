@@ -18,6 +18,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Wochenbeträge reicht; das Profil nennt den Grund, `/budget` zeigt den Spielraum.
 - `/budget`: Abschnitt „Schultopf“ — Stand je Topf, Reserve und Korrektur buchen (mit Vorschlag und Audit-Log);
   bisher nur mit `scripts/budget_topf.py`.
+- Wächter im Montagslauf: prüft je Topf, ob Verbrauch, offene Guthaben, künftige Wochenbeträge und Schultopf in
+  den Haushaltsansatz passen; meldet eine Verletzung auf `/budget`, im System-Status und per Mail an `OPS_NOTIFY_TO`.
 
 ### Geändert
 

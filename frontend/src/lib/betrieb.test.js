@@ -39,6 +39,8 @@ describe("betrieb", () => {
       .toBe("Betrieb: Ein automatischer Lauf ist gescheitert oder überfällig, und der Jugendschutz-Filter ist gestört.");
     // „kein Bericht“ ist kein Problem: ohne andere Befunde kein Hinweis
     expect(hinweis({ in_ordnung: false, laeufe: [], guardrail: { zustand: "kein_bericht" } })).toBeNull();
+    expect(hinweis({ in_ordnung: false, laeufe: [], budget: { eingetragen: true, verletzt: true } }))
+      .toBe("Betrieb: Die Budget-Zusagen übersteigen den Haushaltsansatz.");
   });
 
   it("ein Gesamtstatus für die ganze Seite", () => {

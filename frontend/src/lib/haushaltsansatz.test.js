@@ -11,6 +11,7 @@ import {
     grundlagenText,
     planAusEingaben,
     bremsText,
+    waechterText,
     weichtAb,
 } from "./haushaltsansatz.js";
 
@@ -169,5 +170,19 @@ describe("Haushaltsbremse", () => {
     it("gebremster Topf erscheint als Warnung", () => {
         const h = hinweise({ ...SICHT, bremse: [{ topf: "schueler", gebremst: true }] });
         expect(h.some((x) => /Schüler:innen sind pausiert/.test(x.text))).toBe(true);
+    });
+});
+
+describe("Wächter", () => {
+    const w = { geprueft_am: "2026-12-07T05:00:00+00:00", eingetragen: true, verletzt: false, unvollstaendig: 0 };
+    it("Texte", () => {
+        expect(waechterText(null)).toBeNull();
+        expect(waechterText(w)).toBe("Montagslauf vom 7.12.2026: Zusagen innerhalb des Ansatzes.");
+        expect(waechterText({ ...w, verletzt: true, unvollstaendig: 2 })).toMatch(/übersteigen.*2 Fehler/);
+        expect(waechterText({ ...w, eingetragen: false })).toMatch(/nicht geprüft/);
+    });
+    it("Verletzung erscheint als Warnung", () => {
+        const h = hinweise({ ...SICHT, waechter: { ...w, verletzt: true } });
+        expect(h.some((x) => /Montagslauf hat festgestellt/.test(x.text))).toBe(true);
     });
 });

@@ -166,6 +166,12 @@ export function hinweise(sicht) {
             });
         }
     }
+    if (sicht.waechter?.eingetragen && sicht.waechter?.verletzt) {
+        aus.push({
+            art: "warnung",
+            text: "Der Montagslauf hat festgestellt: Die Zusagen (Verbrauch, offene Guthaben, künftige Wochenbeträge, Schultopf) übersteigen den Ansatz. Einzelheiten unter „Wächter“.",
+        });
+    }
     if (p.summe?.hoechstfall_ueber_ansatz) {
         aus.push({
             art: "info",
@@ -202,4 +208,16 @@ export function bremsText(b, fmt) {
     if (!b.eingetragen) return `${name}: keine Bremse ohne Haushaltsansatz`;
     if (b.gebremst) return `${name}: Nachschläge pausiert — es fehlen ${fmt(-b.spielraum_eur)}`;
     return `${name}: Nachschläge möglich — Spielraum ${fmt(b.spielraum_eur)}`;
+}
+
+/** „Montagslauf vom 07.12.2026: Zusagen innerhalb des Ansatzes.“ — oder `null` ohne Prüfung. */
+export function waechterText(w) {
+    if (!w) return null;
+    const am = new Date(w.geprueft_am).toLocaleDateString("de-DE");
+    if (!w.eingetragen) return `Montagslauf vom ${am}: nicht geprüft — kein Ansatz eingetragen.`;
+    const satz = w.verletzt
+        ? "Zusagen übersteigen den Ansatz."
+        : "Zusagen innerhalb des Ansatzes.";
+    const rest = w.unvollstaendig ? ` (${w.unvollstaendig} Fehler im Lauf — Guthaben können fehlen)` : "";
+    return `Montagslauf vom ${am}: ${satz}${rest}`;
 }

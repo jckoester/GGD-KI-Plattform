@@ -109,6 +109,8 @@ Seit 0.76 hinterlässt jeder Lauf eine Spur, und Probleme melden sich.
   *überfällig* oder *noch nie gelaufen*. Darüber der freie Speicherplatz und der Zustand des
   Jugendschutz-Filters (siehe [Content-Moderation → Überwachung](content-moderation.md#überwachung)):
   ein veralteter Bericht oder ein gestörter Filter zählt als Problem, „kein Bericht“ nicht.
+  Seit 0.86 dazu der letzte Stand des **Budget-Wächters** aus dem Montagslauf: Übersteigen die
+  Zusagen den Haushaltsansatz, zählt das als Problem (siehe [Budget → Wächter](budget.md#wächter)).
 - **Audit-Log** (`/operations/audit`, bis 0.75 unter Einstellungen).
 - Gibt es Probleme, steht ihre Zahl gelb an „Betrieb“ in der Seitenleiste und im Nutzermenü.
 
@@ -133,8 +135,9 @@ OPS_NOTIFY_TO=["it@schule.de"]
 ```
 
 - **sofort**, wenn ein Lauf scheitert: Lauf, Zeitpunkt, Exit-Code, die letzten 20 Zeilen;
-- **täglich um 06:30** (Lauf `betrieb_pruefen`) für überfällige Läufe, knappen Speicherplatz und
-  einen veralteten oder gestörten Jugendschutz-Filter;
+- **täglich um 06:30** (Lauf `betrieb_pruefen`) für überfällige Läufe, knappen Speicherplatz,
+  einen veralteten oder gestörten Jugendschutz-Filter und eine verletzte Budget-Invariante;
+- **sofort aus dem Montagslauf**, wenn der Budget-Wächter eine Verletzung findet (seit 0.86);
 - je Befund **höchstens einmal in 24 Stunden** (vermerkt in `data/cron_status/_gemeldet.json`).
   Ein Lauf, der jede Nacht scheitert, meldet sich also jeden Morgen.
 
