@@ -563,15 +563,16 @@ sichtbar für `review` und `admin`).
    meldet sich neu an (siehe unten). Das Flag geht in „In Bearbeitung“. Jede Person
    öffnet mit eigener Einsicht und eigenem Protokoll.
 3. **Einsicht (read-only):** Nur die Person, die geöffnet hat, liest — innerhalb ihres
-   Zeitfensters, ohne Antworten oder Bearbeiten. Ein Export ist möglich.
+   Zeitfensters, ohne Antworten oder Bearbeiten. Ein Export ist möglich. Das erste Lesen
+   direkt nach dem Öffnen braucht keine zweite Anmeldung; jedes spätere Lesen schon.
 4. **Protokoll:** **Jeder** Lese- und Export-Zugriff erzeugt einen Eintrag (wer, wann,
    welche Aktion, IP), ebenso Öffnen, Auftrag und Abschluss im Audit-Log.
 5. **Identifizierung** (bei Bedarf): Das Team erteilt in der Einsicht einen Auftrag. Die
    Admins bekommen eine Mail (`CRISIS_NOTIFY_TO`) und sehen den Auftrag unter `/flags`
    („Identifizierung“). Ablauf: [Runbook](#runbook-identifizierung).
-6. **Abschluss:** Das Team schließt den Fall mit Pflicht-Vermerk ab — als **erledigt**
-   (Anliegen bearbeitet) oder **verworfen** (Fehlalarm). Solange ein Auftrag offen ist,
-   geht das nicht.
+6. **Abschluss:** Das Team schließt den Fall ab — als **erledigt** (Anliegen bearbeitet,
+   Vermerk Pflicht) oder **verworfen** (Fehlalarm, Vermerk freiwillig). Solange ein Auftrag
+   offen ist, geht das nicht.
 
 ### Erneute Anmeldung beim Schulkonto *(seit 0.18.4)*
 

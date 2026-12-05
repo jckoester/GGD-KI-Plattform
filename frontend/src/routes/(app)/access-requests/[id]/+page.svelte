@@ -65,12 +65,14 @@
     }
   }
 
-  // Fall-Abschluss (Krisenteam)
+  // Fall-Abschluss (Krisenteam). Vermerk Pflicht bei „erledigt“, freiwillig bei einem
+  // Fehlalarm (Durchgang 05.12.2026).
   let showResolve = $state(false);
   let resolveOutcome = $state("resolved");
   let resolveNote = $state("");
   let resolving = $state(false);
   let resolveError = $state(null);
+  let vermerkReicht = $derived(resolveOutcome === "dismissed" || resolveNote.trim().length > 0);
 
   function openResolve() {
     resolveOutcome = "resolved";
@@ -80,13 +82,13 @@
   }
 
   async function doResolve() {
-    if (resolving || !resolveNote.trim()) return;
+    if (resolving || !vermerkReicht) return;
     resolving = true;
     resolveError = null;
     try {
       await resolveAccessRequest(id, {
         outcome: resolveOutcome,
-        note: resolveNote.trim(),
+        note: resolveNote.trim() || null,
       });
       refreshCrisisAlerts();
       goto("/review");
@@ -300,12 +302,15 @@
         class="block text-sm font-medium text-light-tx dark:text-dark-tx mb-1"
       >
         Abschlussvermerk
+        {#if resolveOutcome === "dismissed"}
+          <span class="font-normal text-light-tx-2 dark:text-dark-tx-2">(freiwillig)</span>
+        {/if}
       </label>
       <textarea
         id="resolve-note"
         bind:value={resolveNote}
         rows="3"
-        placeholder="Was wurde veranlasst? (Pflicht)"
+        placeholder={resolveOutcome === "resolved" ? "Was wurde veranlasst? (Pflicht)" : "Optional, etwa woran der Fehlalarm lag"}
         class="w-full p-3 border border-light-ui-3 dark:border-dark-ui-3 rounded-lg
                bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx text-sm
                focus:outline-none focus:ring-2 focus:ring-primary dark:focus:ring-primary-dark resize-y mb-4"
@@ -325,7 +330,7 @@
         </button>
         <button
           onclick={doResolve}
-          disabled={resolving || !resolveNote.trim()}
+          disabled={resolving || !vermerkReicht}
           class="px-4 py-2 bg-primary dark:bg-primary-dark text-on-fill rounded-lg
                  hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors
                  disabled:opacity-50 disabled:cursor-not-allowed"

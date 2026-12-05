@@ -18,13 +18,14 @@ from datetime import datetime, timedelta, timezone
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import require_any_role, require_fresh_stepup_for
 from app.auth.jwt import JwtPayload
+from app.auth.stepup import STEPUP_TTL_SECONDS, issue_stepup_token
 from app.config import settings
 from app.core.audit import audit
 from app.core.client_ip import client_ip
@@ -207,6 +208,21 @@ async def list_flags(
 # ---------- Fall öffnen ----------
 
 
+def _erstes_lesen_freigeben(response: Response, sub: str, einsicht_id: UUID) -> None:
+    """Nach dem Öffnen gleich lesen, ohne zweite Anmeldung (Durchgang Jan, 05.12.2026).
+
+    Das Öffnen hat eine frische Anmeldung eben erst eingelöst. Eine zweite für das erste Lesen
+    derselben Person brächte keinen Schutz, nur ein zweites Passwort. Ausgestellt wird dasselbe
+    einmalige, kurzlebige Token wie nach einer Anmeldung — gebunden an `read` und diese Einsicht.
+    Jedes spätere Lesen verlangt wieder eine eigene Anmeldung.
+    """
+    response.set_cookie(
+        "stepup", issue_stepup_token(settings.jwt_secret, sub, "read", str(einsicht_id)),
+        httponly=True, secure=settings.environment != "development", samesite="lax",
+        max_age=STEPUP_TTL_SECONDS, path="/",
+    )
+
+
 class FallOeffnen(BaseModel):
     window_hours: int = Field(default=48, ge=1, le=168)
 
@@ -221,6 +237,7 @@ class FallOeffnenResponse(BaseModel):
 async def fall_oeffnen(
     flag_id: UUID,
     body: FallOeffnen,
+    response: Response,
     db: AsyncSession = Depends(get_db),
     current_user: JwtPayload = Depends(_krisenteam),
     _frisch: JwtPayload = Depends(require_fresh_stepup_for("open", pfad="flag_id")),
@@ -246,6 +263,7 @@ async def fall_oeffnen(
         )
     ).scalars():
         if _einsicht_laeuft(req, jetzt):
+            _erstes_lesen_freigeben(response, current_user.sub, req.id)
             return FallOeffnenResponse(id=req.id, flag_id=flag_id,
                                        access_granted_until=req.access_granted_until)
 
@@ -266,6 +284,7 @@ async def fall_oeffnen(
     await db.commit()
     logger.info("Krisenteam: Fall geöffnet (flag=%s, einsicht=%s, bis=%s)",
                 flag.id, req.id, req.access_granted_until)
+    _erstes_lesen_freigeben(response, current_user.sub, req.id)
     return FallOeffnenResponse(id=req.id, flag_id=flag.id,
                                access_granted_until=req.access_granted_until)
 
@@ -453,16 +472,20 @@ async def identifizierung_beauftragen(
 
 class ResolveRequest(BaseModel):
     outcome: Literal["resolved", "dismissed"]
-    # Pflicht: der fachliche Abschlussvermerk nach Sichtung des Falls.
-    note: str = Field(min_length=1, max_length=2000)
+    # Der Abschlussvermerk: Pflicht bei „erledigt“ (was wurde veranlasst?), freiwillig bei
+    # „verworfen“ — ein Fehlalarm braucht keine Begründung (Durchgang Jan, 05.12.2026).
+    note: str | None = Field(default=None, max_length=2000)
 
     @field_validator("note")
     @classmethod
-    def note_not_blank(cls, v: str) -> str:
-        stripped = v.strip()
-        if not stripped:
-            raise ValueError("Der Vermerk darf nicht leer sein.")
-        return stripped
+    def note_bereinigen(cls, v: str | None) -> str | None:
+        return (v or "").strip() or None
+
+    @model_validator(mode="after")
+    def vermerk_bei_erledigt(self) -> "ResolveRequest":
+        if self.outcome == "resolved" and not self.note:
+            raise ValueError("Bei „erledigt“ ist der Vermerk Pflicht: Was wurde veranlasst?")
+        return self
 
 
 class ResolveResponse(BaseModel):

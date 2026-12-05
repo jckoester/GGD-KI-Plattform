@@ -28,7 +28,9 @@ Filtern kannst du nach Status, Schweregrad und Kategorie.
    48 Stunden).
 3. **Melde dich neu an.** Die Plattform schickt dich zum Schulkonto; dort gibst du Passwort
    und zweiten Faktor ein. Danach kommst du zurück und klickst noch einmal auf **Fall öffnen**.
-4. Du landest in der **Einsicht**: das ganze Gespräch, nur lesend.
+4. Du landest direkt in der **Einsicht**: das ganze Gespräch, nur lesend. Eine zweite
+   Anmeldung ist dafür nicht nötig. Lädst du die Einsicht später neu oder kommst wieder,
+   meldest du dich erneut an.
 
 Jeder Lesezugriff und jeder Export wird mit Zeitpunkt protokolliert. Die Einsicht gehört dir:
 Eine andere Person aus dem Team öffnet den Fall mit eigener Anmeldung und eigenem Protokoll.
@@ -62,8 +64,8 @@ In der Einsicht: **Fall abschließen**. Du wählst:
 - **Erledigt** — das Anliegen wurde bearbeitet, oder
 - **Verworfen** — es gab keinen tatsächlichen Anlass (Fehlalarm),
 
-und schreibst einen kurzen **Abschlussvermerk**: was veranlasst wurde. Er ist Pflicht und
-bleibt mit dem Fall gespeichert.
+und schreibst einen kurzen **Abschlussvermerk**: was veranlasst wurde. Bei „Erledigt“ ist er
+Pflicht, bei einem Fehlalarm freiwillig. Er bleibt mit dem Fall gespeichert.
 
 Danach wird das Gespräch noch **180 Tage** aufbewahrt und dann wie jedes andere gelöscht.
 Ein Fall, der lange offen bleibt, wird nicht unbegrenzt aufbewahrt: Nach einer Woche erinnert

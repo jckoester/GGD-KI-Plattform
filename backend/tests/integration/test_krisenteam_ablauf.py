@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 import pytest_asyncio
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 from sqlalchemy import select
 
 from app.api.review import (
@@ -62,8 +62,9 @@ async def flag(db):
     return flag
 
 
-async def _oeffnen(db, flag, wer=TEAM, stunden=48):
-    return await fall_oeffnen(flag_id=flag.id, body=FallOeffnen(window_hours=stunden), db=db,
+async def _oeffnen(db, flag, wer=TEAM, stunden=48, response=None):
+    return await fall_oeffnen(flag_id=flag.id, body=FallOeffnen(window_hours=stunden),
+                              response=response or Response(), db=db,
                               current_user=wer, _frisch=wer)
 
 
@@ -119,9 +120,40 @@ async def test_abgeschlossener_fall_laesst_sich_nicht_oeffnen(db, flag):
 
 async def test_unbekannte_meldung_404(db):
     with pytest.raises(HTTPException) as exc:
-        await fall_oeffnen(flag_id=uuid.uuid4(), body=FallOeffnen(), db=db,
+        await fall_oeffnen(flag_id=uuid.uuid4(), body=FallOeffnen(), response=Response(), db=db,
                            current_user=TEAM, _frisch=TEAM)
     assert exc.value.status_code == 404
+
+
+async def test_oeffnen_gibt_das_erste_lesen_frei(db, flag):
+    """Kein zweites Passwort direkt nach dem Öffnen (Durchgang 05.12.2026)."""
+    from app.auth.stepup import decode_stepup_token
+    from app.config import settings
+
+    response = Response()
+    einsicht = await _oeffnen(db, flag, response=response)
+    cookie = response.headers["set-cookie"]
+    assert cookie.startswith("stepup=") and "HttpOnly" in cookie
+    claims = decode_stepup_token(cookie.split(";")[0].split("=", 1)[1], settings.jwt_secret)
+    assert claims["action"] == "read"
+    assert claims["resource_id"] == str(einsicht.id)
+    assert claims["sub"] == TEAM.sub
+
+
+async def test_fehlalarm_ohne_vermerk(db, flag):
+    einsicht = await _oeffnen(db, flag)
+    resp = await resolve_access_request(
+        request_id=einsicht.id, body=ResolveRequest(outcome="dismissed"), db=db, current_user=TEAM
+    )
+    assert resp.flag_status == "dismissed"
+    assert (await db.get(ConversationAccessRequest, einsicht.id)).resolution_note is None
+
+
+def test_erledigt_braucht_einen_vermerk():
+    with pytest.raises(ValueError):
+        ResolveRequest(outcome="resolved", note="   ")
+    with pytest.raises(ValueError):
+        ResolveRequest(outcome="resolved")
 
 
 # ---------- Auftrag zur Identifizierung ----------
