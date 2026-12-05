@@ -71,19 +71,23 @@ def gruppe_von(role: str | None, grade: int | None) -> str:
     return "unbekannt"
 
 
+async def aus_nachrichten(db: AsyncSession, erster: date, nach_letztem: date):
+    """Verbrauch je Woche und Gruppe aus den Nachrichten, Montag ``erster`` bis vor
+    ``nach_letztem``. Zeilen mit ``montag``, ``gruppe``, ``summe``, ``anzahl``."""
+    return (await db.execute(
+        _ABFRAGE,
+        # Naive Zeitpunkte (Mitternacht), in der Abfrage als Berliner Zeit gelesen.
+        {"von": datetime.combine(erster, time()), "bis": datetime.combine(nach_letztem, time())},
+    )).all()
+
+
 async def abschliessen(db: AsyncSession, von: date, bis: date) -> int:
     """Schreibt den Verbrauch der Wochen von ``von`` bis ``bis`` (beide einschließlich, auf
     Montage gerundet) aus den Nachrichten fort. Gibt die Zahl der Zeilen zurück.
 
     Committet **nicht** — der Aufrufer entscheidet.
     """
-    erster = montag_von(von)
-    nach_letztem = montag_von(bis) + timedelta(days=7)
-    zeilen = (await db.execute(
-        _ABFRAGE,
-        # Naive Zeitpunkte (Mitternacht), in der Abfrage als Berliner Zeit gelesen.
-        {"von": datetime.combine(erster, time()), "bis": datetime.combine(nach_letztem, time())},
-    )).all()
+    zeilen = await aus_nachrichten(db, montag_von(von), montag_von(bis) + timedelta(days=7))
     for z in zeilen:
         neu = insert(BudgetWoche).values(
             montag=z.montag, gruppe=z.gruppe, verbrauch_usd=z.summe, nachrichten=z.anzahl
@@ -108,6 +112,23 @@ async def verbrauch_je_woche(db: AsyncSession, beginn: date) -> dict[date, float
         .group_by(BudgetWoche.montag)
     )).all()
     return {montag: float(summe) for montag, summe in zeilen}
+
+
+async def verbrauch_je_woche_und_gruppe(
+    db: AsyncSession, erster: date, nach_letztem: date
+) -> dict[tuple[date, str], float]:
+    """Verbrauch je (Montag, Gruppe) aus Statistik **und** Nachrichten, je Zelle der größere
+    Wert — dieselbe Regel wie `/budget` für die Summe je Woche."""
+    zellen: dict[tuple[date, str], float] = {}
+    for z in await aus_nachrichten(db, erster, nach_letztem):
+        zellen[(z.montag, z.gruppe)] = z.summe
+    statistik = (await db.execute(
+        select(BudgetWoche.montag, BudgetWoche.gruppe, BudgetWoche.verbrauch_usd)
+        .where(BudgetWoche.montag >= erster, BudgetWoche.montag < nach_letztem)
+    )).all()
+    for montag, gruppe, summe in statistik:
+        zellen[(montag, gruppe)] = max(zellen.get((montag, gruppe), 0.0), float(summe))
+    return zellen
 
 
 async def verfall_addieren(db: AsyncSession, montag: date, gruppe: str, betrag_usd: float) -> None:

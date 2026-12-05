@@ -4,13 +4,11 @@ Zusagen:
 - Dezember zählt zum folgenden Haushaltsjahr (E26).
 - Eintragen lassen sich nur das laufende und das nächste Jahr (E35).
 - Der Vorschlag für den Systemposten kommt aus `system_anteil` (E22), Vorgabe 15 %.
-- Die Grundlage des Vorschlags gewichtet die Wochenbeträge mit den Konten.
 """
 from datetime import date
 
 import pytest
 
-from app.api.admin.budgets import GradeInfo, _grundlage
 from app.budget import haushalt, tiers
 
 
@@ -53,30 +51,36 @@ def test_system_anteil(tiers_aus, wert, erwartet):
     assert tiers.system_anteil() == erwartet
 
 
-def _zeile(grade, betrag, konten):
-    return GradeInfo(key=f"k{grade}", label="x", grade=grade, max_budget_eur=betrag,
-                     user_count=konten)
+# ---------- Haushaltsjahr-Sicht (Schritt 2) ----------
 
 
-def test_grundlage_gewichtet_mit_konten(monkeypatch):
-    monkeypatch.setattr("app.api.admin.budgets.anzahl_unterrichtswochen", lambda: 40)
-    monkeypatch.setattr("app.api.admin.budgets.system_anteil", lambda: 0.15)
-    g = _grundlage([_zeile(5, 0.04, 300), _zeile(12, 0.14, 100), _zeile(None, 1.0, 70)])
-    assert g.schueler_wochenbetrag_eur == pytest.approx(0.065)
-    assert g.schueler_konten == 400
-    assert (g.lehrkraefte_wochenbetrag_eur, g.lehrkraefte_konten) == (1.0, 70)
-    assert g.unterrichtswochen == 40
-    assert g.system_anteil == 0.15
+def test_schablone_legt_wochen_ins_haushaltsjahr():
+    # Schuljahr 2026/27: September und Dezember 2026, Februar 2027
+    montage = [date(2026, 9, 14), date(2026, 12, 7), date(2027, 2, 1)]
+    sch = haushalt.schablone(montage, 2027)
+    assert sch.montage == (date(2026, 12, 7), date(2027, 2, 1), date(2027, 9, 14))
+    assert sch.geschaetzt == 1  # der September ist verschoben
+    assert sch.gesamt == 3
+    assert sch.vergangen(date(2026, 12, 9)) == 1
+    assert sch.vergangen(date(2026, 12, 6)) == 0
 
 
-def test_grundlage_ohne_konten_einfacher_mittelwert(monkeypatch):
-    monkeypatch.setattr("app.api.admin.budgets.anzahl_unterrichtswochen", lambda: 40)
-    g = _grundlage([_zeile(5, 0.04, 0), _zeile(12, 0.14, 0), _zeile(None, 1.0, 0)])
-    assert g.schueler_wochenbetrag_eur == pytest.approx(0.09)
+def test_schablone_fuer_ein_kuenftiges_jahr_ist_ganz_geschaetzt():
+    sch = haushalt.schablone([date(2026, 12, 7), date(2027, 2, 1)], 2028)
+    assert sch.montage == (date(2027, 12, 7), date(2028, 2, 1))
+    assert sch.geschaetzt == 2
+    assert sch.vergangen(date(2026, 12, 9)) == 0
 
 
-def test_grundlage_ohne_kalender(monkeypatch):
-    def _kaputt():
-        raise FileNotFoundError("school_year.yaml")
-    monkeypatch.setattr("app.api.admin.budgets.anzahl_unterrichtswochen", _kaputt)
-    assert _grundlage([_zeile(None, 1.0, 1)]).unterrichtswochen is None
+def test_wochenbereich_nach_montagen():
+    # 01.12.2026 ist ein Dienstag → erste Woche beginnt am 07.12.; 30.11.2027 ist ein Dienstag
+    assert haushalt.wochenbereich(2027) == (date(2026, 12, 7), date(2027, 12, 6))
+    # 01.12.2025 ist ein Montag
+    assert haushalt.wochenbereich(2026)[0] == date(2025, 12, 1)
+
+
+@pytest.mark.parametrize("gruppe, topf", [
+    ("lehrkraefte", "lehrkraefte"), ("stufe_7", "schueler"), ("unbekannt", "schueler"),
+])
+def test_topf_der_gruppe(gruppe, topf):
+    assert haushalt.topf_der_gruppe(gruppe) == topf

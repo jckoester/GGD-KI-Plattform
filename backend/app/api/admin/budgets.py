@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Literal, Optional
 
 import yaml
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field, model_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.dependencies import require_any_role
 from app.auth.jwt import JwtPayload
 from app.budget.exchange import get_current_rate
-from app.budget.forecast import Hochrechnung, hochrechnen, verlauf
+from app.budget.forecast import BELASTBAR_AB_WOCHEN, Hochrechnung, hochrechnen, verlauf
 from app.budget import haushalt, wochenstatistik
 from app.budget.schulwochen import anzahl_unterrichtswochen, unterrichtswochen, wochen_bis
 from app.budget.tiers import (
@@ -22,6 +22,7 @@ from app.budget.tiers import (
     einheiten_je_euro,
     invalidate_budget_tiers_cache,
     system_anteil,
+    vorsprung_wochen,
 )
 from app.budget.zuschlag import buche_auf
 from app.config import settings
@@ -393,9 +394,10 @@ async def update_budget_grades(
 
 # ── Haushaltsansatz (Päckchen AI, Teil B, Schritt 1) ─────────────────────────
 #
-# Drei Posten je Haushaltsjahr (E27), eingetragen in Euro. Den Vorschlag rechnet die Seite
-# selbst aus der Grundlage unten — mit einer Personenzahl, die die Verwaltung überschreiben
-# kann (E25): Wochenbetrag × Personen × Unterrichtswochen, Systemposten als Anteil (E22).
+# Drei Posten je Haushaltsjahr (E27), eingetragen in Euro. Die Schulleitung geht vom festen
+# Gesamtbetrag aus und verteilt ihn; die Seite rechnet die Verteilung (`lib/haushaltsansatz.js`)
+# und zeigt in der Tabelle der Wochenbeträge, was je Woche verfügbar ist — dafür braucht sie
+# die Unterrichtswochen je Haushaltsjahr (geschätzt nach dem laufenden Schuljahr, E33).
 
 
 class AnsatzJahr(BaseModel):
@@ -404,6 +406,8 @@ class AnsatzJahr(BaseModel):
     bis: date
     eingetragen: bool
     bearbeitbar: bool
+    #: Unterrichtswochen des Haushaltsjahres (Schablone aus dem geladenen Schuljahr).
+    unterrichtswochen: Optional[int] = None
     schueler_eur: Optional[float] = None
     lehrkraefte_eur: Optional[float] = None
     system_eur: Optional[float] = None
@@ -411,23 +415,12 @@ class AnsatzJahr(BaseModel):
     geaendert_am: Optional[datetime] = None
 
 
-class AnsatzGrundlage(BaseModel):
-    """Woraus die Seite den Vorschlag rechnet."""
-
-    unterrichtswochen: Optional[int]
-    #: Mittlerer Wochenbetrag der Schüler:innen, gewichtet mit den angemeldeten Konten.
-    schueler_wochenbetrag_eur: float
-    schueler_konten: int
-    lehrkraefte_wochenbetrag_eur: float
-    lehrkraefte_konten: int
-    system_anteil: float
-
-
 class AnsatzAntwort(BaseModel):
     laufendes_jahr: int
     #: Nächstes und laufendes Jahr immer (auch ohne Eintrag), danach das Archiv absteigend.
     jahre: list[AnsatzJahr]
-    grundlage: AnsatzGrundlage
+    #: Vorgabe für den Systemposten als Anteil des Schülerpostens (E22).
+    system_anteil: float
 
 
 class AnsatzEintrag(BaseModel):
@@ -436,28 +429,12 @@ class AnsatzEintrag(BaseModel):
     system_eur: float = Field(ge=0, le=1_000_000)
 
 
-def _grundlage(rows: list[GradeInfo]) -> AnsatzGrundlage:
-    schueler = [r for r in rows if r.grade is not None]
-    lehrkraefte = next((r for r in rows if r.grade is None), None)
-    konten = sum(r.user_count for r in schueler)
-    if konten:
-        schnitt = sum(r.max_budget_eur * r.user_count for r in schueler) / konten
-    else:
-        # Noch niemand angemeldet: einfacher Mittelwert, damit der Vorschlag nicht 0 ist.
-        schnitt = sum(r.max_budget_eur for r in schueler) / len(schueler) if schueler else 0.0
+def _wochen_im_jahr(jahr: int) -> Optional[int]:
     try:
-        wochen = anzahl_unterrichtswochen()
+        return haushalt.schablone((w.montag for w in unterrichtswochen()), jahr).gesamt
     except Exception:
         logger.exception("Unterrichtswochen nicht ermittelbar")
-        wochen = None
-    return AnsatzGrundlage(
-        unterrichtswochen=wochen,
-        schueler_wochenbetrag_eur=round(schnitt, 4),
-        schueler_konten=konten,
-        lehrkraefte_wochenbetrag_eur=lehrkraefte.max_budget_eur if lehrkraefte else 0.0,
-        lehrkraefte_konten=lehrkraefte.user_count if lehrkraefte else 0,
-        system_anteil=system_anteil(),
-    )
+        return None
 
 
 def _jahr(jahr: int, zeile, heute: date) -> AnsatzJahr:
@@ -469,7 +446,8 @@ def _jahr(jahr: int, zeile, heute: date) -> AnsatzJahr:
                      system_eur=a.system_eur, summe_eur=a.summe_eur,
                      geaendert_am=zeile.geaendert_am)
     return AnsatzJahr(haushaltsjahr=jahr, von=von, bis=bis, eingetragen=zeile is not None,
-                      bearbeitbar=haushalt.bearbeitbar(jahr, heute), **werte)
+                      bearbeitbar=haushalt.bearbeitbar(jahr, heute),
+                      unterrichtswochen=_wochen_im_jahr(jahr), **werte)
 
 
 @router.get("/ansatz", response_model=AnsatzAntwort)
@@ -483,8 +461,7 @@ async def ansatz_lesen(
     jahre = [_jahr(j, eingetragen.get(j), heute) for j in (laufend + 1, laufend)]
     jahre += [_jahr(j, eingetragen[j], heute)
               for j in sorted(eingetragen, reverse=True) if j < laufend]
-    return AnsatzAntwort(laufendes_jahr=laufend, jahre=jahre,
-                         grundlage=_grundlage(await _stufenzeilen(db)))
+    return AnsatzAntwort(laufendes_jahr=laufend, jahre=jahre, system_anteil=system_anteil())
 
 
 @router.put("/ansatz/{jahr}", response_model=AnsatzJahr)
@@ -512,6 +489,147 @@ async def ansatz_setzen(
     zeile = await db.get(BudgetAnsatz, jahr)
     await db.refresh(zeile)
     return _jahr(jahr, zeile, heute)
+
+
+# ── Haushaltsjahr-Sicht (Päckchen AI, Teil B, Schritt 2) ─────────────────────
+#
+# Verbrauch Dezember–November je Posten gegen den Ansatz (E19, E26), linear hochgerechnet wie
+# die Schuljahres-Hochrechnung, dazu die Zusage der Wochenbeträge und ihr Höchstfall (E21):
+# Wer den Vorsprung voll stehen lässt, kann bis zu `vorsprung_wochen` Wochenbeträge mehr
+# verbrauchen. Systemkosten nach Zweck (E22). Euro wie überall auf der Seite: geteilt durch
+# `get_current_rate` (E32) — im Euro-Betrieb 1,0.
+
+
+class PostenSicht(BaseModel):
+    posten: Literal["schueler", "lehrkraefte", "system", "summe"]
+    ansatz_eur: Optional[float]
+    verbraucht_eur: float
+    erwartet_eur: Optional[float]
+    #: Wochenbeträge × angemeldete Konten × Unterrichtswochen. System: geschätzter Anteil.
+    zusage_eur: Optional[float]
+    #: Zusage plus der volle Vorsprung (E21).
+    hoechstfall_eur: Optional[float]
+    ueber_ansatz: bool = False
+    hoechstfall_ueber_ansatz: bool = False
+
+
+class ZweckSicht(BaseModel):
+    zweck: str
+    verbraucht_eur: float
+    anfragen: int
+
+
+class HaushaltsjahrSicht(BaseModel):
+    haushaltsjahr: int
+    von: date
+    bis: date
+    eingetragen: bool
+    wochen_vergangen: Optional[int]
+    wochen_gesamt: Optional[int]
+    #: Wochen, die nicht aus dem echten Kalender stammen, sondern geschätzt sind (E33).
+    wochen_geschaetzt: Optional[int]
+    belastbar: bool
+    vorsprung_wochen: int
+    system_anteil: float
+    schueler_konten: int
+    lehrkraefte_konten: int
+    posten: list[PostenSicht]
+    system_zwecke: list[ZweckSicht]
+
+
+def _r(x: Optional[float]) -> Optional[float]:
+    return None if x is None else round(x, 2)
+
+
+def _summe(werte: dict[str, Optional[float]]) -> Optional[float]:
+    """Summe der drei Posten — oder None, wenn einer fehlt."""
+    if any(v is None for v in werte.values()):
+        return None
+    return sum(werte.values())
+
+
+@router.get("/haushaltsjahr", response_model=HaushaltsjahrSicht)
+async def haushaltsjahr_sicht(
+    jahr: Optional[int] = Query(None, description="Ohne Angabe das laufende Haushaltsjahr."),
+    _: JwtPayload = Depends(require_any_role(["budget", "admin"])),
+    db: AsyncSession = Depends(get_db),
+) -> HaushaltsjahrSicht:
+    heute = date.today()
+    laufend = haushalt.haushaltsjahr(heute)
+    jahr = laufend if jahr is None else jahr
+    if not 2000 <= jahr <= laufend + 1:
+        raise HTTPException(status_code=422, detail=f"Haushaltsjahr {jahr} liegt außerhalb.")
+    von, bis = haushalt.zeitraum(jahr)
+    eur_usd = await get_current_rate(db)
+    rows = await _stufenzeilen(db)
+    anteil = system_anteil()
+    vorsprung = vorsprung_wochen()
+
+    sch: Optional[haushalt.Wochenschablone] = None
+    try:
+        sch = haushalt.schablone((w.montag for w in unterrichtswochen()), jahr)
+    except Exception:
+        logger.exception("Unterrichtswochen nicht ermittelbar")
+    gesamt = sch.gesamt if sch else None
+    vergangen = sch.vergangen(heute) if sch else None
+
+    verbrauch = {k: v / eur_usd for k, v in (await haushalt.verbrauch_je_topf(db, jahr)).items()}
+    zwecke = await haushalt.system_je_zweck(db, jahr)
+    verbrauch["system"] = sum(b for b, _ in zwecke.values()) / eur_usd
+
+    wochensumme = {
+        "schueler": sum(r.max_budget_eur * r.user_count for r in rows if r.grade is not None),
+        "lehrkraefte": sum(r.max_budget_eur * r.user_count for r in rows if r.grade is None),
+    }
+    zusage: dict[str, Optional[float]] = {k: None for k in ("schueler", "lehrkraefte", "system")}
+    hoechst: dict[str, Optional[float]] = dict(zusage)
+    if gesamt:
+        for k in ("schueler", "lehrkraefte"):
+            zusage[k] = wochensumme[k] * gesamt
+            hoechst[k] = wochensumme[k] * (gesamt + vorsprung)
+        zusage["system"] = zusage["schueler"] * anteil
+        hoechst["system"] = hoechst["schueler"] * anteil
+
+    ansatz = await haushalt.lesen(db, jahr)
+    ansatz_je = None if ansatz is None else {
+        "schueler": ansatz.schueler_eur, "lehrkraefte": ansatz.lehrkraefte_eur,
+        "system": ansatz.system_eur, "summe": ansatz.summe_eur,
+    }
+
+    def _erwartet(v: float) -> Optional[float]:
+        if not gesamt or not vergangen:
+            return None
+        return v / min(vergangen, gesamt) * gesamt
+
+    def _posten(k: str, v: float, z: Optional[float], h: Optional[float]) -> PostenSicht:
+        a = ansatz_je[k] if ansatz_je else None
+        e = _erwartet(v)
+        return PostenSicht(
+            posten=k, ansatz_eur=a, verbraucht_eur=round(v, 2), erwartet_eur=_r(e),
+            zusage_eur=_r(z), hoechstfall_eur=_r(h),
+            ueber_ansatz=a is not None and e is not None and e > a,
+            hoechstfall_ueber_ansatz=a is not None and h is not None and h > a,
+        )
+
+    posten = [_posten(k, verbrauch[k], zusage[k], hoechst[k])
+              for k in ("schueler", "lehrkraefte", "system")]
+    posten.append(_posten("summe", sum(verbrauch.values()), _summe(zusage), _summe(hoechst)))
+
+    return HaushaltsjahrSicht(
+        haushaltsjahr=jahr, von=von, bis=bis, eingetragen=ansatz is not None,
+        wochen_vergangen=vergangen, wochen_gesamt=gesamt,
+        wochen_geschaetzt=sch.geschaetzt if sch else None,
+        belastbar=bool(vergangen and vergangen >= BELASTBAR_AB_WOCHEN),
+        vorsprung_wochen=vorsprung, system_anteil=anteil,
+        schueler_konten=sum(r.user_count for r in rows if r.grade is not None),
+        lehrkraefte_konten=sum(r.user_count for r in rows if r.grade is None),
+        posten=posten,
+        system_zwecke=sorted(
+            (ZweckSicht(zweck=z, verbraucht_eur=round(b / eur_usd, 4), anfragen=n)
+             for z, (b, n) in zwecke.items()),
+            key=lambda z: -z.verbraucht_eur,
+        ),
+    )
 
 
 # ── Zuschläge von Hand (0.12, Paket 2, AP1) ───────────────────────────────────

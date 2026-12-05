@@ -1201,8 +1201,9 @@ class BudgetGrant(Base):
 class SystemSpend(Base):
     """Was die Plattform für sich selbst verbraucht — eine Zeile je Tag (0.12, AP3).
 
-    Heute sind das allein die Einbettungen (Suche, Import, Backfill); sie gehören keiner
-    Person und erscheinen deshalb in keinem `messages.cost_usd`. Der Betrag kommt aus dem
+    Einbettungen (Suche, Import, Backfill), Assistenten-Vorschlag und Aufgabenerkennung im
+    Schüler-Chat (siehe `app/litellm/systemkonto.py`); sie gehören keiner Person und erscheinen
+    deshalb in keinem `messages.cost_usd`. Der Betrag kommt aus dem
     Antwortkopf `x-litellm-response-cost`, nicht aus den SpendLogs des Proxys: So zählt
     er auch, solange noch der Master-Key benutzt wird, und Zeitraum und Zeitzone
     funktionieren wie bei den Nachrichten.

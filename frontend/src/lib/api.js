@@ -842,6 +842,15 @@ export async function getBudgetAnsatz() {
   return res.json(); // { laufendes_jahr, jahre: [...], grundlage: {...} }
 }
 
+// Haushaltsjahr-Sicht (0.86): Verbrauch Dezember–November je Posten gegen den Ansatz
+export async function getHaushaltsjahr(jahr = null) {
+  const q = jahr ? `?jahr=${jahr}` : "";
+  const res = await fetch(`${BASE}/admin/budgets/haushaltsjahr${q}`, { credentials: "include" });
+  if (!res.ok)
+    throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail);
+  return res.json();
+}
+
 export async function saveBudgetAnsatz(jahr, posten) {
   // posten: { schueler_eur, lehrkraefte_eur, system_eur }
   const res = await fetch(`${BASE}/admin/budgets/ansatz/${jahr}`, {

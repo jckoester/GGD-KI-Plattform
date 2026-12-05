@@ -269,15 +269,19 @@ Wochenbeträge fürs zweite Halbjahr lassen sich anheben.
 
 ### Was die Plattform selbst verbraucht — die Zeile „System" *(seit 0.12)*
 
-Einbettungen für Suche, Import und Backfill gehören keiner Person und stehen deshalb in
-keiner Nachricht. Ihr Betrag erscheint als eigene Zeile **System**:
+Was die Plattform für sich selbst aufruft, gehört keiner Person und steht deshalb in keiner
+Nachricht: die Aufgabenerkennung und der Assistenten-Vorschlag im Schüler-Chat (seit 0.57 bzw. 0.24)
+und die Einbettungen für Suche, Import und Backfill. Der Betrag erscheint als eigene Zeile
+**System**:
 
 - unter dem Verlauf in `/budget`, seit Schuljahresbeginn;
 - unter dem Diagramm in `/statistics/costs`, für den gewählten Zeitraum — nur **ohne**
   Team- und Modellfilter, denn diese Kosten gehören keinem Team.
 
-Sie sind **keinem Nutzerbudget angerechnet** und stecken weder in der Hochrechnung noch
-in den Balken. Eine Suche kostet je nach Modell rund 0,0000001 bis 0,0000005 USD; was
+Sie sind **keinem Nutzerbudget angerechnet** und stecken weder in der Hochrechnung aufs
+Schuljahr noch in den Balken. Im Haushaltsjahr sind sie ein eigener Posten (seit 0.86, siehe
+[Haushaltsansatz](#haushaltsansatz-seit-086)). Die beiden Klassifikatoren sind der größte Teil;
+eine Suche kostet je nach Modell rund 0,0000001 bis 0,0000005 USD; was
 unter der vierten Nachkommastelle liegt, steht als „< 0,0001 €" da, nie als „0,00 €".
 
 Gezählt wird aus dem Kostenkopf jeder Proxy-Antwort, also auch, solange der eigene
@@ -285,8 +289,10 @@ Schlüssel noch fehlt ([Installation, Systemschlüssel](installation.md#systemsc
 
 ## Haushaltsansatz *(seit 0.86)*
 
-Was die Schule je **Haushaltsjahr** für die Plattform einplant, tragen Sie auf `/budget` im
-Abschnitt **„Haushaltsansatz"** ein — in drei Posten:
+Was die Schule je **Haushaltsjahr** für die Plattform einplant, tragen Sie ganz oben auf
+`/budget` im Block **„Haushaltsansatz"** ein. Der Block ist eingeklappt und zeigt dann nur den
+Ansatz des laufenden Jahres in einer Zeile; offen steht er, solange dafür nichts eingetragen ist.
+Ausgangspunkt ist ein **fester Gesamtbetrag**, verteilt auf drei Posten:
 
 | Posten | Wofür |
 |---|---|
@@ -299,17 +305,62 @@ Verbrauch von Dezember bis November zählt deshalb gegen den Ansatz des *folgend
 Haushaltsjahr 2027 = 01.12.2026 bis 30.11.2027. Im Dezember wird das neue Jahr geplant und
 das alte noch abgerechnet.
 
-**Eintragen.** Bearbeitbar sind das laufende und das nächste Haushaltsjahr. Ältere Einträge
+**Eintragen.** Sie geben den Gesamtbetrag, den Posten der Lehrkräfte und den Systemanteil in
+Prozent des Schülerpostens ein (vorbelegt mit `system_anteil` aus `budget_tiers.yaml`, Vorgabe
+15 %). Die Schüler:innen bekommen den Rest: *Schüler:innen = (Gesamt − Lehrkräfte) ÷ (1 +
+Anteil)*, der Systemposten ist die Differenz — die drei Posten gehen centgenau im Gesamtbetrag
+auf. Die Wochenbeträge folgen daraus (siehe unten).
+
+Bearbeitbar sind das laufende und das nächste Haushaltsjahr. Ältere Einträge
 bleiben als Archiv stehen und lassen sich nicht mehr ändern. Jede Änderung steht im Audit-Log
 („Haushaltsansatz geändert", mit den Werten vorher und nachher).
 
-**Vorschlag.** Die Seite rechnet je Topf *Wochenbetrag × Personen × Unterrichtswochen*. Vorbelegt
-sind die angemeldeten Konten; tragen Sie ein, wie viele Personen es im Haushaltsjahr
-voraussichtlich sind. Für die Schüler:innen gilt der mittlere Wochenbetrag, gewichtet mit den
-Konten je Jahrgang. Den Systemposten schlägt die Seite als Anteil des Schüleransatzes vor
-(`system_anteil` in `budget_tiers.yaml`, Vorgabe 15 %).
-
 Ist für das laufende Haushaltsjahr nichts eingetragen, zeigt `/budget` einen Hinweis.
+
+### Wochenbeträge gegen den Ansatz
+
+Unter dem Ansatz stehen die Wochenbeträge in zwei Blöcken, Schüler:innen und Lehrkräfte. Unter
+jedem Block zeigt die Zeile **„Verfügbar laut Ansatz"**, was der Posten je Unterrichtswoche und im
+Jahr hergibt, und daneben den **Rest** (grün) oder die **Überschreitung** (rot) gegenüber dem, was
+die eingetragenen Beträge mit der geschätzten Nutzerzahl im Haushaltsjahr höchstens kosten.
+Vorsprung und Schultopf-Reserve gehen hier nicht ab; den Höchstfall zeigt die Haushaltsjahr-Sicht.
+
+Zwei Reiter:
+
+- **läuft** — das laufende Haushaltsjahr. Hier ändern und speichern Sie die Wochenbeträge; sie
+  gelten **sofort** (nicht erst zum Schul- oder Haushaltsjahr).
+- **Planung** — das nächste Haushaltsjahr, gegen dessen Ansatz. Eine Rechenhilfe: Beträge und
+  Nutzerzahlen lassen sich ausprobieren, gespeichert wird nichts. Übernommen wird eine Planung
+  im Reiter „läuft", wenn es so weit ist.
+
+### Haushaltsjahr-Sicht
+
+Im Block „Haushaltsansatz" zeigt `/budget` den Verbrauch im laufenden Haushaltsjahr, je Posten und als Summe:
+
+| Spalte | Bedeutung |
+|---|---|
+| Ansatz | der eingetragene Betrag |
+| Verbraucht | Verbrauch seit dem 1. Dezember — der Personen aus Wochenstatistik und Nachrichten (je Woche der größere Wert), das System aus `system_spend` |
+| Hochrechnung | linear auf alle Unterrichtswochen des Haushaltsjahres fortgeschrieben, rot über dem Ansatz |
+| Zusage | Wochenbeträge × angemeldete Konten × Unterrichtswochen; System als `system_anteil` davon |
+| Höchstfall | die Zusage plus der volle Vorsprung von `vorsprung_wochen` Wochen |
+
+**Annahmen.** Gerechnet wird in ganzen Wochen; eine Woche zählt zu dem Haushaltsjahr, in dem ihr
+Montag liegt. Die Unterrichtswochen von September bis November kennt der Kalender des laufenden
+Schuljahres noch nicht; sie werden nach denselben Monaten dieses Schuljahres geschätzt. Die Zusage
+rechnet mit den angemeldeten Konten, die sich im Jahr ändern. Beides nennt die Seite unter der
+Tabelle. Euro-Beträge rechnet sie wie die übrige Seite mit dem aktuellen Kurs um; schwankt er,
+ist das eine Näherung.
+
+**Hinweise.** Übersteigt die Hochrechnung einen Posten, erscheint eine Warnung. Beim Systemposten
+gibt es bewusst **kein Limit** — griffe eines, fielen Suche und Aufgabenerkennung aus, und die
+Aufgabenerkennung schickte jeden Zug an das teurere Zielmodell. Übersteigt nur der **Höchstfall**
+den Ansatz, ist das ein Hinweis: Er tritt ein, wenn viele den Vorsprung stehen lassen und am Ende
+des Haushaltsjahres verbrauchen. Ob die Schule das einplant, entscheidet sie beim Eintragen.
+
+**Systemkosten nach Zweck.** Unter der Tabelle stehen die Systemkosten des Haushaltsjahres je
+Zweck (Aufgabenerkennung, Assistenten-Vorschlag, Einbettungen …). Daraus ergibt sich nach einem
+Jahr der gemessene Anteil, der die Vorgabe von 15 % ersetzen kann.
 
 ## Schultopf und Nachschlag *(seit 0.81)*
 

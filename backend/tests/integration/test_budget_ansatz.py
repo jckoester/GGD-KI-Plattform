@@ -36,7 +36,11 @@ async def db(db_session, monkeypatch):
         await db_session.flush()
     monkeypatch.setattr(db_session, "commit", _flush)
     monkeypatch.setattr(budgets, "date", _Datum)
-    monkeypatch.setattr(budgets, "anzahl_unterrichtswochen", lambda: 40)
+    from app.budget.schulwochen import Unterrichtswoche
+    monkeypatch.setattr(budgets, "unterrichtswochen", lambda: [
+        Unterrichtswoche(index=1, montag=date(2026, 9, 14), tage=5),
+        Unterrichtswoche(index=2, montag=date(2027, 1, 11), tage=5),
+    ])
     return db_session
 
 
@@ -87,8 +91,8 @@ async def test_liste_mit_archiv(db):
     assert [(j.haushaltsjahr, j.eingetragen, j.bearbeitbar) for j in antwort.jahre] == [
         (2028, False, True), (2027, True, True), (2026, True, False),
     ]
-    assert antwort.grundlage.unterrichtswochen == 40
-    assert 0 <= antwort.grundlage.system_anteil <= 1
+    assert 0 <= antwort.system_anteil <= 1
+    assert all(j.unterrichtswochen == 2 for j in antwort.jahre)
 
 
 async def test_negativer_posten_wird_abgelehnt(db):

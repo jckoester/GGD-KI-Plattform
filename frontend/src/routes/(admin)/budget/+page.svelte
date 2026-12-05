@@ -1,17 +1,25 @@
 <script>
     import PageBody from '$lib/components/PageBody.svelte';
     import { onMount } from 'svelte';
-    import { getBudgetGrades, saveBudgetGrades } from '$lib/api.js';
+    import { getBudgetAnsatz, getBudgetGrades, saveBudgetGrades } from '$lib/api.js';
     import { PiggyBank, LoaderCircle } from '@lucide/svelte';
     import ErrorBanner from '$lib/components/ErrorBanner.svelte';
     import WarningBanner from '$lib/components/WarningBanner.svelte';
     import ZuschlagAufbuchen from '$lib/components/ZuschlagAufbuchen.svelte';
     import HaushaltsAnsatz from '$lib/components/HaushaltsAnsatz.svelte';
+    import WochenbetragTabelle from '$lib/components/WochenbetragTabelle.svelte';
     import BudgetVerlauf from '$lib/components/BudgetVerlauf.svelte';
     import { zeigbar } from '$lib/budgetverlauf.js';
     import { SYSTEM_BESCHREIBUNG, systemText } from '$lib/systemkosten.js';
 
     let data = $state(null);           // BudgetGradesResponse
+    // Haushaltsansatz (0.86): oben auf der Seite; die Tabelle vergleicht dagegen.
+    let ansatz = $state(null);
+    // Reiter der Tabelle: laufendes Haushaltsjahr (speicherbar) oder Planung fürs nächste
+    // (Rechenhilfe, wird nicht gespeichert — Wochenbeträge gelten immer sofort).
+    let reiter = $state('laufend');
+    let planBudgets = $state({});
+    let planCounts = $state({});
     let loading = $state(true);
     let saving = $state(false);
     let error = $state(null);
@@ -24,12 +32,25 @@
     // Geschaetzte Nutzerzahl: key -> string (nur fuer Kostenschaetzung, nicht persistiert)
     let estimatedCounts = $state({});
 
+    async function ansatzLaden() {
+        try {
+            ansatz = await getBudgetAnsatz();
+        } catch {
+            ansatz = null; // die Seite bleibt ohne Ansatz benutzbar
+        }
+    }
+
+    let laufendesJahr = $derived(ansatz?.jahre.find(j => j.haushaltsjahr === ansatz.laufendes_jahr) ?? null);
+    let naechstesJahr = $derived(ansatz?.jahre.find(j => j.haushaltsjahr === ansatz.laufendes_jahr + 1) ?? null);
+
     onMount(async () => {
         try {
-            data = await getBudgetGrades();
+            [data] = await Promise.all([getBudgetGrades(), ansatzLaden()]);
             for (const g of data.grades) {
                 editedBudgets[g.key] = String(g.max_budget_eur);
                 estimatedCounts[g.key] = String(g.user_count);
+                planBudgets[g.key] = String(g.max_budget_eur);
+                planCounts[g.key] = String(g.user_count);
             }
         } catch (e) {
             error = e.message;
@@ -59,14 +80,11 @@
         return isFinite(budget) && isFinite(count) ? budget * count : 0;
     }
 
-    // Zahl der Unterrichtswochen aus school_year.yaml (2026/27: 40). Ohne lesbare
-    // Datei liefert das Backend null — dann bleibt die Jahresspalte leer, statt eine
-    // erfundene Zahl zu zeigen.
-    let wochen = $derived(data?.unterrichtswochen);
+    // Unterrichtswochen des laufenden Haushaltsjahres (Dezember–November, nach dem Kalender
+    // des laufenden Schuljahres geschätzt); ohne Ansatz-Antwort die des Schuljahres. Ohne
+    // lesbare school_year.yaml null — dann bleibt die Jahressumme leer.
+    let wochen = $derived(laufendesJahr?.unterrichtswochen ?? data?.unterrichtswochen);
 
-    function annualCost(key) {
-        return wochen ? periodCost(key) * wochen : null;
-    }
 
     function totalPeriod() {
         return data?.grades.reduce((s, g) => s + periodCost(g.key), 0) ?? 0;
@@ -124,6 +142,8 @@
         <h1 class="text-2xl font-semibold">Budget-Einstellungen</h1>
     </div>
 
+    <HaushaltsAnsatz daten={ansatz} ongespeichert={ansatzLaden} />
+
     {#if error}
         <ErrorBanner message={error} />
     {:else if loading}
@@ -140,79 +160,92 @@
             </div>
         {/if}
 
-        <div class="bg-light-ui dark:bg-dark-ui rounded-lg border border-light-tx-2 dark:border-dark-tx-2 overflow-hidden shadow-sm">
-            <table class="w-full">
-                <thead class="bg-light-ma dark:bg-dark-ma text-left">
-                    <tr>
-                        <th class="p-3 text-light-tx dark:text-dark-tx font-semibold">Jahrgang/Rolle</th>
-                        <th class="p-3 text-light-tx dark:text-dark-tx font-semibold">Budget je Unterrichtswoche (€)</th>
-                        <th class="p-3 text-light-tx dark:text-dark-tx font-semibold text-center">Nutzer (DB)</th>
-                        <th class="p-3 text-light-tx dark:text-dark-tx font-semibold">Geschätzte Nutzerzahl</th>
-                        <th class="p-3 text-light-tx dark:text-dark-tx font-semibold text-right">Max-Kosten je Woche</th>
-                        <th class="p-3 text-light-tx dark:text-dark-tx font-semibold text-right">Max-Kosten je Schuljahr</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {#each data.grades as grade, index}
-                        <tr class="{index > 0 ? 'border-t border-light-tx-2 dark:border-dark-tx-2' : ''}">
-                            <td class="p-3 text-light-tx dark:text-dark-tx">{grade.label}</td>
-                            <td class="p-3">
-                                <input
-                                    type="number"
-                                    min="0.01"
-                                    step="0.01"
-                                    bind:value={editedBudgets[grade.key]}
-                                    class="w-24 rounded border border-light-tx-2 dark:border-dark-tx-2
-                                           bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                                           px-2 py-1 text-sm text-right"
-                                />
-                            </td>
-                            <td class="p-3 text-center text-light-tx-2 dark:text-dark-tx-2">{grade.user_count}</td>
-                            <td class="p-3">
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="1"
-                                    bind:value={estimatedCounts[grade.key]}
-                                    class="w-20 rounded border border-light-tx-2 dark:border-dark-tx-2
-                                           bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx
-                                           px-2 py-1 text-sm text-right"
-                                />
-                            </td>
-                            <td class="p-3 text-right text-light-tx dark:text-dark-tx">
-                                {eur(periodCost(grade.key))}
-                            </td>
-                            <td class="p-3 text-right text-light-tx dark:text-dark-tx">
-                                {eur(annualCost(grade.key))}
-                            </td>
-                        </tr>
-                    {/each}
-
-                    <!-- Summenzeile -->
-                    <tr class="font-semibold border-t-2 border-light-tx-2 dark:border-dark-tx-2">
-                        <td class="p-3 text-light-tx dark:text-dark-tx">Gesamt</td>
-                        <td class="p-3"></td>
-                        <td class="p-3"></td>
-                        <td class="p-3"></td>
-                        <td class="p-3 text-right text-light-tx dark:text-dark-tx">
-                            {eur(totalPeriod())}
-                        </td>
-                        <td class="p-3 text-right text-light-tx dark:text-dark-tx">
-                            {eur(totalAnnual())}
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
+        <h2 class="text-lg font-semibold text-light-tx dark:text-dark-tx mb-3">Wochenbeträge</h2>
+        <div class="flex gap-1 mb-3 border-b border-light-ui-3 dark:border-dark-ui-3" role="tablist" aria-label="Haushaltsjahr">
+            {#each [['laufend', laufendesJahr, 'läuft'], ['planung', naechstesJahr, 'Planung']] as [key, j, zusatz] (key)}
+                <button role="tab" aria-selected={reiter === key} onclick={() => reiter = key}
+                        class="px-4 py-2 text-sm -mb-px border-b-2 transition-colors
+                               {reiter === key
+                                   ? 'border-primary dark:border-primary-dark text-light-tx dark:text-dark-tx font-semibold'
+                                   : 'border-transparent text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx'}">
+                    Haushaltsjahr {j?.haushaltsjahr ?? ''} · {zusatz}
+                </button>
+            {/each}
         </div>
+
+        {#if reiter === 'laufend'}
+            <WochenbetragTabelle grades={data.grades} bind:budgets={editedBudgets}
+                                 bind:counts={estimatedCounts} jahr={laufendesJahr} />
+        {:else}
+            <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
+                Planung für das nächste Haushaltsjahr: Beträge und Nutzerzahlen hier ausprobieren,
+                ohne etwas zu ändern. Wochenbeträge gelten immer sofort — übernommen werden sie im
+                Reiter „läuft“, wenn es so weit ist. Die Planung wird nicht gespeichert.
+            </p>
+            <WochenbetragTabelle grades={data.grades} bind:budgets={planBudgets}
+                                 bind:counts={planCounts} jahr={naechstesJahr} />
+        {/if}
 
         <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-4">
             Spalte "Nutzer (DB)" zeigt nur Nutzer, die sich mindestens einmal angemeldet haben.
             Für die Kostenschätzung tatsächliche Schülerzahl eintragen.
         </p>
 
+        {#if reiter === 'laufend'}
+        <div class="mt-4 rounded border border-light-tx-2 dark:border-dark-tx-2 bg-light-ui dark:bg-dark-ui px-4 py-3 text-sm text-light-tx-2 dark:text-dark-tx-2 space-y-1">
+            <p><strong class="text-light-tx dark:text-dark-tx">Wirkung einer Budgetänderung:</strong></p>
+            <ul class="list-disc list-inside space-y-0.5">
+                <li>Das neue Limit gilt sofort für alle bereits angemeldeten Nutzer des Jahrgangs.</li>
+                <li>Der bisher verbrauchte Betrag bleibt unverändert — nur die Obergrenze wird angepasst.</li>
+                <li>Nutzer, die sich erstmals anmelden, erhalten automatisch das neue Budget.</li>
+                <li>
+                    Das Budget wird <strong>nicht zurückgesetzt.</strong> Die Obergrenze wächst
+                    jede Unterrichtswoche um den eingetragenen Betrag — was in ruhigen Wochen
+                    übrig bleibt, steht in dichten Wochen zusätzlich zur Verfügung.
+                </li>
+                <li>
+                    Der Vorsprung ist begrenzt: Die Obergrenze eilt dem Verbrauch höchstens
+                    wenige Wochen voraus (<code>vorsprung_wochen</code> in
+                    <code>budget_tiers.yaml</code>). Wer ein halbes Jahr nichts nutzt, sammelt
+                    kein halbes Jahr an.
+                </li>
+                {#if wochen}
+                    <li>
+                        Das Haushaltsjahr hat <strong>{wochen} Unterrichtswochen</strong>
+                        (nach <code>school_year.yaml</code>; September bis November geschätzt).
+                        Ferienwochen bekommen keine Zuteilung — die Spalte „Max-Kosten im
+                        Haushaltsjahr" ist, was die Beträge höchstens kosten.
+                    </li>
+                {:else}
+                    <li class="text-light-re dark:text-dark-re">
+                        Die Zahl der Unterrichtswochen ist nicht ermittelbar —
+                        <code>school_year.yaml</code> prüfen. Ohne sie fehlt die Jahressumme.
+                    </li>
+                {/if}
+                <li>
+                    Zum Schuljahresbeginn startet die Zählung neu; Reste werden nicht
+                    ins nächste Schuljahr übernommen.
+                </li>
+            </ul>
+        </div>
+
+        <div class="mt-6">
+            <button
+                disabled={!isValid || changedGrades.length === 0 || !!data.schreibschutz}
+                onclick={() => showConfirm = true}
+                class="px-6 py-2 rounded bg-light-ma dark:bg-dark-ma text-light-tx dark:text-dark-tx
+                       hover:bg-light-ma/90 dark:hover:bg-dark-ma/90
+                       disabled:opacity-50 disabled:cursor-not-allowed
+                       transition-colors font-medium"
+            >
+                Speichern
+            </button>
+        </div>
+        {/if}
+
 
         {#if hr}
-            <div class="mt-6 rounded border border-light-ui-3 dark:border-dark-ui-3
+            <div class="mt-10 rounded border border-light-ui-3 dark:border-dark-ui-3
                         bg-light-bg-2 dark:bg-dark-bg-2 px-4 py-3">
                 <h2 class="text-sm font-semibold text-light-tx dark:text-dark-tx mb-2">
                     Hochrechnung aufs Schuljahr
@@ -266,64 +299,14 @@
                 <strong class="text-light-tx dark:text-dark-tx">System</strong>
                 ({SYSTEM_BESCHREIBUNG}) seit Schuljahresbeginn:
                 {systemText(data.system.verbraucht_eur, data.system.anfragen)}. Keinem
-                Nutzerbudget angerechnet, in Hochrechnung und Verlauf nicht enthalten.
+                Nutzerbudget angerechnet, in Hochrechnung und Verlauf des Schuljahres nicht
+                enthalten; im Haushaltsjahr ein eigener Posten.
             </p>
         {/if}
 
 
-        <div class="mt-4 rounded border border-light-tx-2 dark:border-dark-tx-2 bg-light-ui dark:bg-dark-ui px-4 py-3 text-sm text-light-tx-2 dark:text-dark-tx-2 space-y-1">
-            <p><strong class="text-light-tx dark:text-dark-tx">Wirkung einer Budgetänderung:</strong></p>
-            <ul class="list-disc list-inside space-y-0.5">
-                <li>Das neue Limit gilt sofort für alle bereits angemeldeten Nutzer des Jahrgangs.</li>
-                <li>Der bisher verbrauchte Betrag bleibt unverändert — nur die Obergrenze wird angepasst.</li>
-                <li>Nutzer, die sich erstmals anmelden, erhalten automatisch das neue Budget.</li>
-                <li>
-                    Das Budget wird <strong>nicht zurückgesetzt.</strong> Die Obergrenze wächst
-                    jede Unterrichtswoche um den eingetragenen Betrag — was in ruhigen Wochen
-                    übrig bleibt, steht in dichten Wochen zusätzlich zur Verfügung.
-                </li>
-                <li>
-                    Der Vorsprung ist begrenzt: Die Obergrenze eilt dem Verbrauch höchstens
-                    wenige Wochen voraus (<code>vorsprung_wochen</code> in
-                    <code>budget_tiers.yaml</code>). Wer ein halbes Jahr nichts nutzt, sammelt
-                    kein halbes Jahr an.
-                </li>
-                {#if wochen}
-                    <li>
-                        Dieses Schuljahr hat <strong>{wochen} Unterrichtswochen</strong>
-                        (aus <code>school_year.yaml</code>). Ferienwochen bekommen keine
-                        Zuteilung — die Spalte „Max-Kosten je Schuljahr" ist der Betrag,
-                        auf den sich die Schule festlegt.
-                    </li>
-                {:else}
-                    <li class="text-light-re dark:text-dark-re">
-                        Die Zahl der Unterrichtswochen ist nicht ermittelbar —
-                        <code>school_year.yaml</code> prüfen. Ohne sie fehlt die Jahressumme.
-                    </li>
-                {/if}
-                <li>
-                    Zum Schuljahresbeginn startet die Zählung neu; Reste werden nicht
-                    ins nächste Schuljahr übernommen.
-                </li>
-            </ul>
-        </div>
-
-        <div class="mt-6">
-            <button
-                disabled={!isValid || changedGrades.length === 0 || !!data.schreibschutz}
-                onclick={() => showConfirm = true}
-                class="px-6 py-2 rounded bg-light-ma dark:bg-dark-ma text-light-tx dark:text-dark-tx
-                       hover:bg-light-ma/90 dark:hover:bg-dark-ma/90
-                       disabled:opacity-50 disabled:cursor-not-allowed
-                       transition-colors font-medium"
-            >
-                Speichern
-            </button>
-        </div>
 
     {/if}
-
-    <HaushaltsAnsatz />
 
     <ZuschlagAufbuchen />
 </div>
@@ -352,7 +335,7 @@
                 Geschätzte Maximalkosten je Unterrichtswoche: <strong>{eur(totalPeriod())}</strong>
             </p>
             <p class="text-light-tx dark:text-dark-tx">
-                Geschätzte Maximalkosten je Schuljahr: <strong>{eur(totalAnnual())}</strong>
+                Geschätzte Maximalkosten im Haushaltsjahr: <strong>{eur(totalAnnual())}</strong>
                 {#if wochen}
                     <span class="text-light-tx-2 dark:text-dark-tx-2">
                         ({wochen} Unterrichtswochen)
@@ -395,9 +378,3 @@
     </div>
 {/if}
 </PageBody>
-
-<style>
-    table {
-        border-collapse: collapse;
-    }
-</style>

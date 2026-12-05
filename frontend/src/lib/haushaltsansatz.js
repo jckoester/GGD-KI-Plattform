@@ -2,10 +2,9 @@
  * Haushaltsansatz auf `/budget` (seit 0.86, Päckchen AI Teil B).
  *
  * Drei Posten je Haushaltsjahr in Euro (Schüler:innen, Lehrkräfte, System). Das Haushaltsjahr
- * 2027 zählt den Verbrauch von Dezember 2026 bis November 2027. Den Vorschlag rechnet die Seite
- * hier: Wochenbetrag × Personen × Unterrichtswochen; der Systemposten ist ein Anteil des
- * Schüleransatzes (Vorgabe 15 %). Die Personenzahl lässt sich überschreiben — angemeldet haben
- * sich meist noch nicht alle.
+ * 2027 zählt den Verbrauch von Dezember 2026 bis November 2027. Die Schulleitung geht vom festen
+ * Gesamtbetrag aus und verteilt ihn; die Wochenbeträge folgen daraus (Tabelle auf `/budget`,
+ * Zeile „Verfügbar laut Ansatz“).
  */
 
 const MONATE = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
@@ -43,34 +42,119 @@ export function jahresStatus(jahr, laufend) {
     return "abgeschlossen";
 }
 
-/** Systemposten zum Schüleransatz (E22). */
-export function systemVorschlag(schuelerEur, anteil) {
-    return schuelerEur == null ? null : cent(schuelerEur * anteil);
-}
-
 /**
- * Vorschlag für alle drei Posten. `null`, wenn die Unterrichtswochen fehlen
- * (`school_year.yaml` unlesbar) oder eine Personenzahl unbrauchbar ist.
+ * Verteilt einen festen Gesamtbetrag (so denkt die Schulleitung): Lehrkräfte und der
+ * Systemanteil (in Prozent des Schülerpostens, E22) sind eingestellt, die Schüler:innen
+ * bekommen den Rest — Schüler = (Gesamt − Lehrkräfte) ÷ (1 + Anteil). Die Posten gehen
+ * centgenau in der Summe auf. `null` bei unbrauchbaren Eingaben oder Lehrkräften über dem
+ * Gesamtbetrag.
  */
-export function vorschlag(grundlage, personenSchueler, personenLehrkraefte) {
-    const wochen = grundlage?.unterrichtswochen;
-    if (!wochen) return null;
-    const leer = (x) => x === null || x === undefined || String(x).trim() === "";
-    if (leer(personenSchueler) || leer(personenLehrkraefte)) return null;
-    const s = Number(personenSchueler);
-    const l = Number(personenLehrkraefte);
-    if (!Number.isInteger(s) || !Number.isInteger(l) || s < 0 || l < 0) return null;
-    const schueler = cent(grundlage.schueler_wochenbetrag_eur * s * wochen);
+export function verteilung(gesamt, lehrkraefte, anteilProzent) {
+    const g = zahl(gesamt);
+    const l = zahl(lehrkraefte);
+    const a = zahl(anteilProzent);
+    if (g === null || l === null || a === null) return null;
+    if (g < 0 || l < 0 || a < 0 || a > 100 || l > g) return null;
+    const schueler = cent((g - l) / (1 + a / 100));
     return {
         schueler_eur: schueler,
-        lehrkraefte_eur: cent(grundlage.lehrkraefte_wochenbetrag_eur * l * wochen),
-        system_eur: systemVorschlag(schueler, grundlage.system_anteil),
+        lehrkraefte_eur: cent(l),
+        system_eur: cent(g - l - schueler),
     };
 }
 
-/** Summe der drei Eingaben oder null, solange eine fehlt oder negativ ist. */
-export function summe(schueler, lehrkraefte, system) {
-    const werte = [schueler, lehrkraefte, system].map(zahl);
-    if (werte.some((w) => w === null || w < 0)) return null;
-    return cent(werte[0] + werte[1] + werte[2]);
+/** Systemanteil eines eingetragenen Ansatzes in Prozent (eine Nachkommastelle). */
+export function anteilProzent(jahr, vorgabe) {
+    if (!jahr?.eingetragen || !jahr.schueler_eur) return Math.round(vorgabe * 1000) / 10;
+    return Math.round((jahr.system_eur / jahr.schueler_eur) * 1000) / 10;
+}
+
+/**
+ * Was ein Posten je Woche hergibt, gegen den Bedarf der Wochenbeträge.
+ * `bedarfJeWoche` = Σ Wochenbetrag × Personen. `null` ohne Ansatz oder ohne Wochenzahl.
+ */
+export function verfuegbar(postenEur, wochen, bedarfJeWoche) {
+    if (postenEur === null || postenEur === undefined || !wochen) return null;
+    const bedarfJahr = bedarfJeWoche * wochen;
+    return {
+        jeWoche: cent(postenEur / wochen),
+        jahr: cent(postenEur),
+        bedarfJahr: cent(bedarfJahr),
+        rest: cent(postenEur - bedarfJahr),
+    };
+}
+
+// ── Haushaltsjahr-Sicht (Schritt 2) ──────────────────────────────────────────
+
+export const POSTEN_NAME = {
+    schueler: "Schüler:innen",
+    lehrkraefte: "Lehrkräfte",
+    system: "System",
+    summe: "Summe",
+};
+
+export const ZWECK_NAME = {
+    aufgabe: "Aufgabenerkennung",
+    vorschlag: "Assistenten-Vorschlag",
+    einbettung: "Einbettungen (Suche, Import)",
+    hilfesuche: "Hilfesuche",
+    messung: "Messungen",
+    unbekannt: "ohne Angabe (vor 0.81)",
+};
+
+/**
+ * Hinweise zur Haushaltsjahr-Sicht: `{ art: "warnung" | "info", text }`.
+ * Warnungen, wenn die Hochrechnung einen Posten übersteigt (beim System eigens, weil es
+ * dafür kein Limit gibt, E22); Info zum Höchstfall (E21) und zum fehlenden Ansatz (E34).
+ */
+export function hinweise(sicht) {
+    if (!sicht) return [];
+    const aus = [];
+    if (!sicht.eingetragen) {
+        aus.push({
+            art: "warnung",
+            text: `Für ${sicht.haushaltsjahr} ist kein Haushaltsansatz eingetragen — der Verbrauch lässt sich nicht einordnen.`,
+        });
+        return aus;
+    }
+    const p = Object.fromEntries(sicht.posten.map((x) => [x.posten, x]));
+    for (const k of ["schueler", "lehrkraefte"]) {
+        if (p[k]?.ueber_ansatz) {
+            aus.push({
+                art: "warnung",
+                text: `${POSTEN_NAME[k]}: Bei diesem Tempo wird der Ansatz überschritten.`,
+            });
+        }
+    }
+    if (p.system?.ueber_ansatz) {
+        aus.push({
+            art: "warnung",
+            text: "System: Bei diesem Tempo wird der Systemansatz überschritten. Ein Limit gibt es dafür bewusst nicht — sonst fielen Suche und Aufgabenerkennung aus. Den Ansatz anheben oder die Schätzung prüfen.",
+        });
+    }
+    if (p.summe?.hoechstfall_ueber_ansatz) {
+        aus.push({
+            art: "info",
+            text: `Im Höchstfall reicht der Ansatz nicht: Wer den Vorsprung von ${sicht.vorsprung_wochen} Wochen stehen lässt und am Ende verbraucht, braucht mehr als die Zusage. Ob die Schule das einplant, entscheidet sie.`,
+        });
+    }
+    return aus;
+}
+
+/** Satz zu den Annahmen der Rechnung (E33). */
+export function grundlagenText(sicht) {
+    if (!sicht) return "";
+    const teile = [];
+    if (sicht.wochen_gesamt) {
+        teile.push(`${sicht.wochen_vergangen} von ${sicht.wochen_gesamt} Unterrichtswochen vergangen`);
+        if (sicht.wochen_geschaetzt) {
+            teile.push(`${sicht.wochen_geschaetzt} davon nach dem Kalender des laufenden Schuljahres geschätzt`);
+        }
+    } else {
+        teile.push("Unterrichtswochen nicht ermittelbar (school_year.yaml prüfen)");
+    }
+    teile.push(
+        `Zusage mit ${sicht.schueler_konten} Schüler:innen- und ${sicht.lehrkraefte_konten} Lehrkräfte-Konten (angemeldet)`,
+    );
+    return teile.join("; ") + ".";
 }

@@ -13,13 +13,14 @@ Einträge sind das Archiv und werden nie überschrieben.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
-from typing import Optional
+from datetime import date, timedelta
+from typing import Iterable, Optional
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import BudgetAnsatz
+from app.budget import wochenstatistik
+from app.db.models import BudgetAnsatz, SystemSpend
 
 POSTEN = ("schueler", "lehrkraefte", "system")
 
@@ -97,3 +98,86 @@ async def setzen(
     if alt is not None:
         zeile.geaendert_am = func.now()
     return alt
+
+
+# ── Haushaltsjahr-Sicht (Teil B, Schritt 2) ──────────────────────────────────
+
+
+@dataclass(frozen=True)
+class Wochenschablone:
+    """Unterrichtswochen eines Haushaltsjahres, aus dem geladenen Schuljahr geschätzt (E33).
+
+    Ein Schuljahr (September–Juli) und ein Haushaltsjahr (Dezember–November) überdecken
+    dieselben Monate. Deshalb legt die Schablone jede Unterrichtswoche des geladenen
+    Schuljahres auf denselben Monat im Haushaltsjahr: Dezember ins Vorjahr, alles andere ins
+    Haushaltsjahr selbst. Die Wochen, die nicht im geladenen Kalender stehen (meist September
+    bis November des nächsten Schuljahres), sind damit **geschätzt**.
+    """
+
+    montage: tuple[date, ...]
+    geschaetzt: int  # wie viele davon verschoben, also nicht aus dem echten Kalender
+
+    @property
+    def gesamt(self) -> int:
+        return len(self.montage)
+
+    def vergangen(self, heute: date) -> int:
+        """Unterrichtswochen, deren Montag spätestens in dieser Woche liegt."""
+        diese = wochenstatistik.montag_von(heute)
+        return sum(1 for m in self.montage if m <= diese)
+
+
+def _verlegt(tag: date, jahr: int) -> date:
+    try:
+        return tag.replace(year=jahr)
+    except ValueError:  # 29. Februar
+        return tag.replace(year=jahr, day=28)
+
+
+def schablone(unterrichts_montage: Iterable[date], jahr: int) -> Wochenschablone:
+    verlegt = []
+    geschaetzt = 0
+    for montag in unterrichts_montage:
+        ziel = _verlegt(montag, jahr - 1 if montag.month == 12 else jahr)
+        geschaetzt += ziel != montag
+        verlegt.append(ziel)
+    return Wochenschablone(montage=tuple(sorted(verlegt)), geschaetzt=geschaetzt)
+
+
+def wochenbereich(jahr: int) -> tuple[date, date]:
+    """Erster Montag und der Montag nach der letzten Woche des Haushaltsjahres.
+
+    Gerechnet wird in ganzen Wochen: Eine Woche zählt zu dem Haushaltsjahr, in dem ihr
+    **Montag** liegt — die Woche vom 30.11. zählt also noch zum alten Jahr.
+    """
+    von, bis = zeitraum(jahr)
+    erster = von + timedelta(days=(7 - von.weekday()) % 7)
+    nach_letztem = wochenstatistik.montag_von(bis) + timedelta(days=7)
+    return erster, nach_letztem
+
+
+def topf_der_gruppe(gruppe: str) -> str:
+    """Gruppe der Wochenstatistik → Posten. `unbekannt` (Konto inzwischen gelöscht, sehr
+    selten, weil mit dem Konto auch die Chats gehen) zählt zu den Schüler:innen."""
+    return "lehrkraefte" if gruppe == "lehrkraefte" else "schueler"
+
+
+async def verbrauch_je_topf(db: AsyncSession, jahr: int) -> dict[str, float]:
+    """Verbrauch der Personen im Haushaltsjahr je Topf, in der Währung des Proxys."""
+    erster, nach_letztem = wochenbereich(jahr)
+    summen = {"schueler": 0.0, "lehrkraefte": 0.0}
+    zellen = await wochenstatistik.verbrauch_je_woche_und_gruppe(db, erster, nach_letztem)
+    for (_, gruppe), betrag in zellen.items():
+        summen[topf_der_gruppe(gruppe)] += betrag
+    return summen
+
+
+async def system_je_zweck(db: AsyncSession, jahr: int) -> dict[str, tuple[float, int]]:
+    """Systemkosten im Haushaltsjahr je Zweck (Berliner Tage, genau bis zum 30.11.)."""
+    von, bis = zeitraum(jahr)
+    zeilen = (await db.execute(
+        select(SystemSpend.zweck, func.sum(SystemSpend.kosten_usd), func.sum(SystemSpend.anfragen))
+        .where(SystemSpend.tag >= von, SystemSpend.tag <= bis)
+        .group_by(SystemSpend.zweck)
+    )).all()
+    return {zweck: (float(betrag or 0), int(anzahl or 0)) for zweck, betrag, anzahl in zeilen}

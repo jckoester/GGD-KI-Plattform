@@ -1,22 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
+    anteilProzent,
     feldwert,
     jahresStatus,
-    summe,
-    systemVorschlag,
-    vorschlag,
+    verfuegbar,
+    verteilung,
     zahl,
     zeitraumText,
+    hinweise,
+    grundlagenText,
 } from "./haushaltsansatz.js";
-
-const GRUNDLAGE = {
-    unterrichtswochen: 40,
-    schueler_wochenbetrag_eur: 0.065,
-    schueler_konten: 400,
-    lehrkraefte_wochenbetrag_eur: 1.0,
-    lehrkraefte_konten: 70,
-    system_anteil: 0.15,
-};
 
 describe("zahl", () => {
     it.each([
@@ -46,32 +39,91 @@ it("Status der Jahre", () => {
     expect(jahresStatus(2026, 2027)).toBe("abgeschlossen");
 });
 
-describe("vorschlag", () => {
-    it("Wochenbetrag × Personen × Wochen, System als Anteil", () => {
-        expect(vorschlag(GRUNDLAGE, 750, 75)).toEqual({
-            schueler_eur: 1950,
-            lehrkraefte_eur: 3000,
-            system_eur: 292.5,
+describe("verteilung", () => {
+    it("Rest an die Schüler:innen, System als Anteil davon, Summe geht auf", () => {
+        expect(verteilung("4000", "1240", "15")).toEqual({
+            schueler_eur: 2400,
+            lehrkraefte_eur: 1240,
+            system_eur: 360,
+        });
+        const v = verteilung("1000", "333,33", "15");
+        expect(v.schueler_eur + v.lehrkraefte_eur + v.system_eur).toBeCloseTo(1000, 2);
+    });
+    it("Anteil 0 → kein Systemposten", () => {
+        expect(verteilung("100", "40", "0")).toEqual({
+            schueler_eur: 60,
+            lehrkraefte_eur: 40,
+            system_eur: 0,
         });
     });
-    it("ohne Unterrichtswochen kein Vorschlag", () => {
-        expect(vorschlag({ ...GRUNDLAGE, unterrichtswochen: null }, 750, 75)).toBeNull();
+    it.each([
+        ["", "10", "15"],
+        ["100", "120", "15"],
+        ["100", "10", "150"],
+        ["100", "-1", "15"],
+    ])("unbrauchbar: %s / %s / %s", (g, l, a) => expect(verteilung(g, l, a)).toBeNull());
+});
+
+it("Anteil aus dem Eintrag oder der Vorgabe", () => {
+    expect(anteilProzent({ eingetragen: true, schueler_eur: 2400, system_eur: 360 }, 0.15)).toBe(15);
+    expect(anteilProzent({ eingetragen: false }, 0.15)).toBe(15);
+    expect(anteilProzent(null, 0.2)).toBe(20);
+});
+
+describe("verfuegbar", () => {
+    it("je Woche, Jahr, Bedarf und Rest", () => {
+        expect(verfuegbar(2400, 38, 50)).toEqual({
+            jeWoche: 63.16,
+            jahr: 2400,
+            bedarfJahr: 1900,
+            rest: 500,
+        });
     });
-    it("unbrauchbare Personenzahl", () => {
-        expect(vorschlag(GRUNDLAGE, "", 75)).toBeNull();
-        expect(vorschlag(GRUNDLAGE, "0", 75)).not.toBeNull();
-        expect(vorschlag(GRUNDLAGE, -1, 75)).toBeNull();
-        expect(vorschlag(GRUNDLAGE, 7.5, 75)).toBeNull();
+    it("Überschreitung als negativer Rest", () => {
+        expect(verfuegbar(1000, 40, 30).rest).toBe(-200);
+    });
+    it("ohne Ansatz oder Wochen nichts", () => {
+        expect(verfuegbar(null, 38, 50)).toBeNull();
+        expect(verfuegbar(100, null, 50)).toBeNull();
     });
 });
 
-it("Systemvorschlag folgt dem Schüleransatz", () => {
-    expect(systemVorschlag(1000, 0.15)).toBe(150);
-    expect(systemVorschlag(null, 0.15)).toBeNull();
+const SICHT = {
+    haushaltsjahr: 2027,
+    eingetragen: true,
+    vorsprung_wochen: 5,
+    wochen_vergangen: 2,
+    wochen_gesamt: 40,
+    wochen_geschaetzt: 11,
+    schueler_konten: 400,
+    lehrkraefte_konten: 70,
+    posten: [
+        { posten: "schueler", ueber_ansatz: false, hoechstfall_ueber_ansatz: false },
+        { posten: "lehrkraefte", ueber_ansatz: true, hoechstfall_ueber_ansatz: true },
+        { posten: "system", ueber_ansatz: true, hoechstfall_ueber_ansatz: false },
+        { posten: "summe", ueber_ansatz: false, hoechstfall_ueber_ansatz: true },
+    ],
+};
+
+describe("hinweise", () => {
+    it("Warnungen je Posten, System eigens, Höchstfall als Info", () => {
+        const h = hinweise(SICHT);
+        expect(h.map((x) => x.art)).toEqual(["warnung", "warnung", "info"]);
+        expect(h[0].text).toMatch(/^Lehrkräfte/);
+        expect(h[1].text).toMatch(/Systemansatz/);
+        expect(h[2].text).toMatch(/5 Wochen/);
+    });
+    it("ohne Ansatz nur der Hinweis darauf", () => {
+        const h = hinweise({ ...SICHT, eingetragen: false });
+        expect(h).toHaveLength(1);
+        expect(h[0].text).toMatch(/kein Haushaltsansatz/);
+    });
+    it("nichts ohne Daten", () => expect(hinweise(null)).toEqual([]));
 });
 
-it("Summe nur bei drei gültigen Eingaben", () => {
-    expect(summe("1000", "500,5", "150")).toBe(1650.5);
-    expect(summe("1000", "", "150")).toBeNull();
-    expect(summe("1000", "-1", "150")).toBeNull();
+it("Grundlagen nennen Wochen, Schätzung und Konten", () => {
+    expect(grundlagenText(SICHT)).toBe(
+        "2 von 40 Unterrichtswochen vergangen; 11 davon nach dem Kalender des laufenden Schuljahres geschätzt; Zusage mit 400 Schüler:innen- und 70 Lehrkräfte-Konten (angemeldet).",
+    );
+    expect(grundlagenText({ ...SICHT, wochen_gesamt: null })).toMatch(/nicht ermittelbar/);
 });
