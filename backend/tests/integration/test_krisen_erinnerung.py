@@ -91,7 +91,7 @@ async def welt(async_engine):
 
 @pytest_asyncio.fixture
 async def antraege(async_engine, welt):
-    """Drei wartende Einsicht-Anträge mit unterschiedlichem Erinnerungsstand.
+    """Drei offene Aufträge zur Identifizierung mit unterschiedlichem Erinnerungsstand.
 
     Hängen an den Flags aus `welt`, weil `flag_id` ein Fremdschlüssel ist. Die
     Aufräumung erledigt `welt` mit — deshalb hier kein eigenes Löschen.
@@ -113,8 +113,10 @@ async def antraege(async_engine, welt):
         for name, (flag_id, gestellt, erinnert) in faelle.items():
             req = ConversationAccessRequest(
                 id=uuid4(), conversation_id=welt["conversation"], flag_id=flag_id,
-                requested_by="admin-pseudo", status="pending",
+                requested_by="team-pseudo", status="approved",
                 requested_at=gestellt, last_reminder_at=erinnert,
+                identification_requested_at=gestellt,
+                identification_requested_by_pseudonym="team-pseudo",
             )
             s.add(req)
             await s.flush()
@@ -211,11 +213,11 @@ class TestObergrenze:
         assert await self._geschuetzt(async_engine, welt["vor_grenze"]) is True
 
 
-class TestWartendeAntraege:
-    """Ein Antrag auf Einsicht blockiert die Bearbeitung, solange niemand freigibt.
+class TestOffeneAuftraege:
+    """Ein offener Auftrag zur Identifizierung blockiert den Abschluss des Falls.
 
-    Bis 10.09.2026 erfuhren die `review`-Personen davon nur über den Zähler am
-    Avatar — den sieht, wer sich anmeldet.
+    Seit 0.85 (BV); bis 0.84 an dieser Stelle die wartenden Einsicht-Anträge. Ohne Mail
+    erführen die Admins davon nur über den Zähler am Avatar.
     """
 
     async def test_ueberfaelliger_antrag_loest_eine_erinnerung_aus(
@@ -226,9 +228,9 @@ class TestWartendeAntraege:
         lage = await erinnerung.lauf(
             factory, sender=await _sender_sammler(gesendet), jetzt=JETZT
         )
-        assert lage.antraege_faellig >= 1
-        assert lage.antraege_gesamt == 3
-        assert erinnerung.BETREFF_ANTRAEGE in [b for b, _ in gesendet]
+        assert lage.auftraege_faellig >= 1
+        assert lage.auftraege_gesamt == 3
+        assert erinnerung.BETREFF_AUFTRAEGE in [b for b, _ in gesendet]
 
     async def test_gestern_erinnerter_antrag_ruht(self, async_engine, welt, antraege):
         factory = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
@@ -273,19 +275,19 @@ class TestWartendeAntraege:
         await erinnerung.lauf(factory, sender=await _sender_sammler(erster), jetzt=JETZT)
         await erinnerung.lauf(factory, sender=await _sender_sammler(zweiter), jetzt=JETZT)
 
-        assert erinnerung.BETREFF_ANTRAEGE in [b for b, _ in erster]
-        assert erinnerung.BETREFF_ANTRAEGE not in [b for b, _ in zweiter]
+        assert erinnerung.BETREFF_AUFTRAEGE in [b for b, _ in erster]
+        assert erinnerung.BETREFF_AUFTRAEGE not in [b for b, _ in zweiter]
 
-    async def test_antragsmail_geht_an_die_review_liste(
+    async def test_auftraege_an_die_admins_faelle_ans_krisenteam(
         self, async_engine, welt, antraege, monkeypatch
     ):
-        """Die Trennung, die das Vier-Augen-Prinzip trägt — hier im echten Lauf.
+        """Die Trennung der Rollen (F3, F7) — hier im echten Lauf.
 
-        Der Unit-Test prüft dasselbe an `benachrichtige_antrag`; hier zählt, dass
-        der Cron nicht versehentlich `empfaenger` aus der Flag-Zeile weiterreicht.
+        Der Unit-Test prüft dasselbe an `benachrichtige_auftrag`; hier zählt, dass der Cron
+        nicht versehentlich `empfaenger` aus der Zeile der Fälle weiterreicht.
         """
-        monkeypatch.setattr(settings, "crisis_notify_to", ["flags@example.org"])
-        monkeypatch.setattr(settings, "crisis_review_notify_to", ["review@example.org"])
+        monkeypatch.setattr(settings, "crisis_notify_to", ["admins@example.org"])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["team@example.org"])
         factory = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
         nach_betreff = {}
 
@@ -295,21 +297,21 @@ class TestWartendeAntraege:
 
         await erinnerung.lauf(factory, sender=sender, jetzt=JETZT)
 
-        assert nach_betreff[erinnerung.BETREFF_ANTRAEGE] == ["review@example.org"]
-        assert nach_betreff[erinnerung.BETREFF_ERINNERUNG] == ["flags@example.org"]
+        assert nach_betreff[erinnerung.BETREFF_AUFTRAEGE] == ["admins@example.org"]
+        assert nach_betreff[erinnerung.BETREFF_ERINNERUNG] == ["team@example.org"]
 
-    async def test_der_text_nennt_zahl_und_weg_zur_freigabe(
+    async def test_der_text_nennt_zahl_und_weg(
         self, async_engine, welt, antraege
     ):
         factory = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
         gesendet = []
         await erinnerung.lauf(factory, sender=await _sender_sammler(gesendet), jetzt=JETZT)
-        texte = [t for b, t in gesendet if b == erinnerung.BETREFF_ANTRAEGE]
-        assert texte, "keine Antragserinnerung versendet"
-        assert "/review" in texte[0]
-        assert "28 Tagen" in texte[0]  # ältester wartender Antrag
+        texte = [t for b, t in gesendet if b == erinnerung.BETREFF_AUFTRAEGE]
+        assert texte, "keine Auftragserinnerung versendet"
+        assert "/flags" in texte[0]
+        assert "28 Tagen" in texte[0]  # ältester offener Auftrag
 
-    async def test_probelauf_vermerkt_auch_bei_antraegen_nichts(
+    async def test_probelauf_vermerkt_auch_bei_auftraegen_nichts(
         self, async_engine, welt, antraege, monkeypatch
     ):
         """`--dry-run` legt **beide** Vermerk-Funktionen still.
@@ -325,7 +327,7 @@ class TestWartendeAntraege:
             return 0
 
         monkeypatch.setattr(erinnerung, "_vermerke", _kein_vermerk)
-        monkeypatch.setattr(erinnerung, "_vermerke_antraege", _kein_vermerk)
+        monkeypatch.setattr(erinnerung, "_vermerke_auftraege", _kein_vermerk)
         await erinnerung.lauf(factory, sender=await _sender_sammler([]), jetzt=JETZT)
 
         async with factory() as db:

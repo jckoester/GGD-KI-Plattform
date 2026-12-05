@@ -28,6 +28,8 @@ from app.auth.jwt import JwtPayload
 from app.config import settings
 from app.core.audit import audit
 from app.core.client_ip import client_ip
+from app.core.hintergrund import im_hintergrund
+from app.crisis.benachrichtigung import benachrichtige_auftrag
 from app.db.models import (
     NACHRICHTEN_FOLGE,
     Conversation,
@@ -36,7 +38,7 @@ from app.db.models import (
     ConversationFlag,
     Message,
 )
-from app.db.session import get_db
+from app.db.session import AsyncSessionLocal, get_db
 
 logger = logging.getLogger(__name__)
 
@@ -438,6 +440,11 @@ async def identifizierung_beauftragen(
                 ziel=("flag", flag.id), daten={"antrag_id": str(req.id)})
     await db.commit()
     logger.info("Krisenteam: Identifizierung beauftragt (flag=%s, einsicht=%s)", flag.id, req.id)
+    # Erst nach dem Commit, und im Hintergrund: Ein Mailserver soll die Antwort nicht aufhalten.
+    im_hintergrund(
+        lambda: benachrichtige_auftrag(AsyncSessionLocal),
+        was=f"Benachrichtigung über Auftrag zur Identifizierung {req.id}",
+    )
     return AuftragResponse(request_id=req.id, identifizierung="offen")
 
 

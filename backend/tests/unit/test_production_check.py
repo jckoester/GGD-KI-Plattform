@@ -33,10 +33,11 @@ def _settings(**over):
         # Mailversand: Ohne ihn verschwindet jede Krisen-Benachrichtigung im Log.
         smtp_host="mail.beispielschule.de",
         smtp_from="ki@beispielschule.de",
-        crisis_notify_to=["krisenteam@beispielschule.de", "leitung@beispielschule.de"],
-        # Getrennt von der Liste darüber — beantragen und zweitfreigeben sind
-        # verschiedene Personen (ADR-008 Teil 6).
-        crisis_review_notify_to=["sozialarbeit@beispielschule.de"],
+        # Seit 0.85 (BV): Aufträge zur Identifizierung an die Admins …
+        crisis_notify_to=["it-leitung@beispielschule.de"],
+        # … neue und offene Fälle an das Krisenteam, getrennt davon und mit mehr als
+        # einer Adresse (Ferien, Krankheit).
+        crisis_review_notify_to=["sozialarbeit@beispielschule.de", "beratung@beispielschule.de"],
         # Betrieb (0.76): Mail bei gescheiterten Läufen und knappem Speicher.
         ops_notify_to=["it@beispielschule.de"],
     )
@@ -221,27 +222,27 @@ def _mail_befunde(**over):
     befunde = pruefe_produktion(_settings(**over), _auth(), _schuljahr(),
                                 heute=date(2026, 9, 20))
     # `CRISIS_NOTIFY_TO` ist **kein** Teilstring von `CRISIS_REVIEW_NOTIFY_TO`; beide
-    # müssen deshalb einzeln genannt werden, sonst rutschen die Antragsbefunde durch
+    # müssen deshalb einzeln genannt werden, sonst rutschen die Befunde durch
     # und die Prüfungen unten wären grün, ohne etwas zu sehen.
     schluessel = ("SMTP", "CRISIS_NOTIFY_TO", "CRISIS_REVIEW_NOTIFY_TO")
     return [b for b in befunde if any(s in b.message for s in schluessel)]
 
 
 def test_fehlendes_smtp_ist_ein_fehler():
-    befunde = _mail_befunde(smtp_host="", smtp_from="", crisis_notify_to=[])
+    befunde = _mail_befunde(smtp_host="", smtp_from="", crisis_review_notify_to=[])
     assert [b.level for b in befunde] == ["error"]
 
 
-def test_versand_ohne_empfaenger_ist_ein_fehler():
-    """Eingerichtet, aber niemand, an den es ginge."""
-    befunde = _mail_befunde(crisis_notify_to=[])
+def test_ohne_krisenteam_ist_ein_fehler():
+    """Eingerichtet, aber niemand im Krisenteam, an den neue Fälle gingen."""
+    befunde = _mail_befunde(crisis_review_notify_to=[])
     assert [b.level for b in befunde] == ["error"]
-    assert "CRISIS_NOTIFY_TO" in befunde[0].message
+    assert "CRISIS_REVIEW_NOTIFY_TO" in befunde[0].message
 
 
-def test_ein_einzelner_empfaenger_ist_eine_warnung():
+def test_ein_einzelnes_postfach_im_krisenteam_ist_eine_warnung():
     # Ein einzelnes Postfach erreicht in den Ferien oder bei Krankheit niemanden.
-    befunde = _mail_befunde(crisis_notify_to=["a@beispielschule.de"])
+    befunde = _mail_befunde(crisis_review_notify_to=["a@beispielschule.de"])
     assert [b.level for b in befunde] == ["warning"]
 
 
@@ -249,19 +250,18 @@ def test_vollstaendige_konfiguration_meldet_nichts():
     assert _mail_befunde() == []
 
 
-# ── Zweitfreigabe: eigenes Postfach ──────────────────────────────────────────
+# ── Aufträge zur Identifizierung: eigenes Postfach (seit 0.85) ───────────────
 #
-# Ein wartender Einsicht-Antrag blockiert die Bearbeitung eines Krisenfalls. Ohne
-# eigene Empfänger erfahren die review-Personen davon nur über den Zähler in der
-# Oberfläche — den sieht, wer sich anmeldet.
+# Ein offener Auftrag blockiert den Abschluss eines Krisenfalls. Ohne eigene Empfänger
+# erfahren die Admins davon nur über den Zähler in der Oberfläche.
 
-def test_fehlende_review_empfaenger_sind_ein_fehler():
-    befunde = _mail_befunde(crisis_review_notify_to=[])
+def test_fehlende_admin_empfaenger_sind_ein_fehler():
+    befunde = _mail_befunde(crisis_notify_to=[])
     assert [b.level for b in befunde] == ["error"]
-    assert "CRISIS_REVIEW_NOTIFY_TO" in befunde[0].message
+    assert "CRISIS_NOTIFY_TO" in befunde[0].message
 
 
-def test_ohne_smtp_wird_die_review_liste_nicht_zusaetzlich_gemeldet():
+def test_ohne_smtp_wird_die_admin_liste_nicht_zusaetzlich_gemeldet():
     """Ein Befund je Ursache. Wer gar kein SMTP hat, braucht nicht zwei Zeilen."""
     befunde = _mail_befunde(smtp_host="", smtp_from="",
                             crisis_notify_to=[], crisis_review_notify_to=[])
@@ -272,22 +272,21 @@ def test_ohne_smtp_wird_die_review_liste_nicht_zusaetzlich_gemeldet():
 def test_identische_listen_sind_eine_warnung():
     """Erlaubt, aber eine Entscheidung, die man getroffen haben sollte.
 
-    Antrag und Zweitfreigabe im selben Postfach machen aus dem Vier-Augen-Prinzip
-    zwei Klicks derselben Person — deshalb Warnung statt Schweigen, aber kein
-    Fehler: Es kann an einer kleinen Schule die einzige Möglichkeit sein.
+    Die Admins sehen seit 0.85 keine Meldungen; ein gemeinsames Postfach brächte sie trotzdem
+    dorthin — deshalb Warnung statt Schweigen, aber kein Fehler.
     """
-    gleiche = ["krisenteam@beispielschule.de"]
+    gleiche = ["a@beispielschule.de", "b@beispielschule.de"]
     befunde = _mail_befunde(crisis_notify_to=gleiche, crisis_review_notify_to=gleiche)
     stufen = [b.level for b in befunde]
     assert "warning" in stufen
     assert "error" not in stufen
-    assert any("Vier-Augen-Prinzip" in b.message for b in befunde)
+    assert any("selben Postfach" in b.message for b in befunde)
 
 
 def test_verschiedene_listen_melden_nichts():
     assert _mail_befunde(
-        crisis_notify_to=["a@beispielschule.de", "b@beispielschule.de"],
-        crisis_review_notify_to=["c@beispielschule.de"],
+        crisis_notify_to=["a@beispielschule.de"],
+        crisis_review_notify_to=["b@beispielschule.de", "c@beispielschule.de"],
     ) == []
 
 

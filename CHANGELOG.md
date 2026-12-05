@@ -19,6 +19,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Nach dem Update
 
 - Migration 0122 (Auftrag zur Identifizierung im Krisenfall).
+- **Mail-Empfänger tauschen** in der `.env`: `CRISIS_REVIEW_NOTIFY_TO` bekommt jetzt neue und offene Krisenfälle
+  (Krisenteam), `CRISIS_NOTIFY_TO` die Aufträge zur Identifizierung (Admins). Bis 0.84 war es umgekehrt.
 
 ## [0.84.0] – 2026-12-05
 

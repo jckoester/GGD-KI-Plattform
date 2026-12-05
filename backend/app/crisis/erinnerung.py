@@ -4,6 +4,11 @@ Läuft täglich (`scripts/crisis_reminders.py`). Zwei Anlässe, **eine** Sammelm
 Lauf — nicht eine je Fall: Zwanzig Einzelmails an dasselbe Postfach sind keine
 zwanzigfache Aufmerksamkeit, sondern gar keine.
 
+**Empfänger (seit 0.85, Päckchen BV).** Offene Fälle und die letzte Warnung gehen an das
+Krisenteam (`CRISIS_REVIEW_NOTIFY_TO`), offene Aufträge zur Identifizierung an die Admins
+(`CRISIS_NOTIFY_TO`). Bis 0.84 gingen die Fälle an die Admins und wartende Anträge an
+`review`.
+
 **Die Kopplung an die Obergrenze.** Der Lauf setzt `last_reminder_at`, und nur ein
 Flag mit diesem Vermerk verliert später seinen Schutz (`cleanup_service`). Läuft der
 Lauf nicht, wird auch nichts gelöscht. Das ist die sichere Richtung: Ungefragt zu
@@ -31,7 +36,7 @@ ERINNERUNGSABSTAND = timedelta(days=7)
 
 BETREFF_ERINNERUNG = "Krisen-Hinweis: unerledigte Fälle"
 BETREFF_WARNUNG = "Krisen-Hinweis: Fälle werden bald gelöscht"
-BETREFF_ANTRAEGE = "Krisen-Einsicht: Anträge warten auf Freigabe"
+BETREFF_AUFTRAEGE = "Krisenfall: Identifizierung steht aus"
 
 
 @dataclass(frozen=True)
@@ -43,11 +48,11 @@ class Lage:
     aeltestes_tage: int | None
     vor_loeschung: int    # innerhalb der letzten Warnfrist
     loeschung_in_tagen: int
-    # Einsicht-Anträge, die auf Zweitfreigabe warten. Getrennt geführt, weil sie an
-    # ein **anderes** Postfach gehen (die `review`-Personen) — siehe `lauf`.
-    antraege_faellig: int = 0        # überfällig und erinnerungsreif
-    antraege_gesamt: int = 0         # alle wartenden
-    antraege_aeltestes_tage: int | None = None
+    # Aufträge zur Identifizierung (seit 0.85). Getrennt geführt, weil sie an ein
+    # **anderes** Postfach gehen (die Admins) — siehe `lauf`.
+    auftraege_faellig: int = 0        # überfällig und erinnerungsreif
+    auftraege_gesamt: int = 0         # alle offenen
+    auftraege_aeltestes_tage: int | None = None
 
 
 def _flags_url() -> str:
@@ -80,7 +85,7 @@ def erinnerungstext(lage: Lage) -> str:
     ]
     if lage.aeltestes_tage is not None:
         zeilen.append(f"Ältester Fall: seit {lage.aeltestes_tage} Tagen.")
-    zeilen += ["", f"Zur Übersicht: {_flags_url()}", "",
+    zeilen += ["", f"Zur Übersicht: {_review_url()}", "",
                "Diese Nachricht nennt bewusst weder Person noch Kategorie noch Inhalt."]
     return "\n".join(zeilen)
 
@@ -95,28 +100,27 @@ def warnungstext(lage: Lage) -> str:
         "Danach werden die zugehörigen Konversationen wie jede andere gelöscht —",
         "eine Einsicht ist dann nicht mehr möglich.",
         "",
-        f"Zur Übersicht: {_flags_url()}",
+        f"Zur Übersicht: {_review_url()}",
     ])
 
 
-def antragserinnerungstext(lage: Lage) -> str:
-    """Die Mahnung an die `review`-Personen.
+def auftragserinnerungstext(lage: Lage) -> str:
+    """Die Mahnung an die Admins: offene Aufträge zur Identifizierung.
 
-    Nennt Zahlen und den Weg, sonst nichts — wie die übrigen Texte. Dass ein Antrag
-    wartet, ist keine vertrauliche Angabe; *worum* es geht, sehr wohl.
+    Nennt Zahlen und den Weg, sonst nichts — keine Fall-Nummer, kein Pseudonym.
     """
     zeilen = [
-        f"In der KI-Plattform warten {lage.antraege_gesamt} Anträge auf Einsicht in",
-        "einen geflaggten Chat auf die Zweitfreigabe. Davon liegen seit mehr als",
-        f"{settings.crisis_reminder_days} Tagen unbearbeitet: {lage.antraege_faellig}.",
+        f"In der KI-Plattform sind {lage.auftraege_gesamt} Aufträge des Krisenteams zur",
+        "Identifizierung einer Person offen. Davon liegen seit mehr als",
+        f"{settings.crisis_reminder_days} Tagen unbearbeitet: {lage.auftraege_faellig}.",
     ]
-    if lage.antraege_aeltestes_tage is not None:
-        zeilen.append(f"Ältester Antrag: seit {lage.antraege_aeltestes_tage} Tagen.")
+    if lage.auftraege_aeltestes_tage is not None:
+        zeilen.append(f"Ältester Auftrag: seit {lage.auftraege_aeltestes_tage} Tagen.")
     zeilen += [
         "",
-        "Solange ein Antrag wartet, steht die Bearbeitung des Falls still.",
+        "Solange ein Auftrag offen ist, kann das Krisenteam den Fall nicht abschließen.",
         "",
-        f"Zur Freigabe: {_review_url()}",
+        f"Zur Übersicht: {_flags_url()}",
     ]
     return "\n".join(zeilen)
 
@@ -125,8 +129,10 @@ def _offen():
     return ConversationFlag.status.in_(OFFENE_STATI)
 
 
-def _wartend():
-    return ConversationAccessRequest.status == "pending"
+def _auftrag_offen():
+    from app.crisis.identifizierung import offen
+
+    return offen()
 
 
 async def lage_ermitteln(db, jetzt: datetime) -> Lage:
@@ -158,22 +164,23 @@ async def lage_ermitteln(db, jetzt: datetime) -> Lage:
         )
     )
 
-    # ── Einsicht-Anträge, dieselbe Frist, eigener Vermerk ──────────────────────
-    antraege_faellig = await db.scalar(
+    # ── Aufträge zur Identifizierung, dieselbe Frist, eigener Vermerk ──────────
+    auftraege_faellig = await db.scalar(
         sa.select(sa.func.count()).select_from(ConversationAccessRequest).where(
-            _wartend(),
-            ConversationAccessRequest.requested_at < faellig_ab,
+            *_auftrag_offen(),
+            ConversationAccessRequest.identification_requested_at < faellig_ab,
             sa.or_(
                 ConversationAccessRequest.last_reminder_at.is_(None),
                 ConversationAccessRequest.last_reminder_at < erinnert_vor,
             ),
         )
     )
-    antraege_gesamt = await db.scalar(
-        sa.select(sa.func.count()).select_from(ConversationAccessRequest).where(_wartend())
+    auftraege_gesamt = await db.scalar(
+        sa.select(sa.func.count()).select_from(ConversationAccessRequest).where(*_auftrag_offen())
     )
-    aeltester_antrag = await db.scalar(
-        sa.select(sa.func.min(ConversationAccessRequest.requested_at)).where(_wartend())
+    aeltester_auftrag = await db.scalar(
+        sa.select(sa.func.min(ConversationAccessRequest.identification_requested_at))
+        .where(*_auftrag_offen())
     )
 
     return Lage(
@@ -182,9 +189,9 @@ async def lage_ermitteln(db, jetzt: datetime) -> Lage:
         aeltestes_tage=_alter_in_tagen(aeltestes, jetzt),
         vor_loeschung=int(vor_loeschung or 0),
         loeschung_in_tagen=settings.crisis_final_warning_days,
-        antraege_faellig=int(antraege_faellig or 0),
-        antraege_gesamt=int(antraege_gesamt or 0),
-        antraege_aeltestes_tage=_alter_in_tagen(aeltester_antrag, jetzt),
+        auftraege_faellig=int(auftraege_faellig or 0),
+        auftraege_gesamt=int(auftraege_gesamt or 0),
+        auftraege_aeltestes_tage=_alter_in_tagen(aeltester_auftrag, jetzt),
     )
 
 
@@ -207,15 +214,15 @@ async def _vermerke(db, jetzt: datetime) -> int:
     return ergebnis.rowcount or 0
 
 
-async def _vermerke_antraege(db, jetzt: datetime) -> int:
-    """Dasselbe für die Anträge — eigene Spalte, eigener Rhythmus (Migration 0060)."""
+async def _vermerke_auftraege(db, jetzt: datetime) -> int:
+    """Dasselbe für die Aufträge — eigene Spalte, eigener Rhythmus (Migration 0060)."""
     faellig_ab = jetzt - timedelta(days=settings.crisis_reminder_days)
     erinnert_vor = jetzt - ERINNERUNGSABSTAND
     ergebnis = await db.execute(
         sa.update(ConversationAccessRequest)
         .where(
-            _wartend(),
-            ConversationAccessRequest.requested_at < faellig_ab,
+            *_auftrag_offen(),
+            ConversationAccessRequest.identification_requested_at < faellig_ab,
             sa.or_(
                 ConversationAccessRequest.last_reminder_at.is_(None),
                 ConversationAccessRequest.last_reminder_at < erinnert_vor,
@@ -232,7 +239,8 @@ async def lauf(session_factory, *, sender=None, jetzt: datetime | None = None) -
 
     sender = sender or sende
     jetzt = jetzt or datetime.now(timezone.utc)
-    empfaenger = list(settings.crisis_notify_to)
+    # Seit 0.85: Fälle ans Krisenteam, Aufträge an die Admins (bis 0.84 umgekehrt).
+    empfaenger = list(settings.crisis_review_notify_to)
 
     async with session_factory() as db:
         lage = await lage_ermitteln(db, jetzt)
@@ -254,26 +262,24 @@ async def lauf(session_factory, *, sender=None, jetzt: datetime | None = None) -
                 lage.vor_loeschung, lage.loeschung_in_tagen,
             )
 
-        # ⚠️ **Eigene Mail an ein anderes Postfach.** Die wartenden Anträge gehören
-        # nicht in die Sammelmail oben: Freigeben soll, wer *nicht* beantragt hat
-        # (ADR-008 Teil 6). Wären beide Listen dieselbe, hebelte die Erinnerung
-        # das Vier-Augen-Prinzip aus, ohne dass es auffiele.
-        if lage.antraege_faellig:
+        # ⚠️ **Eigene Mail an ein anderes Postfach.** Die Aufträge gehören den Admins,
+        # nicht dem Krisenteam; ohne Zuordnung bleibt der Fall offen.
+        if lage.auftraege_faellig:
             await sender(
-                BETREFF_ANTRAEGE,
-                antragserinnerungstext(lage),
-                list(settings.crisis_review_notify_to),
+                BETREFF_AUFTRAEGE,
+                auftragserinnerungstext(lage),
+                list(settings.crisis_notify_to),
             )
             # Wie oben: **nach** dem Versand, aber unabhängig von seinem Ausgang.
-            vermerkt = await _vermerke_antraege(db, jetzt)
+            vermerkt = await _vermerke_auftraege(db, jetzt)
             await db.commit()
-            logger.info("Erinnerung an %d wartende Anträge versendet, %d vermerkt.",
-                        lage.antraege_faellig, vermerkt)
+            logger.info("Erinnerung an %d offene Aufträge versendet, %d vermerkt.",
+                        lage.auftraege_faellig, vermerkt)
 
-        if not lage.faellig and not lage.vor_loeschung and not lage.antraege_faellig:
+        if not lage.faellig and not lage.vor_loeschung and not lage.auftraege_faellig:
             logger.info(
-                "Keine erinnerungsreifen Krisenfälle (%d Fälle offen, %d Anträge wartend).",
-                lage.offen_gesamt, lage.antraege_gesamt,
+                "Keine erinnerungsreifen Krisenfälle (%d Fälle offen, %d Aufträge offen).",
+                lage.offen_gesamt, lage.auftraege_gesamt,
             )
 
     return lage

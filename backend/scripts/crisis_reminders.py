@@ -3,9 +3,9 @@
 Erinnert an unerledigte Krisenfälle und warnt vor der Aufbewahrungsgrenze.
 
 Täglich laufen lassen. Verschickt höchstens **drei** Mails je Lauf — nicht eine je
-Fall: eine Erinnerung und eine letzte Warnung an `CRISIS_NOTIFY_TO`, dazu eine
-Erinnerung an wartende Einsicht-Anträge an `CRISIS_REVIEW_NOTIFY_TO`. Die letzte geht
-bewusst an ein anderes Postfach — freigeben soll, wer nicht beantragt hat.
+Fall: eine Erinnerung und eine letzte Warnung an das Krisenteam (`CRISIS_REVIEW_NOTIFY_TO`),
+dazu eine Erinnerung an offene Aufträge zur Identifizierung an die Admins
+(`CRISIS_NOTIFY_TO`, seit 0.85; bis 0.84 umgekehrt und mit wartenden Anträgen).
 
 ⚠️ Dieser Lauf setzt `conversation_flags.last_reminder_at`, und **nur** ein Flag mit
 diesem Vermerk verliert später seinen Löschschutz. Läuft er nicht, bleiben geflaggte
@@ -59,9 +59,9 @@ async def main() -> None:
         # Der Probelauf darf **nicht** vermerken: Ein gesetzter `last_reminder_at`
         # startete die Löschfrist, ohne dass jemand gewarnt wurde.
         #
-        # ⚠️ **Beide** Vermerk-Funktionen stilllegen. Seit den Anträgen (Migration
-        # 0060) gibt es zwei; wer nur die erste ersetzt, schiebt mit einem Probelauf
-        # still die Antrags-Erinnerung um eine Woche nach hinten — ein Trockenlauf,
+        # ⚠️ **Beide** Vermerk-Funktionen stilllegen. Seit Migration 0060 gibt es zwei
+        # (heute: Fälle und Aufträge); wer nur die erste ersetzt, schiebt mit einem
+        # Probelauf still die Auftrags-Erinnerung um eine Woche nach hinten — ein Trockenlauf,
         # der etwas verändert, ist keiner. Ein Test hält das fest
         # (`test_krisen_erinnerung.py`).
         from app.crisis import erinnerung
@@ -73,16 +73,16 @@ async def main() -> None:
             return _still
 
         erinnerung._vermerke = _kein_vermerk("conversation_flags")
-        erinnerung._vermerke_antraege = _kein_vermerk("conversation_access_requests")
+        erinnerung._vermerke_auftraege = _kein_vermerk("conversation_access_requests")
         lage = await lauf(AsyncSessionLocal, sender=_trockenlauf_sender, jetzt=jetzt)
     else:
         lage = await lauf(AsyncSessionLocal, jetzt=jetzt)
 
     logger.info(
         "Krisen-Erinnerungslauf: %d offen, davon %d erinnerungsreif, %d vor der Grenze; "
-        "%d Anträge wartend, davon %d erinnerungsreif.",
+        "%d Aufträge offen, davon %d erinnerungsreif.",
         lage.offen_gesamt, lage.faellig, lage.vor_loeschung,
-        lage.antraege_gesamt, lage.antraege_faellig,
+        lage.auftraege_gesamt, lage.auftraege_faellig,
     )
 
 

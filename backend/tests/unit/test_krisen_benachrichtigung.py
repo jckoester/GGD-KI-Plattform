@@ -20,7 +20,7 @@ class TestText:
         text = b.text(offen=3, aelteste_tage=5)
         assert "3" in text
         assert "5 Tagen" in text
-        assert "/flags" in text
+        assert "/review" in text  # seit 0.85 das Krisenteam
 
     def test_kann_gar_nichts_verraten(self):
         """Die stärkere Zusage: Der Text **bekommt** nichts Verräterisches.
@@ -77,7 +77,7 @@ class TestDaempfung:
 
     @pytest.mark.asyncio
     async def test_das_erste_flag_im_fenster_verschickt(self, monkeypatch):
-        monkeypatch.setattr(settings, "crisis_notify_to", ["a@example.org"])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["a@example.org"])
         versendet = []
 
         async def sender(betreff, text, empfaenger):
@@ -93,7 +93,7 @@ class TestDaempfung:
     async def test_weitere_flags_im_fenster_schweigen(self, monkeypatch):
         """Eine Klasse, die dasselbe Wort ausprobiert, löst zwanzig Flags aus —
         die einundzwanzigste Mail liest niemand mehr."""
-        monkeypatch.setattr(settings, "crisis_notify_to", ["a@example.org"])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["a@example.org"])
         versendet = []
 
         async def sender(betreff, text, empfaenger):
@@ -121,7 +121,7 @@ class TestInhaltDerLage:
 
     @pytest.mark.asyncio
     async def test_alter_des_aeltesten_faelle_wird_berechnet(self, monkeypatch):
-        monkeypatch.setattr(settings, "crisis_notify_to", ["a@example.org"])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["a@example.org"])
         gesendet = {}
 
         async def sender(betreff, text, empfaenger):
@@ -138,7 +138,7 @@ class TestInhaltDerLage:
     async def test_zeitzonenlose_zeitstempel_kippen_die_rechnung_nicht(self, monkeypatch):
         """Postgres kann `timestamp without time zone` liefern — dann scheitert die
         Subtraktion, und die Benachrichtigung ginge gar nicht raus."""
-        monkeypatch.setattr(settings, "crisis_notify_to", ["a@example.org"])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["a@example.org"])
         gesendet = {}
 
         async def sender(betreff, text, empfaenger):
@@ -153,92 +153,92 @@ class TestInhaltDerLage:
 # ── Einsicht-Anträge ────────────────────────────────────────────────────────────
 
 
-def _antrags_factory(wartend):
-    return lambda: _Sitzung([wartend])
-
-
-class TestAntragstext:
-
-    def test_nennt_zahl_und_weg_zur_freigabe(self):
-        text = b.antragstext(wartend=2)
-        assert "2" in text
-        assert "/review" in text
-
-    def test_kann_gar_nichts_verraten(self):
-        """Wie bei `text`: geprüft wird die **Signatur**, nicht der Wortlaut.
-
-        Wer hier `requested_by` oder die Kategorie ergänzt, bricht diesen Test —
-        und genau das soll er. Eine Wortsuche im Ergebnis stolperte über den
-        eigenen Erklärsatz.
-        """
-        import inspect
-        assert list(inspect.signature(b.antragstext).parameters) == ["wartend"]
-
-    def test_keine_kategorie_aus_der_konfiguration_taucht_auf(self):
-        from app.crisis.config import load_crisis_triggers
-
-        text = b.antragstext(wartend=1).lower()
-        for regel in load_crisis_triggers().triggers:
-            assert regel.category.lower() not in text, regel.category
-
-    def test_sagt_ausdruecklich_was_fehlt(self):
-        assert "weder die antragstellende Person noch den Fall" in b.antragstext(1)
-
-
-class TestAntragsbenachrichtigung:
+class TestEmpfaengerDerMeldung:
 
     @pytest.mark.asyncio
-    async def test_geht_an_die_review_liste_nicht_an_die_flag_liste(self, monkeypatch):
-        """Die Zusage, an der alles hängt.
-
-        Antrag und Zweitfreigabe im selben Postfach machen aus dem
-        Vier-Augen-Prinzip (ADR-008 Teil 6) zwei Klicks derselben Person. Ein
-        Rückfall auf `crisis_notify_to`, wenn die review-Liste leer ist, wäre
-        deshalb bequem und falsch — er stünde nirgends und fiele niemandem auf.
-        """
-        monkeypatch.setattr(settings, "crisis_notify_to", ["flags@example.org"])
-        monkeypatch.setattr(settings, "crisis_review_notify_to", ["review@example.org"])
+    async def test_neue_meldung_geht_ans_krisenteam_nicht_an_die_admins(self, monkeypatch):
+        """Seit 0.85 (BV, F3/F7): Die Admins sehen keine Meldungen."""
+        monkeypatch.setattr(settings, "crisis_notify_to", ["admins@example.org"])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["team@example.org"])
         gesehen = {}
 
         async def sender(betreff, text, empfaenger):
             gesehen["empfaenger"] = empfaenger
             return Versandergebnis(True)
 
-        ok = await b.benachrichtige_antrag(_antrags_factory(1), sender=sender)
-        assert ok is True
-        assert gesehen["empfaenger"] == ["review@example.org"]
-        assert "flags@example.org" not in gesehen["empfaenger"]
+        await b.benachrichtige(_factory(1, 1, JETZT), sender=sender, jetzt=JETZT)
+        assert gesehen["empfaenger"] == ["team@example.org"]
+
+
+def _auftrags_factory(offen):
+    return lambda: _Sitzung([offen])
+
+
+class TestAuftragstext:
+
+    def test_nennt_zahl_und_weg(self):
+        text = b.auftragstext(offen=2)
+        assert "2" in text
+        assert "/flags" in text
+
+    def test_kann_gar_nichts_verraten(self):
+        """Geprüft wird die **Signatur**: eine Zahl, keine Fall-Nummer, kein Pseudonym.
+
+        Mit Fall-Nummer und Mail allein ließe sich sonst schon zuordnen.
+        """
+        import inspect
+        assert list(inspect.signature(b.auftragstext).parameters) == ["offen"]
+
+    def test_keine_kategorie_aus_der_konfiguration_taucht_auf(self):
+        from app.crisis.config import load_crisis_triggers
+
+        text = b.auftragstext(offen=1).lower()
+        for regel in load_crisis_triggers().triggers:
+            assert regel.category.lower() not in text, regel.category
+
+    def test_sagt_ausdruecklich_was_fehlt(self):
+        assert "weder Fall noch Person" in b.auftragstext(1)
+
+
+class TestAuftragsbenachrichtigung:
 
     @pytest.mark.asyncio
-    async def test_leere_review_liste_faellt_nicht_auf_die_flag_liste_zurueck(
-        self, monkeypatch
-    ):
-        monkeypatch.setattr(settings, "crisis_notify_to", ["flags@example.org"])
-        monkeypatch.setattr(settings, "crisis_review_notify_to", [])
+    async def test_geht_an_die_admins_nicht_ans_krisenteam(self, monkeypatch):
+        monkeypatch.setattr(settings, "crisis_notify_to", ["admins@example.org"])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["team@example.org"])
+        gesehen = {}
+
+        async def sender(betreff, text, empfaenger):
+            gesehen["empfaenger"] = empfaenger
+            return Versandergebnis(True)
+
+        ok = await b.benachrichtige_auftrag(_auftrags_factory(1), sender=sender)
+        assert ok is True
+        assert gesehen["empfaenger"] == ["admins@example.org"]
+
+    @pytest.mark.asyncio
+    async def test_leere_admin_liste_faellt_nicht_aufs_krisenteam_zurueck(self, monkeypatch):
+        monkeypatch.setattr(settings, "crisis_notify_to", [])
+        monkeypatch.setattr(settings, "crisis_review_notify_to", ["team@example.org"])
         gesehen = {}
 
         async def sender(betreff, text, empfaenger):
             gesehen["empfaenger"] = empfaenger
             return Versandergebnis(False, "keine Empfänger")
 
-        await b.benachrichtige_antrag(_antrags_factory(1), sender=sender)
+        await b.benachrichtige_auftrag(_auftrags_factory(1), sender=sender)
         assert gesehen["empfaenger"] == []
 
     @pytest.mark.asyncio
-    async def test_jeder_antrag_verschickt_keine_daempfung(self, monkeypatch):
-        """Anders als bei Flags kann es hier keine Flut geben.
-
-        Je Flag lässt `create_access_request` nur **einen** aktiven Antrag zu (sonst
-        409), und beantragen darf allein die Admin-Rolle. Eine Dämpfung verschluckte
-        hier echte Fälle, statt Lärm zu vermeiden.
-        """
-        monkeypatch.setattr(settings, "crisis_review_notify_to", ["r@example.org"])
+    async def test_jeder_auftrag_verschickt_keine_daempfung(self, monkeypatch):
+        """Aufträge erteilt nur das Krisenteam, je Einsicht einer — eine Flut gibt es nicht."""
+        monkeypatch.setattr(settings, "crisis_notify_to", ["a@example.org"])
         versendet = []
 
         async def sender(betreff, text, empfaenger):
             versendet.append(betreff)
             return Versandergebnis(True)
 
-        for wartend in (1, 2, 3):
-            await b.benachrichtige_antrag(_antrags_factory(wartend), sender=sender)
+        for offen in (1, 2, 3):
+            await b.benachrichtige_auftrag(_auftrags_factory(offen), sender=sender)
         assert len(versendet) == 3

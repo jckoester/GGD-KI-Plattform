@@ -1,10 +1,14 @@
-"""Benachrichtigung über Krisenfälle (ADR-008, AP2).
+"""Benachrichtigung über Krisenfälle (ADR-008, AP2; Empfänger seit 0.85, Päckchen BV).
 
-**Was die Mail sagt — und was nicht.** Der Inhalt eines geflaggten Chats ist nur
-über das Vier-Augen-Verfahren einsehbar (ADR-008 Teil 5–7). Eine Mail, die
-Kategorie, Pseudonym oder gar Text mitschickte, liefe daran vorbei: Sie landet in
-einem Postfach, das keine Zweitfreigabe kennt, und ist danach beliebig
-weiterleitbar. Sie meldet deshalb, **dass** etwas zu tun ist, nicht **was**
+**Wer was bekommt (seit 0.85).** Neue Meldungen gehen an das **Krisenteam**
+(`CRISIS_REVIEW_NOTIFY_TO`), das den Fall öffnet. Aufträge zur Identifizierung gehen an
+die **Admins** (`CRISIS_NOTIFY_TO`). Bis 0.84 war es umgekehrt: Meldungen an die Admins,
+wartende Anträge an `review`.
+
+**Was die Mail sagt — und was nicht.** Der Inhalt eines geflaggten Chats ist nur in
+der Plattform einsehbar, nach erneuter Anmeldung und protokolliert (ADR-008 Teil 5–7).
+Eine Mail, die Kategorie, Pseudonym oder gar Text mitschickte, liefe daran vorbei: Sie
+landet in einem Postfach ohne Protokoll und ist danach beliebig weiterleitbar. Sie meldet deshalb, **dass** etwas zu tun ist, nicht **was**
 passiert ist.
 
 **Warum die Dämpfung ohne Zustand auskommt.** Eine Klasse, die dasselbe Wort
@@ -35,6 +39,10 @@ DAEMPFUNG = timedelta(hours=1)
 BETREFF = "Krisen-Hinweis: neuer Fall"
 
 
+def _review_url() -> str:
+    return f"{settings.frontend_origin.rstrip('/')}/review"
+
+
 def _flags_url() -> str:
     return f"{settings.frontend_origin.rstrip('/')}/flags"
 
@@ -57,11 +65,11 @@ def text(offen: int, aelteste_tage: int | None) -> str:
         )
     zeilen += [
         "",
-        f"Zur Übersicht: {_flags_url()}",
+        f"Zur Übersicht: {_review_url()}",
         "",
         "Diese Nachricht nennt bewusst weder Person noch Kategorie noch Inhalt.",
-        "Einsicht in einen Chat ist nur nach Antrag und Zweitfreigabe möglich —",
-        "und nur in der Plattform selbst.",
+        "Einsicht in einen Chat ist nur in der Plattform möglich, nach erneuter",
+        "Anmeldung und mit Protokoll.",
     ]
     return "\n".join(zeilen)
 
@@ -113,64 +121,53 @@ async def benachrichtige(session_factory, *, sender=None, jetzt: datetime | None
         )
         return False
 
-    ergebnis = await sender(BETREFF, text(offen, tage), list(settings.crisis_notify_to))
+    ergebnis = await sender(BETREFF, text(offen, tage), list(settings.crisis_review_notify_to))
     return ergebnis.versendet
 
 
-# ── Einsicht-Anträge: die andere Hälfte des Prozesses ────────────────────────────
+# ── Aufträge zur Identifizierung: an die Admins (seit 0.85) ─────────────────────
 #
-# Ein Antrag auf Einsicht wartet auf die Zweitfreigabe einer `review`-Person. Bis dahin
-# steht die Bearbeitung des Falls still. Bisher erfuhren die Zuständigen davon **nur**
-# über den Zähler am Avatar (`crisisAlerts.js`) — den sieht, wer sich anmeldet. Bei
-# einer Rolle, die zwei bis drei Personen tragen und die pro Schuljahr vielleicht
-# fünfmal gebraucht wird, ist das der Fall, der am längsten liegen bleibt.
+# Das Krisenteam braucht die Person hinter einem Pseudonym. Bis der Admin zugeordnet hat,
+# lässt sich der Fall nicht abschließen. Ohne Mail erführe der Admin davon nur über den
+# Zähler am Avatar — den sieht, wer sich anmeldet.
 #
-# **Keine Dämpfung.** Anders als bei den Flags kann es hier keine Flut geben: Je Flag
-# lässt `create_access_request` nur **einen** aktiven Antrag zu (409 sonst), und
-# Anträge stellt allein die Admin-Rolle. Eine Dämpfung verschluckte hier echte Fälle,
-# statt Lärm zu vermeiden.
+# **Keine Dämpfung.** Aufträge erteilt nur das Krisenteam, je Einsicht einer; eine Flut
+# gibt es nicht, eine Dämpfung verschluckte echte Fälle.
 
-BETREFF_ANTRAG = "Krisen-Einsicht: Antrag wartet auf Freigabe"
+BETREFF_AUFTRAG = "Krisenfall: Bitte um Identifizierung"
 
 
-def _review_url() -> str:
-    return f"{settings.frontend_origin.rstrip('/')}/review"
-
-
-def antragstext(wartend: int) -> str:
-    """Der Mailtext für einen neuen Einsicht-Antrag.
+def auftragstext(offen: int) -> str:
+    """Der Mailtext für einen neuen Auftrag.
 
     Rein und mit **einer** Zahl als Eingabe — damit prüfbar ist, was *nicht* drinsteht:
-    weder wer beantragt hat noch um welchen Fall es geht. Beides steht hinter der
-    Anmeldung, und die Freigabe soll aus der Plattform heraus erfolgen, nicht aus einem
-    Postfach, dessen Inhalt weiterleitbar ist.
+    weder Fall-Nummer noch Pseudonym noch Kategorie. Die Fall-Nummer steht hinter der
+    Anmeldung; mit ihr und der Mail allein ließe sich sonst schon zuordnen.
     """
     return "\n".join([
-        "In der KI-Plattform wartet ein Antrag auf Einsicht in einen geflaggten Chat",
-        "auf die Zweitfreigabe.",
+        "Das Krisenteam bittet in der KI-Plattform um die Identifizierung einer Person.",
         "",
-        f"Wartende Anträge insgesamt: {wartend}",
+        f"Offene Aufträge insgesamt: {offen}",
         "",
-        f"Zur Freigabe: {_review_url()}",
+        f"Zur Übersicht: {_flags_url()}",
         "",
-        "Diese Nachricht nennt bewusst weder die antragstellende Person noch den Fall.",
-        "Beides steht in der Plattform; die Freigabe verlangt eine erneute Anmeldung.",
+        "Diese Nachricht nennt bewusst weder Fall noch Person.",
+        "Wie die Zuordnung abläuft, steht in der Admin-Doku (Inhaltsmoderation, Abschnitt E).",
     ])
 
 
-async def _wartende_antraege(db) -> int:
+async def _offene_auftraege(db) -> int:
+    from app.crisis.identifizierung import offen
     from app.db.models import ConversationAccessRequest
 
     zahl = await db.scalar(
-        sa.select(sa.func.count())
-        .select_from(ConversationAccessRequest)
-        .where(ConversationAccessRequest.status == "pending")
+        sa.select(sa.func.count()).select_from(ConversationAccessRequest).where(*offen())
     )
     return int(zahl or 0)
 
 
-async def benachrichtige_antrag(session_factory, *, sender=None) -> bool:
-    """Meldet den `review`-Personen, dass ein Antrag auf Freigabe wartet.
+async def benachrichtige_auftrag(session_factory, *, sender=None) -> bool:
+    """Meldet den Admins, dass ein Auftrag zur Identifizierung offen ist.
 
     :param sender: einspeisbar für Tests; sonst :func:`app.mail.sende`.
     :returns: ob versendet wurde.
@@ -180,9 +177,7 @@ async def benachrichtige_antrag(session_factory, *, sender=None) -> bool:
     sender = sender or sende
 
     async with session_factory() as db:
-        wartend = await _wartende_antraege(db)
+        offen = await _offene_auftraege(db)
 
-    ergebnis = await sender(
-        BETREFF_ANTRAG, antragstext(wartend), list(settings.crisis_review_notify_to)
-    )
+    ergebnis = await sender(BETREFF_AUFTRAG, auftragstext(offen), list(settings.crisis_notify_to))
     return ergebnis.versendet

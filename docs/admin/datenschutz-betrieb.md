@@ -304,8 +304,8 @@ SMTP_USER=…
 SMTP_PASSWORD=…
 SMTP_FROM=ki@schule.de
 SMTP_STARTTLS=true
-CRISIS_NOTIFY_TO=["krisenteam@schule.de","schulleitung@schule.de"]
-CRISIS_REVIEW_NOTIFY_TO=["schulsozialarbeit@schule.de"]
+CRISIS_REVIEW_NOTIFY_TO=["schulsozialarbeit@schule.de","beratung@schule.de"]
+CRISIS_NOTIFY_TO=["ki-admin@schule.de"]
 FEEDBACK_NOTIFY_TO=["ki-admin@schule.de"]
 OPS_NOTIFY_TO=["it@schule.de"]
 ```
@@ -328,9 +328,9 @@ Zuständigen; mehrere Adressen, weil ein einzelnes Postfach in den Ferien oder b
 Krankheit niemanden erreicht.
 
 **Was in der Mail steht:** die Zahl der unerledigten Fälle, das Alter des ältesten und
-ein Link auf `/flags`. **Nicht** Person, Kategorie oder Inhalt — ein Postfach kennt
-keine Zweitfreigabe, und eine weitergeleitete Mail liefe am Vier-Augen-Verfahren
-vorbei. Die Adressen stehen in `Bcc`, damit eine Weiterleitung nicht verrät, wer
+ein Link auf `/review` (Aufträge: die Zahl und ein Link auf `/flags`). **Nicht** Person,
+Kategorie, Fall-Nummer oder Inhalt — ein Postfach kennt weder erneute Anmeldung noch
+Protokoll, und eine weitergeleitete Mail liefe am Verfahren vorbei. Die Adressen stehen in `Bcc`, damit eine Weiterleitung nicht verrät, wer
 sonst noch zuständig ist.
 
 Bei vielen Treffern in kurzer Zeit verschickt nur der **erste** eine Nachricht
@@ -339,25 +339,25 @@ Aufmerksamkeit.
 
 #### Zwei Listen, und warum sie verschieden sein sollten
 
-`CRISIS_NOTIFY_TO` erreicht, wer **Fälle bearbeitet**. `CRISIS_REVIEW_NOTIFY_TO`
-erreicht, wer eine Einsicht **zweitfreigibt** — die Personen mit der Rolle `review`.
+`CRISIS_REVIEW_NOTIFY_TO` erreicht das **Krisenteam** (Rolle `review`), das die Fälle
+öffnet und bearbeitet. `CRISIS_NOTIFY_TO` erreicht die **Admins**, die nur Aufträge zur
+Identifizierung bekommen (seit 0.85; bis 0.84 war es umgekehrt — siehe CHANGELOG).
 
 | Anlass | Geht an | Rhythmus |
 |---|---|---|
-| neuer Krisenhinweis | `CRISIS_NOTIFY_TO` | höchstens eine je Stunde |
-| unerledigte Fälle | `CRISIS_NOTIFY_TO` | ab 7 Tagen, danach wöchentlich |
-| Fälle vor der Löschgrenze | `CRISIS_NOTIFY_TO` | 14 Tage vorher |
-| neuer Einsicht-Antrag | `CRISIS_REVIEW_NOTIFY_TO` | jeder Antrag |
-| wartende Anträge | `CRISIS_REVIEW_NOTIFY_TO` | ab 7 Tagen, danach wöchentlich |
+| neuer Krisenhinweis | `CRISIS_REVIEW_NOTIFY_TO` | höchstens eine je Stunde |
+| unerledigte Fälle | `CRISIS_REVIEW_NOTIFY_TO` | ab 7 Tagen, danach wöchentlich |
+| Fälle vor der Löschgrenze | `CRISIS_REVIEW_NOTIFY_TO` | 14 Tage vorher |
+| neuer Auftrag zur Identifizierung | `CRISIS_NOTIFY_TO` | jeder Auftrag |
+| offene Aufträge | `CRISIS_NOTIFY_TO` | ab 7 Tagen, danach wöchentlich |
 
-Das Vier-Augen-Prinzip (ADR-008 Teil 6) lebt davon, dass beantragende und freigebende
-Person verschieden sind. Landen beide Mails im selben Postfach, ist das technisch
-erlaubt — die Startprüfung **warnt** dann, lehnt es aber nicht ab, weil es an einer
-kleinen Schule die einzige Möglichkeit sein kann. Bleibt
-`CRISIS_REVIEW_NOTIFY_TO` leer, gibt es **keinen** stillen Rückfall auf die andere
-Liste; stattdessen meldet `check_production.py` einen Fehler. Ein wartender Antrag
-blockiert die Bearbeitung des Falls, und die Zuständigen sähen ihn sonst nur, wenn
-sie sich anmelden (Zähler am Avatar).
+Die Admins sehen keine Meldungen (Inhaltsmoderation, Abschnitt E). Landen beide Mails im
+selben Postfach, ist das technisch erlaubt — die Startprüfung **warnt** dann, lehnt es
+aber nicht ab, weil es an einer kleinen Schule die einzige Möglichkeit sein kann. Bleibt
+eine der Listen leer, gibt es **keinen** stillen Rückfall auf die andere; stattdessen
+meldet `check_production.py` einen Fehler. Ein offener Auftrag blockiert den Abschluss
+des Falls, und die Admins sähen ihn sonst nur, wenn sie sich anmelden (Zähler am
+Avatar).
 
 Der Antrag löst die Mail **ohne** Dämpfung aus: Je Flag lässt die Plattform nur einen
 aktiven Antrag zu, und beantragen darf allein die Admin-Rolle — eine Flut kann hier

@@ -229,19 +229,19 @@ class Settings(BaseSettings):
     smtp_password: str = ""
     smtp_from: str = ""
     smtp_starttls: bool = True
-    # Wer über neue Krisenfälle informiert wird. Liste, weil ein einzelnes Postfach
+    # Wer über **Aufträge zur Identifizierung** informiert wird — die Admins (seit 0.85,
+    # Päckchen BV; bis 0.84 die neuen Krisenfälle). Liste, weil ein einzelnes Postfach
     # in den Ferien niemanden erreicht (Entscheidung Jan, 10.09.2026).
     crisis_notify_to: list[str] = []
-    # Wer über wartende **Einsicht-Anträge** informiert wird — die `review`-Personen,
-    # die zweitfreigeben.
+    # Wer über **neue und offene Krisenfälle** informiert wird — das Krisenteam (Rolle
+    # `review`), das die Fälle öffnet (seit 0.85; bis 0.84 die wartenden Einsicht-Anträge).
     #
     # ⚠️ **Bewusst getrennt von `crisis_notify_to`, und ohne Rückfall darauf.** Das
-    # Vier-Augen-Prinzip (ADR-008 Teil 6) verlangt, dass beantragende und freigebende
-    # Person verschieden sind; ein gemeinsames Postfach für beide Rollen hebelte das
-    # aus, ohne dass es jemandem auffiele. Wer beides in derselben Hand hat, trägt
-    # denselben Wert bewusst zweimal ein — das ist eine Entscheidung der Schule, kein
-    # stiller Vorgabewert. Bleibt die Liste leer, wird nicht versendet, sondern
-    # geloggt (`app/mail`), und `check_production.py` sagt es beim Start.
+    # Krisenteam sieht die Fälle, der Admin nur den Auftrag zur Identifizierung (F3); ein
+    # gemeinsames Postfach brächte die Admins an die Meldungen, ohne dass es jemandem
+    # auffiele. Wer beides in derselben Hand hat, trägt denselben Wert bewusst zweimal ein
+    # — eine Entscheidung der Schule, kein stiller Vorgabewert. Bleibt die Liste leer, wird
+    # nicht versendet, sondern geloggt (`app/mail`), und `check_production.py` sagt es.
     crisis_review_notify_to: list[str] = []
     # Wer über neue Rückmeldungen aus dem Feedback-Kanal informiert wird (ADR-020).
     #
