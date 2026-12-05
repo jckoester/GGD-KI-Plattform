@@ -5,6 +5,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Nach dem Update
+
+- Migration 0122 (Auftrag zur Identifizierung im Krisenfall).
+
 ## [0.84.0] – 2026-12-05
 
 ### Neu

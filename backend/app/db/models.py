@@ -957,9 +957,11 @@ class ConversationFlag(Base):
     )
 
 
-# 6c. conversation_access_requests (ADR-008 Teil 6: 4-Augen-Einsichtnahme)
-# Antrag einer Person (i. d. R. Admin) auf Einsicht in eine geflaggte Konversation.
-# Wird erst nach Zweitfreigabe durch eine review-Person und nur im Zeitfenster wirksam.
+# 6c. conversation_access_requests (ADR-008 Teil 6)
+# Seit 0.85 (Päckchen BV): die Einsicht einer Person des Krisenteams (Rolle `review`) in eine
+# geflaggte Konversation, gleich mit Status `approved` und Zeitfenster. Bis 0.84 ein Antrag des
+# Admins mit Zweitfreigabe (`pending` → `approved`/`denied`, `coreviewer`); diese Spalten und
+# Zustände bleiben für alte Zeilen. Dazu der Auftrag zur Identifizierung an den Admin.
 class ConversationAccessRequest(Base):
     __tablename__ = "conversation_access_requests"
 
@@ -1008,11 +1010,47 @@ class ConversationAccessRequest(Base):
     last_reminder_at: Mapped[Optional[datetime]] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )
+    # Auftrag zur Identifizierung (Migration 0122, BV): Das Krisenteam braucht die Person hinter
+    # dem Pseudonym; der Admin ordnet sie mit `scripts/krisenfall_zuordnen.py` zu. Gespeichert wird
+    # nur wer, wann und ob es einen Treffer gab — **nie ein Name**.
+    identification_requested_at: Mapped[Optional[datetime]] = mapped_column(
+        TIMESTAMP(timezone=True), nullable=True
+    )
+    identification_requested_by_pseudonym: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    identification_done_at: Mapped[Optional[datetime]] = mapped_column(
+        TIMESTAMP(timezone=True), nullable=True
+    )
+    identification_done_by_pseudonym: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    identification_result: Mapped[Optional[str]] = mapped_column(Text, nullable=True)  # treffer | kein_treffer
 
     __table_args__ = (
         CheckConstraint(
             "status IN ('pending','approved','denied','expired','revoked')",
             name="check_access_request_status",
+        ),
+        CheckConstraint(
+            "(identification_requested_at IS NULL) = (identification_requested_by_pseudonym IS NULL)",
+            name="check_identification_requested_pair",
+        ),
+        CheckConstraint(
+            "(identification_done_at IS NULL) = (identification_done_by_pseudonym IS NULL) "
+            "AND (identification_done_at IS NULL) = (identification_result IS NULL)",
+            name="check_identification_done_complete",
+        ),
+        CheckConstraint(
+            "identification_done_at IS NULL OR identification_requested_at IS NOT NULL",
+            name="check_identification_done_after_request",
+        ),
+        CheckConstraint(
+            "identification_result IS NULL OR identification_result IN ('treffer','kein_treffer')",
+            name="check_identification_result",
+        ),
+        # F10: Wer identifiziert, hat den Auftrag nicht erteilt und den Fall nicht geöffnet —
+        # auch wenn jemand `admin` und `review` zugleich ist.
+        CheckConstraint(
+            "identification_done_by_pseudonym IS NULL OR (identification_done_by_pseudonym <> identification_requested_by_pseudonym "
+            "AND identification_done_by_pseudonym <> requested_by)",
+            name="check_identification_distinct_person",
         ),
         # 4-Augen-Prinzip auch auf DB-Ebene: Zweitperson ≠ Antragsteller.
         CheckConstraint(
@@ -1029,6 +1067,10 @@ class ConversationAccessRequest(Base):
         # Teilindex aus Migration 0060 (im Modell seit 0.34, `alembic check`).
         Index("idx_access_requests_pending_requested_at", "requested_at",
               postgresql_where=text("status = 'pending'")),
+        Index("idx_access_requests_identification_open", "identification_requested_at",
+              postgresql_where=text(
+                  "identification_requested_at IS NOT NULL AND identification_done_at IS NULL"
+              )),
     )
 
 

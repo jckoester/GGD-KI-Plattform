@@ -79,6 +79,12 @@ EREIGNISSE: dict[str, frozenset[str]] = {
     "moderation": frozenset({
         "crisis_flag_created",
         "crisis_flag_resolved",
+        # Krisenteam (0.85, Päckchen BV): Fall geöffnet, Auftrag zur Identifizierung erteilt,
+        # vom Skript geprüft (Anzahl, Treffer ja/nein — nie ein Name) und erledigt.
+        "crisis_case_opened",
+        "crisis_identification_requested",
+        "crisis_identification_checked",
+        "crisis_identification_done",
     }),
     "secret": frozenset(),
     "system": frozenset({

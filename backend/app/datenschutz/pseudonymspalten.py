@@ -156,6 +156,18 @@ SPALTEN: dict[str, Spalte] = {
         BEHALTEN, "Zweitfreigabe der Krisen-Einsicht (U, F5)",
         "Einsichten in Krisenfälle, die du als zweite Person freigegeben hast",
         "bleiben bis zum Ende der Aufbewahrung des Falls", zeit="requested_at", eigen=False),
+    "conversation_access_requests.identification_requested_by_pseudonym": Spalte(
+        BEHALTEN, (
+            "Auftrag des Krisenteams zur Identifizierung (BV). Wer die Person hinter einem "
+            "Pseudonym ermitteln ließ, bleibt nachvollziehbar; die Zeile geht mit dem Fall (U, F5)"),
+        "Aufträge zur Identifizierung in Krisenfällen, die du erteilt hast",
+        "bleiben bis zum Ende der Aufbewahrung des Falls", zeit="identification_requested_at",
+        eigen=False),
+    "conversation_access_requests.identification_done_by_pseudonym": Spalte(
+        BEHALTEN, "wer eine Identifizierung im Krisenfall erledigt hat (BV, U, F5)",
+        "Identifizierungen in Krisenfällen, die du erledigt hast",
+        "bleiben bis zum Ende der Aufbewahrung des Falls", zeit="identification_done_at",
+        eigen=False),
     "conversation_access_audit.viewer": Spalte(
         BEHALTEN, "wer in einen geflaggten Chat gesehen hat (U, F5)",
         "Protokoll deiner Einsichten in Krisenfälle",

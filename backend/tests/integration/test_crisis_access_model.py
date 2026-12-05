@@ -206,3 +206,66 @@ async def test_deleting_flag_cascades_to_request(db_session, conv_flag):
         .where(ConversationAccessRequest.id == req.id)
     )
     assert count == 0
+
+
+# ── Auftrag zur Identifizierung (Migration 0122, Päckchen BV) ────────────────────────────
+
+TEAM = "team-pseudo"          # öffnet den Fall und erteilt den Auftrag
+TEAM_2 = "team-pseudo-2"      # zweite Person im Krisenteam
+ADMIN = "admin-ident-pseudo"  # erledigt den Auftrag
+
+
+def _einsicht(conv, flag, **felder):
+    return ConversationAccessRequest(
+        conversation_id=conv.id, flag_id=flag.id, requested_by=TEAM, status="approved", **felder
+    )
+
+
+async def test_identifizierung_vollstaendig(db_session, conv_flag):
+    conv, flag = conv_flag
+    req = _einsicht(
+        conv, flag,
+        identification_requested_at=func.now(), identification_requested_by_pseudonym=TEAM,
+        identification_done_at=func.now(), identification_done_by_pseudonym=ADMIN,
+        identification_result="kein_treffer",
+    )
+    db_session.add(req)
+    await db_session.flush()
+    await db_session.refresh(req)
+    assert req.identification_result == "kein_treffer"
+
+
+@pytest.mark.parametrize("felder", [
+    # Auftrag ohne Person
+    {"identification_requested_at": func.now()},
+    # erledigt ohne Auftrag
+    {"identification_done_at": func.now(), "identification_done_by_pseudonym": ADMIN,
+     "identification_result": "treffer"},
+    # erledigt ohne Ergebnis
+    {"identification_requested_at": func.now(), "identification_requested_by_pseudonym": TEAM,
+     "identification_done_at": func.now(), "identification_done_by_pseudonym": ADMIN},
+    # unbekanntes Ergebnis
+    {"identification_requested_at": func.now(), "identification_requested_by_pseudonym": TEAM,
+     "identification_done_at": func.now(), "identification_done_by_pseudonym": ADMIN,
+     "identification_result": "vielleicht"},
+], ids=["ohne_person", "ohne_auftrag", "ohne_ergebnis", "ergebnis_unbekannt"])
+async def test_identifizierung_unvollstaendig_abgelehnt(db_session, conv_flag, felder):
+    conv, flag = conv_flag
+    with pytest.raises(IntegrityError):
+        db_session.add(_einsicht(conv, flag, **felder))
+        await db_session.flush()
+
+
+@pytest.mark.parametrize("auftraggeber", [TEAM, TEAM_2], ids=["wer_geoeffnet_hat", "wer_beauftragt_hat"])
+async def test_identifizierung_nicht_durch_beteiligte(db_session, conv_flag, auftraggeber):
+    """F10: Wer den Fall geöffnet oder den Auftrag erteilt hat, erledigt ihn nicht selbst."""
+    conv, flag = conv_flag
+    erledigt_von = TEAM if auftraggeber == TEAM_2 else auftraggeber
+    with pytest.raises(IntegrityError):
+        db_session.add(_einsicht(
+            conv, flag,
+            identification_requested_at=func.now(), identification_requested_by_pseudonym=auftraggeber,
+            identification_done_at=func.now(), identification_done_by_pseudonym=erledigt_von,
+            identification_result="treffer",
+        ))
+        await db_session.flush()
