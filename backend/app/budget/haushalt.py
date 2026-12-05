@@ -100,6 +100,28 @@ async def setzen(
     return alt
 
 
+
+async def planung_setzen(
+    db: AsyncSession, jahr: int, betraege: dict[str, float], personen: dict[str, int],
+    *, heute: Optional[date] = None,
+) -> None:
+    """Speichert vorgeplante Wochenbeträge für das **nächste** Haushaltsjahr. Committet nicht.
+
+    Nur mit eingetragenem Ansatz — geplant wird gegen ihn. Angewendet wird nie automatisch.
+    """
+    laufend = haushaltsjahr(heute or date.today())
+    if jahr != laufend + 1:
+        raise NichtBearbeitbar(
+            f"Vorplanen lässt sich nur das nächste Haushaltsjahr ({laufend + 1})."
+        )
+    zeile = await db.get(BudgetAnsatz, jahr)
+    if zeile is None:
+        raise NichtBearbeitbar(
+            f"Für {jahr} ist noch kein Haushaltsansatz eingetragen — erst den Ansatz, dann die Planung."
+        )
+    zeile.planung = {"betraege": dict(betraege), "personen": dict(personen)}
+    zeile.geaendert_am = func.now()
+
 # ── Haushaltsjahr-Sicht (Teil B, Schritt 2) ──────────────────────────────────
 
 

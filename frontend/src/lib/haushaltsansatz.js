@@ -84,6 +84,32 @@ export function verfuegbar(postenEur, wochen, bedarfJeWoche) {
     };
 }
 
+/**
+ * Planung aus den Eingaben der Tabelle: `{ betraege, personen }` oder `null`, solange ein
+ * Wochenbetrag fehlt, nicht positiv ist oder eine Nutzerzahl keine ganze Zahl ≥ 0 ist.
+ */
+export function planAusEingaben(grades, budgets, counts) {
+    const betraege = {};
+    const personen = {};
+    for (const g of grades) {
+        const b = zahl(budgets[g.key]);
+        if (b === null || b <= 0) return null;
+        betraege[g.key] = b;
+        const n = zahl(counts[g.key]);
+        if (n === null || n < 0 || !Number.isInteger(n)) return null;
+        personen[g.key] = n;
+    }
+    return { betraege, personen };
+}
+
+/** Weicht eine gespeicherte Planung von den geltenden Wochenbeträgen ab? */
+export function weichtAb(planung, grades) {
+    if (!planung?.betraege) return false;
+    return grades.some(
+        (g) => g.key in planung.betraege && planung.betraege[g.key] !== g.max_budget_eur,
+    );
+}
+
 // ── Haushaltsjahr-Sicht (Schritt 2) ──────────────────────────────────────────
 
 export const POSTEN_NAME = {

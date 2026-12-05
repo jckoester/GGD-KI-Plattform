@@ -9,6 +9,8 @@ import {
     zeitraumText,
     hinweise,
     grundlagenText,
+    planAusEingaben,
+    weichtAb,
 } from "./haushaltsansatz.js";
 
 describe("zahl", () => {
@@ -126,4 +128,30 @@ it("Grundlagen nennen Wochen, Schätzung und Konten", () => {
         "2 von 40 Unterrichtswochen vergangen; 11 davon nach dem Kalender des laufenden Schuljahres geschätzt; Zusage mit 400 Schüler:innen- und 70 Lehrkräfte-Konten (angemeldet).",
     );
     expect(grundlagenText({ ...SICHT, wochen_gesamt: null })).toMatch(/nicht ermittelbar/);
+});
+
+const GRADES = [
+    { key: "jahrgang-5", max_budget_eur: 0.04 },
+    { key: "lehrkraefte", max_budget_eur: 1.0 },
+];
+
+describe("planAusEingaben", () => {
+    it("Zahlen je Schlüssel", () => {
+        expect(planAusEingaben(GRADES, { "jahrgang-5": "0,05", lehrkraefte: 1.2 },
+                               { "jahrgang-5": "90", lehrkraefte: 70 })).toEqual({
+            betraege: { "jahrgang-5": 0.05, lehrkraefte: 1.2 },
+            personen: { "jahrgang-5": 90, lehrkraefte: 70 },
+        });
+    });
+    it("unvollständig oder unsinnig → null", () => {
+        expect(planAusEingaben(GRADES, { "jahrgang-5": "0" , lehrkraefte: 1 }, { "jahrgang-5": 1, lehrkraefte: 1 })).toBeNull();
+        expect(planAusEingaben(GRADES, { "jahrgang-5": 1, lehrkraefte: 1 }, { "jahrgang-5": "1,5", lehrkraefte: 1 })).toBeNull();
+        expect(planAusEingaben(GRADES, { "jahrgang-5": 1 }, { "jahrgang-5": 1, lehrkraefte: 1 })).toBeNull();
+    });
+});
+
+it("weichtAb vergleicht nur geplante Schlüssel", () => {
+    expect(weichtAb(null, GRADES)).toBe(false);
+    expect(weichtAb({ betraege: { "jahrgang-5": 0.04 } }, GRADES)).toBe(false);
+    expect(weichtAb({ betraege: { lehrkraefte: 1.2 } }, GRADES)).toBe(true);
 });

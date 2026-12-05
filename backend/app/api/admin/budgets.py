@@ -412,6 +412,8 @@ class AnsatzJahr(BaseModel):
     lehrkraefte_eur: Optional[float] = None
     system_eur: Optional[float] = None
     summe_eur: Optional[float] = None
+    #: Vorgeplante Wochenbeträge (`betraege`) und Nutzerzahlen (`personen`) je Schlüssel.
+    planung: Optional[dict] = None
     geaendert_am: Optional[datetime] = None
 
 
@@ -444,7 +446,7 @@ def _jahr(jahr: int, zeile, heute: date) -> AnsatzJahr:
         a = haushalt.Ansatz.aus_zeile(zeile)
         werte = dict(schueler_eur=a.schueler_eur, lehrkraefte_eur=a.lehrkraefte_eur,
                      system_eur=a.system_eur, summe_eur=a.summe_eur,
-                     geaendert_am=zeile.geaendert_am)
+                     planung=zeile.planung, geaendert_am=zeile.geaendert_am)
     return AnsatzJahr(haushaltsjahr=jahr, von=von, bis=bis, eingetragen=zeile is not None,
                       bearbeitbar=haushalt.bearbeitbar(jahr, heute),
                       unterrichtswochen=_wochen_im_jahr(jahr), **werte)
@@ -485,6 +487,45 @@ async def ansatz_setzen(
     await audit(db, "admin", "budget_plan_changed", akteur=current_user,
                 ziel=("haushaltsjahr", jahr),
                 daten={"vorher_eur": _posten(alt), "nachher_eur": _posten(neu)})
+    await db.commit()
+    zeile = await db.get(BudgetAnsatz, jahr)
+    await db.refresh(zeile)
+    return _jahr(jahr, zeile, heute)
+
+
+class PlanungEintrag(BaseModel):
+    """Vorgeplante Wochenbeträge fürs nächste Haushaltsjahr (E40)."""
+
+    betraege: dict[str, float]
+    personen: dict[str, int] = {}
+
+    @model_validator(mode="after")
+    def _pruefen(self) -> "PlanungEintrag":
+        gueltig = {f"{STUDENT_TEAM_PREFIX}{g}" for g in VALID_GRADES} | {TEACHER_TEAM_ID}
+        unbekannt = (set(self.betraege) | set(self.personen)) - gueltig
+        if unbekannt:
+            raise ValueError(f"Unbekannte Schlüssel: {sorted(unbekannt)}")
+        if any(not 0 < b <= 1000 for b in self.betraege.values()):
+            raise ValueError("Wochenbeträge müssen größer als 0 sein.")
+        if any(n < 0 for n in self.personen.values()):
+            raise ValueError("Nutzerzahlen dürfen nicht negativ sein.")
+        return self
+
+
+@router.put("/ansatz/{jahr}/planung", response_model=AnsatzJahr)
+async def planung_speichern(
+    jahr: int,
+    body: PlanungEintrag,
+    _: JwtPayload = Depends(require_any_role(["budget", "admin"])),
+    db: AsyncSession = Depends(get_db),
+) -> AnsatzJahr:
+    """Speichert die Planung — ändert keinen geltenden Wochenbetrag (die Übernahme geht über
+    `POST /grades` mit Bestätigung und Protokoll)."""
+    heute = date.today()
+    try:
+        await haushalt.planung_setzen(db, jahr, body.betraege, body.personen, heute=heute)
+    except haushalt.NichtBearbeitbar as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
     await db.commit()
     zeile = await db.get(BudgetAnsatz, jahr)
     await db.refresh(zeile)

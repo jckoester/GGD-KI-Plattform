@@ -1,7 +1,10 @@
 <script>
     import PageBody from '$lib/components/PageBody.svelte';
     import { onMount } from 'svelte';
-    import { getBudgetAnsatz, getBudgetGrades, saveBudgetGrades } from '$lib/api.js';
+    import { getBudgetAnsatz, getBudgetGrades, saveBudgetGrades, saveBudgetPlanung } from '$lib/api.js';
+    import { planAusEingaben, weichtAb } from '$lib/haushaltsansatz.js';
+    import InfoBanner from '$lib/components/InfoBanner.svelte';
+    import SuccessBanner from '$lib/components/SuccessBanner.svelte';
     import { PiggyBank, LoaderCircle } from '@lucide/svelte';
     import ErrorBanner from '$lib/components/ErrorBanner.svelte';
     import WarningBanner from '$lib/components/WarningBanner.svelte';
@@ -15,11 +18,15 @@
     let data = $state(null);           // BudgetGradesResponse
     // Haushaltsansatz (0.86): oben auf der Seite; die Tabelle vergleicht dagegen.
     let ansatz = $state(null);
-    // Reiter der Tabelle: laufendes Haushaltsjahr (speicherbar) oder Planung fürs nächste
-    // (Rechenhilfe, wird nicht gespeichert — Wochenbeträge gelten immer sofort).
+    // Reiter der Tabelle: laufendes Haushaltsjahr (Wochenbeträge gelten sofort) oder Planung
+    // fürs nächste. Die Planung wird mit dessen Ansatz gespeichert, nie automatisch angewendet;
+    // im laufenden Jahr bietet die Seite sie zum Übernehmen an (E40).
     let reiter = $state('laufend');
     let planBudgets = $state({});
     let planCounts = $state({});
+    let planSpeichert = $state(false);
+    let planMeldung = $state(null);
+    let planFehler = $state(null);
     let loading = $state(true);
     let saving = $state(false);
     let error = $state(null);
@@ -40,6 +47,43 @@
         }
     }
 
+    // Eingaben des Reiters „Planung“: gespeicherte Planung, sonst die geltenden Werte.
+    function planungLaden() {
+        const plan = naechstesJahr?.planung;
+        for (const g of data.grades) {
+            planBudgets[g.key] = String(plan?.betraege?.[g.key] ?? g.max_budget_eur);
+            planCounts[g.key] = String(plan?.personen?.[g.key] ?? g.user_count);
+        }
+    }
+
+    async function planungSpeichern() {
+        const plan = planAusEingaben(data.grades, planBudgets, planCounts);
+        if (!plan || planSpeichert) return;
+        planSpeichert = true;
+        planFehler = null;
+        planMeldung = null;
+        try {
+            await saveBudgetPlanung(naechstesJahr.haushaltsjahr, plan);
+            await ansatzLaden();
+            planMeldung = `Planung für ${naechstesJahr.haushaltsjahr} gespeichert. Geltende Wochenbeträge sind unverändert.`;
+        } catch (e) {
+            planFehler = e.message ?? 'Die Planung ließ sich nicht speichern.';
+        } finally {
+            planSpeichert = false;
+        }
+    }
+
+    // Im laufenden Jahr: vorgeplante Beträge in die Eingaben holen — gespeichert wird erst
+    // über „Speichern“ mit Bestätigung, wie jede andere Änderung.
+    function planungUebernehmen() {
+        const plan = laufendesJahr?.planung;
+        if (!plan) return;
+        for (const g of data.grades) {
+            if (plan.betraege?.[g.key] != null) editedBudgets[g.key] = String(plan.betraege[g.key]);
+            if (plan.personen?.[g.key] != null) estimatedCounts[g.key] = String(plan.personen[g.key]);
+        }
+    }
+
     let laufendesJahr = $derived(ansatz?.jahre.find(j => j.haushaltsjahr === ansatz.laufendes_jahr) ?? null);
     let naechstesJahr = $derived(ansatz?.jahre.find(j => j.haushaltsjahr === ansatz.laufendes_jahr + 1) ?? null);
 
@@ -49,9 +93,8 @@
             for (const g of data.grades) {
                 editedBudgets[g.key] = String(g.max_budget_eur);
                 estimatedCounts[g.key] = String(g.user_count);
-                planBudgets[g.key] = String(g.max_budget_eur);
-                planCounts[g.key] = String(g.user_count);
             }
+            planungLaden();
         } catch (e) {
             error = e.message;
         } finally {
@@ -174,16 +217,45 @@
         </div>
 
         {#if reiter === 'laufend'}
+            {#if weichtAb(laufendesJahr?.planung, data.grades)}
+                <div class="mb-3 flex flex-wrap items-center gap-3">
+                    <InfoBanner message="Für {laufendesJahr.haushaltsjahr} sind Wochenbeträge vorgeplant. Übernehmen füllt die Tabelle; gespeichert wird erst mit „Speichern“." />
+                    <button onclick={planungUebernehmen} class="knopf-zweit px-3 py-1.5 rounded text-sm">
+                        Geplante Beträge übernehmen
+                    </button>
+                </div>
+            {/if}
             <WochenbetragTabelle grades={data.grades} bind:budgets={editedBudgets}
                                  bind:counts={estimatedCounts} jahr={laufendesJahr} />
         {:else}
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
-                Planung für das nächste Haushaltsjahr: Beträge und Nutzerzahlen hier ausprobieren,
-                ohne etwas zu ändern. Wochenbeträge gelten immer sofort — übernommen werden sie im
-                Reiter „läuft“, wenn es so weit ist. Die Planung wird nicht gespeichert.
+                Planung für das nächste Haushaltsjahr gegen dessen Ansatz. Gespeichert wird sie
+                mit dem Ansatz; die geltenden Wochenbeträge ändert sie nicht. Ab Dezember bietet
+                der Reiter „läuft“ die geplanten Beträge zum Übernehmen an.
             </p>
             <WochenbetragTabelle grades={data.grades} bind:budgets={planBudgets}
                                  bind:counts={planCounts} jahr={naechstesJahr} />
+            {#if planMeldung}<div class="mt-3"><SuccessBanner message={planMeldung} /></div>{/if}
+            {#if planFehler}<div class="mt-3"><ErrorBanner message={planFehler} /></div>{/if}
+            <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button onclick={planungSpeichern}
+                        disabled={!naechstesJahr?.eingetragen || planSpeichert
+                                  || !planAusEingaben(data.grades, planBudgets, planCounts)}
+                        class="px-4 py-2 rounded bg-primary dark:bg-primary-dark text-on-fill text-sm
+                               hover:bg-primary/90 dark:hover:bg-primary-dark/90
+                               disabled:opacity-50 disabled:cursor-not-allowed">
+                    {planSpeichert ? 'Speichert…' : 'Planung speichern'}
+                </button>
+                <button onclick={() => { for (const g of data.grades) { planBudgets[g.key] = String(g.max_budget_eur); planCounts[g.key] = String(g.user_count); } }}
+                        class="knopf-zweit px-4 py-2 rounded text-sm">
+                    Auf geltende Beträge zurücksetzen
+                </button>
+                {#if !naechstesJahr?.eingetragen}
+                    <span class="text-sm text-light-tx-2 dark:text-dark-tx-2">
+                        Erst den Haushaltsansatz {naechstesJahr?.haushaltsjahr} eintragen.
+                    </span>
+                {/if}
+            </div>
         {/if}
 
         <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-4">

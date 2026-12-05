@@ -842,6 +842,20 @@ export async function getBudgetAnsatz() {
   return res.json(); // { laufendes_jahr, jahre: [...], grundlage: {...} }
 }
 
+// Vorgeplante Wochenbeträge fürs nächste Haushaltsjahr (0.86) — ändert nichts Geltendes
+export async function saveBudgetPlanung(jahr, planung) {
+  // planung: { betraege: {key: eur}, personen: {key: n} }
+  const res = await fetch(`${BASE}/admin/budgets/ansatz/${jahr}/planung`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(planung),
+  });
+  if (!res.ok)
+    throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail);
+  return res.json();
+}
+
 // Haushaltsjahr-Sicht (0.86): Verbrauch Dezember–November je Posten gegen den Ansatz
 export async function getHaushaltsjahr(jahr = null) {
   const q = jahr ? `?jahr=${jahr}` : "";

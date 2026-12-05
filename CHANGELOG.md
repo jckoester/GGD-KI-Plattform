@@ -10,7 +10,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - `/budget`: Haushaltsansatz je Haushaltsjahr (Dezember bis November), oben und einklappbar — ein Gesamtbetrag,
   verteilt auf Schüler:innen, Lehrkräfte und System; eintragbar für das laufende und das nächste Jahr.
 - `/budget`: Wochenbeträge getrennt nach Schüler:innen und Lehrkräften mit „Verfügbar laut Ansatz“ und Rest; Reiter
-  „Planung“ rechnet gegen den Ansatz des nächsten Haushaltsjahres, ohne zu speichern.
+  „Planung“ rechnet gegen den Ansatz des nächsten Haushaltsjahres; die Planung wird mit dem Ansatz gespeichert und
+  im neuen Haushaltsjahr zum Übernehmen angeboten.
 - `/budget`: Haushaltsjahr-Sicht — Verbrauch seit Dezember je Posten gegen den Ansatz, Hochrechnung, Zusage und
   Höchstfall, Systemkosten nach Zweck; Warnung, wenn ein Posten absehbar überschritten wird.
 

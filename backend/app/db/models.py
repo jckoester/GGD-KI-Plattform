@@ -1284,6 +1284,9 @@ class BudgetAnsatz(Base):
     schueler_eur: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
     lehrkraefte_eur: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
     system_eur: Mapped[float] = mapped_column(Numeric(12, 2), nullable=False)
+    # Vorgeplante Wochenbeträge und Nutzerzahlen (`{"betraege": {key: eur}, "personen": {key: n}}`).
+    # Nie automatisch angewendet; im laufenden Jahr bietet `/budget` sie zum Übernehmen an.
+    planung: Mapped[Optional[dict]] = mapped_column(JSONB, nullable=True)
     geaendert_am: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
     )

@@ -329,9 +329,14 @@ Zwei Reiter:
 
 - **läuft** — das laufende Haushaltsjahr. Hier ändern und speichern Sie die Wochenbeträge; sie
   gelten **sofort** (nicht erst zum Schul- oder Haushaltsjahr).
-- **Planung** — das nächste Haushaltsjahr, gegen dessen Ansatz. Eine Rechenhilfe: Beträge und
-  Nutzerzahlen lassen sich ausprobieren, gespeichert wird nichts. Übernommen wird eine Planung
-  im Reiter „läuft", wenn es so weit ist.
+- **Planung** — das nächste Haushaltsjahr, gegen dessen Ansatz. Beträge und Nutzerzahlen lassen
+  sich ausprobieren und mit **„Planung speichern"** beim Ansatz ablegen (dafür muss der Ansatz des
+  nächsten Jahres eingetragen sein). Die geltenden Wochenbeträge ändert das nicht.
+
+Wird das geplante Jahr zum laufenden (am 1. Dezember), bietet der Reiter „läuft" die geplanten
+Beträge mit **„Geplante Beträge übernehmen"** an, solange sie von den geltenden abweichen. Der Knopf
+füllt nur die Tabelle; wirksam werden die Beträge erst mit „Speichern" und der Bestätigung —
+**automatisch angewendet wird nie etwas.**
 
 ### Haushaltsjahr-Sicht
 

@@ -98,3 +98,45 @@ async def test_liste_mit_archiv(db):
 async def test_negativer_posten_wird_abgelehnt(db):
     with pytest.raises(ValueError):
         await haushalt.setzen(db, 2027, haushalt.Ansatz(-1, 0, 0), heute=HEUTE)
+
+
+# ---------- Planung fürs nächste Haushaltsjahr (E40) ----------
+
+from app.api.admin.budgets import PlanungEintrag, planung_speichern  # noqa: E402
+
+PLAN = PlanungEintrag(betraege={"jahrgang-5": 0.05, "lehrkraefte": 1.2},
+                      personen={"jahrgang-5": 90})
+
+
+async def test_planung_speichern_und_lesen(db):
+    await _setzen(db, 2028)
+    j = await planung_speichern(jahr=2028, body=PLAN, _=ADMIN, db=db)
+    assert j.planung == {"betraege": {"jahrgang-5": 0.05, "lehrkraefte": 1.2},
+                         "personen": {"jahrgang-5": 90}}
+    # Ein späteres Ändern des Ansatzes lässt die Planung stehen
+    await _setzen(db, 2028, s=2000.0)
+    antwort = await ansatz_lesen(_=ADMIN, db=db)
+    assert next(x for x in antwort.jahre if x.haushaltsjahr == 2028).planung is not None
+
+
+async def test_planung_ohne_ansatz_409(db):
+    with pytest.raises(HTTPException) as exc:
+        await planung_speichern(jahr=2028, body=PLAN, _=ADMIN, db=db)
+    assert exc.value.status_code == 409
+
+
+async def test_planung_nur_fuers_naechste_jahr(db):
+    await _setzen(db, 2027)
+    with pytest.raises(HTTPException) as exc:
+        await planung_speichern(jahr=2027, body=PLAN, _=ADMIN, db=db)
+    assert exc.value.status_code == 409
+
+
+@pytest.mark.parametrize("koerper", [
+    {"betraege": {"jahrgang-99": 0.1}},
+    {"betraege": {"jahrgang-5": 0}},
+    {"betraege": {"jahrgang-5": 0.1}, "personen": {"jahrgang-5": -1}},
+])
+def test_planung_unsinn(koerper):
+    with pytest.raises(ValueError):
+        PlanungEintrag(**koerper)
