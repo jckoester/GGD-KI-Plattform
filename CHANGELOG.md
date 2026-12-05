@@ -20,6 +20,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Planer: Der Kopf hat zwei Zeilen, oben Ansicht und Hilfe, darunter die Werkzeuge.
 - Bausteine: Die Vernetzung ist klar vom Inhalt abgesetzt. Gruppenseite: mehr Abstand zwischen den Assistenten.
   Stundenentwurf: „Löschen“ mit Symbol.
+- Einstellungen: Die Seitentexte (bisher „Site-Texte“) sind in der Seitenleiste nach Gruppen verlinkt; die Hinweise
+  haben auf der Seite eigene Reiter.
+- Die Seite für einen abgeschalteten Zugang hat ein Symbol.
 
 ### Behoben
 
@@ -32,6 +35,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Profil: Die Leiste oben markiert beim Scrollen und nach einem Klick den richtigen Bereich, auch „Chat“.
 - Dunkelmodus: Schrift ohne eigene Farbe (etwa der Ausklapp-Pfeil am Rahmen eines Curriculums) ist nicht mehr schwarz.
 - Bausteine: Text bricht nicht mehr mitten im Satz um.
+- Einstellungen: Die Einträge der Seitentexte in der Seitenleiste wechseln den Text.
 - Bausteine: „Zurück“ führt nach einem Abstecher in die Graphansicht wieder an den Ausgangspunkt, nicht in den Graphen.
 
 ## [0.83.0] – 2026-12-04

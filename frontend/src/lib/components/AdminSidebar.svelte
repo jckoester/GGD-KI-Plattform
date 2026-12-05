@@ -8,7 +8,8 @@
         FileText,
         Section,
         ShieldBan,
-        FileQuestionMark,
+        Info,
+        Handshake,
         TriangleAlert,
         ChartNoAxesCombined,
         ChartColumn,
@@ -28,6 +29,7 @@
     } from "@lucide/svelte";
     import SidebarBottom from "./SidebarBottom.svelte";
     import SidebarLink from "./SidebarLink.svelte";
+    import { TEXTGRUPPEN, textAusTab } from "$lib/seitentexte.js";
     import SidebarBereich from "./SidebarBereich.svelte";
     import { hasAnyRole } from "$lib/stores/user.js";
     import { pendingCount, refreshPendingCount } from "$lib/stores/pendingAssistants.js";
@@ -83,12 +85,9 @@
         return $page.url.pathname === pfad || $page.url.pathname.startsWith(`${pfad}/`);
     }
 
-    const TEXTE = [
-        { tab: "impressum", label: "Impressum", icon: Section },
-        { tab: "datenschutz", label: "Datenschutz", icon: ShieldBan },
-        { tab: "hilfe", label: "Hilfe", icon: FileQuestionMark },
-        { tab: "regeln", label: "Regeln", icon: TriangleAlert },
-    ];
+    // Ein Eintrag je Textgruppe; die Hinweise haben auf der Seite eigene Reiter.
+    const SYMBOL = { impressum: Section, datenschutz: ShieldBan, regeln: TriangleAlert, hinweise: Info, nutzungsvereinbarung: Handshake };
+    const TEXTE = TEXTGRUPPEN.map((g) => ({ ...g, tab: g.schluessel[0], icon: SYMBOL[g.id] }));
 
     function toggleOpenSection(section) {
         if (openSection === section) {
@@ -190,21 +189,21 @@
                 {/if}
                 <SidebarBereich
                     href="/settings/texts?tab=impressum"
-                    label="Texte"
+                    label="Seitentexte"
                     offen={openSection === "settings-texts"}
                     ontoggle={() => (openSection = openSection === "settings-texts" ? "settings" : "settings-texts")}
                     onnavigate={() => (openSection = "settings-texts")}
                 >
                     <FileText class="w-4 h-4" />
-                    <span class="font-normal">Texte</span>
+                    <span class="font-normal">Seitentexte</span>
                 </SidebarBereich>
                 {#if openSection === "settings-texts"}
                     <div class="mt-1 space-y-1 pl-4">
-                        {#each TEXTE as t (t.tab)}
+                        {#each TEXTE as t (t.id)}
                             <SidebarLink href={`/settings/texts?tab=${t.tab}`}
-                                aktiv={istPfad("/settings/texts") && $page.url.searchParams.get("tab") === t.tab}>
+                                aktiv={istPfad("/settings/texts") && t.schluessel.includes(textAusTab($page.url.searchParams.get("tab")))}>
                                 <t.icon class="w-4 h-4" />
-                                {t.label}
+                                {t.titel}
                             </SidebarLink>
                         {/each}
                     </div>

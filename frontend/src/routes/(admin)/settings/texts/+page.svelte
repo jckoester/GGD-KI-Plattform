@@ -1,24 +1,13 @@
 <script>
     import PageBody from "$lib/components/PageBody.svelte";
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
-    import { onMount } from "svelte";
     import { page } from "$app/stores";
     import { goto } from "$app/navigation";
     import { getSiteText, saveSiteText } from "$lib/api.js";
     import { renderMarkdown } from "$lib/markdown.js";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
+    import { SEITENTEXTE, textAusTab, gruppeVon } from "$lib/seitentexte.js";
 
-    const VALID_KEYS = ["impressum", "datenschutz", "regeln", "hilfe", "einrichtung_hinweis", "einrichtung_hinweis_schueler", "zugang_abgeschaltet", "nutzungsvereinbarung_mcp"];
-    const LABELS = {
-        impressum: "Impressum",
-        datenschutz: "Datenschutzerklärung",
-        hilfe: "Hilfe",
-        regeln: "Nutzungsregeln",
-        einrichtung_hinweis: "Hinweis in der Einrichtung",
-        einrichtung_hinweis_schueler: "Hinweis in der Einrichtung (Schüler:innen)",
-        zugang_abgeschaltet: "Zugang nach Widerspruch",
-        nutzungsvereinbarung_mcp: "Nutzungsvereinbarung KI-Programme",
-    };
     // Wo ein Text erscheint, wenn es nicht aus dem Namen hervorgeht.
     const ERKLAERUNG = {
         hilfe:
@@ -33,12 +22,9 @@
             "Erscheint, wenn eine Lehrkraft einem KI-Programm ihre Unterrichtsplanung freigibt; sie bestätigt den Text, gespeichert werden Datum und Stand. Jede Änderung des Textes ist eine neue Fassung — neue Freigaben bestätigen dann diese. Leer: Die Unterrichtsplanung lässt sich keinem KI-Programm freigeben.",
     };
 
-    // Initialer Tab aus URL-Parameter, Fallback auf 'impressum'
-    let activeKey = $state(
-        VALID_KEYS.includes($page.url.searchParams.get("tab"))
-            ? $page.url.searchParams.get("tab")
-            : "impressum",
-    );
+    // Der Text steht in der Adresse: Die Seitenleiste verlinkt dieselbe Route mit anderem `?tab=`.
+    const activeKey = $derived(textAusTab($page.url.searchParams.get("tab")));
+    const gruppe = $derived(gruppeVon(activeKey));
 
     let texts = $state({}); // key -> string (geladener DB-Stand)
     let edited = $state({}); // key -> string (Textarea-Wert)
@@ -49,7 +35,9 @@
     let saveSuccess = $state(null); // key des zuletzt gespeicherten Tabs
     let saveError = $state(null);
 
-    onMount(() => loadTab(activeKey));
+    $effect(() => {
+        loadTab(activeKey);
+    });
 
     async function loadTab(key) {
         if (key in texts) return; // Cache-Hit: kein erneuter Fetch
@@ -67,13 +55,11 @@
     }
 
     function switchTab(key) {
-        activeKey = key;
         goto(`/settings/texts?tab=${key}`, {
             replaceState: true,
             noScroll: true,
             keepFocus: true,
         });
-        loadTab(key);
     }
 
     let isChanged = $derived(edited[activeKey] !== texts[activeKey]);
@@ -109,32 +95,33 @@
 
 <div>
     <div class="flex items-center gap-2 mb-6 text-light-tx dark:text-dark-tx">
-        <h1 class="text-2xl font-semibold">Site-Texte bearbeiten</h1>
+        <h1 class="text-2xl font-semibold">Seitentexte: {gruppe.titel}</h1>
     </div>
 
     {#if error}<ErrorBanner message={error} />{/if}
 
-    <!-- Tabs -->
-    <div
-        class="flex gap-1 mb-6 border-b border-light-ui-3 dark:border-dark-ui-3"
-    >
-        {#each VALID_KEYS as key}
-            <button
-                onclick={() => switchTab(key)}
-                class="px-4 py-2 text-sm font-medium rounded-t transition-colors
-                       {activeKey === key
-                    ? 'bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx border border-b-0 border-light-ui-3 dark:border-dark-ui-3'
-                    : 'text-light-tx-2 dark:text-dark-tx-2 hover:text-light-tx dark:hover:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'}"
-            >
-                {LABELS[key]}
-                {#if hasUnsavedChanges(key)}
-                    <span class="ml-1 text-primary dark:text-dark-bl"
-                        >●</span
-                    >
-                {/if}
-            </button>
-        {/each}
-    </div>
+    <!-- Reiter nur in Gruppen mit mehreren Texten (Hinweise) -->
+    {#if gruppe.schluessel.length > 1}
+        <div class="flex flex-wrap gap-1 mb-6 border-b border-light-ui-3 dark:border-dark-ui-3" role="tablist" aria-label={gruppe.titel}>
+            {#each gruppe.schluessel as key (key)}
+                <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeKey === key}
+                    onclick={() => switchTab(key)}
+                    class="px-4 py-2 text-sm font-medium rounded-t transition-colors
+                           {activeKey === key
+                        ? 'bg-light-ui dark:bg-dark-ui text-light-tx dark:text-dark-tx border border-b-0 border-light-ui-3 dark:border-dark-ui-3'
+                        : 'text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2'}"
+                >
+                    {SEITENTEXTE[key]}
+                    {#if hasUnsavedChanges(key)}
+                        <span class="ml-1 text-primary dark:text-dark-bl" title="Nicht gespeichert">●</span>
+                    {/if}
+                </button>
+            {/each}
+        </div>
+    {/if}
 
     {#if ERKLAERUNG[activeKey]}
         <p class="mb-4 text-sm text-light-tx-2 dark:text-dark-tx-2 max-w-prose">{ERKLAERUNG[activeKey]}</p>

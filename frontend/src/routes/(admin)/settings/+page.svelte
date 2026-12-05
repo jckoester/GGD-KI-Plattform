@@ -44,7 +44,7 @@
                 Welche Modelle (Chat &amp; Bild) für welche Gruppen verfügbar sind
             </div>
         </a>
-        <!-- Site-Texte (7f) -->
+        <!-- Seitentexte (7f) -->
         <a
             href="/settings/texts?tab=impressum"
             class="bg-light-ui dark:bg-dark-ui border border-light-ui-3 dark:border-dark-ui-3
@@ -55,10 +55,10 @@
                 class="w-6 h-6 mb-2 text-light-tx-2 dark:text-dark-tx-2"
             />
             <div class="font-medium text-light-tx dark:text-dark-tx">
-                Site-Texte
+                Seitentexte
             </div>
             <div class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
-                Impressum, Datenschutz, Hilfe, Regeln
+                Impressum, Datenschutz, Nutzungsregeln, Hinweise
             </div>
         </a>
         <!-- Assistenten-Freigabe -->
