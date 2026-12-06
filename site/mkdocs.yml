@@ -1,0 +1,68 @@
+# Produktseite und veröffentlichte Doku (Päckchen BL), gebaut mit Zensical.
+#
+# Bauen (von der Repo-Wurzel):
+#   site/venv/bin/python site/vorbau.py
+#   site/venv/bin/zensical build --strict -f site/mkdocs.yml
+# Ansehen mit `serve` statt `build`. Einrichtung der venv: site/README.md.
+#
+# Zensical baut nicht aus `docs/`, sondern aus `build/docs`: Das schreibt der Vorbau
+# (`vorbau.py`) aus `seiten/` und — ab Schritt 2 — einer Kopie von `docs/`. Zensical kennt keine
+# Hooks und keine eigenen Plugins; was die Seite über das Markdown hinaus braucht, tut der Vorbau.
+
+# Der Name der Software steht nur hier. Der Vorbau liest ihn für den Platzhalter `{{plattform}}`.
+# Noch offen (Plan BL, F9) — bis dahin der Arbeitstitel. Nicht `ki@ggd`: Das ist die Instanz am GGD.
+site_name: GGD-KI-Plattform
+site_description: Eine selbst gehostete KI-Plattform für Schulen — datenschutzfreundlich, quelloffen.
+repo_url: https://github.com/jckoester/GGD-KI-Plattform
+repo_name: GGD-KI-Plattform
+copyright: Lizenz EUPL 1.2 · beschreibt die Software, nicht eine bestimmte Schule
+
+docs_dir: build/docs
+site_dir: build/html
+
+theme:
+  name: material
+  language: de
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.instant
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Dunkel darstellen
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Hell darstellen
+
+plugins:
+  - search
+  # GitHub-Hinweise `> [!NOTE]` usw., wie in der Hilfe der Plattform.
+  - gh-admonitions
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - pymdownx.details
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  # Anker wie in der App (`lib/markdown.js`): Umlaute bleiben. Mit der Vorgabe gingen die
+  # Sprungmarken der Hilfe ins Leere (Versuch 06.12.2026: 53 tote Anker).
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower

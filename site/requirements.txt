@@ -1,0 +1,3 @@
+# Produktseite (Päckchen BL). Eigene venv unter site/venv, getrennt vom Backend.
+# Zensical ist 0.x — Version fest, ein Sprung wird bewusst gemacht und mit `--strict` geprüft.
+zensical==0.1.5
