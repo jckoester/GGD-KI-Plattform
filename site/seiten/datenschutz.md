@@ -1,7 +1,3 @@
-<!-- AUSSTEHEND: von Jan gegenlesen (DPF-Zertifizierung von GitHub geprüft, Jan 06.12.2026;
-     „keine Inhalte fremder Server“ hält seit Schritt 4 `site/waechter.py` fest).
-     Dann diese Zeile löschen. Solange sie steht, veröffentlicht der Workflow die Seite nicht. -->
-
 # Datenschutz
 
 Diese Seite beschreibt die Software {{plattform}}. Sie sammelt selbst keine Daten über ihre
