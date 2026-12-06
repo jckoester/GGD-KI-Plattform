@@ -92,7 +92,7 @@ FRONTEND_ORIGIN=http://localhost:5173
 ENVIRONMENT=development
 AUTH_CONFIG_PATH=config/auth.yaml
 BUDGET_TIERS_PATH=config/budget_tiers.yaml
-PUBLIC_SCHOOL_NAME=ki@schule
+PUBLIC_SCHOOL_NAME=GGD-KI-Plattform
 ```
 
 ```bash

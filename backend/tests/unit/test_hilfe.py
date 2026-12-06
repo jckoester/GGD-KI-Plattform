@@ -215,9 +215,12 @@ def test_plattformname_statt_platzhalter_im_chat():
 
 
 def test_kein_fester_plattformname_in_der_hilfe():
-    """Der Name ist je Schule anders — in ``docs/user`` steht nur der Platzhalter (BN, 0.82)."""
-    fest = [p.name for p in DOCS.glob("*.md") if "ki@schule" in p.read_text(encoding="utf-8")]
-    assert not fest, f"„ki@schule“ fest in {fest} — {hilfe.PLATZHALTER_PLATTFORM} verwenden"
+    """Der Name ist je Schule anders — in ``docs/user`` steht nur der Platzhalter (BN, 0.82).
+
+    Auch nicht der Vorgabename: Er gilt nur, wo die Schule keinen Namen setzt."""
+    for name in ("ki@schule", hilfe.VORGABE_NAME):
+        fest = [p.name for p in DOCS.glob("*.md") if name in p.read_text(encoding="utf-8")]
+        assert not fest, f"„{name}“ fest in {fest} — {hilfe.PLATZHALTER_PLATTFORM} verwenden"
 
 
 def test_jeder_anker_der_echten_hilfe_ist_ein_ziel_im_frontend():

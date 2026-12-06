@@ -182,7 +182,7 @@ services:
       context: .
       dockerfile: frontend/Dockerfile
       args:
-        PUBLIC_SCHOOL_NAME: ${PUBLIC_SCHOOL_NAME:-ki@schule}
+        PUBLIC_SCHOOL_NAME: ${PUBLIC_SCHOOL_NAME:-GGD-KI-Plattform}
         PUBLIC_SCHOOL_LOGO_URL: ${PUBLIC_SCHOOL_LOGO_URL:-}
         PUBLIC_SCHOOL_LOGO_URL_LIGHT: ${PUBLIC_SCHOOL_LOGO_URL_LIGHT:-}
         PUBLIC_SCHOOL_LOGO_URL_DARK: ${PUBLIC_SCHOOL_LOGO_URL_DARK:-}

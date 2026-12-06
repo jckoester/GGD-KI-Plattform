@@ -45,11 +45,16 @@ _ZAUN = re.compile(r"^\s*(```|~~~)")
 #: ``PLATZHALTER_PLATTFORM`` in ``frontend/src/lib/help-nav.js``.
 PLATZHALTER_PLATTFORM = "{{plattform}}"
 
+#: Name, wenn die Schule keinen setzt: der Name der Software — wie ``VORGABE_NAME`` in
+#: ``frontend/src/lib/branding.js`` und ``site_name`` in ``site/mkdocs.yml``
+#: (``tests/unit/test_vorgabename.py``).
+VORGABE_NAME = "GGD-KI-Plattform"
+
 
 def plattformname() -> str:
     """``PUBLIC_SCHOOL_NAME`` wie im Frontend, sonst dessen Vorgabe."""
     from app.config import settings
-    return settings.public_school_name or "ki@schule"
+    return settings.public_school_name or VORGABE_NAME
 
 
 def standard_verzeichnis() -> Path:

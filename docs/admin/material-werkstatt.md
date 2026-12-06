@@ -57,7 +57,7 @@ Auf `/settings/export` lässt sich schulweit einschalten, dass exportierte Dokum
 Zeile mit Werkzeug, Modell und Datum tragen:
 
 ```
-Erstellt mit ki@schule · Modell gpt-oss-120b · 29.08.2026
+Erstellt mit GGD-KI-Plattform · Modell gpt-oss-120b · 29.08.2026
 ```
 
 Sie erscheint in **allen drei Formaten** gleich (PDF, DOCX, ODT), weil sie an das Markdown

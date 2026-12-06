@@ -67,7 +67,7 @@ export function inGruppen(eintraege) {
 
 /**
  * Platzhalter für den Namen der Plattform in `docs/user` (BN, 0.82). Der Name ist je Schule
- * anders (`PUBLIC_SCHOOL_NAME`); fest „ki@schule“ in der Hilfe stimmte fast nirgends. Das
+ * anders (`PUBLIC_SCHOOL_NAME`); ein fester Name in der Hilfe stimmte fast nirgends. Das
  * Backend setzt beim Übernehmen in den Chat denselben Namen ein (`app/context/hilfe.py`).
  */
 export const PLATZHALTER_PLATTFORM = '{{plattform}}'

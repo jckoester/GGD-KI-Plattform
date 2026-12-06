@@ -5,6 +5,21 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Produktseite mit veröffentlichter Dokumentation (`site/`, GitHub Pages); Bau und Prüfung bei jedem Push,
+  veröffentlicht bei einem Release-Tag.
+
+### Geändert
+
+- Vorgabename der Instanz ist der Name der Software („GGD-KI-Plattform“) statt „ki@schule“ — nur wo
+  `PUBLIC_SCHOOL_NAME` nicht gesetzt ist.
+
+### Nach dem Update
+
+- Ohne `PUBLIC_SCHOOL_NAME` zeigt die Instanz den neuen Namen; der nächste Abgleich der Hilfe bettet ihre
+  Abschnitte neu ein.
+
 ## [0.86.0] – 2026-12-05
 
 ### Neu

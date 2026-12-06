@@ -18,7 +18,7 @@ COPY backend/app/context/taxonomy.yaml /repo/backend/app/context/taxonomy.yaml
 # Die Plattformversion — einzige Quelle, `vite.config.js` liest sie (0.13, P4)
 COPY backend/VERSION /repo/backend/VERSION
 
-ARG PUBLIC_SCHOOL_NAME=ki@schule
+ARG PUBLIC_SCHOOL_NAME=GGD-KI-Plattform
 ARG PUBLIC_SCHOOL_LOGO_URL=
 ARG PUBLIC_SCHOOL_LOGO_URL_LIGHT=
 ARG PUBLIC_SCHOOL_LOGO_URL_DARK=
