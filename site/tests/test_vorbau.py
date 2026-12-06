@@ -160,6 +160,11 @@ class TestDiagramme:
         assert zeile.endswith("</svg></figure>")
         assert "```" not in neu["a.md"]
 
+    def test_diagramm_in_liste_bleibt_eingerueckt(self):
+        texte = {"a.md": "- Punkt\n\n  ```mermaid\n  graph LR\n    A-->B\n  ```\n\n  weiter im Punkt\n"}
+        zeile = next(z for z in vorbau.diagramme_ersetzen(texte)["a.md"].splitlines() if "<figure" in z)
+        assert zeile.startswith('  <figure class="diagramm"')
+
     def test_fehlerhaftes_diagramm_bricht_ab(self):
         with pytest.raises(vorbau.VorbauFehler, match="Diagramm 1"):
             vorbau.diagramme_rendern(["das ist kein diagramm"])

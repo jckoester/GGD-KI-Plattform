@@ -187,7 +187,10 @@ def diagramme_ersetzen(texte: dict[str, str]) -> dict[str, str]:
         ersatz = [(anfang, ende, " ".join(next(svgs).split())) for anfang, ende, _ in liste]
         text = texte[datei]
         for anfang, ende, svg in reversed(ersatz):
-            text = text[:anfang] + f'<figure class="diagramm" markdown="0">{svg}</figure>\n' + text[ende:]
+            # Einrückung des Codeblocks übernehmen — sonst fiele ein Diagramm in einer Liste aus ihr heraus.
+            zeile = text[anfang:text.find("\n", anfang)]
+            einzug = zeile[: len(zeile) - len(zeile.lstrip())]
+            text = text[:anfang] + f'{einzug}<figure class="diagramm" markdown="0">{svg}</figure>\n' + text[ende:]
         neu[datei] = text
     return neu
 

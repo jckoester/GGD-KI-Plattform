@@ -154,14 +154,29 @@ Mathematische Formeln, chemische Gleichungen und einfache Diagramme werden im Ch
 **grafisch dargestellt** statt als Rohtext — sowohl in den Antworten der KI als auch in dem,
 was du selbst schreibst.
 
-- **Mathematik** in LaTeX-Schreibweise zwischen Dollarzeichen: `$a^2 + b^2 = c^2$` im Text
-  oder `$$\int_0^1 x\,dx$$` als abgesetzte Formel.
-- **Chemie** mit `\ce{ }`: `$\ce{2 H2 + O2 -> 2 H2O}$` ergibt eine gesetzte Reaktionsgleichung.
+- **Mathematik** in LaTeX-Schreibweise zwischen Dollarzeichen: `$a^2 + b^2 = c^2$` im Text ergibt
+  $a^2 + b^2 = c^2$. Mit doppelten Dollarzeichen steht die Formel abgesetzt für sich —
+  `$$\int_0^1 x\,dx$$` ergibt
+
+  $$\int_0^1 x\,dx$$
+
+- **Chemie** mit `\ce{ }`: `$\ce{2 H2 + O2 -> 2 H2O}$` ergibt $\ce{2 H2 + O2 -> 2 H2O}$.
   **Strukturformeln** zeichnet der Chat als Bild — frag einfach danach (siehe unten).
 - **Diagramme** als Codeblock mit der Sprache **mermaid** — zum Beispiel ein Flussdiagramm:
 
-      flowchart LR
-        A[Frage] --> B[Antwort]
+  ````
+  ```mermaid
+  flowchart LR
+    A[Frage] --> B[Antwort]
+  ```
+  ````
+
+  ergibt
+
+  ```mermaid
+  flowchart LR
+    A[Frage] --> B[Antwort]
+  ```
 
   Die Farben passen sich hell und dunkel an. Beschriftungen mit Klammern, etwa
   `[Nitrat (NO₃⁻)]`, sind kein Problem. Im Export (PDF, Word, ODT) erscheinen Diagramme als Bild.
