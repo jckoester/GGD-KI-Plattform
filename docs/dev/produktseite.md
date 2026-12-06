@@ -44,7 +44,7 @@ Der Prüflauf (`scripts/test.sh`) führt die Tests in `site/tests/` immer aus, B
 | `site/vorbau.py` | schreibt `site/build/docs` aus `seiten/` und `docs/` |
 | `site/diagramme.mjs` | Mermaid → SVG mit Pele, vom Vorbau aufgerufen |
 | `site/waechter.py` | Prüfung nach dem Bau |
-| `.github/workflows/pages.yml` | Bau bei jedem Push, Veröffentlichen bei Tag `v*` |
+| `.github/workflows/pages.yml` | Bau bei jedem Push, Veröffentlichen bei Release-Tag |
 
 ## Der Vorbau
 
@@ -130,12 +130,12 @@ und `backend/app/context/hilfe.py`, dazu `frontend/Dockerfile`, `docker-compose.
 ## Veröffentlichen
 
 `.github/workflows/pages.yml` baut und prüft bei jedem Push, der `docs/`, `site/`, die Hilfe-Bilder,
-`peleHilfen.js` oder `frontend/package-lock.json` berührt. Veröffentlicht wird nur bei einem Tag `v*`
-oder per Knopf („Run workflow“) — die Seite beschreibt die ausgerollte Fassung, nicht `main`.
+`peleHilfen.js` oder `frontend/package-lock.json` berührt. Veröffentlicht wird nur bei einem Release-Tag
+(`0.87.0`, ohne `v`) oder per Knopf („Run workflow“) — die Seite beschreibt die ausgerollte Fassung, nicht `main`.
 
 Beim Veröffentlichen prüft der Wächter zusätzlich die Marke **`AUSSTEHEND`**: Trägt eine Datei in
 `site/seiten/` sie (in einem Kommentar oben), wird nicht veröffentlicht. So bleiben Impressum und
 Datenschutzerklärung zurück, bis sie fertig sind.
 
 Einmalig in den Einstellungen des Repositorys: Pages → Source „GitHub Actions“; Environments →
-`github-pages` → Tag-Regel `v*` (sonst weist GitHub die Veröffentlichung von einem Tag ab).
+`github-pages` → Tag-Regel `*.*.*` (sonst weist GitHub die Veröffentlichung von einem Tag ab).

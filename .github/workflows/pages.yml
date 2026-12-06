@@ -2,11 +2,12 @@
 #
 # Gebaut und geprüft wird bei jedem Push, der die Seite berührt — `--strict` findet tote Links und
 # Anker, auch in `docs/`; der Wächter findet Anfragen an fremde Server.
-# Veröffentlicht wird nur bei einem Release-Tag `v*` und per Knopf (Plan BL, F4): Die Seite
+# Veröffentlicht wird nur bei einem Release-Tag (`0.87.0`, ohne `v`) und per Knopf (Plan BL, F4): Die Seite
 # beschreibt die ausgerollte Fassung, nicht `main`. Dann hält der Wächter auch an, solange eine
 # Seite in `site/seiten/` die Marke `AUSSTEHEND` trägt (Impressum, Datenschutz).
 #
-# Einmalig in den Einstellungen des Repositorys: Pages → Source „GitHub Actions“.
+# Einmalig in den Einstellungen des Repositorys: Pages → Source „GitHub Actions“; Environments →
+# `github-pages` → Tag-Regel `*.*.*` (Anleitung: docs/dev/produktseite.md, „Veröffentlichen“).
 #
 # Lokal entspricht das (von der Repo-Wurzel, Einrichtung in docs/dev/produktseite.md):
 #   site/venv/bin/python site/vorbau.py
@@ -18,8 +19,9 @@ name: Produktseite
 on:
   push:
     branches: ["**"]
-    # Pfadfilter gelten nicht für Tags — ein Release-Tag baut immer.
-    tags: ["v*"]
+    # Release-Tags wie `0.87.0` (ohne `v`, wie alle Releases seit 0.2). Pfadfilter gelten nicht für
+    # Tags — ein Release-Tag baut immer.
+    tags: ["[0-9]+.[0-9]+.[0-9]+"]
     paths:
       - "docs/**"
       - "site/**"
@@ -38,7 +40,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  VEROEFFENTLICHEN: ${{ startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch' }}
+  VEROEFFENTLICHEN: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
 
 jobs:
   bauen:
@@ -85,7 +87,7 @@ jobs:
   veroeffentlichen:
     name: Veröffentlichen
     needs: bauen
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       pages: write
