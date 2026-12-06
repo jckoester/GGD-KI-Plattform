@@ -29,6 +29,14 @@ theme:
   # Keine Schriften von Google Fonts: Jeder Aufruf gäbe die IP-Adresse an Google weiter.
   # Die Seite nutzt die Systemschriften.
   font: false
+  # Icons der Hinweiskästen wie in der App (Lucide, im Theme enthalten). Farben: assets/seite.css.
+  icon:
+    admonition:
+      note: lucide/info
+      tip: lucide/lightbulb
+      important: lucide/message-square-warning
+      warning: lucide/triangle-alert
+      caution: lucide/octagon-alert
   features:
     - navigation.tabs
     - navigation.sections
@@ -66,6 +74,12 @@ extra_css:
   - assets/seite.css
 
 markdown_extensions:
+  # Listen wie in der App: Die Doku rückt Inhalt eines Listenpunkts um 2 Leerzeichen ein
+  # (CommonMark); Python-Markdown verlangt 4. Ohne die Erweiterung hatte die Seite keine einzige
+  # verschachtelte Liste (Plan BL, Schritt 15).
+  - mdx_truly_sane_lists:
+      nested_indent: 2
+      truly_sane: false
   - admonition
   - attr_list
   - md_in_html

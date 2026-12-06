@@ -15,3 +15,42 @@
   height: auto;
   margin: 0 auto;
 }
+
+/* Hinweiskästen wie in der App (`frontend/src/routes/layout.css`, `.hinweis`): Farbe an Rand und
+   Symbol, Grund getönt, Titel in Textfarbe. Werte aus der Palette der App (fexoki), hell und dunkel.
+   Ohne das sähe „Wichtig“ aus wie „Hinweis“, „Vorsicht“ ebenso — das Theme kennt beide Arten nicht. */
+.md-typeset .admonition.note      { --hw-farbe: #205ea6; --hw-grund: #e1eceb; }
+.md-typeset .admonition.tip       { --hw-farbe: #66800b; --hw-grund: #edeecf; }
+.md-typeset .admonition.important { --hw-farbe: #5e409d; --hw-grund: #f0eaec; }
+.md-typeset .admonition.warning   { --hw-farbe: #ad8301; --hw-grund: #faeec6; }
+.md-typeset .admonition.caution   { --hw-farbe: #af3029; --hw-grund: #ffe1d5; }
+[data-md-color-scheme="slate"] .md-typeset .admonition.note      { --hw-farbe: #4385be; --hw-grund: #101a24; }
+[data-md-color-scheme="slate"] .md-typeset .admonition.tip       { --hw-farbe: #879a39; --hw-grund: #1a1e0c; }
+[data-md-color-scheme="slate"] .md-typeset .admonition.important { --hw-farbe: #8b7ec8; --hw-grund: #1a1623; }
+[data-md-color-scheme="slate"] .md-typeset .admonition.warning   { --hw-farbe: #d0a215; --hw-grund: #241e08; }
+[data-md-color-scheme="slate"] .md-typeset .admonition.caution   { --hw-farbe: #d14d41; --hw-grund: #261312; }
+
+.md-typeset .admonition:is(.note, .tip, .important, .warning, .caution) {
+  border: none;
+  border-left: 4px solid var(--hw-farbe);
+  border-radius: 0.375rem;
+  background: var(--hw-grund);
+  box-shadow: none;
+}
+.md-typeset .admonition:is(.note, .tip, .important, .warning, .caution) > .admonition-title {
+  background: transparent;
+  font-weight: 600;
+}
+.md-typeset .admonition:is(.note, .tip, .important, .warning, .caution) > .admonition-title::before {
+  background-color: var(--hw-farbe);
+}
+/* Das Theme setzt für `important` und `caution` nur die Icon-Variable (aus `theme.icon.admonition`),
+   wendet sie aber nicht an — ohne diese Regeln trügen beide das Icon von `note`. */
+.md-typeset .admonition.important > .admonition-title::before {
+  -webkit-mask-image: var(--md-admonition-icon--important);
+  mask-image: var(--md-admonition-icon--important);
+}
+.md-typeset .admonition.caution > .admonition-title::before {
+  -webkit-mask-image: var(--md-admonition-icon--caution);
+  mask-image: var(--md-admonition-icon--caution);
+}

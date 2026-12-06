@@ -89,6 +89,32 @@ class TestLinks:
         assert umschreiben(text) == text
 
 
+class TestHinweise:
+    def test_titel_wie_in_der_app(self):
+        # Gleich `HINWEIS_ARTEN` in frontend/src/lib/markdown.js — sonst hießen die Kästen in App und
+        # Seite verschieden.
+        quelle = (vorbau.WURZEL / "frontend" / "src" / "lib" / "markdown.js").read_text(encoding="utf-8")
+        app = dict(re.findall(r"^\s*(NOTE|TIP|IMPORTANT|WARNING|CAUTION): \{ name: '([^']+)'", quelle, re.M))
+        assert app == vorbau.HINWEIS_TITEL
+
+    def test_marke_bekommt_titel(self):
+        text = "> [!NOTE]\n> Text\n\n> [!CAUTION]  \n> Achtung\n"
+        assert vorbau.hinweise_betiteln(text) == "> [!NOTE] Hinweis\n> Text\n\n> [!CAUTION] Vorsicht\n> Achtung\n"
+
+    def test_eingerueckt_und_verschachtelt(self):
+        assert vorbau.hinweise_betiteln("- Punkt\n\n  > [!TIP]\n  > x\n") == "- Punkt\n\n  > [!TIP] Tipp\n  > x\n"
+
+    def test_code_bleibt(self):
+        text = "```\n> [!NOTE]\n```\n\n`> [!NOTE]`\n"
+        assert vorbau.hinweise_betiteln(text) == text
+
+    def test_ganzer_vorbau_ohne_marke_ohne_titel(self, tmp_path):
+        vorbau.vorbau(tmp_path / "docs")
+        marke = re.compile(r"^[ \t>]*\[!(?:NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*$", re.M)
+        for datei in (tmp_path / "docs").rglob("*.md"):
+            assert not marke.findall(_nur_text(datei.read_text(encoding="utf-8"))), datei
+
+
 class TestCodebloecke:
     def test_vier_backticks_umschliessen_drei(self):
         text = "a\n````markdown\n```mermaid\ngraph LR\n```\n````\nb\n"

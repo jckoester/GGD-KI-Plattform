@@ -7,7 +7,7 @@
 # Seite in `site/seiten/` die Marke `AUSSTEHEND` trägt (Impressum, Datenschutz).
 #
 # Einmalig in den Einstellungen des Repositorys: Pages → Source „GitHub Actions“; Environments →
-# `github-pages` → Tag-Regel `*.*.*` (Anleitung: docs/dev/produktseite.md, „Veröffentlichen“).
+# `github-pages` → Tag-Regel `*.*.*` (Anleitung: docs/dev/produktseite.md, „GitHub Pages einrichten“).
 #
 # Lokal entspricht das (von der Repo-Wurzel, Einrichtung in docs/dev/produktseite.md):
 #   site/venv/bin/python site/vorbau.py

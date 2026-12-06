@@ -1,3 +1,6 @@
 # Produktseite (Päckchen BL). Eigene venv unter site/venv, getrennt vom Backend.
 # Zensical ist 0.x — Version fest, ein Sprung wird bewusst gemacht und mit `--strict` geprüft.
 zensical==0.1.5
+# Listen wie in der App (CommonMark: 2 Leerzeichen genügen). Python-Markdown verlangt sonst 4 —
+# Unterlisten fielen flach, Absätze und Code rutschten aus dem Listenpunkt (Plan BL, Schritt 15).
+mdx_truly_sane_lists==1.3

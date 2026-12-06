@@ -9,11 +9,20 @@
    Mermaid (von unpkg.com, sobald eine Seite ein Diagramm enthält). Deshalb gilt zusätzlich: Ein
    Mermaid-Diagramm auf der Seite ist ein Fehler, solange Mermaid nicht selbst ausgeliefert wird.
 
-2. **Nichts Ausstehendes veröffentlichen** (nur mit `--veroeffentlichen`): Eine Seite in
+2. **Listen wie in der App.** Hat die Quelle einer Seite eine Unterliste, muss das gebaute HTML eine
+   verschachtelte Liste haben. Python-Markdown verlangt sonst 4 Leerzeichen Einrückung, die Doku
+   schreibt 2 (CommonMark) — ohne `mdx_truly_sane_lists` fielen alle Unterlisten flach (Plan BL,
+   Schritt 15).
+
+3. **Hinweiskästen auf Deutsch.** Kein Kasten trägt einen englischen Titel („Note“, „Important“ …) —
+   den deutschen setzt der Vorbau (Plan BL, Schritt 19).
+
+4. **Nichts Ausstehendes veröffentlichen** (nur mit `--veroeffentlichen`): Eine Seite in
    `site/seiten/`, die die Marke `AUSSTEHEND` trägt (Impressum, Datenschutz), hält die
    Veröffentlichung an.
 
-Aufruf: `python site/waechter.py [--veroeffentlichen]`. Exit 1 bei einem Fund. Nur Standardbibliothek.
+Aufruf: `python site/waechter.py [--veroeffentlichen]`. Exit 1 bei einem Fund. Neben der
+Standardbibliothek nur `vorbau.py` (Erkennung von Codeblöcken).
 """
 
 from __future__ import annotations
@@ -25,6 +34,7 @@ from pathlib import Path
 
 SITE = Path(__file__).resolve().parent
 HTML = SITE / "build" / "html"
+QUELLE = SITE / "build" / "docs"
 SEITEN = SITE / "seiten"
 MARKE = "AUSSTEHEND"
 
@@ -93,6 +103,91 @@ def fremde_server(html: Path = HTML) -> list[str]:
     return funde
 
 
+_LISTENPUNKT = re.compile(r"^( *)([-*+]|\d+[.)]) +\S")
+
+
+def hat_unterliste(markdown: str) -> bool:
+    """Steht in `markdown` (außerhalb von Code) ein Listenpunkt, der in einem anderen steckt?"""
+    if str(SITE) not in sys.path:  # auch, wenn die Datei über ihren Pfad geladen wird (Tests)
+        sys.path.insert(0, str(SITE))
+    from vorbau import codebloecke  # gleiche Erkennung von Codeblöcken wie der Vorbau
+
+    text = markdown
+    for anfang, ende, _, _ in reversed(codebloecke(markdown)):
+        text = text[:anfang] + "\n" * markdown.count("\n", anfang, ende) + text[ende:]
+    zeilen = text.splitlines()
+    for i, zeile in enumerate(zeilen):
+        m = _LISTENPUNKT.match(zeile)
+        if not m or not m.group(1):
+            continue
+        einzug = len(m.group(1))
+        # Der nächste Inhalt darüber mit kleinerem Einzug muss ein Listenpunkt sein.
+        for vorher in reversed(zeilen[:i]):
+            if not vorher.strip():
+                continue
+            if len(vorher) - len(vorher.lstrip()) < einzug:
+                if _LISTENPUNKT.match(vorher):
+                    return True
+                break
+    return False
+
+
+class _Listen(HTMLParser):
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.offen: list[str] = []
+        self.verschachtelt = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        if tag in ("ul", "ol"):
+            if "li" in self.offen and not dict(attrs).get("class"):
+                self.verschachtelt = True
+            self.offen.append(tag)
+        elif tag == "li":
+            self.offen.append(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in ("ul", "ol", "li") and tag in self.offen:
+            while self.offen and self.offen.pop() != tag:
+                pass
+
+
+def _html_zu(quelle: Path, docs: Path, html: Path) -> Path:
+    rel = quelle.relative_to(docs).with_suffix("")
+    return html / (rel.parent if rel.name == "index" else rel) / "index.html"
+
+
+def flache_listen(docs: Path = QUELLE, html: Path = HTML) -> list[str]:
+    """Seiten, deren Quelle Unterlisten hat, deren HTML aber keine verschachtelte Liste."""
+    funde = []
+    for quelle in sorted(docs.rglob("*.md")):
+        if not hat_unterliste(quelle.read_text(encoding="utf-8")):
+            continue
+        ziel = _html_zu(quelle, docs, html)
+        if not ziel.exists():
+            continue
+        h = ziel.read_text(encoding="utf-8")
+        listen = _Listen()
+        listen.feed(h[h.find("<article"):h.find("</article>")])
+        if not listen.verschachtelt:
+            funde.append(str(quelle.relative_to(docs)))
+    return funde
+
+
+_ENGLISCH = {"Note", "Tip", "Important", "Warning", "Caution"}
+_KASTEN_TITEL = re.compile(r'<p class="admonition-title">\s*([^<]*?)\s*</p>')
+
+
+def englische_hinweise(html: Path = HTML) -> list[str]:
+    """Hinweiskästen mit englischem Titel im gebauten HTML."""
+    funde = []
+    for datei in sorted(html.rglob("*.html")):
+        for titel in _KASTEN_TITEL.findall(datei.read_text(encoding="utf-8")):
+            if titel in _ENGLISCH:
+                funde.append(f"{datei.relative_to(html)}: {titel}")
+    return funde
+
+
 def ausstehend(seiten: Path = SEITEN) -> list[str]:
     """Seiten, die noch nicht veröffentlicht werden dürfen."""
     return [str(d.relative_to(seiten)) for d in sorted(seiten.rglob("*.md")) if MARKE in d.read_text(encoding="utf-8")]
@@ -100,6 +195,8 @@ def ausstehend(seiten: Path = SEITEN) -> list[str]:
 
 def main(argv: list[str]) -> int:
     fehler = [f"fremder Server: {f}" for f in fremde_server()]
+    fehler += [f"Unterliste flach: {d} — Listen-Erweiterung in mkdocs.yml?" for d in flache_listen()]
+    fehler += [f"Hinweiskasten englisch: {d} — Titel im Vorbau?" for d in englische_hinweise()]
     if "--veroeffentlichen" in argv:
         fehler += [f"{MARKE}: {d} — erst fertigstellen, dann die Marke löschen" for d in ausstehend()]
     for f in fehler:

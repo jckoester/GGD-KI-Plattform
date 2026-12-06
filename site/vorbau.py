@@ -15,6 +15,8 @@ braucht, geschieht deshalb hier, vor dem Bau: Das Skript schreibt das Quellverze
   auch in Code (wie die App: `mitPlattformname` in `frontend/src/lib/help-nav.js`; die
   Zitier-Beispiele in `zitieren.md` stehen in Codeblöcken). In `admin`, `dev`, `runbooks` gar
   nicht: Die App zeigt sie nie, und `dev` erklärt den Platzhalter.
+- Hinweiskästen (`> [!NOTE]` usw.) bekommen den deutschen Titel der App (`HINWEIS_ARTEN` in
+  `frontend/src/lib/markdown.js`) — nur in der Kopie; in `docs/` steht nie ein Titel hinter der Marke.
 - Marke `<!-- verzeichnis -->` der Hilfe-Übersicht → Verzeichnis aus `hilfe.yaml`, wie in der App.
 - Pfade der App: `/help`, `/help/<slug>` → Seite in `user/`; `/help-images/…` → mitkopierte
   Bilder aus `frontend/static/help-images`; `/info/…` → Text ohne Link (Plan BL, F7). Ein
@@ -57,6 +59,17 @@ KONFIG = SITE / "mkdocs.yml"
 
 PLATZHALTER = "{{plattform}}"
 BEREICHE = ("user", "admin", "dev", "runbooks")
+
+# Titel der Hinweiskästen wie in der App (`HINWEIS_ARTEN` in `frontend/src/lib/markdown.js`; ein Test
+# vergleicht). Ohne sie zeigte die Seite „Note“, „Important“ … — Python-Markdown übersetzt nicht.
+HINWEIS_TITEL = {
+    "NOTE": "Hinweis",
+    "TIP": "Tipp",
+    "IMPORTANT": "Wichtig",
+    "WARNING": "Achtung",
+    "CAUTION": "Vorsicht",
+}
+_HINWEIS_MARKE = re.compile(r"^([ \t]*(?:>[ \t]*)+)\[!(" + "|".join(HINWEIS_TITEL) + r")\][ \t]*$", re.MULTILINE)
 
 # Steht über der Übersicht von „Nutzen“: Die Seite siezt, die Hilfe duzt (Plan BL).
 HINWEIS_DUZEN = (
@@ -177,6 +190,13 @@ def diagramme_ersetzen(texte: dict[str, str]) -> dict[str, str]:
             text = text[:anfang] + f'<figure class="diagramm" markdown="0">{svg}</figure>\n' + text[ende:]
         neu[datei] = text
     return neu
+
+
+def hinweise_betiteln(text: str) -> str:
+    """`> [!NOTE]` → `> [!NOTE] Hinweis` usw., außerhalb von Code."""
+    return ausser_code(
+        text, lambda t: _HINWEIS_MARKE.sub(lambda m: f"{m.group(1)}[!{m.group(2)}] {HINWEIS_TITEL[m.group(2)]}", t)
+    )
 
 
 def platzhalter_ersetzen(text: str, name: str) -> str:
@@ -328,9 +348,9 @@ def vorbau(ziel: Path = ZIEL, entwuerfe: bool = False) -> int:
             if datei == "user/index.md":
                 text = _nach_ueberschrift(text, HINWEIS_DUZEN)
                 text = text.replace("<!-- verzeichnis -->", verzeichnis(eintraege))
-            texte[datei] = links_umschreiben(text, datei, hilfe_slugs)
+            texte[datei] = hinweise_betiteln(links_umschreiben(text, datei, hilfe_slugs))
     for datei in ziel.glob("*.md"):
-        texte[datei.name] = platzhalter_ersetzen(datei.read_text(encoding="utf-8"), name)
+        texte[datei.name] = hinweise_betiteln(platzhalter_ersetzen(datei.read_text(encoding="utf-8"), name))
 
     for datei, text in diagramme_ersetzen(texte).items():
         (ziel / datei).parent.mkdir(parents=True, exist_ok=True)
