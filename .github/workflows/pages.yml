@@ -8,7 +8,7 @@
 #
 # Einmalig in den Einstellungen des Repositorys: Pages → Source „GitHub Actions“.
 #
-# Lokal entspricht das (von der Repo-Wurzel, Einrichtung in site/README.md):
+# Lokal entspricht das (von der Repo-Wurzel, Einrichtung in docs/dev/produktseite.md):
 #   site/venv/bin/python site/vorbau.py
 #   site/venv/bin/zensical build --strict -f site/mkdocs.yml
 #   site/venv/bin/python site/waechter.py --veroeffentlichen

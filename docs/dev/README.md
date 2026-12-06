@@ -60,6 +60,7 @@ cd frontend && npm install && npm run dev
 - [Chat & Streaming](chat-streaming.md) — Chat-Request → LiteLLM → SSE-Antwort
 - [Kontextsuche](kontextsuche.md) — Suchschicht, Stellschrauben fürs Feintuning, Prüfsatz
 - [Hilfe als Kontext für den Chat](hilfe-im-chat.md) — Zerlegung von `docs/user`, Typ `hilfe_abschnitt`, Abgleich beim Start, Backend-Abbild aus der Wurzel, Vorab-Zweig, Rollen, Prompt, kein Assistenten-Vorschlag bei Bedienungsfragen, Messskripte (seit 0.69)
+- [Produktseite](produktseite.md) — öffentliche Seite auf GitHub Pages: Vorbau, Wächter gegen fremde Server, Name der Software, Veröffentlichen (seit 0.87)
 - [Hilfeseiten](hilfe-seiten.md) — Verzeichnis `hilfe.yaml` (Gruppen, Kurzbeschreibung), Übersicht mit Marken, Sprungmarken, Suche nach Text und Sinn, „?“ mit `HilfeLink` (seit 0.82)
 - [Fachbegriffe einspielen](fachbegriffe-import.md) — Schnittstelle des Seed-Skripts, Idempotenz, Bericht
 - [Planung: Archiv, Rechte, Kopieren](planung-archiv-kopieren.md) — wer lesen und ändern darf, Archiv, was eine Kopie mitnimmt

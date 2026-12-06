@@ -3,7 +3,7 @@
 # Bauen (von der Repo-Wurzel):
 #   site/venv/bin/python site/vorbau.py
 #   site/venv/bin/zensical build --strict -f site/mkdocs.yml
-# Ansehen mit `serve` statt `build`. Einrichtung der venv: site/README.md.
+# Ansehen mit `serve` statt `build`. Einrichtung und Aufbau: docs/dev/produktseite.md.
 #
 # Zensical baut nicht aus `docs/`, sondern aus `build/docs`: Das schreibt der Vorbau
 # (`vorbau.py`) aus `seiten/` und einer Kopie von `docs/` mit umgeschriebenen App-Pfaden. Zensical kennt keine

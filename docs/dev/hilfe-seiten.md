@@ -4,6 +4,9 @@ Die Hilfe sind die Markdown-Dateien in `docs/user`, gerendert unter `/help/<slug
 aus ihnen antwortet, steht in [Hilfe als Kontext für den Chat](hilfe-im-chat.md); dort auch die
 Regeln für Autor:innen (Anker, Rollen, Platzhalter `{{plattform}}`, Hinweiskästen).
 
+Dieselben Dateien erscheinen auch auf der öffentlichen [Produktseite](produktseite.md). Ein Link
+auf eine Seite der App, die dort nicht vorgesehen ist, bricht deren Bau ab — siehe dort, „Der Vorbau“.
+
 Plan: `Plaene/Hilfe-Navigation-BN-Plan.md` (Päckchen BN).
 
 ## Verzeichnis: `docs/user/hilfe.yaml`
