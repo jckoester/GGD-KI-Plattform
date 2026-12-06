@@ -59,6 +59,9 @@ Darüber steht der Kasten „Von deiner Schule“ aus dem Site-Text `hilfe` (Ein
   `renderMarkdown(text, { festUmbrochen: true })`.
 - Hinweiskästen `> [!NOTE]` usw. wirken überall, nicht nur in der Hilfe.
 - Überschriftengrößen: `HILFE_TEXT` in `lib/help-abschnitte.js`, für beide Hilfeseiten.
+- **Diagramme** (```` ```mermaid ````) rendert `use:renderDiagrams` (`lib/diagrams.js`) an beiden
+  Hilfeseiten, wie im Chat (seit 0.87; vorher gab es in der Hilfe kein Diagramm). Wächter
+  `lib/hilfe_diagramme.test.js`.
 
 ## Suche
 

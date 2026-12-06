@@ -1,5 +1,6 @@
 <script>
     import { renderMarkdown } from '$lib/markdown.js';
+    import { renderDiagrams } from '$lib/diagrams.js';
     import { getSiteText } from '$lib/api.js';
     import { hilfeText, HILFE_TEXT } from '$lib/help-abschnitte.js';
     import { sichtbareHilfe, inGruppen, uebersichtTeile, einstiegFuer } from '$lib/help-nav.js';
@@ -38,7 +39,7 @@
             </div>
         </section>
     {/if}
-    <div class={HILFE_TEXT}>
+    <div class={HILFE_TEXT} use:renderDiagrams>
         {#each teile as teil, i (i)}
             {#if teil.art === 'text'}
                 {@html renderMarkdown(teil.text, { dokuLinks: true })}

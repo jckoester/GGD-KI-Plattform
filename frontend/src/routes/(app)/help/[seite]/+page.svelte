@@ -1,5 +1,6 @@
 <script>
     import { renderMarkdown } from '$lib/markdown.js';
+    import { renderDiagrams } from '$lib/diagrams.js';
     import ErrorBanner from '$lib/components/ErrorBanner.svelte';
     import { hilfeText, HILFE_TEXT } from '$lib/help-abschnitte.js';
 
@@ -11,7 +12,9 @@
 <!-- Rahmen schmal wie alle Leseseiten (0.48), die Textspalte bleibt auf Lesebreite (G8 a). -->
 <div class="max-w-4xl mx-auto px-6 py-6">
     {#if inhalt}
-        <div class={HILFE_TEXT}>
+        <!-- Mermaid-Blöcke zu Diagrammen wie im Chat; der Beobachter der Action greift auch beim
+             Wechsel zwischen Hilfeseiten (`hilfe_diagramme.test.js`). -->
+        <div class={HILFE_TEXT} use:renderDiagrams>
             {@html renderMarkdown(inhalt, { dokuLinks: true })}
         </div>
     {:else}

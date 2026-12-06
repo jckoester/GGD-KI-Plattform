@@ -331,16 +331,23 @@ function matchInlineMath(src) {
     return null;
 }
 
+// Ein abgesetzter Block beginnt nur am Zeilenanfang (höchstens drei Leerzeichen davor, wie jeder
+// Block in CommonMark). Bis 0.86 meldete `start` jedes `$$` im Text: marked brach den Absatz dort ab —
+// auch mitten in einem Code-Span — und setzte den Rest als abgesetzte Formel. `$$…$$` mitten im Satz
+// übernimmt `katexInline` (das Code-Spans respektiert).
+const _BLOCK_ANFANG = /(^|\n)[ \t]{0,3}(?=\$\$|\\\[)/;
+
 const katexBlockExt = {
     name: 'katexBlock',
     level: 'block',
     start(src) {
-        const i = src.search(/\$\$|\\\[/);
-        return i < 0 ? undefined : i;
+        const m = _BLOCK_ANFANG.exec(src);
+        return m ? m.index + m[1].length : undefined;
     },
     tokenizer(src) {
-        const t = matchDisplayMath(src);
-        if (t) return { type: 'katexBlock', raw: t.raw, text: t.text, display: t.display };
+        const einzug = /^[ \t]{0,3}/.exec(src)[0];
+        const t = matchDisplayMath(src.slice(einzug.length));
+        if (t) return { type: 'katexBlock', raw: einzug + t.raw, text: t.text, display: t.display };
     },
     renderer(token) {
         return renderKatexPlaceholder(token.text, token.display);

@@ -14,6 +14,13 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Vorgabename der Instanz ist der Name der Software („GGD-KI-Plattform“) statt „ki@schule“ — nur wo
   `PUBLIC_SCHOOL_NAME` nicht gesetzt ist.
+- Hilfe: Diagramme erscheinen als Bild wie im Chat; „Chat nutzen“ zeigt zu Formeln und Diagrammen auch das
+  Ergebnis.
+
+### Behoben
+
+- `$$` mitten in einer Zeile wurde als abgesetzte Formel gesetzt und riss den Absatz auseinander — auch in
+  Inline-Code (Chat, Hilfe, Bibliothek).
 
 ### Nach dem Update
 

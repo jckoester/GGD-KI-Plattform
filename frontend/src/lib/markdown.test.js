@@ -89,6 +89,28 @@ describe('renderMarkdown — Mathe (KaTeX)', () => {
         expect(html).toContain('katex-display')
     })
 
+    // Ein abgesetzter Block beginnt nur am Zeilenanfang. Bis 0.86 meldete `katexBlock.start` jedes `$$`
+    // im Text als möglichen Blockanfang: marked brach den Absatz dort ab — mitten in einem Code-Span —
+    // und setzte den Rest als abgesetzte Formel (Hilfe „Chat nutzen“, Absatz „Weiterverwenden“).
+    it('$$ in Inline-Code mitten im Satz bleibt Code, der Absatz bleibt ganz', () => {
+        const html = renderMarkdown('In der Zwischenablage landet die Schreibweise `$$…$$`, die sich wieder einfügen lässt.')
+        expect(html).toContain('<code>$$…$$</code>')
+        expect(html).not.toContain('katex-display')
+        expect(html.match(/<p>/g)).toHaveLength(1)
+    })
+
+    it('$$…$$ mitten im Satz wird Formel im Absatz, kein eigener Block', () => {
+        const html = renderMarkdown('Vorher $$x^2$$ nachher.')
+        expect(hasKatex(html)).toBe(true)
+        expect(html.match(/<p>/g)).toHaveLength(1)
+        expect(html).toContain('nachher.')
+    })
+
+    it('$$…$$ am Zeilenanfang nach einem Absatz bleibt ein Block', () => {
+        const html = renderMarkdown('Ergibt\n$$\\int_0^1 x\\,dx$$\nund weiter.')
+        expect(html).toContain('katex-display')
+    })
+
     it('sanitisiert umgebendes Markdown trotz Mathe', () => {
         const html = renderMarkdown('$x$ <script>alert(1)</script>')
         expect(hasKatex(html)).toBe(true)
