@@ -6,7 +6,7 @@
 # Ansehen mit `serve` statt `build`. Einrichtung der venv: site/README.md.
 #
 # Zensical baut nicht aus `docs/`, sondern aus `build/docs`: Das schreibt der Vorbau
-# (`vorbau.py`) aus `seiten/` und — ab Schritt 2 — einer Kopie von `docs/`. Zensical kennt keine
+# (`vorbau.py`) aus `seiten/` und einer Kopie von `docs/` mit umgeschriebenen App-Pfaden. Zensical kennt keine
 # Hooks und keine eigenen Plugins; was die Seite über das Markdown hinaus braucht, tut der Vorbau.
 
 # Der Name der Software steht nur hier. Der Vorbau liest ihn für den Platzhalter `{{plattform}}`.
@@ -46,6 +46,8 @@ plugins:
   - search
   # GitHub-Hinweise `> [!NOTE]` usw., wie in der Hilfe der Plattform.
   - gh-admonitions
+  # Navigation aus den `.nav.yml`, die der Vorbau schreibt (Nutzen aus hilfe.yaml).
+  - awesome-nav
 
 markdown_extensions:
   - admonition

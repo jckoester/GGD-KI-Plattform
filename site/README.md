@@ -27,7 +27,23 @@ site/venv/bin/zensical build --strict -f site/mkdocs.yml   # nach site/build/htm
 `site/build/` ist erzeugt und nicht eingecheckt. Nach einer Änderung an `seiten/` oder `docs/`
 den Vorbau erneut laufen lassen.
 
+## Was der Vorbau tut
+
+Zensical hat keine Hooks; alles, was über das Markdown hinausgeht, steht in `vorbau.py`:
+
+- `docs/user`, `admin`, `dev`, `runbooks` unter gleichem Namen kopieren; `README.md` → `index.md`.
+- Pfade der App umschreiben: `/help/…` → Seite in `user/`, `/help-images/…` → mitkopierte Bilder,
+  `/info/…` → Text ohne Link. **Ein neuer App-Pfad in `docs/` bricht den Vorbau ab** — dann
+  hier ergänzen.
+- Navigation als `.nav.yml`: „Nutzen“ aus `docs/user/hilfe.yaml`, die anderen Bereiche in der
+  Reihenfolge der Links in ihrer `README.md`, der Rest alphabetisch.
+- Verzeichnis der Hilfe-Übersicht an der Marke `<!-- verzeichnis -->`, Hinweis auf die Du-Form.
+
+Tests: `site/tests/test_vorbau.py`, im Prüflauf (`scripts/test.sh`) mit der venv des Backends,
+dazu der Bau mit `--strict`, wenn `site/venv` existiert.
+
 ## Name der Software
 
-Steht nur in `mkdocs.yml` (`site_name`). Der Vorbau setzt ihn für `{{plattform}}` ein — nicht in
-Code, damit Seiten, die den Platzhalter erklären, ihn auch zeigen.
+Steht nur in `mkdocs.yml` (`site_name`). Der Vorbau setzt ihn für `{{plattform}}` ein — in
+`docs/user` und `seiten/` überall, auch in Code (wie die App); in `admin`, `dev`, `runbooks` nicht,
+denn `dev` erklärt den Platzhalter.

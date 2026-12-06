@@ -1,0 +1,166 @@
+"""Vorbau der Produktseite (Päckchen BL): Umschreibungen, Navigation, Vollständigkeit.
+
+Läuft im Prüflauf mit der venv des Backends (`scripts/test.sh`, Abschnitt „Skripte“).
+Geladen über den Dateipfad: `site` ist auch der Name eines Moduls der Standardbibliothek.
+"""
+
+import importlib.util
+import re
+from pathlib import Path
+
+import pytest
+
+_PFAD = Path(__file__).resolve().parents[1] / "vorbau.py"
+_spec = importlib.util.spec_from_file_location("bl_vorbau", _PFAD)
+vorbau = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(vorbau)
+
+SLUGS = {"": "index", "feedback": "feedback", "chat": "chat"}
+
+
+def umschreiben(text, datei="user/datenschutz.md"):
+    return vorbau.links_umschreiben(text, datei, SLUGS)
+
+
+class TestName:
+    def test_aus_der_konfiguration(self, tmp_path):
+        konfig = tmp_path / "mkdocs.yml"
+        konfig.write_text("# Kommentar\nsite_name: 'Name X'\ndocs_dir: d\n", encoding="utf-8")
+        assert vorbau.name_der_software(konfig) == "Name X"
+
+    def test_fehlt(self, tmp_path):
+        konfig = tmp_path / "mkdocs.yml"
+        konfig.write_text("docs_dir: d\n", encoding="utf-8")
+        with pytest.raises(vorbau.VorbauFehler):
+            vorbau.name_der_software(konfig)
+
+    def test_platzhalter_ueberall_auch_in_code(self):
+        # Wie `mitPlattformname` in der App: Die Zitier-Beispiele stehen in Codeblöcken.
+        text = "A {{plattform}} `{{plattform}}`\n```\n{{plattform}}\n```\n"
+        assert vorbau.platzhalter_ersetzen(text, "N") == "A N `N`\n```\nN\n```\n"
+
+
+class TestLinks:
+    def test_hilfeseite(self):
+        assert umschreiben("[F](/help/feedback)") == "[F](feedback.md)"
+        assert umschreiben("[F](/help/chat#abschnitt)") == "[F](chat.md#abschnitt)"
+        assert umschreiben("[H](/help)") == "[H](index.md)"
+
+    def test_hilfeseite_aus_anderem_bereich(self):
+        assert umschreiben("[F](/help/feedback)", "admin/budget.md") == "[F](../user/feedback.md)"
+
+    def test_unbekannte_hilfeseite_bricht_ab(self):
+        with pytest.raises(vorbau.VorbauFehler, match="unbekannte Hilfeseite"):
+            umschreiben("[X](/help/gibt-es-nicht)")
+
+    def test_bilder(self):
+        assert umschreiben("![B](/help-images/chat/x.png)", "user/chat.md") == (
+            "![B](../help-images/chat/x.png)"
+        )
+
+    def test_info_wird_text(self):
+        text = "die [Datenschutzerklärung](/info/datenschutz) und das [Impressum](/info/impressum)"
+        assert umschreiben(text) == "die Datenschutzerklärung und das Impressum"
+
+    def test_anderer_app_pfad_bricht_ab(self):
+        with pytest.raises(vorbau.VorbauFehler, match="App-Pfad /chat"):
+            umschreiben("[C](/chat)")
+
+    def test_readme_wird_index(self):
+        assert umschreiben("[Ü](README.md)") == "[Ü](index.md)"
+        assert umschreiben("[A](../admin/README.md#x)") == "[A](../admin/index.md#x)"
+
+    def test_bleibt(self):
+        for text in (
+            "[W](werkstatt.md#a)",
+            "[B](../admin/budget.md)",
+            "[E](https://example.org/x)",
+            "[M](mailto:a@b.de)",
+            "[A](#nur-anker)",
+            '[T](werkstatt.md "Titel")',
+        ):
+            assert umschreiben(text) == text
+
+    def test_titel_bleibt_beim_umschreiben(self):
+        assert umschreiben('[F](/help/feedback "Titel")') == '[F](feedback.md "Titel")'
+
+    def test_code_bleibt(self):
+        text = "`[C](/chat)`\n\n```\n[I](/info/x) ![B](/help-images/a.png)\n```\n"
+        assert umschreiben(text) == text
+
+
+class TestNavigation:
+    def test_nutzen_aus_hilfe_yaml(self):
+        eintraege = vorbau.hilfe_eintraege()
+        nav = vorbau.nav_nutzen(eintraege)["nav"]
+        assert nav[0] == "index.md"
+        gruppen = [next(iter(g)) for g in nav[1:]]
+        # Reihenfolge der Gruppen = die ihres ersten Eintrags in hilfe.yaml.
+        erwartet = list(dict.fromkeys(e["gruppe"] for e in eintraege if e["file"] != "README"))
+        assert gruppen == erwartet
+        dateien = [next(iter(s.values())) for g in nav[1:] for s in next(iter(g.values()))]
+        assert dateien == [f"{e['file']}.md" for e in eintraege if e["file"] != "README"]
+
+    def test_reihenfolge_nach_readme(self, tmp_path):
+        for name in ("a.md", "b.md", "c.md"):
+            (tmp_path / name).write_text("# x\n", encoding="utf-8")
+        (tmp_path / "README.md").write_text("[C](c.md) und [A](a.md) und wieder [C](c.md)\n", encoding="utf-8")
+        assert vorbau.nav_nach_readme(tmp_path)["nav"] == ["index.md", "c.md", "a.md", "b.md"]
+
+    def test_ohne_readme(self, tmp_path):
+        for name in ("b.md", "a.md"):
+            (tmp_path / name).write_text("# x\n", encoding="utf-8")
+        assert vorbau.nav_nach_readme(tmp_path)["nav"] == ["a.md", "b.md"]
+
+    def test_verzeichnis_nennt_alle_seiten(self):
+        eintraege = vorbau.hilfe_eintraege()
+        text = vorbau.verzeichnis(eintraege)
+        for e in eintraege:
+            if e["file"] != "README":
+                assert f"]({e['file']}.md)" in text
+        assert "*(Lehrkräfte)*" in text
+
+
+class TestGanzerVorbau:
+    @pytest.fixture(scope="class")
+    def ziel(self, tmp_path_factory):
+        ziel = tmp_path_factory.mktemp("bl") / "docs"
+        vorbau.vorbau(ziel)
+        return ziel
+
+    def test_alle_seiten_da(self, ziel):
+        for bereich in vorbau.BEREICHE:
+            for quelle in (vorbau.DOCS / bereich).glob("*.md"):
+                assert (ziel / bereich / vorbau.seitenname(quelle.name)).exists(), quelle
+
+    def test_kein_readme_und_keine_yaml(self, ziel):
+        assert not list(ziel.rglob("README.md"))
+        assert not list(ziel.rglob("hilfe.yaml"))
+
+    def test_kein_app_pfad_mehr(self, ziel):
+        # Der Kern des Vorbaus: Auf der Seite gibt es `/help`, `/info`, `/help-images` nicht.
+        # In Code dürfen App-Pfade stehen (Seiten, die sie erklären).
+        for datei in ziel.rglob("*.md"):
+            rest = re.findall(r"\]\((/[^)]*)\)", _nur_text(datei.read_text(encoding="utf-8")))
+            assert not rest, f"{datei}: {rest}"
+
+    def test_platzhalter_nur_noch_in_dev(self, ziel):
+        for datei in ziel.rglob("*.md"):
+            if "{{plattform}}" in datei.read_text(encoding="utf-8"):
+                assert datei.parent.name == "dev", datei
+
+    def test_hinweis_auf_duzen(self, ziel):
+        uebersicht = (ziel / "user" / "index.md").read_text(encoding="utf-8")
+        assert "duzt" in uebersicht
+        assert "<!-- verzeichnis -->" not in uebersicht
+
+    def test_navigation_geschrieben(self, ziel):
+        for verzeichnis in ("", "user", "admin", "dev", "runbooks"):
+            assert (ziel / verzeichnis / ".nav.yml").exists(), verzeichnis
+
+
+def _nur_text(text: str) -> str:
+    """Alles außer Code."""
+    teile = []
+    vorbau.ausser_code(text, lambda t: teile.append(t) or t)
+    return "".join(teile)
