@@ -183,6 +183,25 @@ class TestNavigation:
         (tmp_path / "README.md").write_text("[C](c.md) und [A](a.md) und wieder [C](c.md)\n", encoding="utf-8")
         assert vorbau.nav_nach_readme(tmp_path)["nav"] == ["index.md", "c.md", "a.md", "b.md"]
 
+    def test_gruppen_aus_zwischenueberschriften(self, tmp_path):
+        for name in ("a.md", "b.md", "c.md", "d.md", "e.md"):
+            (tmp_path / name).write_text("# x\n", encoding="utf-8")
+        (tmp_path / "README.md").write_text(
+            "# R\n\n[E](e.md) vorab\n\n## Inhaltsverzeichnis\n\n### Zwei\n\n- [C](c.md)\n- [A](a.md)\n\n"
+            "### Eins\n\n- [B](b.md)\n- [Fremd](../x/y.md)\n- [A nochmal](a.md)\n",
+            encoding="utf-8",
+        )
+        assert vorbau.nav_nach_readme(tmp_path)["nav"] == [
+            "index.md", "e.md", {"Zwei": ["c.md", "a.md"]}, {"Eins": ["b.md"]}, "d.md",
+        ]
+        assert vorbau.nicht_eingeordnet(tmp_path) == ["d.md", "e.md"]
+
+    def test_jede_seite_von_betrieb_und_entwicklung_in_einer_gruppe(self):
+        # Eine neue Seite gehört in eine Gruppe des Inhaltsverzeichnisses ihrer README.md — sonst
+        # hängt sie ungeordnet am Ende der Navigation.
+        for bereich in ("admin", "dev"):
+            assert vorbau.nicht_eingeordnet(vorbau.DOCS / bereich) == [], bereich
+
     def test_ohne_readme(self, tmp_path):
         for name in ("b.md", "a.md"):
             (tmp_path / name).write_text("# x\n", encoding="utf-8")
@@ -193,13 +212,13 @@ class TestNavigation:
         nav = vorbau.nav_wurzel(tmp_path)["nav"]
         assert nav[0] == "index.md"
         assert nav[1] == {"Unterrichten": "unterrichten.md"}
-        assert nav[-1] == vorbau.NAV_DOKU
-        assert len(nav) == 3
+        assert nav[-2:] == [vorbau.NAV_DOKU, vorbau.NAV_MITENTWICKELN]
+        assert len(nav) == 4
 
     def test_wurzel_reihenfolge_der_einstiege(self, tmp_path):
         for _, datei in vorbau.EINSTIEGE:
             (tmp_path / datei).write_text("# x\n", encoding="utf-8")
-        titel = [next(iter(e)) for e in vorbau.nav_wurzel(tmp_path)["nav"][1:-1]]
+        titel = [next(iter(e)) for e in vorbau.nav_wurzel(tmp_path)["nav"][1:-2]]
         assert titel == ["Lernen", "Unterrichten", "Verantworten", "Betreiben"]
 
     def test_verzeichnis_nennt_alle_seiten(self):

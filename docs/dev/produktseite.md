@@ -63,10 +63,12 @@ erledigt deshalb `site/vorbau.py` vor dem Bau:
 - **Platzhalter.** `{{plattform}}` wird wie in der App ersetzt — in `docs/user` und `site/seiten/`
   überall, auch in Code (die Zitier-Beispiele stehen in Codeblöcken); in `admin`, `dev`, `runbooks`
   gar nicht.
-- **Navigation.** `.nav.yml` je Verzeichnis (Plugin `awesome-nav`): „Hilfe“ aus `docs/user/hilfe.yaml`
-  mit Gruppen und Labels, „Betrieb“ und „Entwicklung“ in der Reihenfolge der Links in ihrer
-  `README.md`, der Rest alphabetisch. **Eine neue Seite in `docs/dev` oder `docs/admin` gehört deshalb
-  in die `README.md` ihres Bereichs** — sonst steht sie am Ende.
+- **Navigation.** `.nav.yml` je Verzeichnis (Plugin `awesome-nav`). Drei Reiter: Startseite,
+  **Dokumentation** (Hilfe, Betrieb mit Runbooks) und **Mitentwickeln** (`docs/dev`). „Hilfe“ kommt aus
+  `docs/user/hilfe.yaml` mit Gruppen und Labels; „Betrieb“ und „Mitentwickeln“ aus der `README.md`
+  ihres Bereichs: Jede `###`-Überschrift im Inhaltsverzeichnis wird ein Abschnitt der Navigation, in
+  der Reihenfolge der Links darunter. **Eine neue Seite in `docs/dev` oder `docs/admin` gehört in eine
+  Gruppe dieses Inhaltsverzeichnisses** — ein Test (`nicht_eingeordnet`) schlägt sonst an.
 - **Übersicht der Hilfe.** Hinweis auf die Du-Form oben; die Marke `<!-- verzeichnis -->` wird zum
   Verzeichnis aus `hilfe.yaml`, mit Angabe, für wen eine Seite ist (die App filtert nach Rolle, die
   Seite nicht).
@@ -209,7 +211,7 @@ prüfen“ dauert ein bis zwei Minuten, danach „Veröffentlichen“ mit dem Li
 steht dann „Your site is live at …“ (für dieses Repository
 `https://jckoester.github.io/GGD-KI-Plattform/`).
 
-Nach dem ersten Lauf einmal im Browser ansehen: Formeln (Hilfe → Chat nutzen), Diagramm (Entwicklung →
+Nach dem ersten Lauf einmal im Browser ansehen: Formeln (Hilfe → Chat nutzen), Diagramm (Mitentwickeln →
 Neuen Knotentyp einführen), Fußzeile mit Impressum und Datenschutz — und in den Entwicklerwerkzeugen
 (Reiter *Network*), dass alle Anfragen an die eigene Pages-Adresse gehen.
 

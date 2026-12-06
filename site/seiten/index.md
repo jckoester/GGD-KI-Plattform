@@ -75,13 +75,13 @@ weiß.
 
     [→ Zum Betrieb](admin/index.md)
 
--   **Entwicklung**
+-   **Mitentwickeln**
 
     ---
 
     Architektur, Konventionen und Einrichtung für alle, die mitentwickeln möchten.
 
-    [→ Zur Entwicklung](dev/index.md)
+    [→ Zum Mitentwickeln](dev/index.md)
 
 </div>
 

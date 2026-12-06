@@ -25,8 +25,8 @@ braucht, geschieht deshalb hier, vor dem Bau: Das Skript schreibt das Quellverze
   es kein Mermaid-JavaScript: Das Theme lüde es sonst von unpkg.com.
 - KaTeX aus `frontend/node_modules/katex/dist` nach `assets/katex` — dieselbe Fassung wie die App,
   ausgeliefert von der Seite selbst, nicht von einem CDN.
-- Navigation als `.nav.yml` (Plugin `awesome-nav`): „Nutzen“ aus `docs/user/hilfe.yaml`,
-  „Betreiben“ und „Mitentwickeln“ in der Reihenfolge ihrer `README.md`.
+- Navigation als `.nav.yml` (Plugin `awesome-nav`): „Hilfe“ aus `docs/user/hilfe.yaml`,
+  „Betrieb“ und „Mitentwickeln“ aus ihrer `README.md` — deren `###`-Überschriften werden Abschnitte.
 
 Aufruf von überall: `python site/vorbau.py`. Braucht PyYAML (in der venv der Seite über
 Zensical vorhanden, im Backend ohnehin).
@@ -281,17 +281,50 @@ def nav_nutzen(eintraege: list[dict]) -> dict:
     return {"nav": ["index.md", *({g: seiten} for g, seiten in gruppen.items())]}
 
 
-def nav_nach_readme(verzeichnis: Path) -> dict:
-    """Reihenfolge der Seiten nach ihrem ersten Link in `README.md`, der Rest alphabetisch."""
-    dateien = sorted(p.name for p in verzeichnis.glob("*.md") if p.name != "README.md")
+def _readme_gliederung(verzeichnis: Path) -> tuple[list[str], dict[str, list[str]]]:
+    """Seiten des Verzeichnisses in der Ordnung ihrer `README.md`: je `###`-Überschrift eine Gruppe.
+
+    Steht eine Seite in einer Gruppe, gehört sie dorthin — auch wenn die README sie vorher schon
+    verlinkt (etwa im „Quick Start“); bei mehreren Gruppen zählt die erste. Seiten, die nur außerhalb
+    einer Gruppe verlinkt sind, stehen einzeln vor den Gruppen."""
+    dateien = {p.name for p in verzeichnis.glob("*.md") if p.name != "README.md"}
     readme = verzeichnis / "README.md"
-    reihenfolge: list[str] = []
-    if readme.exists():
-        for m in re.finditer(r"\]\(([a-z0-9-]+\.md)", readme.read_text(encoding="utf-8")):
-            if m.group(1) in dateien and m.group(1) not in reihenfolge:
-                reihenfolge.append(m.group(1))
-    reihenfolge += [d for d in dateien if d not in reihenfolge]
-    return {"nav": (["index.md"] if readme.exists() else []) + reihenfolge}
+    if not readme.exists():
+        return [], {}
+    links: list[tuple[str | None, str]] = []
+    gruppe = None
+    for zeile in readme.read_text(encoding="utf-8").splitlines():
+        kopf = re.match(r"^### +(.+?)\s*$", zeile)
+        if kopf:
+            gruppe = kopf.group(1)
+            continue
+        links += [(gruppe, m.group(1)) for m in re.finditer(r"\]\(([a-z0-9-]+\.md)", zeile) if m.group(1) in dateien]
+    gruppen: dict[str, list[str]] = {}
+    eingeordnet: set[str] = set()
+    for g, datei in links:
+        if g and datei not in eingeordnet:
+            gruppen.setdefault(g, []).append(datei)
+            eingeordnet.add(datei)
+    einzeln = list(dict.fromkeys(d for g, d in links if d not in eingeordnet))
+    return einzeln, gruppen
+
+
+def nicht_eingeordnet(verzeichnis: Path) -> list[str]:
+    """Seiten, die in keiner Gruppe der `README.md` stehen (sie landeten am Ende der Navigation)."""
+    _, gruppen = _readme_gliederung(verzeichnis)
+    eingeordnet = {d for liste in gruppen.values() for d in liste}
+    return sorted(p.name for p in verzeichnis.glob("*.md") if p.name != "README.md" and p.name not in eingeordnet)
+
+
+def nav_nach_readme(verzeichnis: Path) -> dict:
+    """Navigation eines Bereichs aus seiner `README.md`: die Zwischenüberschriften (`###`) des
+    Inhaltsverzeichnisses werden Abschnitte, Seiten ohne Gruppe stehen davor, Seiten ohne Link
+    alphabetisch am Ende."""
+    einzeln, gruppen = _readme_gliederung(verzeichnis)
+    verlinkt = set(einzeln) | {d for liste in gruppen.values() for d in liste}
+    rest = sorted(p.name for p in verzeichnis.glob("*.md") if p.name != "README.md" and p.name not in verlinkt)
+    kopf = ["index.md"] if (verzeichnis / "README.md").exists() else []
+    return {"nav": kopf + einzeln + [{g: liste} for g, liste in gruppen.items()] + rest}
 
 
 # Die vier Einstiege der Matrix in ihrer Reihenfolge. In der Navigation steht, wer als Seite da ist.
@@ -302,20 +335,22 @@ EINSTIEGE = (
     ("Betreiben", "betreiben.md"),
 )
 
-# Die Doku als ein Reiter. Ihre Abschnitte heißen nicht „Nutzen/Betreiben“: „Betreiben“ ist schon
-# ein Einstieg.
+# Die Doku für Nutzende und Schul-IT als ein Reiter. Ihre Abschnitte heißen nicht „Nutzen/Betreiben“:
+# „Betreiben“ ist schon ein Einstieg.
 NAV_DOKU = {
     "Dokumentation": [
         {"Hilfe": "user"},
         {"Betrieb": ["admin", {"Runbooks": "runbooks"}]},
-        {"Entwicklung": "dev"},
     ]
 }
+# Die Entwicklerdoku als eigener Reiter (Plan BL, Schritt 17): In „Dokumentation“ nahm sie den größten
+# Teil der Leiste ein.
+NAV_MITENTWICKELN = {"Mitentwickeln": "dev"}
 
 
 def nav_wurzel(ziel: Path) -> dict:
     einstiege = [{titel: datei} for titel, datei in EINSTIEGE if (ziel / datei).exists()]
-    return {"nav": ["index.md", *einstiege, NAV_DOKU]}
+    return {"nav": ["index.md", *einstiege, NAV_DOKU, NAV_MITENTWICKELN]}
 
 
 def _schreibe_nav(verzeichnis: Path, nav: dict) -> None:

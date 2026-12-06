@@ -59,28 +59,45 @@ Für eine vollständige Neuinstallation diese Schritte der Reihe nach durchführ
 
 ## Inhaltsverzeichnis
 
+### Vor der Installation
+
 - [Vor der Installation](vor-der-installation.md) — Schulspezifische Vorüberlegungen; bisher: Modellwahl mit Messwerten und Empfehlungen
-- [Installation](installation.md) — Docker Compose, Reverse Proxy, Ersteinrichtung
 - [Modell-Szenarien](modell-szenarien.md) — Vollständige Konfigurationen je Anbieter (IONOS, Mistral, OpenAI, Anthropic, Mischbetrieb) und die anbieterspezifischen Fallen
+
+### Installation und Konfiguration
+
+- [Installation](installation.md) — Docker Compose, Reverse Proxy, Ersteinrichtung
 - [Konfigurationsdateien](konfiguration.md) — Alle Konfigurationsdateien im Detail
 - [Nutzerverwaltung & Rollen](nutzerverwaltung.md) — SSO, Gruppen, Rollen, Jahrgänge
 - [Budget-System](budget.md) — Wochenmodell, Währung, Hochrechnung, Schuljahreswechsel
-- [Modelle & Assistenten](modelle-und-assistenten.md) — Modelle freischalten, Assistenten verwalten
-- [Antworten der Assistenten verbessern](assistenten-verbessern.md) — Modell, Schulinhalt, Schlagwörter und Bausteine, Zug-Auslöser
-- [Embedding-Modell wechseln](../runbooks/modellwechsel.md) — Runbook: Schema angleichen + Re-Embedding
-- [Leitlinien der Schule](leitlinien.md) — Eigene Rahmenwerke (SDGs, Weltethos) anlegen, Kürzel, wo sie erscheinen
-- [Schnittstelle für KI-Abos (MCP)](ki-abos.md) — Einschalten, Proxy (auch zwei hintereinander), Prüfen, OAuth-Verbindungen, Drossel, Datenschutz (seit 0.54/0.55)
-- [Bildungsplan-Import](bildungsplan-import.md) — Fachkontext in das Docker-Produktivsystem importieren
-- [Schuljahreswechsel](../runbooks/schuljahreswechsel.md) — Runbook: `school_year.yaml`, Unterrichtswochen prüfen, Budget-Rücksetzung
-- [Curriculum-Vorlagen einspielen](curriculum-vorlagen.md) — viele Curriculum-YAMLs auf einmal als Entwürfe (seit 0.62)
-- [Curricula übertragen](../runbooks/curriculum-transfer.md) — Runbook: Schulcurricula exportieren und in promptLab/Dev einspielen
-- [LiteLLM-Umzug](../runbooks/litellm-in-die-compose.md) — Runbook: einen bisher getrennt betriebenen Proxy in die Compose der Anwendung übernehmen
 - [Stundenplan-Integration](stundenplan-integration.md) — WebUntis: Servicekonto, Fachkürzel, Ferien-Import, Abgleich-Cron
-- [Datenschutz & Betrieb](datenschutz-betrieb.md) — Pseudonymisierung, Crons, Löschfristen
-- [Vorab-Suche beobachten](vorab-statistik.md) — Statistik unter `/statistics/vorab`: was der Wissensspeicher vorlegt und anbietet, was nachgeschlagen wird
-- [Updates & Wartung](updates-und-wartung.md) — Updates, Betrieb überwachen (System-Status, Mail bei Problemen, seit 0.76), Speicherplatz freigeben, Schuljahreswechsel, Troubleshooting
-- [Content-Moderation & Guardrails](content-moderation.md) — Schulweiter Guardrail-Prompt, LiteLLM-Guardrails konfigurieren
-- [Rückmeldungen sichten](feedback.md) — Triage des Feedback-Kanals: Issue-Referenz, bekannte Probleme, Zweckbindung der Kontaktangabe, Abgrenzung zur 4-Augen-Einsicht, Löschfristen; Auswertung der Antwortbewertung (`/statistics/ratings`)
+- [Schnittstelle für KI-Abos (MCP)](ki-abos.md) — Einschalten, Proxy (auch zwei hintereinander), Prüfen, OAuth-Verbindungen, Drossel, Datenschutz (seit 0.54/0.55)
 - [Server-Rendering-Sidecar](server-rendering.md) — CircuiTikZ/Plots/PDF-Mathe: Betrieb, Config, Cache-Cleanup
 - [Werkstatt (Ablage)](artefaktbibliothek.md) — Aufbewahrung/Quota, Ablage-Volume, Cleanup-Cron
 - [Werkstatt (Dokumente)](material-werkstatt.md) — Pandoc-Abhängigkeit, Export-Vorlagen (CSS/reference-doc)
+
+### Inhalte und Modelle
+
+- [Modelle & Assistenten](modelle-und-assistenten.md) — Modelle freischalten, Assistenten verwalten
+- [Antworten der Assistenten verbessern](assistenten-verbessern.md) — Modell, Schulinhalt, Schlagwörter und Bausteine, Zug-Auslöser
+- [Leitlinien der Schule](leitlinien.md) — Eigene Rahmenwerke (SDGs, Weltethos) anlegen, Kürzel, wo sie erscheinen
+- [Bildungsplan-Import](bildungsplan-import.md) — Fachkontext in das Docker-Produktivsystem importieren
+- [Curriculum-Vorlagen einspielen](curriculum-vorlagen.md) — viele Curriculum-YAMLs auf einmal als Entwürfe (seit 0.62)
+
+### Datenschutz und Sicherheit
+
+- [Datenschutz & Betrieb](datenschutz-betrieb.md) — Pseudonymisierung, Crons, Löschfristen
+- [Content-Moderation & Guardrails](content-moderation.md) — Schulweiter Guardrail-Prompt, LiteLLM-Guardrails konfigurieren
+
+### Wartung
+
+- [Updates & Wartung](updates-und-wartung.md) — Updates, Betrieb überwachen (System-Status, Mail bei Problemen, seit 0.76), Speicherplatz freigeben, Schuljahreswechsel, Troubleshooting
+- [Rückmeldungen sichten](feedback.md) — Triage des Feedback-Kanals: Issue-Referenz, bekannte Probleme, Zweckbindung der Kontaktangabe, Abgrenzung zur 4-Augen-Einsicht, Löschfristen; Auswertung der Antwortbewertung (`/statistics/ratings`)
+- [Vorab-Suche beobachten](vorab-statistik.md) — Statistik unter `/statistics/vorab`: was der Wissensspeicher vorlegt und anbietet, was nachgeschlagen wird
+
+### Runbooks
+
+- [Embedding-Modell wechseln](../runbooks/modellwechsel.md) — Runbook: Schema angleichen + Re-Embedding
+- [Schuljahreswechsel](../runbooks/schuljahreswechsel.md) — Runbook: `school_year.yaml`, Unterrichtswochen prüfen, Budget-Rücksetzung
+- [Curricula übertragen](../runbooks/curriculum-transfer.md) — Runbook: Schulcurricula exportieren und in promptLab/Dev einspielen
+- [LiteLLM-Umzug](../runbooks/litellm-in-die-compose.md) — Runbook: einen bisher getrennt betriebenen Proxy in die Compose der Anwendung übernehmen
