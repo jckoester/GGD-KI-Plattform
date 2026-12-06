@@ -24,6 +24,10 @@ site/venv/bin/zensical serve -f site/mkdocs.yml            # http://localhost:80
 site/venv/bin/zensical build --strict -f site/mkdocs.yml   # nach site/build/html, bricht bei toten Links ab
 ```
 
+Mit `site/venv/bin/python site/vorbau.py --entwuerfe` kommen die Entwürfe aus `entwuerfe/` dazu
+(Einstiege Lernen, Unterrichten, Verantworten, Betreiben) — nur zum Ansehen. Veröffentlicht wird
+ein Einstieg, indem seine Datei nach `seiten/` wandert; die Navigation nimmt ihn dann von selbst auf.
+
 `site/build/` ist erzeugt und nicht eingecheckt. Nach einer Änderung an `seiten/` oder `docs/`
 den Vorbau erneut laufen lassen.
 
@@ -41,6 +45,20 @@ Zensical hat keine Hooks; alles, was über das Markdown hinausgeht, steht in `vo
 
 Tests: `site/tests/test_vorbau.py`, im Prüflauf (`scripts/test.sh`) mit der venv des Backends,
 dazu der Bau mit `--strict`, wenn `site/venv` existiert.
+
+## Keine Anfragen an fremde Server
+
+Die Seite soll beim Lesen nichts von außen laden. Deshalb `theme.font: false` (keine Google
+Fonts), **kein `repo_url`** (sonst fragt das Theme beim Laden die GitHub-API nach Sternen und Forks)
+und **kein `pymdownx.emoji`**: Es liest im Doppelpunkt-Gendern Emoji-Kürzel („Schüler:in:
+die“ → Flagge Indiens, als Bild von jsDelivr). Mermaid lädt das Theme noch von unpkg nach — offen
+bis Schritt 4 des Plans.
+
+## Impressum und Datenschutz
+
+`seiten/impressum.md` und `seiten/datenschutz.md` tragen oben die Marke `AUSSTEHEND`, bis sie
+fertig und gegengelesen sind. Die Datenschutzerklärung sagt „keine Inhalte fremder Server“ — wer
+der Seite etwas hinzufügt, das von außen lädt, muss sie anpassen.
 
 ## Name der Software
 

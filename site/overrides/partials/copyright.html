@@ -1,0 +1,12 @@
+{#- Fußzeile der Produktseite (Päckchen BL). Ersetzt die des Themes: Der Link aufs Impressum
+    braucht `base_url`, damit er von jeder Ebene stimmt; `copyright` in mkdocs.yml ist reiner Text. -#}
+<div class="md-copyright">
+  <div class="md-copyright__highlight">
+    <a href="https://github.com/jckoester/GGD-KI-Plattform">Quellcode</a>
+    · Lizenz <a href="https://github.com/jckoester/GGD-KI-Plattform/blob/main/LICENSE">EUPL 1.2</a>
+    · {{ config.copyright }}
+    · <a href="{{ base_url }}/impressum/">Impressum</a>
+    · <a href="{{ base_url }}/datenschutz/">Datenschutz</a>
+  </div>
+  Gebaut mit <a href="https://zensical.org/" target="_blank" rel="noopener">Zensical</a>
+</div>

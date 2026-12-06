@@ -112,6 +112,20 @@ class TestNavigation:
             (tmp_path / name).write_text("# x\n", encoding="utf-8")
         assert vorbau.nav_nach_readme(tmp_path)["nav"] == ["a.md", "b.md"]
 
+    def test_wurzel_nur_vorhandene_einstiege(self, tmp_path):
+        (tmp_path / "unterrichten.md").write_text("# U\n", encoding="utf-8")
+        nav = vorbau.nav_wurzel(tmp_path)["nav"]
+        assert nav[0] == "index.md"
+        assert nav[1] == {"Unterrichten": "unterrichten.md"}
+        assert nav[-1] == vorbau.NAV_DOKU
+        assert len(nav) == 3
+
+    def test_wurzel_reihenfolge_der_einstiege(self, tmp_path):
+        for _, datei in vorbau.EINSTIEGE:
+            (tmp_path / datei).write_text("# x\n", encoding="utf-8")
+        titel = [next(iter(e)) for e in vorbau.nav_wurzel(tmp_path)["nav"][1:-1]]
+        assert titel == ["Lernen", "Unterrichten", "Verantworten", "Betreiben"]
+
     def test_verzeichnis_nennt_alle_seiten(self):
         eintraege = vorbau.hilfe_eintraege()
         text = vorbau.verzeichnis(eintraege)
@@ -122,6 +136,11 @@ class TestNavigation:
 
 
 class TestGanzerVorbau:
+    def test_mit_entwuerfen(self, tmp_path):
+        vorbau.vorbau(tmp_path / "docs", entwuerfe=True)
+        for _, datei in vorbau.EINSTIEGE:
+            assert (tmp_path / "docs" / datei).exists(), datei
+
     @pytest.fixture(scope="class")
     def ziel(self, tmp_path_factory):
         ziel = tmp_path_factory.mktemp("bl") / "docs"
@@ -153,6 +172,17 @@ class TestGanzerVorbau:
         uebersicht = (ziel / "user" / "index.md").read_text(encoding="utf-8")
         assert "duzt" in uebersicht
         assert "<!-- verzeichnis -->" not in uebersicht
+
+    def test_ohne_entwuerfe_keine_einstiege(self, ziel):
+        # F5/F6: Was in `entwuerfe/` liegt, wird nicht veröffentlicht — auch nicht als Datei.
+        for _, datei in vorbau.EINSTIEGE:
+            if not (vorbau.SEITEN / datei).exists():
+                assert not (ziel / datei).exists(), datei
+
+    def test_impressum_und_datenschutz_ausserhalb_der_navigation(self, ziel):
+        for datei in ("impressum.md", "datenschutz.md"):
+            assert (ziel / datei).exists()
+            assert datei not in (ziel / ".nav.yml").read_text(encoding="utf-8")
 
     def test_navigation_geschrieben(self, ziel):
         for verzeichnis in ("", "user", "admin", "dev", "runbooks"):

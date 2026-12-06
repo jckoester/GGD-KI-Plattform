@@ -1,6 +1,6 @@
 # Admin-Dokumentation
 
-Diese Dokumentation richtet sich an IT-Verantwortliche, die ki@schule installieren,
+Diese Dokumentation richtet sich an IT-Verantwortliche, die die GGD-KI-Plattform installieren,
 konfigurieren und betreiben. Vorausgesetzt werden Grundkenntnisse in Linux und
 Docker Compose; Python- oder JavaScript-Kenntnisse sind nicht erforderlich.
 

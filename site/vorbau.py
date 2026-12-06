@@ -4,7 +4,10 @@ Zensical kennt keine Hooks und keine eigenen Plugins. Was die Seite über das Ma
 braucht, geschieht deshalb hier, vor dem Bau: Das Skript schreibt das Quellverzeichnis
 `site/build/docs`, aus dem Zensical baut.
 
-- Produktseiten aus `site/seiten/` an die Wurzel.
+- Produktseiten aus `site/seiten/` an die Wurzel. Entwürfe aus `site/entwuerfe/` nur mit
+  `--entwuerfe` (zum Ansehen) — was dort liegt, wird nicht veröffentlicht, auch nicht unter
+  einer direkten Adresse. Einen Einstieg veröffentlichen = Datei nach `seiten/` verschieben
+  (Plan BL, F5/F6).
 - `docs/user`, `docs/admin`, `docs/dev`, `docs/runbooks` unter gleichem Namen — so bleiben die
   42 Querverweise zwischen den Bereichen (`../admin/…`) gültig.
 - `README.md` wird `index.md` (Übersicht des Bereichs), Links darauf ebenso.
@@ -36,6 +39,7 @@ import yaml
 SITE = Path(__file__).resolve().parent
 WURZEL = SITE.parent
 SEITEN = SITE / "seiten"
+ENTWUERFE = SITE / "entwuerfe"
 DOCS = WURZEL / "docs"
 HILFE_BILDER = WURZEL / "frontend" / "static" / "help-images"
 ZIEL = SITE / "build" / "docs"
@@ -189,14 +193,28 @@ def nav_nach_readme(verzeichnis: Path) -> dict:
     return {"nav": (["index.md"] if readme.exists() else []) + reihenfolge}
 
 
-NAV_WURZEL = {
-    "nav": [
-        "index.md",
-        {"Nutzen": "user"},
-        {"Betreiben": ["admin", {"Runbooks": "runbooks"}]},
-        {"Mitentwickeln": "dev"},
+# Die vier Einstiege der Matrix in ihrer Reihenfolge. In der Navigation steht, wer als Seite da ist.
+EINSTIEGE = (
+    ("Lernen", "lernen.md"),
+    ("Unterrichten", "unterrichten.md"),
+    ("Verantworten", "verantworten.md"),
+    ("Betreiben", "betreiben.md"),
+)
+
+# Die Doku als ein Reiter. Ihre Abschnitte heißen nicht „Nutzen/Betreiben“: „Betreiben“ ist schon
+# ein Einstieg.
+NAV_DOKU = {
+    "Dokumentation": [
+        {"Hilfe": "user"},
+        {"Betrieb": ["admin", {"Runbooks": "runbooks"}]},
+        {"Entwicklung": "dev"},
     ]
 }
+
+
+def nav_wurzel(ziel: Path) -> dict:
+    einstiege = [{titel: datei} for titel, datei in EINSTIEGE if (ziel / datei).exists()]
+    return {"nav": ["index.md", *einstiege, NAV_DOKU]}
 
 
 def _schreibe_nav(verzeichnis: Path, nav: dict) -> None:
@@ -205,7 +223,7 @@ def _schreibe_nav(verzeichnis: Path, nav: dict) -> None:
     )
 
 
-def vorbau(ziel: Path = ZIEL) -> int:
+def vorbau(ziel: Path = ZIEL, entwuerfe: bool = False) -> int:
     name = name_der_software()
     eintraege = hilfe_eintraege()
     hilfe_slugs = {e["slug"]: seitenname(e["file"] + ".md").removesuffix(".md") for e in eintraege}
@@ -213,6 +231,8 @@ def vorbau(ziel: Path = ZIEL) -> int:
     if ziel.exists():
         shutil.rmtree(ziel)
     shutil.copytree(SEITEN, ziel)
+    if entwuerfe:
+        shutil.copytree(ENTWUERFE, ziel, dirs_exist_ok=True)
     if HILFE_BILDER.exists():
         shutil.copytree(HILFE_BILDER, ziel / "help-images", ignore=shutil.ignore_patterns("*.md"))
 
@@ -235,7 +255,7 @@ def vorbau(ziel: Path = ZIEL) -> int:
         datei.write_text(platzhalter_ersetzen(datei.read_text(encoding="utf-8"), name), encoding="utf-8")
         anzahl += 1
 
-    _schreibe_nav(ziel, NAV_WURZEL)
+    _schreibe_nav(ziel, nav_wurzel(ziel))
     _schreibe_nav(ziel / "user", nav_nutzen(eintraege))
     for bereich in ("admin", "dev", "runbooks"):
         _schreibe_nav(ziel / bereich, nav_nach_readme(DOCS / bereich))
@@ -252,7 +272,7 @@ def _nach_ueberschrift(text: str, einschub: str) -> str:
 
 if __name__ == "__main__":
     try:
-        n = vorbau()
+        n = vorbau(entwuerfe="--entwuerfe" in sys.argv[1:])
     except VorbauFehler as fehler:
         sys.exit(f"Vorbau abgebrochen: {fehler}")
     print(f"Vorbau: {n} Seiten nach {ZIEL.relative_to(WURZEL)}", file=sys.stderr)

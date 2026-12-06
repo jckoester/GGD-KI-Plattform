@@ -13,16 +13,22 @@
 # Noch offen (Plan BL, F9) — bis dahin der Arbeitstitel. Nicht `ki@ggd`: Das ist die Instanz am GGD.
 site_name: GGD-KI-Plattform
 site_description: Eine selbst gehostete KI-Plattform für Schulen — datenschutzfreundlich, quelloffen.
-repo_url: https://github.com/jckoester/GGD-KI-Plattform
-repo_name: GGD-KI-Plattform
-copyright: Lizenz EUPL 1.2 · beschreibt die Software, nicht eine bestimmte Schule
+# Bewusst kein `repo_url`: Damit fragte das Theme beim Laden jeder Seite die GitHub-API nach
+# Sternen und Forks — eine Anfrage aus dem Browser der Leser:innen. Der Link zum Quellcode steht in
+# der Fußzeile (`overrides/partials/copyright.html`).
+# Mittelteil der Fußzeile; Lizenz und Impressum setzt `overrides/partials/copyright.html` dazu.
+copyright: beschreibt die Software, nicht eine bestimmte Schule
 
 docs_dir: build/docs
 site_dir: build/html
 
 theme:
   name: material
+  custom_dir: overrides
   language: de
+  # Keine Schriften von Google Fonts: Jeder Aufruf gäbe die IP-Adresse an Google weiter.
+  # Die Seite nutzt die Systemschriften.
+  font: false
   features:
     - navigation.tabs
     - navigation.sections
@@ -52,6 +58,9 @@ plugins:
 markdown_extensions:
   - admonition
   - attr_list
+  - md_in_html
+  # Bewusst ohne `pymdownx.emoji`: Es liest im Doppelpunkt-Gendern Kürzel („Schüler:in: die“ →
+  # Flagge Indiens, als Bild von einem CDN). Die Kacheln kommen ohne Icons aus.
   - tables
   - pymdownx.details
   - pymdownx.arithmatex:
