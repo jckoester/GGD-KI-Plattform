@@ -7,7 +7,8 @@ liest es nur mit.
 
 ## Einrichten (einmalig)
 
-Eigene venv, nicht die des Backends:
+Eigene venv, nicht die des Backends. Dazu braucht der Vorbau `node` und `frontend/node_modules`
+(KaTeX und Pele, dieselben Fassungen wie die App — `cd frontend && npm ci`):
 
 ```bash
 python3 -m venv site/venv
@@ -22,7 +23,11 @@ Von der Repo-Wurzel:
 site/venv/bin/python site/vorbau.py                        # schreibt site/build/docs
 site/venv/bin/zensical serve -f site/mkdocs.yml            # http://localhost:8000
 site/venv/bin/zensical build --strict -f site/mkdocs.yml   # nach site/build/html, bricht bei toten Links ab
+site/venv/bin/python site/waechter.py                      # keine fremden Server; mit --veroeffentlichen auch AUSSTEHEND
 ```
+
+Veröffentlicht wird über `.github/workflows/pages.yml`: gebaut und geprüft bei jedem Push, der die
+Seite berührt; veröffentlicht nur bei einem Tag `v*` oder per Knopf.
 
 Mit `site/venv/bin/python site/vorbau.py --entwuerfe` kommen die Entwürfe aus `entwuerfe/` dazu
 (Einstiege Lernen, Unterrichten, Verantworten, Betreiben) — nur zum Ansehen. Veröffentlicht wird
@@ -42,17 +47,21 @@ Zensical hat keine Hooks; alles, was über das Markdown hinausgeht, steht in `vo
 - Navigation als `.nav.yml`: „Nutzen“ aus `docs/user/hilfe.yaml`, die anderen Bereiche in der
   Reihenfolge der Links in ihrer `README.md`, der Rest alphabetisch.
 - Verzeichnis der Hilfe-Übersicht an der Marke `<!-- verzeichnis -->`, Hinweis auf die Du-Form.
+- Mermaid-Diagramme → SVG beim Bau (`diagramme.mjs`, Pele und `peleHilfen.js` aus dem Frontend).
+  Ein Diagramm, das Pele nicht versteht, bricht den Vorbau ab. Beispiele in Code (```` ```` ````
+  um ```` ```mermaid ````) bleiben Code.
+- KaTeX nach `assets/katex`; `seiten/assets/formeln.js` rendert die Formeln im Browser.
 
-Tests: `site/tests/test_vorbau.py`, im Prüflauf (`scripts/test.sh`) mit der venv des Backends,
-dazu der Bau mit `--strict`, wenn `site/venv` existiert.
+Tests: `site/tests/`, im Prüflauf (`scripts/test.sh`) mit der venv des Backends,
+dazu Bau mit `--strict` und Wächter, wenn `site/venv` existiert.
 
 ## Keine Anfragen an fremde Server
 
-Die Seite soll beim Lesen nichts von außen laden. Deshalb `theme.font: false` (keine Google
+Die Seite soll beim Lesen nichts von außen laden; `waechter.py` prüft das am gebauten HTML. Deshalb `theme.font: false` (keine Google
 Fonts), **kein `repo_url`** (sonst fragt das Theme beim Laden die GitHub-API nach Sternen und Forks)
 und **kein `pymdownx.emoji`**: Es liest im Doppelpunkt-Gendern Emoji-Kürzel („Schüler:in:
-die“ → Flagge Indiens, als Bild von jsDelivr). Mermaid lädt das Theme noch von unpkg nach — offen
-bis Schritt 4 des Plans.
+die“ → Flagge Indiens, als Bild von jsDelivr). Mermaid lüde das Theme von unpkg nach — deshalb
+rendert der Vorbau Diagramme schon beim Bau, und es gibt auf der Seite kein Mermaid-Skript.
 
 ## Impressum und Datenschutz
 

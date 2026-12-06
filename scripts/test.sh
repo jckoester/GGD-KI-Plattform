@@ -170,14 +170,15 @@ schritt "Scraper-Tests" '[0-9]+ (passed|failed).*' \
 # TeX-Motor selbst steckt im Smoke-Test (`npm run smoke`), der braucht node_modules des Sidecars.
 schritt "Sidecar-Tests" 'pass [0-9]+' \
   "node --test 'render-sidecar/test/*.test.mjs'"
-# Produktseite (Päckchen BL): Vorbau-Tests mit der venv des Backends; der Bau selbst nur, wenn
-# die eigene venv der Seite da ist (`site/README.md`). `--strict` bricht bei toten Links und
-# Ankern ab — auch in `docs/`, die sonst niemand prüft.
-schritt "Seite: Vorbau" '[0-9]+ (passed|failed).*' \
+# Produktseite (Päckchen BL): Vorbau- und Wächter-Tests mit der venv des Backends; der Bau selbst
+# nur, wenn die eigene venv der Seite da ist (`site/README.md`). `--strict` bricht bei toten Links
+# und Ankern ab — auch in `docs/`, die sonst niemand prüft —, der Wächter bei Anfragen an fremde
+# Server. `AUSSTEHEND` prüft erst die Veröffentlichung (`.github/workflows/pages.yml`).
+schritt "Seite: Tests" '[0-9]+ (passed|failed).*' \
   "\"$PYTHON\" -m pytest -q --disable-warnings --tb=short site/tests"
 if [ -x "$WURZEL/site/venv/bin/zensical" ]; then
   schritt "Seite: Bau (strict)" 'Build finished in [0-9.]+s' \
-    "NO_COLOR=1 site/venv/bin/python site/vorbau.py && NO_COLOR=1 site/venv/bin/zensical build --strict -f site/mkdocs.yml"
+    "NO_COLOR=1 site/venv/bin/python site/vorbau.py && NO_COLOR=1 site/venv/bin/zensical build --strict -f site/mkdocs.yml && site/venv/bin/python site/waechter.py"
 else
   printf '  %-22s%s– übersprungen (keine site/venv, siehe site/README.md)%s\n' "Seite: Bau (strict)" "$GELB" "$AUS"
 fi

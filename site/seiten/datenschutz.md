@@ -1,5 +1,5 @@
-<!-- AUSSTEHEND: von Jan gegenlesen; die Angabe zum Data Privacy Framework prüfen; „keine Inhalte
-     fremder Server“ stimmt erst, wenn Mermaid selbst ausgeliefert wird (Plan BL, Schritt 4).
+<!-- AUSSTEHEND: von Jan gegenlesen (DPF-Zertifizierung von GitHub geprüft, Jan 06.12.2026;
+     „keine Inhalte fremder Server“ hält seit Schritt 4 `site/waechter.py` fest).
      Dann diese Zeile löschen. Solange sie steht, veröffentlicht der Workflow die Seite nicht. -->
 
 # Datenschutz

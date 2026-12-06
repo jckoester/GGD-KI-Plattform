@@ -287,7 +287,7 @@ eine Erweiterung dort wirkt überall. Pipeline: `marked` → `DOMPurify.sanitize
 ### Mathematik & Chemie (KaTeX, synchron)
 
 - KaTeX als **marked-Extension** (Tokenizer) — respektiert den Code-Kontext, d. h. Formeln
-  in Inline-Code/```-Blöcken bleiben Quelltext. Delimiter: `\(…\)`/`\[…\]` und `$…$`/`$$…$$`.
+  in Inline-Code/`` ``` ``-Blöcken bleiben Quelltext. Delimiter: `\(…\)`/`\[…\]` und `$…$`/`$$…$$`.
   Eine Formel, die KaTeX nicht versteht (`ParseError`), bricht das Rendering nicht, sondern
   wird zur Fehleranzeige (seit 0.30): abgesetzt „Formel nicht darstellbar“ mit der Quelle in
   einem zugeklappten `<details class="formel-fehler">`, im Fließtext die Quelle als

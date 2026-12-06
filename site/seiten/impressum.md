@@ -1,5 +1,3 @@
-<!-- AUSSTEHEND: Anschrift und E-Mail des Impressumsdienstes eintragen, dann diese Zeile löschen.
-     Solange sie steht, veröffentlicht der Workflow die Seite nicht (Plan BL, Schritt 4). -->
 
 # Impressum
 

@@ -19,6 +19,10 @@ braucht, geschieht deshalb hier, vor dem Bau: Das Skript schreibt das Quellverze
 - Pfade der App: `/help`, `/help/<slug>` → Seite in `user/`; `/help-images/…` → mitkopierte
   Bilder aus `frontend/static/help-images`; `/info/…` → Text ohne Link (Plan BL, F7). Ein
   anderer App-Pfad bricht den Vorbau ab — er wäre auf der Seite tot.
+- Mermaid-Diagramme → SVG beim Bau (`diagramme.mjs`, Pele aus dem Frontend). Auf der Seite gibt
+  es kein Mermaid-JavaScript: Das Theme lüde es sonst von unpkg.com.
+- KaTeX aus `frontend/node_modules/katex/dist` nach `assets/katex` — dieselbe Fassung wie die App,
+  ausgeliefert von der Seite selbst, nicht von einem CDN.
 - Navigation als `.nav.yml` (Plugin `awesome-nav`): „Nutzen“ aus `docs/user/hilfe.yaml`,
   „Betreiben“ und „Mitentwickeln“ in der Reihenfolge ihrer `README.md`.
 
@@ -28,9 +32,11 @@ Zensical vorhanden, im Backend ohnehin).
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -42,6 +48,10 @@ SEITEN = SITE / "seiten"
 ENTWUERFE = SITE / "entwuerfe"
 DOCS = WURZEL / "docs"
 HILFE_BILDER = WURZEL / "frontend" / "static" / "help-images"
+KATEX = WURZEL / "frontend" / "node_modules" / "katex" / "dist"
+PELE = WURZEL / "frontend" / "node_modules" / "pele"
+# Was die Seite von KaTeX braucht (`mkdocs.yml`, `extra_javascript`/`extra_css`).
+KATEX_DATEIEN = ("katex.min.js", "katex.min.css", "contrib/mhchem.min.js", "fonts")
 ZIEL = SITE / "build" / "docs"
 KONFIG = SITE / "mkdocs.yml"
 
@@ -55,8 +65,9 @@ HINWEIS_DUZEN = (
     "Schüler:innen, Lehrkräfte und Administration.\n"
 )
 
-# Links in Code bleiben, wie sie sind: Eine Seite, die einen App-Pfad erklärt, soll ihn zeigen. Erst Codeblöcke (``` oder ~~~, auch eingerückt in Listen), dann Inline-Code.
-_CODEBLOCK = re.compile(r"^([ \t]*)(```|~~~).*?^\1\2[ \t]*$", re.MULTILINE | re.DOTALL)
+# Links in Code bleiben, wie sie sind: Eine Seite, die einen App-Pfad erklärt, soll ihn zeigen.
+# Erst Codeblöcke (`codebloecke`), dann Inline-Code.
+_ZAUN = re.compile(r"^([ \t]*)(`{3,}|~{3,})(.*)$")
 _INLINE_CODE = re.compile(r"(`+)(?:(?!\1).)+?\1", re.DOTALL)
 # Ziel eines Markdown-Links oder -Bilds: `](ziel)` bzw. `](ziel "Titel")`.
 _LINKZIEL = re.compile(r"\]\(([^)\s]+)((?:\s+\"[^\"]*\")?)\)")
@@ -79,6 +90,29 @@ def name_der_software(konfig: Path = KONFIG) -> str:
     raise VorbauFehler(f"site_name fehlt in {konfig}")
 
 
+def codebloecke(text: str) -> list[tuple[int, int, str, str]]:
+    """Codeblöcke mit Zaun: `(anfang, ende, zaun, info)`, Offsets in `text`.
+
+    Ein Block endet erst an einem Zaun aus demselben Zeichen und mindestens gleicher Länge —
+    ein ```` ```` ````-Block mit einem ```` ```mermaid ```` darin ist *ein* Block (Beispiel in Code),
+    kein Diagramm. Ein Backtick-Zaun mit Backtick in der Info ist keiner (CommonMark). Ohne
+    schließenden Zaun reicht der Block bis zum Ende.
+    """
+    bloecke, offen, pos = [], None, 0
+    for zeile in text.splitlines(keepends=True):
+        m = _ZAUN.match(zeile.rstrip("\n"))
+        if offen is None:
+            if m and not (m.group(2)[0] == "`" and "`" in m.group(3)):
+                offen = (pos, m.group(2), m.group(3).strip())
+        elif m and m.group(2)[0] == offen[1][0] and len(m.group(2)) >= len(offen[1]) and not m.group(3).strip():
+            bloecke.append((offen[0], pos + len(zeile), offen[1], offen[2]))
+            offen = None
+        pos += len(zeile)
+    if offen is not None:
+        bloecke.append((offen[0], len(text), offen[1], offen[2]))
+    return bloecke
+
+
 def ausser_code(text: str, ersetze) -> str:
     """Wendet `ersetze` nur auf die Teile von `text` an, die kein Code sind."""
 
@@ -91,11 +125,58 @@ def ausser_code(text: str, ersetze) -> str:
         return "".join(stuecke)
 
     stuecke, pos = [], 0
-    for m in _CODEBLOCK.finditer(text):
-        stuecke += [inline(text[pos:m.start()]), m.group(0)]
-        pos = m.end()
+    for anfang, ende, _, _ in codebloecke(text):
+        stuecke += [inline(text[pos:anfang]), text[anfang:ende]]
+        pos = ende
     stuecke.append(inline(text[pos:]))
     return "".join(stuecke)
+
+
+def diagramme_finden(text: str) -> list[tuple[int, int, str]]:
+    """Mermaid-Diagramme: `(anfang, ende, quelle)` je ```` ```mermaid ````-Block auf oberster Ebene."""
+    funde = []
+    for anfang, ende, zaun, info in codebloecke(text):
+        if zaun[0] == "`" and info == "mermaid":
+            zeilen = text[anfang:ende].splitlines()
+            einzug = len(zeilen[0]) - len(zeilen[0].lstrip())
+            schluss = -1 if _ZAUN.match(zeilen[-1]) and len(zeilen) > 1 else None
+            quelle = "\n".join(z[einzug:] for z in zeilen[1:schluss])
+            funde.append((anfang, ende, quelle))
+    return funde
+
+
+def diagramme_rendern(quellen: list[str]) -> list[str]:
+    """SVG je Quelle über `diagramme.mjs` (Pele aus dem Frontend), ein Node-Aufruf für alle."""
+    if not quellen:
+        return []
+    if not shutil.which("node"):
+        raise VorbauFehler("node fehlt — für Diagramme gebraucht (Pele aus frontend/node_modules)")
+    if not PELE.exists():
+        raise VorbauFehler(f"Pele fehlt unter {PELE.relative_to(WURZEL)} — einmalig: cd frontend && npm ci")
+    lauf = subprocess.run(
+        ["node", str(SITE / "diagramme.mjs")], input=json.dumps(quellen), capture_output=True, text=True
+    )
+    if lauf.returncode:
+        raise VorbauFehler(f"diagramme.mjs: {lauf.stderr.strip()}")
+    ergebnisse = json.loads(lauf.stdout)
+    fehler = [f"Diagramm {i + 1}: {e['fehler']}" for i, e in enumerate(ergebnisse) if "fehler" in e]
+    if fehler:
+        raise VorbauFehler("; ".join(fehler))
+    return [e["svg"] for e in ergebnisse]
+
+
+def diagramme_ersetzen(texte: dict[str, str]) -> dict[str, str]:
+    """Jedes Mermaid-Diagramm in `texte` durch sein SVG (eine Zeile, in `<figure class="diagramm">`)."""
+    funde = {datei: diagramme_finden(text) for datei, text in texte.items()}
+    svgs = iter(diagramme_rendern([q for liste in funde.values() for _, _, q in liste]))
+    neu = dict(texte)
+    for datei, liste in funde.items():
+        ersatz = [(anfang, ende, " ".join(next(svgs).split())) for anfang, ende, _ in liste]
+        text = texte[datei]
+        for anfang, ende, svg in reversed(ersatz):
+            text = text[:anfang] + f'<figure class="diagramm" markdown="0">{svg}</figure>\n' + text[ende:]
+        neu[datei] = text
+    return neu
 
 
 def platzhalter_ersetzen(text: str, name: str) -> str:
@@ -233,10 +314,11 @@ def vorbau(ziel: Path = ZIEL, entwuerfe: bool = False) -> int:
     shutil.copytree(SEITEN, ziel)
     if entwuerfe:
         shutil.copytree(ENTWUERFE, ziel, dirs_exist_ok=True)
+    _katex_kopieren(ziel / "assets" / "katex")
     if HILFE_BILDER.exists():
         shutil.copytree(HILFE_BILDER, ziel / "help-images", ignore=shutil.ignore_patterns("*.md"))
 
-    anzahl = 0
+    texte: dict[str, str] = {}
     for bereich in BEREICHE:
         for quelle in sorted((DOCS / bereich).glob("*.md")):
             datei = f"{bereich}/{seitenname(quelle.name)}"
@@ -246,20 +328,31 @@ def vorbau(ziel: Path = ZIEL, entwuerfe: bool = False) -> int:
             if datei == "user/index.md":
                 text = _nach_ueberschrift(text, HINWEIS_DUZEN)
                 text = text.replace("<!-- verzeichnis -->", verzeichnis(eintraege))
-            text = links_umschreiben(text, datei, hilfe_slugs)
-            (ziel / datei).parent.mkdir(parents=True, exist_ok=True)
-            (ziel / datei).write_text(text, encoding="utf-8")
-            anzahl += 1
-
+            texte[datei] = links_umschreiben(text, datei, hilfe_slugs)
     for datei in ziel.glob("*.md"):
-        datei.write_text(platzhalter_ersetzen(datei.read_text(encoding="utf-8"), name), encoding="utf-8")
-        anzahl += 1
+        texte[datei.name] = platzhalter_ersetzen(datei.read_text(encoding="utf-8"), name)
+
+    for datei, text in diagramme_ersetzen(texte).items():
+        (ziel / datei).parent.mkdir(parents=True, exist_ok=True)
+        (ziel / datei).write_text(text, encoding="utf-8")
 
     _schreibe_nav(ziel, nav_wurzel(ziel))
     _schreibe_nav(ziel / "user", nav_nutzen(eintraege))
     for bereich in ("admin", "dev", "runbooks"):
         _schreibe_nav(ziel / bereich, nav_nach_readme(DOCS / bereich))
-    return anzahl
+    return len(texte)
+
+
+def _katex_kopieren(ziel: Path) -> None:
+    if not KATEX.exists():
+        raise VorbauFehler(f"KaTeX fehlt unter {KATEX.relative_to(WURZEL)} — einmalig: cd frontend && npm ci")
+    for teil in KATEX_DATEIEN:
+        quelle, nach = KATEX / teil, ziel / teil
+        nach.parent.mkdir(parents=True, exist_ok=True)
+        if quelle.is_dir():
+            shutil.copytree(quelle, nach)
+        else:
+            shutil.copy2(quelle, nach)
 
 
 def _nach_ueberschrift(text: str, einschub: str) -> str:

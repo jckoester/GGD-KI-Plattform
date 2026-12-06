@@ -55,6 +55,16 @@ plugins:
   # Navigation aus den `.nav.yml`, die der Vorbau schreibt (Nutzen aus hilfe.yaml).
   - awesome-nav
 
+# Formeln mit KaTeX, ausgeliefert von der Seite selbst (der Vorbau kopiert es aus dem Frontend).
+# Diagramme brauchen kein Skript: Der Vorbau rendert sie beim Bau zu SVG.
+extra_javascript:
+  - assets/katex/katex.min.js
+  - assets/katex/contrib/mhchem.min.js
+  - assets/formeln.js
+extra_css:
+  - assets/katex/katex.min.css
+  - assets/seite.css
+
 markdown_extensions:
   - admonition
   - attr_list
@@ -65,11 +75,9 @@ markdown_extensions:
   - pymdownx.details
   - pymdownx.arithmatex:
       generic: true
-  - pymdownx.superfences:
-      custom_fences:
-        - name: mermaid
-          class: mermaid
-          format: !!python/name:pymdownx.superfences.fence_code_format
+  # Ohne eigenen Zaun für Mermaid: Diagramme sind beim Bau schon SVG (`vorbau.py`). Ein
+  # ```mermaid, das übrig bliebe, erschiene als Code — nicht als Anlass, Mermaid von unpkg zu laden.
+  - pymdownx.superfences
   # Anker wie in der App (`lib/markdown.js`): Umlaute bleiben. Mit der Vorgabe gingen die
   # Sprungmarken der Hilfe ins Leere (Versuch 06.12.2026: 53 tote Anker).
   - toc:

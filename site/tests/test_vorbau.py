@@ -89,6 +89,56 @@ class TestLinks:
         assert umschreiben(text) == text
 
 
+class TestCodebloecke:
+    def test_vier_backticks_umschliessen_drei(self):
+        text = "a\n````markdown\n```mermaid\ngraph LR\n```\n````\nb\n"
+        bloecke = vorbau.codebloecke(text)
+        assert len(bloecke) == 1
+        assert bloecke[0][2:] == ("````", "markdown")
+        assert text[bloecke[0][0]:bloecke[0][1]].endswith("````\n")
+
+    def test_backtick_in_info_ist_kein_zaun(self):
+        assert vorbau.codebloecke("in Code/```-Blöcken `x`\n") == []
+        assert vorbau.codebloecke("```a`b\n[x](/chat)\n```\n")[0][3] == ""
+
+    def test_ohne_schluss_bis_zum_ende(self):
+        text = "a\n~~~\nx\n"
+        assert vorbau.codebloecke(text) == [(2, len(text), "~~~", "")]
+
+    def test_links_in_verschachteltem_code_bleiben(self):
+        text = "````\n```\n[C](/chat)\n```\n````\n"
+        assert umschreiben(text) == text
+
+
+class TestDiagramme:
+    def test_finden(self):
+        text = "x\n\n```mermaid\ngraph LR\n  A-->B\n```\n\ny\n"
+        (anfang, ende, quelle), = vorbau.diagramme_finden(text)
+        assert quelle == "graph LR\n  A-->B"
+        assert text[anfang:ende] == "```mermaid\ngraph LR\n  A-->B\n```\n"
+
+    def test_eingerueckt_in_liste(self):
+        text = "- Punkt\n\n    ```mermaid\n    graph LR\n      A-->B\n    ```\n"
+        assert vorbau.diagramme_finden(text)[0][2] == "graph LR\n  A-->B"
+
+    def test_beispiel_in_code_ist_kein_diagramm(self):
+        assert vorbau.diagramme_finden("````\n```mermaid\ngraph LR\n```\n````\n") == []
+
+    def test_ersetzen_rendert_svg(self):
+        # Braucht node und frontend/node_modules (Pele) — wie der Prüflauf ohnehin.
+        texte = {"a.md": "# A\n\n```mermaid\ngraph LR\n  A-->B\n```\n\nText\n", "b.md": "# B\n"}
+        neu = vorbau.diagramme_ersetzen(texte)
+        assert neu["b.md"] == "# B\n"
+        zeile = next(z for z in neu["a.md"].splitlines() if z.startswith("<figure"))
+        assert zeile.startswith('<figure class="diagramm" markdown="0"><svg')
+        assert zeile.endswith("</svg></figure>")
+        assert "```" not in neu["a.md"]
+
+    def test_fehlerhaftes_diagramm_bricht_ab(self):
+        with pytest.raises(vorbau.VorbauFehler, match="Diagramm 1"):
+            vorbau.diagramme_rendern(["das ist kein diagramm"])
+
+
 class TestNavigation:
     def test_nutzen_aus_hilfe_yaml(self):
         eintraege = vorbau.hilfe_eintraege()
@@ -162,6 +212,15 @@ class TestGanzerVorbau:
         for datei in ziel.rglob("*.md"):
             rest = re.findall(r"\]\((/[^)]*)\)", _nur_text(datei.read_text(encoding="utf-8")))
             assert not rest, f"{datei}: {rest}"
+
+    def test_kein_diagramm_mehr_als_mermaid(self, ziel):
+        # Sonst lüde das Theme Mermaid von unpkg.com nach.
+        for datei in ziel.rglob("*.md"):
+            assert vorbau.diagramme_finden(datei.read_text(encoding="utf-8")) == [], datei
+
+    def test_katex_kopiert(self, ziel):
+        for teil in vorbau.KATEX_DATEIEN:
+            assert (ziel / "assets" / "katex" / teil).exists(), teil
 
     def test_platzhalter_nur_noch_in_dev(self, ziel):
         for datei in ziel.rglob("*.md"):

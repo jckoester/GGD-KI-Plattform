@@ -1,0 +1,17 @@
+/* Produktseite (Päckchen BL): Ergänzungen zum Theme. */
+
+/* Diagramme rendert der Vorbau beim Bau (Pele, feste helle Farben wie im Export). Deshalb ein
+   weißer Grund auch im Dunkelmodus, und auf Textbreite verkleinert — breite LR-Diagramme setzt
+   Pele nicht immer um. */
+.md-typeset figure.diagramm {
+  margin: 1.5em 0;
+  padding: 0.8em;
+  background: #fff;
+  border-radius: 0.2rem;
+}
+.md-typeset figure.diagramm svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
