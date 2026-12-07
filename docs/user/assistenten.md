@@ -134,6 +134,9 @@ kannst du mit **`/`** im Eingabefeld, ohne den Chat zu verlieren.
 
 ### Vorschlag im Chat
 
+*Nur für Schüler:innen. Lehrkräften macht der Chat keine Vorschläge; wie ein Vorschlag aussieht,
+siehst du in der [Vorschau](vorschau.md).*
+
 Schreibst du eine Aufgabe in den normalen Chat, für die es einen passenden Assistenten gibt,
 erscheint unter der Antwort ein kleiner Kasten: *„Für diese Aufgabe gibt es einen Assistenten,
 der dich Schritt für Schritt begleitet“* — mit einem oder zwei Assistenten zur Wahl.
@@ -158,7 +161,9 @@ Weiterschreiben kannst du jederzeit; der Kasten verschwindet dann. Fragen nach e
    den Text, der dem Assistenten sagt, wie er arbeiten soll.
 2. Wähle das **Fach** und unter **„Freigabe für“**, wen er erreicht: nur dich, eine
    Unterrichtsgruppe, eine Fachschaft oder eine AG.
-3. Probiere ihn im **Testchat** daneben aus und speichere.
+3. **Speichere.** Erst danach lässt sich der **Testchat** daneben benutzen; vorher steht dort
+   „Speichere den Assistenten zuerst“.
+4. Probiere ihn im Testchat aus und passe den System-Prompt an, bis die Antworten passen.
 
 Privat, für eine Unterrichtsgruppe, Fachschaft oder AG ist er sofort einsatzbereit, ohne Freigabe.
 Was du danach mit ihm tun kannst, steht im nächsten Abschnitt. Einen eigenen Stundenassistenten
@@ -184,9 +189,11 @@ die anderen dort den Zugang — die Rückfrage sagt es dir.
 nutzt, geht mit. Ein geteilter bleibt und läuft weiter, ohne deinen Namen; die Verwaltung zeigt
 ihn als „ohne Eigentümer:in“, und ändern, abschalten oder löschen können ihn dann nur Admins.
 
-**Ausprobieren:** Der Testchat im Editor zeigt, wie der Assistent antwortet. Mit **Als
-Schüler:in testen** daneben siehst du ihn so, wie eine Schüler:in ihn findet und benutzt —
-siehe [Als Schüler:in ansehen](vorschau.md).
+**Ausprobieren:** Der Testchat im Editor zeigt, wie der Assistent antwortet. Hast du etwas
+geändert, speichert jede Testnachricht die Änderung vorher. Ist der Assistent schon mit einer
+Gruppe oder Fachschaft geteilt, gilt sie damit sofort auch dort. Mit **Als Schüler:in testen**
+daneben siehst du ihn so, wie eine Schüler:in ihn findet und benutzt — siehe
+[Als Schüler:in ansehen](vorschau.md).
 
 **Wie kommt er an?** Im Editor steht unter **„So kommt er an"**, wie die Daumen unter den
 Antworten deines Assistenten ausfallen — getrennt nach Schüler:innen und Lehrkräften, gesamt,

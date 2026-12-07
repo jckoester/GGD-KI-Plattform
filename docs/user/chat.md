@@ -28,7 +28,7 @@ Die KI antwortet direkt im Gesprächsfenster. Sie sieht dabei immer den gesamten
 > 📷 *Screenshot folgt: Geöffnete Modell-Auswahl im Chatfenster.*
 <!-- Ersetzen durch: ![Modell-Auswahl](/help-images/chat/modell-auswahl.png) -->
 
-Ein einmal gewähltes Modell wird gespeichert und beim nächsten Chat automatisch vorausgewählt. Du kannst es jederzeit wieder ändern.
+Ein gewähltes Modell bleibt für weitere Chats in diesem Browser-Tab vorausgewählt. In einem neuen Tab oder nach dem Schließen beginnst du wieder mit dem voreingestellten Modell.
 
 **Lehrkräfte: bevorzugtes Modell.** Hast du im Profil ein [bevorzugtes Modell](profil.md#bevorzugte-modelle-nur-lehrkräfte) für freie Chats gewählt, beginnt jeder neue Chat damit — es geht dem zuletzt gewählten vor.
 
@@ -252,7 +252,8 @@ er wird überall verwendet.
 
 > [!IMPORTANT]
 > Gespräche werden 3 Monate nach der letzten Nachricht automatisch gelöscht.
-> Ergebnisse, die du aufbewahren möchtest, musst du selbst kopieren.
+> Was du behalten willst, sicherst du mit **„Speichern“** unter der Antwort in deiner
+> [Werkstatt](werkstatt.md). Dort bleibt es unabhängig vom Chat.
 
 ## Wenn etwas schiefläuft
 

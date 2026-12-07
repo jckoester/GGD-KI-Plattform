@@ -12,8 +12,10 @@ Tipparbeit abnehmen:
 
 > [!NOTE]
 > **Du siehst nichts davon?** Dann hat deine Schule keinen Stundenplan angebunden. Die
-> Unterrichtsplanung funktioniert vollständig ohne — Wochenmuster trägst du dann selbst
-> ein, Ausfall setzt du beim Nachbereiten der Stunde.
+> Unterrichtsplanung funktioniert vollständig ohne. Wochenmuster trägst du dann selbst
+> ein, einen Ausfall in der Jahresübersicht: über die Kategorie-Auswahl der Stunde oder das
+> Menü **⋯** → **„Ich falle aus …"** (siehe
+> [Wenn du ausfällst](unterrichtsplanung.md#wenn-du-ausfällst)).
 
 ---
 

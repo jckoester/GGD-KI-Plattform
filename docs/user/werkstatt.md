@@ -123,16 +123,19 @@ Diagramme, Schaltpläne und Funktionsgraphen funktionieren wie im Chat (Codeblö
 
 ## Exportieren
 
-Über die **Export**-Leiste: **PDF**, **Word** oder **ODT**. Zwei Möglichkeiten:
+Über die **Export**-Leiste: **PDF**, **Word** oder **ODT**. Das Kästchen **„In der Werkstatt
+behalten"** daneben entscheidet, wohin die Datei geht:
 
-- **Herunterladen** — die Datei landet in deinen Downloads.
-- **„In der Werkstatt behalten"** ankreuzen — die exportierte Datei wird zusätzlich in der
-  Werkstatt abgelegt (praktisch für eine finale Fassung). Sie hängt am Dokument: Die Karte zeigt
-  sie eingeklappt, die Ansicht listet sie unter **Exporte**. Löschst du das Dokument, gehen
-  seine Exporte mit — die Rückfrage sagt, wie viele.
+- **Kästchen leer:** Ein Klick auf das Format lädt die Datei herunter; sie landet in deinen
+  Downloads.
+- **Kästchen angekreuzt:** Die Datei wird **nur** in der Werkstatt abgelegt, nicht
+  heruntergeladen — praktisch für eine finale Fassung. Neben der Leiste steht dann
+  „PDF in der Werkstatt gespeichert.“ Die Datei hängt am Dokument: Die Karte zeigt sie
+  eingeklappt, die Ansicht listet sie unter **Exporte**, und dort lädst du sie bei Bedarf
+  herunter. Löschst du das Dokument, gehen seine Exporte mit — die Rückfrage sagt, wie viele.
 
-Wird beim Export gespeichert, exportiert die Werkstatt automatisch die aktuelle (gespeicherte)
-Fassung — deine ungespeicherten Änderungen werden also zuerst gesichert.
+Hast du ungespeicherte Änderungen, sichert der Export sie zuerst; exportiert wird also immer
+die aktuelle Fassung.
 
 ## Gut zu wissen
 

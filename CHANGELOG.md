@@ -26,6 +26,20 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Inline-Code (Chat, Hilfe, Bibliothek).
 - Einrichtung und Hilfe für Schüler:innen beschrieben die Einsicht im Krisenfall noch wie vor 0.85 („zwei
   Personen geben gemeinsam frei“); jetzt: das Krisenteam, befristet, nur lesend, protokolliert.
+- Hilfe sagte Falsches zu:
+  - Datenschutz: Klassenstufe, Fach und Gruppenname gehen an den KI-Anbieter; bei einem Krisentreffer auch
+    eine Anweisung an die KI; ein an eine Rückmeldung gehängter Chat ist für die Administration lesbar.
+  - Ergebnisse sichert „Speichern“ in der Werkstatt, nicht das Kopieren.
+  - Die Modellwahl gilt nur im Browser-Tab.
+  - Der Testchat folgt erst nach dem Speichern.
+  - „In der Werkstatt behalten“ lädt nicht herunter.
+  - „Übernehmen“ in der Überhang-Leiste ändert ohne Rückfrage.
+  - Die Sichtbarkeit „Gruppe“ schließt Schüler:innen ein.
+  - Operatoren sucht der Assistent über die Bibliothek.
+  - Einen Ausfall trägt man in der Jahresübersicht ein.
+  - Das Veröffentlichen eines Curriculums sperren drei Fälle.
+  - Assistenten-Vorschläge erhalten nur Schüler:innen.
+  - Ob „Chat anhängen“ vorgewählt ist, hängt vom Einstieg ab.
 
 ### Nach dem Update
 

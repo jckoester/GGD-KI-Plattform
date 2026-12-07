@@ -516,12 +516,14 @@ Folgestunde (siehe unten).
 
 Wenn der Plan durcheinandergerät — Ausfall, verschobene Stunden, offene Phasen oder
 nach einer Halbjahres-Regenerierung — hilft der **Verschiebe-Assistent**, Inhalte
-neu zu verteilen, Kürzungen vorzuschlagen und sie nach deiner Bestätigung anzuwenden.
-Er respektiert dabei Fixpunkte (angepinnte Stunden, Klassenarbeiten) und benennt die
-Folge jeder Änderung in Zahlen.
+neu zu verteilen und Kürzungen vorzuschlagen. Er respektiert dabei Fixpunkte (angepinnte
+Stunden, Klassenarbeiten) und benennt die Folge jeder Änderung in Zahlen. In der Regel zeigt er
+zuerst einen Vorschlag und ändert den Plan erst, wenn du zustimmst. Kleine, eindeutige Fälle,
+etwa einen einzelnen Ausfall ohne geplante Stunden, setzt er gleich um und bietet das
+Rückgängigmachen an.
 
-Aufgerufen wird er an mehreren Stellen — alle öffnen einen Chat mit Gruppenbezug und
-einem vorbefüllten Anliegen:
+Aufgerufen wird er an mehreren Stellen. Alle öffnen einen Chat mit Gruppenbezug, in dem das
+Anliegen schon im Eingabefeld steht; abgeschickt wird es erst, wenn du auf Senden drückst:
 
 - **Ausfall:** Wo an einer ausgefallenen Stunde etwas geplant war, stehen **an der Zeile**
   drei Wege — *entfallen lassen*, *verschieben*, *umplanen*. Die beiden letzten öffnen den
@@ -533,7 +535,10 @@ einem vorbefüllten Anliegen:
   was umgehängt wurde. Liegt etwas auf dem Parkplatz, führt er von dort zum Assistenten —
   siehe [Das ganze Jahr planen](#das-ganze-jahr-planen).
 - **Überhang-Hinweisleiste:** Hat eine UE mehr Stunden als nötig bis zur nächsten
-  Klassenarbeit, erscheint unten eine Leiste mit **„Vorschlag zeigen"** / **„Übernehmen"**.
+  Klassenarbeit, erscheint unten eine Leiste. **„Vorschlag zeigen"** bittet den Assistenten
+  um einen Vorschlag zum Kürzen oder Umverteilen. **„Übernehmen"** bittet ihn zusätzlich, den
+  Vorschlag gleich anzuwenden: Schickst du das ab, ändert er den Plan **ohne weitere
+  Rückfrage**. Das ✕ blendet den Hinweis aus.
 
 > 📷 *Screenshot folgt: Überhang-Hinweisleiste am unteren Rand der Jahresübersicht.*
 <!-- Ersetzen durch: ![Hinweisleiste](/help-images/unterrichtsplanung/hinweisleiste.png) -->
@@ -748,9 +753,9 @@ Stunden zu verteilen oder die Stunde umzubauen, statt sie stillschweigend zu
 quetschen.
 
 **Kennt der Assistent die Operatoren des Fachs?**
-Ja. In einem fach- oder gruppengebundenen Chat kann der Assistent die offizielle
-Operatorenliste des Fachs (handlungsleitende Verben mit Definition und
-Anforderungsbereich AFB I–III) abrufen — etwa um eine Aufgabenstellung mit den
-korrekten Operatoren zu formulieren oder um zu prüfen, ob eine Schülerlösung den
-geforderten Operator angemessen umsetzt. Die Liste selbst findest du im
-Bildungsplan-View unter dem Reiter **Operatoren**.
+Die Operatoren stehen als Bausteine in der Bibliothek, mit Definition und
+Anforderungsbereich (AFB I–III). Der Assistent findet sie über seine Suche, in einem Chat mit
+Fach oder Unterrichtsgruppe bevorzugt die des Fachs. Er schlägt sie aber nur nach, wenn er es
+für nötig hält. Geht es dir um einen bestimmten Operator, nenne ihn ausdrücklich oder hefte ihn
+mit **`@`** an; dann liegt die Definition sicher vor. Die ganze Liste eines Fachs findest du im
+Bildungsplan unter dem Reiter **Operatoren**.

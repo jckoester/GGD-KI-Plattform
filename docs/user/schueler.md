@@ -83,7 +83,10 @@ Notbremse.
 Gleichzeitig bekommst du Hinweise auf Hilfsangebote angezeigt. Die sind für dich gedacht,
 nicht für die Schule.
 
-Die zweite Ausnahme ist eine rechtliche Pflicht, etwa eine richterliche Anordnung. Mehr dazu:
+Die zweite Ausnahme ist eine rechtliche Pflicht, etwa eine richterliche Anordnung.
+
+Und einen Chat kannst du selbst weitergeben: Hängst du ihn an eine Meldung über „Feedback
+geben“, liest die Administration der Schule ihn mit. Mehr dazu:
 [Wer kann meine Chats lesen?](datenschutz.md#wer-kann-meine-chats-lesen)
 
 ## Was weiß die KI über mich?

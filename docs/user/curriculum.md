@@ -147,9 +147,18 @@ Jahresplanung erscheint ein Entwurf nicht — für niemanden, auch nicht für di
 
 **Veröffentlichen** — der Knopf steht oben rechts in Ansicht und Editor. Vorher zeigt eine
 Übersicht, was auffällt: Stunden, nicht verknüpfte Kompetenzen, als veraltet markierte
-Kompetenzen, fehlende Begriffe. Sie warnt nur; veröffentlichen kannst du trotzdem. Danach sehen
-alle das Curriculum, und es ist in der Jahresplanung wählbar. Darfst du nicht veröffentlichen,
-steht an der Stelle des Knopfs, wer es darf.
+Kompetenzen, fehlende Begriffe. Diese Punkte sind nur Warnungen; veröffentlichen kannst du
+trotzdem. Danach sehen alle das Curriculum, und es ist in der Jahresplanung wählbar. Darfst du
+nicht veröffentlichen, steht an der Stelle des Knopfs, wer es darf.
+
+Gesperrt ist der Knopf in drei Fällen:
+
+- **Im Editor ist etwas nicht gespeichert.** Speichere zuerst.
+- **Es gibt schon ein veröffentlichtes Curriculum** für dieses Fach, diese Stufe und Fassung.
+  Wähle in der Übersicht, welches der Entwurf ersetzt (siehe unten).
+- **Es gibt außer dem Original noch ein weiteres** veröffentlichtes Curriculum für dieselbe
+  Stufe und Fassung. Die Übersicht nennt es in einem roten Kasten. Einen Knopf zum Archivieren
+  gibt es in der Oberfläche noch nicht; melde den Fall über **„Feedback geben"**.
 
 **Je Fach, Klassenstufe und Bildungsplan-Fassung gilt ein Curriculum.** Gibt es schon ein
 veröffentlichtes, wählst du in der Übersicht, welches der Entwurf **ersetzt** — wie bei „Als

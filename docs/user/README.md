@@ -22,12 +22,12 @@ Hat deine Schule dir etwas mitzuteilen, steht es im Kasten „Von deiner Schule�
 ---
 
 > [!IMPORTANT]
-> **Werkzeug, kein Wissensspeicher**
+> **Werkzeug, kein Archiv**
 >
-> {{plattform}} ist eine Werkzeugsammlung — kein dauerhafter Speicher für deine Arbeitsergebnisse.
 > **Chats werden nach 3 Monaten ohne neue Nachrichten automatisch und unwiederbringlich gelöscht.**
-> Ergebnisse, die du behalten möchtest, musst du selbst kopieren und anderweitig sichern
-> (z. B. in ein Dokument oder eine Notiz).
+> Was du behalten willst, sicherst du mit **„Speichern“** unter der Antwort in deiner
+> [Werkstatt](werkstatt.md). Auch dort gilt eine Aufbewahrungsfrist; was du dauerhaft brauchst,
+> lädst du herunter.
 
 ---
 

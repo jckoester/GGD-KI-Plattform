@@ -261,8 +261,11 @@ Fragen mitliest. Ein Zwischenspeichern „nur für mich" gibt es nicht.
 Wenn du an etwas arbeitest, das noch nicht fertig ist, hast du zwei Möglichkeiten:
 
 - **Außerhalb schreiben** und erst den fertigen Text einsetzen.
-- **Die Sichtbarkeit eng stellen** (`privat` oder auf deine Unterrichtsgruppe), solange
-  der Baustein reift, und sie danach weiten.
+- **Die Sichtbarkeit auf „Privat“ stellen**, solange der Baustein reift, und sie danach
+  weiten. Das geht beim Bearbeiten des Bausteins (**Lese-Sichtbarkeit** → **Privat**). Im Sammlungs-Editor
+  gilt beim ersten Speichern die Vorgabe der Bausteinart; der Hinweis über „Speichern“ nennt
+  sie. Nimm nicht **Gruppe**: Zu einer Unterrichtsgruppe gehören auch ihre Schüler:innen, und
+  die lesen dann mit.
 
 Dasselbe gilt für importierte Bausteine: **Der Import ist die Freigabe.** Wer eine Datei
 einspielt, verantwortet ihren Inhalt — es gibt kein Häkchen, das einen Eintrag danach

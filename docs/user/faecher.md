@@ -60,8 +60,9 @@ davon zutrifft:
 Trifft keines von beidem zu, bleibt das Fach aus der Übersicht — es gäbe dort nichts zu
 sehen. Sobald deine Lehrkraft einen Fachassistenten freigibt, erscheint es.
 
-Nutzt deine Schule die Plattform erst mit einem Teil der Fächer, kommt eine dritte Bedingung
-dazu: Deine Lehrkraft muss das Fach für euch **freigeben**. Bis dahin erscheint es nicht.
+Nutzt deine Schule die Plattform erst mit einem Teil der Fächer, gilt statt der zweiten Bedingung
+eine andere: Deine Lehrkraft muss das Fach für euch **freigeben**. Dann erscheint es — auch ohne
+Chat und ohne Assistent —, vorher nicht.
 
 ### Einer Gruppe beitreten
 
@@ -228,13 +229,14 @@ Geh die Punkte der Reihe nach durch:
    sofort.
 2. **Nicht freigegeben?** Steht in deiner Liste unter **Unterricht** bei der Gruppe das Kästchen
    **„Für Schüler:innen sichtbar“**, nutzt deine Schule die Plattform gerade nur mit einem Teil der
-   Gruppen. Dann sehen Schüler:innen das Fach erst, wenn du es anhakst. Fehlt das Kästchen, ist nichts
-   zu tun.
+   Gruppen. Dann sehen Schüler:innen das Fach, sobald du es anhakst — und nur dann; Punkt 3 entfällt.
+   Fehlt das Kästchen, gilt Punkt 3.
 
    <!-- bild: faecher/schueler-sichtbar — Eintrag einer Gruppe unter „Unterricht“ mit dem Kästchen „Für Schüler:innen sichtbar“, Ausschnitt -->
 3. **Im Fach ist nichts zu tun?** Ein Fach erscheint bei Schüler:innen erst, wenn es dort einen
    Assistenten für sie gibt oder sie schon einen Chat darin haben
-   ([Ein Fach fehlt](#ein-fach-fehlt)). Abhilfe: einen Assistenten für die Gruppe freigeben.
+   ([Ein Fach fehlt](#ein-fach-fehlt)). Abhilfe: einen Assistenten für die Gruppe freigeben, bei dem im
+   Editor das **Fach** eingetragen ist und der nicht ausgeblendet ist.
 4. **Teilgruppe ohne Beitritt?** Bei „nur ein Teil der Klasse“ kommt niemand von selbst. Unter dem Code
    steht, wie viele schon beigetreten sind.
 

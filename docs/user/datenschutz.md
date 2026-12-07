@@ -16,9 +16,15 @@ Gespeichert werden:
 
 ## Was landet beim KI-Anbieter?
 
-Wenn du eine Nachricht sendest, wird diese über einen schuleigenen Vermittlungsserver (LiteLLM-Proxy) an den KI-Anbieter weitergeleitet. Dabei wird ausschließlich der **Inhalt der Konversation** übertragen — also deine Fragen und die bisherigen Antworten im aktuellen Gespräch.
+Wenn du eine Nachricht sendest, geht sie über einen schuleigenen Vermittlungsserver an den KI-Anbieter. Übertragen wird der **Inhalt der Konversation**, also deine Fragen und die bisherigen Antworten im aktuellen Gespräch. Dazu kommen die Anweisungen der Plattform an die KI. Damit die Antwort passt, stehen darin einige Angaben:
 
-Der KI-Anbieter erhält **keine** Informationen, die auf dich persönlich schließen lassen: keinen Namen, keine E-Mail-Adresse, keine Klasse, kein Schulkonto. Stattdessen wird ein anonymer Code übermittelt, der keinen Rückschluss auf deine Identität zulässt. Die Zuordnung zwischen Code und Person liegt ausschließlich auf dem Schulserver.
+- bei Schüler:innen die **Klassenstufe**, etwa „Klasse 8“;
+- das **Fach**, wenn der Chat zu einem Fach gehört;
+- in Chats zu einer **Unterrichtsgruppe** ihr Name, etwa „Chemie, 8b“, und der aktuelle Unterricht (siehe unten);
+- das heutige Datum und die schulfreien Tage;
+- die Anweisungen des Assistenten und passende Bausteine aus der Bibliothek.
+
+Der KI-Anbieter erhält **nichts**, was dich als Person erkennbar macht: keinen Namen, keine E-Mail-Adresse, kein Schulkonto. Statt deines Namens wird ein anonymer Code übermittelt, der keinen Rückschluss auf deine Identität zulässt. Die Zuordnung zwischen Code und Person liegt ausschließlich auf dem Schulserver.
 
 ### Aktueller Unterricht in Gruppen-Chats
 
@@ -70,13 +76,20 @@ prüfen.
 
 Damit du in schwierigen Situationen nicht allein bleibst, prüft die Plattform deine
 Nachrichten **lokal auf dem Schulserver** auf Anzeichen einer persönlichen Krise —
-mit einer einfachen Stichwortliste, **ohne KI** und **ohne** dass dafür zusätzliche
-Daten an den KI-Anbieter gesendet werden.
+mit einer einfachen Stichwortliste, **ohne KI**. Die Prüfung selbst schickt nichts an
+den KI-Anbieter.
 
-Erkennt die Plattform einen solchen Hinweis, erscheint im Chat ein **Hilfe-Banner**
-mit schulischen und externen Anlaufstellen. Dein Gespräch wird dabei **nicht**
-unterbrochen, und es werden keine Inhalte über das hinaus gespeichert, was ohnehin
-als Konversation gespeichert wird.
+Erkennt die Plattform einen solchen Hinweis, geschieht dreierlei:
+
+- Im Chat erscheint ein **Hilfe-Banner** mit schulischen und externen Anlaufstellen.
+- Die KI bekommt für ihre Antwort eine zusätzliche Anweisung: ruhig nachfragen, wie es dir
+  geht, auf Hilfe hinweisen, keine Mengen oder Methoden nennen. Diese Anweisung geht mit
+  deiner Nachricht an den KI-Anbieter. Sie enthält keine Angaben über dich.
+- Das Gespräch wird für das **Krisenteam** markiert, ohne deinen Namen (siehe
+  [Wer kann meine Chats lesen?](#wer-kann-meine-chats-lesen)).
+
+Dein Gespräch wird dabei **nicht** unterbrochen. Weitere Inhalte als die Konversation selbst
+werden nicht gespeichert.
 
 > 📷 *Screenshot folgt: Hilfe-Banner mit Anlaufstellen im Chat.*
 <!-- Ersetzen durch: ![Hilfe-Banner](/help-images/datenschutz/hilfe-banner.png) -->
@@ -95,6 +108,9 @@ einsehbar. In zwei eng geregelten Ausnahmefällen ist ein Zugriff möglich:
   ersetzt hast, ist in dieser Einsicht weiterhin zu sehen (als ersetzt gekennzeichnet) —
   in deinem eigenen Verlauf nicht mehr.
 - **Rechtliche Verpflichtung:** etwa auf richterliche Anordnung.
+
+Außerdem kannst du einen Chat selbst weitergeben: Hängst du ihn an eine
+[Rückmeldung](#rückmeldungen), lesen die Administrator:innen der Schule diese Kopie.
 
 Die Plattform kann ein Gespräch **nicht** von sich aus deiner Person zuordnen: Die
 Verbindung zwischen dem anonymen Code und einer Person liegt allein auf dem Schulserver.
@@ -134,8 +150,8 @@ Planungen anderer. Der Baustein bleibt, die Verbindung zu dir wird entfernt.
 > sichergestellt, dass Hilfe nicht an einer zu frühen Löschung scheitert.
 
 > [!IMPORTANT]
-> Ergebnisse, die du aufbewahren möchtest, musst du
-> selbst kopieren — {{plattform}} ist kein dauerhafter Wissensspeicher.
+> Was du über die Aufbewahrungsfrist hinaus brauchst, lade aus der Werkstatt herunter —
+> {{plattform}} ist kein dauerhaftes Archiv.
 
 ## Deine Daten ansehen, herunterladen, löschen
 
@@ -179,15 +195,17 @@ gespeichert:
 |-----|-------|---------|
 | Dein Meldungstext samt technischem Kontext (Version, Seite, Browser, Fenstergröße; aus dem Chat auch Assistent und Modell) | Du schreibst ihn, den Kontext legt die Plattform bei | 180 Tage nach dem Abschluss der Meldung |
 | Eine **freiwillige** Kontaktangabe | nur wenn du das Feld ausfüllst | beim Abschluss der Meldung, spätestens mit der Meldung |
-| Eine **Kopie des Chats**, wenn du ihn ausdrücklich anhängst | nur nach deinem Häkchen | beim Abschluss der Meldung, sofern sie nicht ausdrücklich behalten wird |
+| Eine **Kopie des Chats**, wenn du ihn anhängst | nur mit gesetztem Häkchen (über das Symbol im Chat ist es schon gesetzt) | beim Abschluss der Meldung, sofern sie nicht ausdrücklich behalten wird |
 
 Die Meldung trägt dein Pseudonym und deine Rolle — sonst keine Identität. Lesen können sie
 nur die Administrator:innen der Schule; sie dient allein der Verbesserung der Plattform.
 Eine Kontaktangabe wird **ausschließlich** für Rückfragen zu dieser einen Meldung
 genutzt, nie als Grundlage für Einsicht in Chats.
 
-Der angehängte Chat bleibt damit **länger erhalten** als die normalen drei Monate — er
-folgt der Frist der Meldung. Das geschieht nur auf dein ausdrückliches Häkchen hin.
+Den angehängten Chat lesen die Administrator:innen ebenfalls. Er bleibt **länger erhalten**
+als die normalen drei Monate, denn er folgt der Frist der Meldung. Öffnest du das Formular über
+das Symbol im Chat, ist das Häkchen schon gesetzt; nimm es heraus, wenn du den Chat nicht
+mitschicken willst.
 
 Wird dein Konto gelöscht, bleibt die Meldung als Befund über die Software bestehen,
 verliert aber Pseudonym und Kontaktangabe und ist dann niemandem mehr zuzuordnen.

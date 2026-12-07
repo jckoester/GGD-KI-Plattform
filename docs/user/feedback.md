@@ -27,7 +27,9 @@ Im Formular:
 - **Worum geht es?** — Fehler, Verbesserungsvorschlag oder Sonstiges.
 - **Was ist passiert?** — mindestens 20 Zeichen. Je genauer, desto besser: Was hast du
   getan, was ist passiert, was hattest du erwartet?
-- **Aktuellen Chat anhängen** — nur sichtbar, wenn ein Chat offen ist. Standardmäßig aus.
+- **Aktuellen Chat anhängen** — nur sichtbar, wenn ein Chat offen ist. Öffnest du das Formular
+  über das Symbol im Chat, ist das Häkchen schon gesetzt; über das Nutzermenü ist es aus. Nimm
+  es heraus, wenn die Administration den Chat nicht lesen soll.
 - **Wie erreichen wir dich?** — freiwillig, siehe unten.
 
 ## Was automatisch mitgeschickt wird

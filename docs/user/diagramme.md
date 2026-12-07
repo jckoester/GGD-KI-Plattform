@@ -35,8 +35,9 @@ Ist eine Grafik zu breit für den Chat, wird sie verkleinert und bekommt unten r
 Schaltpläne erscheinen mit den **Symbolen aus dem Unterricht** (DIN/IEC): der Widerstand als
 Rechteck, der Schalter als einfacher Hebel.
 
-Am besten gelingen sie mit dem Assistenten **„Schaltpläne zeichnen“** (Physik, ab Klasse 8). Fragst
-du im Chat nach einem Schaltplan, schlägt der Chat ihn dir vor. Er kennt bewährte Vorlagen und
+Am besten gelingen sie mit dem Assistenten **„Schaltpläne zeichnen“** (Physik, ab Klasse 8). Du
+findest ihn unter **Assistenten**. Fragen Schüler:innen im Chat nach einem Schaltplan, schlägt der
+Chat ihn ihnen vor; Lehrkräften macht der Chat keine Vorschläge. Er kennt bewährte Vorlagen und
 zeichnet deshalb sauberer als der Chat ohne Assistenten:
 
 - Grundstromkreis, Reihen- und Parallelschaltung, gemischte Schaltungen;
