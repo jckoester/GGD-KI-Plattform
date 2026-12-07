@@ -358,7 +358,7 @@ describe('renderMarkdown — `style` ist kein Kanal nach draußen', () => {
 
 describe('renderMarkdown — Formeln brechen kein Attribut auf', () => {
     it('Formel im alt-Text bleibt Klartext statt HTML', () => {
-        const dom = alsDom('![$x^2$](https://a.de/b.png)')
+        const dom = alsDom('![$x^2$](/b.png)')
         const img = dom.querySelector('img')
         expect(img?.getAttribute('alt')).toBe('$x^2$')
         // Nichts ist aus dem Tag herausgerutscht: das Bild ist das einzige Element.
@@ -368,19 +368,19 @@ describe('renderMarkdown — Formeln brechen kein Attribut auf', () => {
     it('auch mit einem `>` im alt-Text davor', () => {
         // Das `>` bleibt im Attributwert unescaped — ein naiver Tag-Scanner hielte das
         // Tag hier für beendet und setzte den Rest als HTML ein.
-        const dom = alsDom('![a > b $x^2$](https://a.de/b.png)')
+        const dom = alsDom('![a > b $x^2$](/b.png)')
         expect(dom.querySelector('img')?.getAttribute('alt')).toBe('a > b $x^2$')
         expect(dom.querySelectorAll('span.katex')).toHaveLength(0)
     })
 
     it('im Textfluss wird weiterhin echtes KaTeX eingesetzt', () => {
-        const dom = alsDom('Text $x^2$ und ![bild](https://a.de/b.png)')
+        const dom = alsDom('Text $x^2$ und ![bild](/b.png)')
         expect(dom.querySelectorAll('span.katex').length).toBeGreaterThan(0)
         expect(dom.querySelector('img')?.getAttribute('alt')).toBe('bild')
     })
 
     it('Anführungszeichen in der Formel sprengen das Attribut nicht', () => {
-        const dom = alsDom('![$\\text{a"b}$](https://a.de/b.png)')
+        const dom = alsDom('![$\\text{a"b}$](/b.png)')
         expect(dom.querySelectorAll('img')).toHaveLength(1)
         expect(handler(dom)).toEqual([])
     })
@@ -569,7 +569,9 @@ describe('Bild-Platzhalter im Chat (28.11.2026)', () => {
         const text = 'Hier:\n\n![Skizze](bild)\n\n![B](bild.png) ![E](https://example.org/a.png) ![I](/api/images/1)'
         const chat = renderMarkdown(text, { ohneBildPlatzhalter: true })
         expect(chat).not.toContain('src="bild')
-        expect(chat).toContain('src="https://example.org/a.png"')
+        // Fremde Adressen lädt der Chat nicht (Schritt 10, `fremde_quellen.js`) — ein Link statt Bild.
+        expect(chat).not.toContain('src="https://example.org/a.png"')
+        expect(chat).toContain('Externes Bild — nicht geladen: E')
         expect(chat).toContain('src="/api/images/1"')
         expect(renderMarkdown(text)).toContain('src="bild"')     // außerhalb des Chats unverändert
     })

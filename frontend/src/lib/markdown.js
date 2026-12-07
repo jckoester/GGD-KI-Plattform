@@ -3,6 +3,7 @@ import markedFootnote from 'marked-footnote';
 import { hilfeAusChat } from './hilfe_link.js';
 import { ohneSymbole, symbolHtml } from './hilfe_symbole.js';
 import DOMPurify from 'dompurify';
+import { fremdeQuellenSperren } from './fremde_quellen.js';
 import hljs from 'highlight.js/lib/core';
 import katex from 'katex';
 import 'katex/contrib/mhchem'; // registriert \ce{} und \pu{} (Chemie) auf der katex-Instanz
@@ -35,6 +36,9 @@ hljs.registerLanguage('markdown', markdown);
 hljs.registerLanguage('plaintext', plaintext);
 
 marked.use({ gfm: true, breaks: true });
+
+// Kein Nachladen fremder Quellen aus angezeigtem Text (Schritt 10, `lib/fremde_quellen.js`).
+fremdeQuellenSperren(DOMPurify);
 
 // Code-Block-Renderer
 const renderer = new marked.Renderer();

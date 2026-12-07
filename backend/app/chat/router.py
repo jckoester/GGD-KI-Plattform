@@ -1397,8 +1397,13 @@ def bildarten_fuer(
     return freigegeben
 
 
+# Hilfe-Durchsicht D, Schritt 10: Mistral Small schrieb trotz des Satzes zusätzlich
+# `![…](https://image.pollinations.ai/…)` in die Antwort — ein bekanntes Muster aus dem Training.
+# Der Satz nennt das jetzt ausdrücklich; die Sicherung ist aber der Renderer
+# (`frontend/src/lib/fremde_quellen.js`), der fremde Bilder nicht lädt.
 _BILD_NOTIZ = ("Bild wurde erzeugt und gespeichert. Es erscheint automatisch unter der Antwort — "
-               "nicht als Bild oder Link in den Text einfügen.")
+               "nicht als Bild oder Link in den Text einfügen. Erfinde keine Bild-Adressen und "
+               "verweise auf keine anderen Bilddienste.")
 
 
 def _generate_image_definition(ctx: SchemaContext) -> dict:

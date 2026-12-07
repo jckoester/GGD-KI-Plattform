@@ -419,7 +419,7 @@ class TestFormelnImStundenPdf:
 
         gefangen = {}
 
-        def _html(string=None, base_url=None):
+        def _html(string=None, base_url=None, url_fetcher=None):
             gefangen["html"] = string
             doc = MagicMock()
             doc.write_pdf = MagicMock(return_value=b"%PDF-fake")

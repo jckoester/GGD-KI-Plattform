@@ -17,6 +17,7 @@ from typing import Optional
 from pydantic import BaseModel, Field
 
 from app.context.svg_pruefung import pruefe_svg
+from app.export.lokal import lokaler_fetcher
 
 TEMPLATES = os.path.join(os.path.dirname(__file__), "templates")
 
@@ -112,7 +113,7 @@ async def render_pdf(anfrage: PdfAnfrage) -> bytes:
     import weasyprint
 
     html = pdf_html(anfrage)
-    return await asyncio.to_thread(lambda: weasyprint.HTML(string=html, base_url=TEMPLATES).write_pdf())
+    return await asyncio.to_thread(lambda: weasyprint.HTML(string=html, base_url=TEMPLATES, url_fetcher=lokaler_fetcher()).write_pdf())
 
 
 _UMLAUTE = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "ß": "ss"})

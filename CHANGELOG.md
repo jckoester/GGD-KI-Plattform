@@ -82,6 +82,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Behoben
 
+- **Fremde Bilder wurden geladen.** Schrieb ein Modell ein Bild mit fremder Adresse in seine Antwort (etwa
+  `image.pollinations.ai`), lud der Browser es bei jedem Öffnen — Bild-Prompt und IP-Adresse gingen an einen
+  Dritten. Chat, Bausteine, Werkstatt, Hilfe und Diagramme laden jetzt nur eigene Bilder; ein fremdes erscheint als
+  Link „Externes Bild — nicht geladen“. Auch der PDF-Export holt nichts mehr von fremden Servern.
+
 - Wörter aus dem Code in der Oberfläche ersetzt: „Kontextknoten“ (Lupe), „Einstiegsknoten“ und rohe Bausteinarten
   im Archiv, „Slots“ im Planer, „Engagements“ nach dem Nachbereiten, „school lesen, private bearbeiten“ im
   Sammlungs-Editor, „Edition“; ein Wächter prüft künftig auch Tooltips.

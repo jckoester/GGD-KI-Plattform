@@ -14,6 +14,7 @@ from app.context.curriculum_rahmen import rahmen_abschnitte
 from app.context.editions import BP_STATUS_CURRICULUM
 from app.context.querverweise import faecher_je_kompetenz
 from app.db.models import ContextNode
+from app.export.lokal import lokaler_fetcher
 
 logger = logging.getLogger(__name__)
 
@@ -504,7 +505,7 @@ async def render_curriculum_pdf(db: AsyncSession, tree: dict) -> bytes:
         rahmen=await _build_pdf_rahmen(meta),
         kapitel=await _build_pdf_kapitel(tree, await faecher_je_kompetenz(db, tree), await export_zeilen(db, tree)),
     )
-    pdf_bytes = weasyprint.HTML(string=html_str, base_url=templates_dir).write_pdf()
+    pdf_bytes = weasyprint.HTML(string=html_str, base_url=templates_dir, url_fetcher=lokaler_fetcher()).write_pdf()
     return pdf_bytes
 
 

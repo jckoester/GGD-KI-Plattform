@@ -27,6 +27,7 @@ from app.context.curriculum_abdeckung import (
 )
 from app.context.editions import KUENFTIG
 from app.db.models import ContextNode
+from app.export.lokal import lokaler_fetcher
 
 ENTWURF = "draft"
 GELTEND, KOMMEND, AELTER = "geltend", "kommend", "aelter"
@@ -268,4 +269,4 @@ def abdeckung_pdf(a: dict, fach: str, nur_luecken: bool = False) -> bytes:
         unterzeile=f"{fach} · {ort} · Stand {date.today().strftime('%d.%m.%Y')}{zusatz}",
         a=a, bilanz=bilanz, gruppen=gruppen,
         leer="Alle Kompetenzen sind abgedeckt." if teil["gesamt"] else "Keine Kompetenzen hinterlegt.")
-    return weasyprint.HTML(string=html, base_url=vorlagen).write_pdf()
+    return weasyprint.HTML(string=html, base_url=vorlagen, url_fetcher=lokaler_fetcher()).write_pdf()

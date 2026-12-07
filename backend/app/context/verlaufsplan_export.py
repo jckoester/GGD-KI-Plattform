@@ -18,6 +18,7 @@ from typing import Optional
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.context.verlaufsplan import NICHT_MEHR_IM_CURRICULUM
+from app.export.lokal import lokaler_fetcher
 
 #: Sätze unter der Bilanz, wie auf der Planseite (`VerlaufsplanBilanz.svelte`)
 BAND_HINWEIS = "Das Curriculum gilt für mehrere Stufen; „Soll“ ist die Stundenzahl für das ganze Band."
@@ -171,7 +172,7 @@ async def render_pdf(k: dict) -> bytes:
     import weasyprint
 
     html = pdf_html(k)
-    return await asyncio.to_thread(lambda: weasyprint.HTML(string=html, base_url=TEMPLATES).write_pdf())
+    return await asyncio.to_thread(lambda: weasyprint.HTML(string=html, base_url=TEMPLATES, url_fetcher=lokaler_fetcher()).write_pdf())
 
 
 # ── DOCX / ODT ────────────────────────────────────────────────────────────────

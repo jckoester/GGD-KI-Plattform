@@ -14,6 +14,11 @@
  * - Ladezustand während des Fetch; Fehler zeigen eine dezente Meldung + die Quelle.
  */
 import DOMPurify from 'dompurify';
+import { fremdeQuellenSperren } from './fremde_quellen.js';
+
+// Diagramme und Abbildungen laden nichts von fremden Servern (Schritt 10) — auch wenn
+// `markdown.js` (das den Haken sonst einrichtet) noch nicht geladen ist.
+fremdeQuellenSperren(DOMPurify);
 
 const BASE = '/api';
 

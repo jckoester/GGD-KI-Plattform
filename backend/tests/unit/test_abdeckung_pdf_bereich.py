@@ -9,13 +9,15 @@ def _html(monkeypatch, a, **kw) -> str:
     gesehen = {}
 
     class _Html:
-        def __init__(self, string, base_url=None):
+        def __init__(self, string, base_url=None, url_fetcher=None):
             gesehen["html"] = string
 
         def write_pdf(self):
             return b"%PDF"
 
     monkeypatch.setitem(sys.modules, "weasyprint", types.SimpleNamespace(HTML=_Html))
+    # Der Export gibt `lokaler_fetcher()` mit (Schritt 10) — der liest `weasyprint.urls`.
+    monkeypatch.setitem(sys.modules, "weasyprint.urls", types.SimpleNamespace(URLFetcher=lambda **_: None))
     assert abdeckung_pdf(a, "Chemie", **kw) == b"%PDF"
     return gesehen["html"]
 

@@ -14,6 +14,7 @@ import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import ContextEdge, ContextNode, LessonSlot
+from app.export.lokal import lokaler_fetcher
 
 logger = logging.getLogger(__name__)
 
@@ -321,7 +322,7 @@ async def export_pdf(data: LessonExport) -> bytes:
         total=total,
         ohne_dauer=ohne_dauer_zusatz(ohne),
     )
-    return weasyprint.HTML(string=html_str, base_url=str(_TEMPLATES_DIR)).write_pdf()
+    return weasyprint.HTML(string=html_str, base_url=str(_TEMPLATES_DIR), url_fetcher=lokaler_fetcher()).write_pdf()
 
 
 #: Spaltenanteile der Phasentabelle in DOCX/ODT in Prozent — Zeit, Prio, Phase, Sozialform/Methode,

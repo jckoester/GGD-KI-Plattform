@@ -291,6 +291,12 @@ freigeschaltet“, nimm einen anderen Assistenten oder sag der Administration Be
 **„Das ausgewählte Modell unterstützt keine Bilddateien.“**
 Siehe [Dateien hochladen](#dateien-hochladen).
 
+**„Externes Bild — nicht geladen“**
+Die KI hat in ihre Antwort ein Bild von einer fremden Internetseite geschrieben. {{plattform}} lädt
+solche Bilder nicht: Sonst gingen deine Frage und deine Adresse an diese Seite. Ein Klick auf den
+Link öffnet das Bild, wenn du es trotzdem sehen willst. Bilder, die {{plattform}} selbst erzeugt,
+stehen unter der Antwort.
+
 **Die Antwort kommt nicht / der Chat hängt, ohne Meldung**
 Lade die Seite neu. Dein Gespräch bleibt erhalten — unter „Letzte Chats“ machst du weiter.
 Kommt eine andere Fehlermeldung oder hängt es immer wieder, melde es über

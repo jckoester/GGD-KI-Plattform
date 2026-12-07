@@ -18,6 +18,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.export import pandoc
+from app.export.lokal import lokaler_fetcher
 from app.export.prerender import prerender_diagrams
 
 # fmt → MIME-Typ des Ausgabeformats.
@@ -77,7 +78,7 @@ async def _to_pdf(markdown: str, *, title: str, extra_css: str = "") -> bytes:
     html_str = _jinja.get_template("document_pdf.html").render(
         title=title, body_html=body_html, extra_css=extra_css,
     )
-    return weasyprint.HTML(string=html_str, base_url=_TEMPLATES_DIR).write_pdf()
+    return weasyprint.HTML(string=html_str, base_url=_TEMPLATES_DIR, url_fetcher=lokaler_fetcher()).write_pdf()
 
 
 async def export_document(
