@@ -43,6 +43,9 @@ class LoginChallenge:
     # kurzlebiges HttpOnly-Cookie (Browser-Bindung + PKCE) und gibt ihn **nie** an den
     # Client zurück (wird vor der Antwort auf None gesetzt).
     code_verifier: str | None = None
+    #: Name des Anmeldedienstes für den Knopf „Anmelden mit …“ (`sso.anzeigename` in
+    #: `auth.yaml`); leer → die Oberfläche schreibt „Mit Schulkonto anmelden“.
+    anbieter: str | None = None
 
 
 @dataclass

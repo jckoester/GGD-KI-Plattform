@@ -67,6 +67,12 @@ Darüber steht der Kasten „Von deiner Schule“ aus dem Site-Text `hilfe` (Ein
 - **Diagramme** (```` ```mermaid ````) rendert `use:renderDiagrams` (`lib/diagrams.js`) an beiden
   Hilfeseiten, wie im Chat (seit 0.87; vorher gab es in der Hilfe kein Diagramm). Wächter
   `lib/hilfe_diagramme.test.js`.
+- **Symbole der Oberfläche:** `{{symbol:voll}}`, `teil`, `bereich`, `fehlt` zeichnet die Hilfeseite
+  als Lucide-Symbol in der Farbe der Oberfläche, mit `aria-label` (`lib/hilfe_symbole.js`, Erweiterung
+  `hilfesymbol` in `lib/markdown.js`). Nur bei `dokuLinks`; im Chat, in Bausteinen und in
+  Suchtreffern steht das Wort, ebenso im Hilfe-Kontext für das Modell (`ohne_symbole` in
+  `app/context/hilfe.py`). Ein neues Symbol trägt man in beiden Listen ein; `test_hilfe_symbole.py`
+  vergleicht sie, `lib/hilfe_symbole.test.js` meldet unbekannte Namen in `docs/user`.
 
 ## Suche
 

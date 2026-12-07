@@ -123,8 +123,8 @@
 
 {#if !slots.length}
     <div class="py-12 text-center text-sm text-light-tx-2 dark:text-dark-tx-2">
-        Noch keine Slots generiert. Bitte erst ein Wochenmuster anlegen und
-        Slots generieren.
+        Noch keine Stunden. Leg unter „Wochenmuster“ fest, wann die Gruppe Unterricht hat,
+        und wähle „Speichern und Stunden erzeugen“.
     </div>
 {:else}
     <!-- Spaltenheader (sticky, volle Breite) -->

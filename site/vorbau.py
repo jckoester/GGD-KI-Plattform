@@ -207,6 +207,40 @@ def platzhalter_ersetzen(text: str, name: str) -> str:
     return text.replace(PLATZHALTER, name)
 
 
+# Symbole der Oberfläche (`{{symbol:voll}}`, Hilfe-Durchsicht D, Schritt 7). Eine Quelle: die Liste
+# der App (`frontend/src/lib/hilfe_symbole.js`), Wort und SVG werden dort gelesen. Farben fest (Flexoki
+# 600/400 wie die Tokens der App) — die Seite kennt die Tailwind-Klassen der App nicht.
+SYMBOLE_JS = SITE.parent / "frontend" / "src" / "lib" / "hilfe_symbole.js"
+SYMBOL_FARBE = {"voll": "#66800B", "teil": "#DA702C", "bereich": "#205EA6", "fehlt": "#AF3029"}
+_SYMBOL = re.compile(r"\{\{symbol:([a-z]+)\}\}")
+
+
+def symbole_lesen(quelle: Path = SYMBOLE_JS) -> dict[str, tuple[str, str]]:
+    """Name → (Wort, SVG-Inhalt) aus der Liste der App."""
+    text = quelle.read_text(encoding="utf-8")
+    eintraege = re.findall(
+        r"^    (\w+): \{\n        wort: '([^']+)',\n        farbe: '[^']*',\n        svg: _svg\('([^']*)'\)",
+        text, re.MULTILINE,
+    )
+    return {name: (wort, svg) for name, wort, svg in eintraege}
+
+
+def symbole_ersetzen(text: str, symbole: dict[str, tuple[str, str]]) -> str:
+    """`{{symbol:name}}` → kleines Inline-SVG mit Wort für Bildschirmleser, außerhalb von Code."""
+    def eines(m: re.Match) -> str:
+        if m.group(1) not in symbole:
+            return m.group(0)
+        wort, svg = symbole[m.group(1)]
+        farbe = SYMBOL_FARBE.get(m.group(1), "currentColor")
+        return (
+            f'<span role="img" aria-label="{wort}" title="{wort}" style="color:{farbe};vertical-align:-0.15em">'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" '
+            f'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '
+            f'aria-hidden="true">{svg}</svg></span>'
+        )
+    return ausser_code(text, lambda t: _SYMBOL.sub(eines, t))
+
+
 FUER = {"teacher": "Lehrkräfte", "admin": "Administration", "review": "Krisenteam"}
 
 
@@ -377,12 +411,13 @@ def vorbau(ziel: Path = ZIEL, entwuerfe: bool = False) -> int:
         shutil.copytree(HILFE_BILDER, ziel / "help-images", ignore=shutil.ignore_patterns("*.md"))
 
     texte: dict[str, str] = {}
+    symbole = symbole_lesen()
     for bereich in BEREICHE:
         for quelle in sorted((DOCS / bereich).glob("*.md")):
             datei = f"{bereich}/{seitenname(quelle.name)}"
             text = quelle.read_text(encoding="utf-8")
             if bereich == "user":
-                text = platzhalter_ersetzen(text, name)
+                text = symbole_ersetzen(platzhalter_ersetzen(text, name), symbole)
             if datei == "user/index.md":
                 text = _nach_ueberschrift(text, HINWEIS_DUZEN)
                 text = text.replace("<!-- verzeichnis -->", verzeichnis(eintraege))

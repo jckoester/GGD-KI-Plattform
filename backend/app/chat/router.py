@@ -247,6 +247,10 @@ _TITLE_TIMEOUT = httpx.Timeout(5.0)
 # Ereignis `fehler`.
 _ABBRUCH_ZEIT = "Der KI-Dienst hat zu lange nicht geantwortet. Schick die Nachricht bitte noch einmal ab."
 _ABBRUCH_VERBINDUNG = "Die Verbindung zum KI-Dienst ist abgebrochen. Schick die Nachricht bitte noch einmal ab."
+_ABGELEHNT = (
+    "Der KI-Dienst hat die Anfrage abgelehnt. Schick sie noch einmal ab; hält es an, "
+    "melde es über „Feedback geben“."
+)
 _ABBRUCH_ABGELEHNT = (
     "Der KI-Dienst hat die Anfrage mittendrin abgelehnt. Schick die Nachricht bitte noch einmal ab."
 )
@@ -2623,7 +2627,7 @@ async def chat(
         ):
             raise HTTPException(
                 status_code=422,
-                detail="Das ausgewählte Modell unterstützt keine Bilddateien. Bitte wähle ein Modell mit Vision-Support (z. B. GPT-4o).",
+                detail="Das ausgewählte Modell unterstützt keine Bilddateien. Wähle ein anderes Modell und schick die Nachricht noch einmal.",
             )
         raise HTTPException(status_code=502, detail="LiteLLM Proxy nicht erreichbar")
 
@@ -2648,7 +2652,9 @@ async def chat(
             raise HTTPException(status_code=403, detail=modell_gesperrt_text(current_user, active_assistant))
         raise HTTPException(
             status_code=response.status_code,
-            detail=f"LiteLLM Fehler: {error_body.decode()}" if error_body else "LiteLLM Fehler",
+            # Der Antwortkörper des Proxys steht oben im Log; in die Oberfläche gehört ein Satz
+            # (Hilfe-Durchsicht D, Schritt 2) — der rohe Körper verriet Interna und half niemandem.
+            detail=_ABGELEHNT,
         )
 
     # Deployment-Kennung für die Modell-Transparenz. LiteLLM gibt weder in `response.model`

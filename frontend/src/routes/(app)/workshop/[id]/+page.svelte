@@ -180,7 +180,7 @@
                     {/if}
                     {#if info.uebernehmbar}
                         <button type="button" onclick={() => (uebernahmeOffen = true)} class={knopf}>
-                            <Share2 class="w-4 h-4" /> {info.baustein_id ? 'Baustein aktualisieren' : 'Als Baustein übernehmen'}
+                            <Share2 class="w-4 h-4" /> {info.baustein_id ? 'Baustein aktualisieren' : 'Als Baustein speichern'}
                         </button>
                     {/if}
                     {#if info.kind === 'document'}

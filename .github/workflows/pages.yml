@@ -26,6 +26,7 @@ on:
       - "docs/**"
       - "site/**"
       - "frontend/static/help-images/**"
+      - "frontend/src/lib/hilfe_symbole.js"
       - "frontend/src/lib/peleHilfen.js"
       - "frontend/package-lock.json"
       - ".github/workflows/pages.yml"

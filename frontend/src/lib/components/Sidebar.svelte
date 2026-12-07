@@ -463,7 +463,10 @@
 
         {/if}
         {#if $zeigtEintrag('subjects')}
-    {#if $visibleSidebarSubjectSections.length > 0}
+    <!-- Schüler:innen sehen „Meine Fächer“ immer (Hilfe-Durchsicht D, F2, Jan 07.12.2026):
+         Dort steht „Einer Gruppe beitreten“ — ohne den Eintrag war der Beitrittscode nur über
+         die Einrichtung oder die Adresse `/subjects` zu erreichen. Lehrkräfte wie bisher erst mit Fach. -->
+    {#if $visibleSidebarSubjectSections.length > 0 || !istLehrkraft}
               <div class="mt-2">
                 <SidebarBereich
                     href="/subjects"

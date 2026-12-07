@@ -73,9 +73,7 @@ Warum eine Kachel manchmal fehlt: [Erste Schritte](erste-schritte.md#wann-eine-k
 Steht ein Fach nicht in deiner Fachübersicht, gibt es zwei Gründe:
 
 - **Du bist noch nicht in der Gruppe.** Hat deine Lehrkraft einen **Beitrittscode** genannt, tipp
-  ihn unter **Meine Fächer** in das Feld **„Einer Gruppe beitreten“**. Fehlt „Meine Fächer“ noch
-  in der Seitenleiste, geht es über die Einrichtung (Kasten „Einrichtung“ oben im **Profil**,
-  Seite „Deine Fächer“). Hat die Lehrkraft die Gruppe ohne Code angelegt, meldest du dich einmal ab
+  ihn unter **Meine Fächer** (Seitenleiste) in das Feld **„Einer Gruppe beitreten“**. Hat die Lehrkraft die Gruppe ohne Code angelegt, meldest du dich einmal ab
   und wieder an.
 - **Im Fach gibt es noch nichts zu tun** — keinen Assistenten und keinen Chat. Dann erscheint es,
   sobald deine Lehrkraft einen Assistenten für die Gruppe freigibt.

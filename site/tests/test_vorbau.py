@@ -303,3 +303,22 @@ def _nur_text(text: str) -> str:
     teile = []
     vorbau.ausser_code(text, lambda t: teile.append(t) or t)
     return "".join(teile)
+
+
+class TestSymbole:
+    """`{{symbol:…}}` aus der Hilfe (Hilfe-Durchsicht D, Schritt 7) — Liste aus der App."""
+
+    def test_liest_die_liste_der_app(self):
+        symbole = vorbau.symbole_lesen()
+        assert set(symbole) == {"voll", "teil", "bereich", "fehlt"}
+        assert symbole["voll"][0] == "eingetragen"
+        assert "<path" in symbole["voll"][1]
+
+    def test_ersetzt_ausser_code(self):
+        symbole = vorbau.symbole_lesen()
+        text = vorbau.symbole_ersetzen("Stand {{symbol:fehlt}} und `{{symbol:fehlt}}`", symbole)
+        assert 'aria-label="fehlt"' in text and "<svg" in text
+        assert "`{{symbol:fehlt}}`" in text
+
+    def test_unbekannt_bleibt(self):
+        assert vorbau.symbole_ersetzen("{{symbol:x}}", {}) == "{{symbol:x}}"

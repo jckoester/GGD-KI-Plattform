@@ -45,6 +45,22 @@ _ZAUN = re.compile(r"^\s*(```|~~~)")
 #: ``PLATZHALTER_PLATTFORM`` in ``frontend/src/lib/help-nav.js``.
 PLATZHALTER_PLATTFORM = "{{plattform}}"
 
+#: Symbole der Oberfläche in der Hilfe (`{{symbol:voll}}`, Hilfe-Durchsicht D, Schritt 7). Die
+#: Hilfeseite zeichnet sie (`frontend/src/lib/hilfe_symbole.js`); das Modell bekommt das Wort.
+#: Gleiche Namen und Wörter wie dort — der Test `test_hilfe_symbole.py` vergleicht beide.
+SYMBOL_WORTE = {
+    "voll": "eingetragen",
+    "teil": "teilweise",
+    "bereich": "über den Bereich",
+    "fehlt": "fehlt",
+}
+_SYMBOL = re.compile(r"\{\{symbol:([a-z]+)\}\}")
+
+
+def ohne_symbole(text: str) -> str:
+    """Jedes `{{symbol:name}}` wird sein Wort; Unbekanntes bleibt stehen."""
+    return _SYMBOL.sub(lambda m: SYMBOL_WORTE.get(m.group(1), m.group(0)), text)
+
 #: Name, wenn die Schule keinen setzt: der Name der Software — wie ``VORGABE_NAME`` in
 #: ``frontend/src/lib/branding.js`` und ``site_name`` in ``site/mkdocs.yml``
 #: (``tests/unit/test_vorgabename.py``).
@@ -292,7 +308,7 @@ def abschnitte(verzeichnis: Path | None = None, name: str | None = None) -> list
         if not s.uebernommen:
             continue
         text = (verzeichnis / f"{s.file}.md").read_text(encoding="utf-8")
-        ergebnis += zerlege(text.replace(PLATZHALTER_PLATTFORM, name), s, slugs)
+        ergebnis += zerlege(ohne_symbole(text.replace(PLATZHALTER_PLATTFORM, name)), s, slugs)
     return ergebnis
 
 

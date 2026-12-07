@@ -851,7 +851,7 @@
       {#if reviewMode && reviewStep === 'done' && reviewResult}
         <section class="border border-light-gr/30 dark:border-dark-gr/30 rounded-lg p-4 space-y-2 bg-light-gr-bg/40 dark:bg-dark-gr-bg/10">
           <p class="text-sm font-medium text-light-gr dark:text-dark-gr">
-            ✓ Stunde nachbereitet — {reviewResult.engagements_written} Engagement{reviewResult.engagements_written !== 1 ? 's' : ''} gespeichert.
+            ✓ Stunde nachbereitet.
           </p>
           {#if reviewResult.open_phases.length > 0}
             <p class="text-xs text-light-tx-2 dark:text-dark-tx-2">

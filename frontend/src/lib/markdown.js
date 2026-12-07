@@ -1,6 +1,7 @@
 import { marked } from 'marked';
 import markedFootnote from 'marked-footnote';
 import { hilfeAusChat } from './hilfe_link.js';
+import { ohneSymbole, symbolHtml } from './hilfe_symbole.js';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js/lib/core';
 import katex from 'katex';
@@ -407,7 +408,29 @@ const abbildungExt = {
     },
 };
 
-marked.use({ extensions: [katexBlockExt, katexInlineExt, abbildungExt] });
+/**
+ * `{{symbol:voll}}` — ein Symbol der Oberfläche in der Hilfe (`lib/hilfe_symbole.js`).
+ * Gezeichnet nur auf Hilfeseiten (`dokuLinks`); in Chat und Bausteinen steht das Wort — eine
+ * Antwort des Modells soll keine Bedienelemente nachahmen können.
+ */
+const symbolExt = {
+    name: 'hilfesymbol',
+    level: 'inline',
+    start(src) {
+        const i = src.indexOf('{{symbol:');
+        return i < 0 ? undefined : i;
+    },
+    tokenizer(src) {
+        const treffer = /^\{\{symbol:([a-z]+)\}\}/.exec(src);
+        if (treffer) return { type: 'hilfesymbol', raw: treffer[0], name: treffer[1] };
+    },
+    renderer(token) {
+        if (_dokuLinks) return symbolHtml(token.name) ?? escapeAttr(token.raw);
+        return escapeAttr(ohneSymbole(token.raw));
+    },
+};
+
+marked.use({ extensions: [katexBlockExt, katexInlineExt, abbildungExt, symbolExt] });
 
 // ── Fußnoten (0.12, AP6b) ───────────────────────────────────────────────────
 // `[^1]` im Text, `[^1]: …` darunter. Beide Exporte setzen sie um (PDF über das

@@ -259,12 +259,11 @@ Was im Chat entsteht, ist zunächst flüchtig: Nach drei Monaten ohne neue Nachr
 das Gespräch gelöscht. Ein gelungenes Arbeitsblatt, eine Mindmap, eine Zusammenfassung —
 das soll bleiben und wiederauffindbar sein. Dafür gibt es **„Als Baustein speichern"**.
 
-Drei Stellen führen zum selben Formular; der Knopf heißt je Ort etwas anders:
+Drei Stellen führen zum selben Formular, der Knopf heißt überall **„Als Baustein speichern“**:
 
-- **Im Chat**, in der Leiste unter der Antwort: **„Als Baustein speichern“**.
-- **In der [Werkstatt](werkstatt.md)**, in der Liste an jedem Dokument und Flussdiagramm:
-  **„Als Baustein“**.
-- **In der Ansicht eines Produkts** in der Werkstatt: **„Als Baustein übernehmen“**.
+- **im Chat**, in der Leiste unter der Antwort;
+- **in der [Werkstatt](werkstatt.md)**, an der Karte jedes Dokuments und Flussdiagramms;
+- **in der Ansicht eines Produkts** in der Werkstatt.
 
 Im Formular legst du fest:
 

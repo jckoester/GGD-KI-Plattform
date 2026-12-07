@@ -538,7 +538,7 @@
                         {#if draft.metadata?.bp_version}
                             <span
                                 class="text-sm text-light-tx-2 dark:text-dark-tx-2"
-                                title="Die Bildungsplan-Edition lässt sich hier nicht ändern — dafür gibt es „Auf neue Edition aktualisieren“."
+                                title="Die Fassung des Bildungsplans lässt sich hier nicht ändern — dafür gibt es in der Ansicht „Bildungsplan aktualisieren“."
                             >
                                 · BP {draft.metadata.bp_version}
                             </span>

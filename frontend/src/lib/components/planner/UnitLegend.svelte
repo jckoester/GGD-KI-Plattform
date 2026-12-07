@@ -37,7 +37,7 @@
     <div class="flex items-center gap-4 text-xs text-light-tx-2 dark:text-dark-tx-2">
       {#if balance}
         <span>
-          <span class="font-medium text-light-tx dark:text-dark-tx">{balance.total_slots}</span> Slots gesamt
+          <span class="font-medium text-light-tx dark:text-dark-tx">{balance.total_slots}</span> Stunden gesamt
         </span>
         {#if balance.unzugewiesen > 0}
           <span class="text-light-or dark:text-dark-or">
@@ -89,7 +89,7 @@
                   title="Unterrichtseinheit bearbeiten"
                   aria-label="Unterrichtseinheit bearbeiten"
                   class="flex-shrink-0 p-0.5 rounded text-light-tx-2 dark:text-dark-tx-2
-                         opacity-0 group-hover/ue:opacity-100 hover:text-light-bl dark:hover:text-dark-bl transition-colors"
+                         opacity-0 group-hover/ue:opacity-100 pointer-coarse:opacity-100 hover:text-light-bl dark:hover:text-dark-bl transition-colors"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"
                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -107,7 +107,7 @@
                   title="Unterrichtseinheit in eine andere Gruppe kopieren"
                   aria-label="Unterrichtseinheit kopieren"
                   class="flex-shrink-0 p-0.5 rounded text-light-tx-2 dark:text-dark-tx-2
-                         opacity-0 group-hover/ue:opacity-100 focus:opacity-100 hover:text-light-bl dark:hover:text-dark-bl transition-colors"
+                         opacity-0 group-hover/ue:opacity-100 pointer-coarse:opacity-100 focus:opacity-100 hover:text-light-bl dark:hover:text-dark-bl transition-colors"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24"
                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"

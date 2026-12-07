@@ -289,7 +289,7 @@
                      dafür wurde die Startseite zu ihrer eigenen Einstellungsseite. Der
                      Weg bleibt: ein Verweis, keine zweite Bedienstelle. -->
                 <a
-                    href="/profile"
+                    href="/profile#kacheln"
                     class="text-xs text-light-tx-2 dark:text-dark-tx-2 hover:underline"
                 >
                     Kacheln wählen

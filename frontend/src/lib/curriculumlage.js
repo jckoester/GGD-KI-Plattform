@@ -29,7 +29,7 @@ export function curriculumLage(daten) {
             art: "fach_fehlt",
             text: "Dieser Gruppe ist kein Fach zugeordnet.",
             tun: "Ohne Fach gibt es kein Curriculum, keine Assistentenauswahl und keine "
-                + "Fachseite. Leg die Gruppe über „Klasse und Fach“ neu an.",
+                + "Fachseite. Das kommt bei Gruppen aus dem Schulkonto vor; beheben kann es die Administration.",
         }
     }
     if (daten?.grade_unbekannt) {

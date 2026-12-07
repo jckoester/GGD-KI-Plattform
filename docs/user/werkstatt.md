@@ -12,7 +12,7 @@ Chat, bis du es löschst oder die Aufbewahrungsfrist abläuft.
 
 Bilder, Diagramme und Texte im Chat tragen dieselbe Leiste mit **„Speichern"**: über einem
 **erzeugten Bild** oder einem gerenderten **Diagramm** (Schaltplan, Funktionsgraph,
-Flussdiagramm) erscheint sie, wenn du mit der Maus darüberfährst; unter einer **Textantwort**
+Flussdiagramm) erscheint sie, wenn du mit der Maus darüberfährst (auf dem Tablet steht sie immer da); unter einer **Textantwort**
 steht sie immer. Ein Text wird dabei als Dokument gespeichert — der Chat bleibt offen.
 
 Ein Klick speichert das Element. Darunter erscheint der Link **„In der Werkstatt ✓“**, der
@@ -78,7 +78,7 @@ Die Knöpfe sind auf **Karte** und **Ansicht** verteilt. An der **Karte** in der
   weiterbearbeiten kannst (Funktionen, Punkte, Wertebereich werden übernommen).
 - **Zitieren** — Plattform, Modell und Datum als Textbaustein für eine Quellenangabe
   (siehe [KI-Ergebnisse zitieren](zitieren.md)).
-- **Im Chat verwenden** und **Als Baustein** — wie in der Ansicht, siehe unten.
+- **Im Chat verwenden** und **Als Baustein speichern** — wie in der Ansicht, siehe unten.
 - **Löschen** (Papierkorb) — mit Rückfrage.
 
 In der **Ansicht** eines Produkts, oben:
@@ -88,7 +88,7 @@ In der **Ansicht** eines Produkts, oben:
 - **Im Chat verwenden** — bei Dokumenten und Diagrammen: beginnt einen neuen Chat, in dem die KI
   das Produkt kennt (siehe [Chat](chat.md#eigene-produkte-aus-der-werkstatt-mitgeben)). In einem
   laufenden Chat holst du es mit **`@`** dazu.
-- **Als Baustein übernehmen** *(Lehrkräfte)* — bei Dokumenten und Flussdiagrammen: übernimmt den
+- **Als Baustein speichern** *(Lehrkräfte)* — bei Dokumenten und Flussdiagrammen: übernimmt den
   Inhalt in die [Bibliothek](bibliothek.md#aus-einem-chat-ergebnis-einen-baustein-machen), damit
   er über die Suche wiederauffindbar ist und im Unterricht als Material verwendet werden kann. Ist
   das geschehen, trägt die Karte das Kennzeichen **„als Baustein übernommen →"** mit einem Link

@@ -233,9 +233,9 @@
                 </h3>
                 <TimetableSyncButton />
                 <p class="mt-3 text-sm text-light-tx-2 dark:text-dark-tx-2 max-w-prose">
-                    Ausfälle und Vertretungen werden nachts automatisch übernommen.
+                    Ausfälle und Vertretungen werden werktags früh morgens automatisch übernommen.
                     Wer von einer kurzfristigen Änderung weiß — etwa einer verlegten
-                    Stunde —, gleicht hier oder im Jahresplan von Hand ab.
+                    Stunde —, gleicht hier oder in der Jahresübersicht von Hand ab.
                 </p>
             </div>
         {/if}

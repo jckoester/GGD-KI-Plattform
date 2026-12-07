@@ -213,7 +213,7 @@
                 bar.className = [
                     'absolute top-1.5 right-1.5 flex gap-1',
                     // focus-within: Wer mit der Tastatur kommt, sieht die Leiste auch.
-                    'opacity-0 group-hover:opacity-100 group-focus-within:opacity-100',
+                    'opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 group-focus-within:opacity-100',
                     'transition-opacity',
                 ].join(' ');
 
@@ -482,7 +482,7 @@
                                     onerror={() => onImageError(img.image_id)}
                                 />
                                 <div class="absolute top-1.5 right-1.5
-                                            opacity-0 group-hover:opacity-100 group-focus-within:opacity-100
+                                            opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 group-focus-within:opacity-100
                                             transition-opacity">
                                     <ProduktLeiste
                                         variante="overlay"

@@ -31,6 +31,7 @@
   import LoadingBanner from '$lib/components/LoadingBanner.svelte'
   import PlannerTable from '$lib/components/planner/PlannerTable.svelte'
   import UnitLegend from '$lib/components/planner/UnitLegend.svelte'
+  import Dialog from '$lib/components/Dialog.svelte'
   import UnitDialog from '$lib/components/planner/UnitDialog.svelte'
   import KopierenDialog from '$lib/components/planner/KopierenDialog.svelte'
   import AusfallDialog from '$lib/components/planner/AusfallDialog.svelte'
@@ -163,7 +164,7 @@
 
   function dragDeepLink(dr) {
     const fmt = (iso) => { const [, m, d] = iso.split('-'); return `${+d}.${+m}.` }
-    const p = `Ich möchte Inhalte zwischen der Stunde am ${fmt(dr.a.date)} und dem Slot `
+    const p = `Ich möchte Inhalte zwischen der Stunde am ${fmt(dr.a.date)} und der Stunde `
       + `am ${fmt(dr.b.date)} umverteilen — eine davon ist bereits ausgeplant. `
       + `Bitte hilf mir, das sauber umzuplanen.`
     return neuerChatPfad({ groupId, faehigkeit: 'planning', frage: p })
@@ -581,6 +582,14 @@
     } finally {
       snapshotsLoading = false
     }
+  }
+
+  // Rückfrage vor dem Wiederherstellen (Hilfe-Durchsicht D, Schritt 6): Es nimmt nicht nur eine
+  // Änderung zurück, sondern setzt die ganze Planung auf diesen Stand — auch alles, was danach kam.
+  // Als Dialog, nicht `confirm()` (Wächter in `ausfall.test.js`).
+  let wiederherstellenFrage = $state(null)  // Snapshot, der wiederhergestellt werden soll
+  function snapshotZeit(snap) {
+    return new Date(snap.created_at).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
   }
 
   async function restoreFrom(snapshotId) {
@@ -1116,7 +1125,7 @@
                 </div>
               </div>
               <button
-                onclick={() => restoreFrom(snap.id)}
+                onclick={() => { wiederherstellenFrage = snap }}
                 disabled={restoringId === snap.id}
                 class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs rounded-md font-medium bg-light-bg-2 dark:bg-dark-bg-2 hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
@@ -1129,3 +1138,35 @@
     </div>
   </aside>
 {/if}
+
+<Dialog
+  open={!!wiederherstellenFrage}
+  onClose={() => { wiederherstellenFrage = null }}
+  titelId="wiederherstellen-titel"
+  breite="max-w-md"
+>
+  {#if wiederherstellenFrage}
+    <h2 id="wiederherstellen-titel" class="text-base font-semibold text-light-tx dark:text-dark-tx mb-2">
+      Planung wiederherstellen?
+    </h2>
+    <p class="text-sm text-light-tx dark:text-dark-tx mb-2">
+      Die ganze Planung wird auf den Stand vom {snapshotZeit(wiederherstellenFrage)} gesetzt —
+      auch alle späteren Änderungen werden zurückgenommen.
+    </p>
+    <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-4">
+      Den jetzigen Stand sichert der Verlauf als „Wiederherstellung“; damit kommst du zurück.
+    </p>
+    <div class="flex justify-end gap-3">
+      <button
+        onclick={() => { wiederherstellenFrage = null }}
+        class="px-4 py-2 text-sm rounded-lg text-light-tx-2 dark:text-dark-tx-2
+               hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
+      >Abbrechen</button>
+      <button
+        onclick={() => { const id = wiederherstellenFrage.id; wiederherstellenFrage = null; restoreFrom(id) }}
+        class="px-4 py-2 text-sm rounded-lg font-medium bg-primary dark:bg-primary-dark text-on-fill
+               hover:bg-primary/90 dark:hover:bg-primary-dark/90 transition-colors"
+      >Wiederherstellen</button>
+    </div>
+  {/if}
+</Dialog>

@@ -140,10 +140,10 @@ Die **Bilanz** unter dem Plan vergleicht je Kapitel die Stunden aus dem Curricul
 den geplanten (**Geplant** = Wochen × Wochenstunden). Ein Abschnitt mit mehreren Kapiteln teilt
 seine Wochen gleich auf. Am Anfang jeder Zeile zeigt ein Symbol, ob das Kapitel eingetragen ist:
 
-- ✓ im Kreis — eingetragen;
-- halb gestrichelter Kreis — teilweise: einige Sequenzen des Kapitels fehlen noch (nur
-  sequenzgenau; aufklappen zeigt, welche);
-- gestrichelter Kreis — kein Abschnitt nennt das Kapitel.
+- {{symbol:voll}} eingetragen;
+- {{symbol:teil}} teilweise: einige Sequenzen des Kapitels fehlen noch (nur sequenzgenau;
+  aufklappen zeigt, welche);
+- {{symbol:fehlt}} kein Abschnitt nennt das Kapitel.
 
 Ganze Wochen zählen ganz, auch wenn sie nur zwei Unterrichtstage haben. Ohne Wochenstunden im
 Curriculum zählt die Bilanz nur Wochen. Die Wochenstunden trägt die Fachschaft im Curriculum

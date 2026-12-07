@@ -36,7 +36,7 @@
     import { kontextStufe, kontextStufenOptionen } from "$lib/kontext_anzeige.js";
     import { ENTER_OPTIONEN, ENTER_SCHLUESSEL, enterModus } from "$lib/chat_eingabe.js";
     import { ANHANG_HINWEIS_SCHLUESSEL, anhangHinweisAn } from "$lib/anhang_hinweis.js";
-    import { onMount } from "svelte";
+    import { onMount, tick } from "svelte";
     import Zugangstoken from "$lib/components/Zugangstoken.svelte";
     import { KACHELN, schalteKachel, zeigtKachel } from "$lib/stores/startkacheln.js";
 
@@ -80,6 +80,12 @@
             console.error("Fehler beim Laden der Präferenzen:", err);
         } finally {
             loading = false;
+        }
+        // Sprung auf einen Abschnitt (`/profile#kacheln`, „Kacheln wählen“ auf der Startseite):
+        // Die Abschnitte entstehen erst nach dem Laden — der Browser fand den Anker vorher nicht.
+        if (location.hash) {
+            await tick();
+            document.getElementById(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
         }
         // Aufgelöste Mitgliedschaften für die Diagnose frisch laden
         refreshMyGroups();
@@ -369,7 +375,7 @@
                  Startseite dadurch ihre eigene Einstellungsseite wurde. Jetzt steht sie bei
                  den übrigen Anzeige-Einstellungen; die Startseite verweist darauf. -->
             {#if $user?.roles?.includes('teacher')}
-            <ProfilAbschnitt icon={LayoutGrid} titel="Kacheln der Startseite" schluessel="startkacheln" {quittung} {quittungFehler}>
+            <ProfilAbschnitt icon={LayoutGrid} titel="Kacheln der Startseite" id="kacheln" schluessel="startkacheln" {quittung} {quittungFehler}>
                 <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
                     Was auf der Startseite steht. Eine abgewählte Kachel verschwindet nur aus
                     der Ansicht — die Daten dahinter bleiben, und neue Kacheln erscheinen von

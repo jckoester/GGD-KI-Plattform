@@ -3,7 +3,7 @@
   import { bausteinPfad } from '$lib/rueckweg.js'
   import { page } from '$app/stores'
   import { getContextNodes, deleteContextNode, reactivateContextNode } from '$lib/api.js'
-  import { CONTENT_TYPES, CATEGORY_LABELS, SCOPE_ANCHOR_CONTENT_TYPES } from '$lib/taxonomy.js'
+  import { CONTENT_TYPES, CATEGORY_LABELS, CONTENT_TYPE_LABELS, SCOPE_ANCHOR_CONTENT_TYPES } from '$lib/taxonomy.js'
   import NodeTypeIcon from '$lib/components/NodeTypeIcon.svelte'
   import ErrorBanner from '$lib/components/ErrorBanner.svelte'
   import SuccessBanner from '$lib/components/SuccessBanner.svelte'
@@ -215,14 +215,14 @@
                    class="text-light-tx dark:text-dark-tx font-medium hover:underline flex items-center gap-2">
                   <NodeTypeIcon category={node.category} contentType={node.content_type} size={16} />
                   {#if SCOPE_ANCHOR_CONTENT_TYPES.has(node.content_type)}
-                    <span title="Einstiegsknoten" class="opacity-60">⚓</span>
+                    <span title="Obere Ebene eines Bildungsplans" class="opacity-60">⚓</span>
                   {/if}
                   {node.title}
                 </a>
               </td>
               <td class="px-3 py-2 text-light-tx-2 dark:text-dark-tx-2 text-xs">
                 {CATEGORY_LABELS[node.category] ?? node.category}
-                {#if node.content_type}<span class="opacity-60"> / {node.content_type}</span>{/if}
+                {#if node.content_type}<span class="opacity-60"> / {CONTENT_TYPE_LABELS[node.content_type] ?? node.content_type}</span>{/if}
               </td>
               <td class="px-3 py-2 text-light-tx-2 dark:text-dark-tx-2 text-xs">
                 {node.schuljahr ?? '—'}

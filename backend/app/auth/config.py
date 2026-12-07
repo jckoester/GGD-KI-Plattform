@@ -82,6 +82,9 @@ class SsoConfig(BaseModel):
     #: (`app/datenschutz/widerspruch.py`). Abgleich exakt, ohne Groß- und Kleinschreibung,
     #: gegen dieselben Gruppennamen wie `group_role_map`. Leer = aus.
     objection_groups: list[str] = []
+    #: Name des Anmeldedienstes auf dem Knopf der Anmeldeseite („Anmelden mit IServ“).
+    #: Leer = neutral „Mit Schulkonto anmelden“ (Hilfe-Durchsicht D, Schritt 3).
+    anzeigename: str = ""
 
 
 class AuthConfig(BaseModel):

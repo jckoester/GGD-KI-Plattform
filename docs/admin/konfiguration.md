@@ -414,6 +414,10 @@ sso:
   # beim Login abgewiesen und deren Daten gelöscht werden. Leer = aus.
   objection_groups:
     - keine_ki
+
+  # Name des Anmeldedienstes auf dem Knopf der Anmeldeseite: „Anmelden mit IServ“.
+  # Leer = „Mit Schulkonto anmelden“.
+  anzeigename: "IServ"
 ```
 
 > **`objection_groups` gehört direkt unter `sso:`**, nicht unter `groups:`. Eine Ebene zu tief

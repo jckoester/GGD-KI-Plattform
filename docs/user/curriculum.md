@@ -421,7 +421,7 @@ PK-Felder. Zwei Wege für dieselbe Verknüpfung wären nur verwirrend.
 
 <!-- bild: curriculum/abdeckung — Abdeckung aufgeklappt mit Symbolen verknüpft, partiell, über den Bereich, fehlt -->
 
-**Wozu:** Lücken finden. Klapp die Abdeckung auf, such die Kompetenzen mit dem roten Symbol
+**Wozu:** Lücken finden. Klapp die Abdeckung auf, such die Kompetenzen mit {{symbol:fehlt}}
 („fehlt“), verknüpf sie im Editor an einem passenden Eintrag und speichere — danach zählt die
 Abdeckung neu.
 
@@ -431,9 +431,9 @@ Bereich** und welche gar nicht — und wie oft jede prozessbezogene Kompetenz ge
 nicht die Verweise in den Hinweisen.
 
 - Jede Kompetenz beginnt mit einem **Symbol**, wie in der Bilanz des Jahresverlaufsplans:
-  grüner Haken verknüpft, oranger Haken im verblassten Kreis partiell, blauer Kreis mit Punkt
-  über den Bereich, roter Haken im gestrichelten Kreis fehlt. Die Legende steht über der Liste;
-  zeigst du auf ein Symbol, steht der Zustand daneben.
+  {{symbol:voll}} verknüpft, {{symbol:teil}} partiell, {{symbol:bereich}} über den Bereich,
+  {{symbol:fehlt}} fehlt. Die Legende steht über der Liste; zeigst du auf ein Symbol, steht der
+  Zustand daneben.
 - **Zum Band** gehören die Kompetenzen, die der Bildungsplan unter der Überschrift des Bands
   führt, etwa „Klassen 9/10“. Ein Curriculum für Klasse 9 sieht also die Kompetenzen des Bands
   9/10. In der Oberstufe zählt das gewählte Band (Basis- oder Leistungsfach).

@@ -2,7 +2,7 @@
 
 ## Anmelden
 
-Die Anmeldung bei {{plattform}} erfolgt über dein Schulkonto. Klick auf der Startseite auf **„Anmelden mit …“** (dahinter steht der Name eures Schulkontos) — du wirst zur gewohnten Anmeldeseite deines Schulkontos weitergeleitet. Nach erfolgreicher Anmeldung kehrst du automatisch zur Plattform zurück.
+Die Anmeldung bei {{plattform}} erfolgt über dein Schulkonto. Klick auf der Startseite auf **„Anmelden mit …“** (dahinter steht der Name eures Schulkontos) oder **„Mit Schulkonto anmelden“** — du wirst zur gewohnten Anmeldeseite deines Schulkontos weitergeleitet. Nach erfolgreicher Anmeldung kehrst du automatisch zur Plattform zurück.
 
 Ein separater Account ist nicht notwendig. Wer ein Schulkonto hat, kann sofort loslegen.
 

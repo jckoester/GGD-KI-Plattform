@@ -106,7 +106,7 @@
                 class="block w-full text-center py-2.5 px-4 rounded-lg bg-primary dark:bg-primary-dark
                 hover:bg-primary/90 dark:hover:bg-primary-dark/90 text-on-fill font-medium transition-colors"
             >
-                Anmelden mit IServ
+                {challenge.anbieter ? `Anmelden mit ${challenge.anbieter}` : "Mit Schulkonto anmelden"}
             </a>
         {:else}
             <form

@@ -42,6 +42,8 @@
     const label = $derived(CONTENT_TYPE_LABELS[typ] ?? typ);
     // Der Editor wird je Knoten bzw. Typ neu aufgebaut (`{#key}` in den Routen) — Startwerte
     // aus `typ` und `node` einmal zu übernehmen, ist hier richtig, nicht vergessen.
+    // Dieselben Wörter wie im Dialog „Als Baustein speichern“ (UebernahmeDialog).
+    const SCOPE_TEXT = { private: "nur ich", group: "eine Unterrichtsgruppe", subject: "die Fachschaft", school: "die ganze Schule" };
     const [defRead, defWrite] = untrack(() => SCOPE_DEFAULTS[typ] ?? ["school", "private"]);
 
     let title = $state(untrack(() => node?.title ?? vorgabeTitel ?? ""));
@@ -364,7 +366,7 @@
 
         {#if !node}
             <WarningBanner
-                message="Sichtbarkeit: {defRead} lesen, {defWrite} bearbeiten — die
+                message="Sichtbarkeit: lesen {SCOPE_TEXT[defRead] ?? defRead}, ändern {SCOPE_TEXT[defWrite] ?? defWrite} — die
                          Vorgabe dieser Bausteinart. Ändern lässt sie sich nach dem
                          Speichern beim Bearbeiten des Bausteins."
             />

@@ -2859,7 +2859,7 @@ export async function updateSlot(slotId, updates) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates),
     })
-    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Slot konnte nicht aktualisiert werden')
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Die Stunde konnte nicht geändert werden')
     return res.json()
 }
 
@@ -3025,7 +3025,7 @@ export async function generateSlots(groupId, halbjahr, regenerate = false, vorla
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ halbjahr, regenerate, vorlaeufig, dry_run: dryRun }),
     })
-    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Slots konnten nicht generiert werden')
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Die Stunden konnten nicht erzeugt werden')
     return res.json()
 }
 

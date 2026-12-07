@@ -386,7 +386,7 @@
       class="p-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
              {slot.pinned
                ? 'text-light-ye dark:text-dark-ye'
-               : 'text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100'}"
+               : 'text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100'}"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
            fill={slot.pinned ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="2"
@@ -404,7 +404,7 @@
         class="p-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
                {slot.stunde_node_id
                  ? 'text-primary dark:text-dark-bl'
-                 : 'text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100'}"
+                 : 'text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100'}"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
              fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -424,7 +424,7 @@
           title="Stunde nachbereiten"
           aria-label="Stunde nachbereiten"
           class="p-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-                 text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100"
+                 text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100"
         >☑︎</button>
       {/if}
     {/if}
@@ -436,7 +436,7 @@
       class="p-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
              {slot.note
                ? 'text-light-bl dark:text-dark-bl'
-               : 'text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100'}"
+               : 'text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100'}"
     >
       <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"
            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -450,7 +450,7 @@
         aria-label="Weitere Aktionen"
         onclick={(e) => { e.stopPropagation(); menuOpen = !menuOpen; uePicker = false; commentOpen = false }}
         class="p-1.5 rounded hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors
-               text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100
+               text-light-tx-2 dark:text-dark-tx-2 opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100
                {menuOpen ? '!opacity-100' : ''}"
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"

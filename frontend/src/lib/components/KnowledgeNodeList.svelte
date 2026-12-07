@@ -346,7 +346,7 @@
             ? 'bg-primary/10 dark:bg-primary-dark/10 border-primary dark:border-primary-dark text-primary dark:text-dark-bl font-medium'
             : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2 hover:border-primary dark:hover:border-primary-dark'}"
     >
-        ⚓ Einstiegsknoten
+        ⚓ Obere Ebenen
     </button>
 
     <!-- Category-Filter (nur wenn nicht onlyEntryNodes) -->

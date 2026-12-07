@@ -53,7 +53,7 @@ const FORMEL_KNOPF = [
     'bg-light-ui-2 dark:bg-dark-ui-2',
     'text-light-tx-2 dark:text-dark-tx-2',
     'hover:bg-light-ui-3 dark:hover:bg-dark-ui-3',
-    'opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity',
+    'opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 focus:opacity-100 transition-opacity',
 ].join(' ');
 
 /**

@@ -100,10 +100,17 @@ PUBLIC_SCHOOL_NAME=GGD-KI-Plattform
 alembic upgrade head
 
 # Entwicklungsserver starten (auto-reload bei Dateiänderungen)
-uvicorn app.main:app --reload
+uvicorn app.main:app --reload --reload-dir app --timeout-graceful-shutdown 3
 # Backend läuft auf http://localhost:8000
 # API-Doku: http://localhost:8000/docs
 ```
+
+> **Warum die beiden Schalter:** Ohne `--reload-dir app` beobachtet uvicorn das ganze `backend/`,
+> und jede Änderung an einem Test startet den Server neu. Ohne `--timeout-graceful-shutdown`
+> wartet der Neustart, bis alle Verbindungen zu sind — ein offener Chat-Stream oder ein
+> Abfrage-Intervall der Oberfläche hielt ihn dann unbegrenzt auf („Waiting for connections to
+> close“, bis Strg+C). Mit 3 Sekunden bricht er sie ab. Auf Prod läuft uvicorn ohne `--reload`;
+> dort ändert sich nichts.
 
 ## LiteLLM lokal starten
 

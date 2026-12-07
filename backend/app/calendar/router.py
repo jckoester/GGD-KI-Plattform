@@ -302,7 +302,7 @@ async def week_patterns(
             "kuerzel": None,
             "patterns": [],
             "hinweise": [
-                "Im Profil ist kein Kürzel eingetragen — ohne das lässt sich kein "
+                "Unter „Unterricht“ ist kein Kürzel eingetragen — ohne das lässt sich kein "
                 "Stundenplan abrufen."
             ],
         }
@@ -452,7 +452,7 @@ async def gruppe_aus_stundenplan_anlegen(
     kuerzel = (prefs.get(KUERZEL_PREFERENCE_KEY) or "").strip()
     if not kuerzel:
         raise HTTPException(
-            409, "Im Profil ist kein Kürzel eingetragen — ohne das gibt es keinen Stundenplan."
+            409, "Unter „Unterricht“ ist kein Kürzel eingetragen — ohne das gibt es keinen Stundenplan."
         )
 
     lage = await _musterlage(db, _current.sub, kuerzel, body.wochen, body.stichtag)
@@ -582,7 +582,7 @@ async def _stundenplan_abgleich(
     prefs = await get_preferences(db, pseudonym)
     kuerzel = (prefs.get(KUERZEL_PREFERENCE_KEY) or "").strip()
     if not kuerzel:
-        return None, None, "Im Profil ist kein Kürzel eingetragen."
+        return None, None, "Unter „Unterricht“ ist kein Kürzel eingetragen."
 
     # Abgleichfenster, nicht Musterfenster: jüngste Wochen inklusive der laufenden, plus
     # zwei nach vorn für Verlegungsziele.

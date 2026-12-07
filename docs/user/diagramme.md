@@ -16,7 +16,7 @@ nichts installieren oder zeichnen können, sondern nur danach fragen.
 
 Der Assistent schreibt die Grafik als kurzen Text in einer Zeichensprache (Code), und die
 Plattform zeigt daraus das Bild. Fährst du mit der Maus über die Grafik, erscheint oben rechts
-dieselbe Leiste wie an Bildern und Texten:
+dieselbe Leiste wie an Bildern und Texten (auf dem Tablet steht sie immer da):
 
 <!-- bild: diagramme/diagramm — Diagramm in der Antwort mit Leiste (Speichern, Herunterladen, Code kopieren) und Vergrößern -->
 

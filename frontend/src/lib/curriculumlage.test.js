@@ -19,7 +19,9 @@ describe("curriculumLage", () => {
         expect(lage.art).toBe("fach_fehlt")
         expect(lage.text).toContain("kein Fach")
         // Nicht nur das Problem — auch der Weg.
-        expect(lage.tun).toContain("Klasse und Fach")
+        // Der Weg: Die Administration behebt es (Gruppen aus dem Schulkonto) — einen Ort
+        // „Klasse und Fach“ zum Neuanlegen gibt es nicht (Hilfe-Durchsicht D, Schritt 2).
+        expect(lage.tun).toContain("Administration")
     })
 
     it("⚠️ unterscheidet die unbekannte Stufe vom fehlenden Curriculum", () => {

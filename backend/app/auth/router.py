@@ -49,6 +49,16 @@ _OAUTH_LOGIN_COOKIE = "oauth_login"
 _OAUTH_LOGIN_TTL = 600  # 10 Minuten für den Login-Round-Trip
 
 
+def _anmeldedienst() -> str | None:
+    """Name auf dem Anmeldeknopf (`sso.anzeigename`). Die Anmeldung darf an einem Anzeigenamen
+    nie scheitern — fehlt oder klemmt die Konfiguration, bleibt der Knopf neutral."""
+    try:
+        return load_auth_config(settings.auth_config_path).sso.anzeigename or None
+    except Exception:  # noqa: BLE001 — bewusst breit, s. o.
+        logger.warning("Anzeigename des Anmeldedienstes nicht lesbar", exc_info=True)
+        return None
+
+
 @router.get("/login-challenge")
 async def login_challenge(
     response: Response,
@@ -58,6 +68,7 @@ async def login_challenge(
     """`return_to`: wohin der Callback nach dem Login führt (sonst `/welcome`) — etwa zurück
     zum Token-Formular nach „Kurz neu anmelden" (0.18.3). Nur lokale Pfade."""
     challenge = await adapter.get_login_challenge()
+    challenge.anbieter = _anmeldedienst()
     # Nur der Redirect-Pfad (OAuth) liefert einen code_verifier → Browser-Bindung setzen.
     if challenge.code_verifier and challenge.state:
         secure = settings.environment != "development"

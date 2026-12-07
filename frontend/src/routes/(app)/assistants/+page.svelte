@@ -162,7 +162,7 @@
                         <!-- Aktions-Icons (Lehrkräfte) — erscheinen beim Hover -->
                         {#if isTeacher($user)}
                             <div class="absolute top-2 right-2 flex gap-1
-                                        opacity-0 group-hover:opacity-100 focus-within:opacity-100
+                                        opacity-0 group-hover:opacity-100 pointer-coarse:opacity-100 focus-within:opacity-100
                                         transition-opacity">
                                 {#if isOwn(assistant, $user)}
                                     <button

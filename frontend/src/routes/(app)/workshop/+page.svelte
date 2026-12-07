@@ -482,12 +482,12 @@
                         <button
                             type="button"
                             onclick={() => (uebernahmeItem = item)}
-                            title="Als Baustein in die Bibliothek übernehmen"
+                            title="Als Baustein in der Bibliothek speichern"
                             class="inline-flex items-center gap-1 text-xs px-2 py-1 rounded
                                    text-light-tx-2 dark:text-dark-tx-2
                                    hover:bg-light-ui-2 dark:hover:bg-dark-ui-2 transition-colors"
                         >
-                            <Share2 class="w-3.5 h-3.5" /> Als Baustein
+                            <Share2 class="w-3.5 h-3.5" /> Als Baustein speichern
                         </button>
                     {/if}
                     <button
@@ -753,8 +753,8 @@
                 {:else}
                     <p class="text-lg">Deine Werkstatt ist noch leer.</p>
                     <p class="text-sm mt-1">
-                        Speichere Bilder oder Diagramme aus dem Chat über
-                        „In der Werkstatt speichern“.
+                        Speichere Bilder, Diagramme oder Texte aus dem Chat mit
+                        „Speichern“ in der Leiste darunter oder darüber.
                     </p>
                 {/if}
             </div>

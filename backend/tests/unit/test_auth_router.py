@@ -757,6 +757,15 @@ class TestLoginRuecksprung:
         app.dependency_overrides[get_jwt_service] = _make_jwt_service
         return app
 
+    @pytest.mark.parametrize("name, erwartet", [("IServ", "IServ"), ("", None)])
+    def test_challenge_nennt_den_anmeldedienst(self, app_, name, erwartet):
+        """Der Knopf der Anmeldeseite heißt „Anmelden mit <anzeigename>“ — ohne Angabe neutral."""
+        with patch("app.auth.router.load_auth_config") as cfg:
+            cfg.return_value = MagicMock(sso=SsoConfig(anzeigename=name))
+            antwort = TestClient(app_).get("/login-challenge").json()
+        assert antwort["anbieter"] == erwartet
+        assert "code_verifier" not in antwort or antwort["code_verifier"] is None
+
     def test_challenge_legt_ziel_ins_bindungs_cookie(self, app_):
         c = TestClient(app_)
         c.get("/login-challenge?return_to=/profile")

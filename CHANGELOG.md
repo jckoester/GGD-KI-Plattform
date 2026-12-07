@@ -7,11 +7,23 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Neu
 
+- Anmeldeseite: Der Knopf nennt den Anmeldedienst aus `auth.yaml` (`sso.anzeigename`, etwa „Anmelden mit IServ“);
+  ohne Angabe heißt er „Mit Schulkonto anmelden“. **Prod: `anzeigename` in `auth.yaml` eintragen.**
+- Hilfe: Symbole der Oberfläche erscheinen in der Hilfe als Symbol statt als Beschreibung (`{{symbol:…}}`,
+  zuerst bei der Abdeckung von Curricula und Jahresverlaufsplänen); Chat und Suche lesen das Wort.
 - Produktseite mit veröffentlichter Dokumentation (`site/`, GitHub Pages); Bau und Prüfung bei jedem Push,
   veröffentlicht bei einem Release-Tag.
 
 ### Geändert
 
+- Schüler:innen sehen „Meine Fächer“ immer in der Seitenleiste, auch ohne Fach — dort steht „Einer Gruppe
+  beitreten“.
+- „Wiederherstellen“ im Verlauf des Planers fragt nach: Es setzt die ganze Planung zurück, auch spätere
+  Änderungen.
+- Ein Knopf, ein Name: „Als Baustein speichern“ in Chat, Werkstatt und Produktansicht.
+- „Kacheln wählen“ auf der Startseite springt im Profil direkt zum Abschnitt.
+- Entwicklung: `uvicorn` startet mit `--reload-dir app --timeout-graceful-shutdown 3` — Änderungen an Tests
+  lösen keinen Neustart aus, offene Verbindungen halten ihn nicht mehr auf.
 - Vorgabename der Instanz ist der Name der Software („GGD-KI-Plattform“) statt „ki@schule“ — nur wo
   `PUBLIC_SCHOOL_NAME` nicht gesetzt ist.
 - Hilfe: Diagramme erscheinen als Bild wie im Chat; „Chat nutzen“ zeigt zu Formeln und Diagrammen auch das
@@ -70,6 +82,17 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Behoben
 
+- Wörter aus dem Code in der Oberfläche ersetzt: „Kontextknoten“ (Lupe), „Einstiegsknoten“ und rohe Bausteinarten
+  im Archiv, „Slots“ im Planer, „Engagements“ nach dem Nachbereiten, „school lesen, private bearbeiten“ im
+  Sammlungs-Editor, „Edition“; ein Wächter prüft künftig auch Tooltips.
+- „Stundenplan lesen“ ohne Kürzel nennt den Grund; die Meldung verweist auf „Unterricht“ statt aufs Profil.
+  `/teaching` sagt „werktags früh morgens“ statt „nachts“.
+- Chat: Lehnte der KI-Dienst eine Anfrage ab, stand die Rohantwort des Proxys in der Fehlerblase; jetzt ein Satz.
+  Die Meldung zu Bilddateien nennt kein bestimmtes Modell mehr.
+- Planer: Der Hinweis bei einer Gruppe ohne Fach riet zu einem Weg, den es nicht gibt.
+- Tablets: Knöpfe, die erst beim Überfahren mit der Maus erscheinen (Zeilen der Jahresübersicht samt ⋯ und
+  Stift, Einheiten, Leiste an Bildern und Diagrammen, Kopieren an Formeln, Assistentenliste), waren ohne Maus
+  unsichtbar. Sie stehen auf Geräten ohne Maus jetzt immer da.
 - `$$` mitten in einer Zeile wurde als abgesetzte Formel gesetzt und riss den Absatz auseinander — auch in
   Inline-Code (Chat, Hilfe, Bibliothek).
 - Einrichtung und Hilfe für Schüler:innen beschrieben die Einsicht im Krisenfall noch wie vor 0.85 („zwei

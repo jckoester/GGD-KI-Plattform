@@ -124,6 +124,10 @@ sso:
   # Den Widerspruch nimmt die Schule entgegen und trägt die Person in die Gruppe ein.
   # Abgleich exakt, ohne Groß- und Kleinschreibung (wie group_role_map). Leer = aus.
   objection_groups: []
+  #
+  # Name des Anmeldedienstes auf dem Knopf der Anmeldeseite: „Anmelden mit <anzeigename>“.
+  # Leer = „Mit Schulkonto anmelden“.
+  anzeigename: ""   # z. B. "IServ"
   #   - keine_ki
   # Hinweis: Fach-Aliase (alternative SSO-Gruppennamen, z. B. fs.bildende.kunst → kunst)
   # werden pro Fach in config/subjects.yaml gepflegt (Feld sso_aliases) — nicht mehr hier.

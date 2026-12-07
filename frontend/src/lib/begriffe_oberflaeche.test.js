@@ -74,6 +74,18 @@ describe("Wörter, die die Oberfläche nicht mehr benutzt", () => {
         ).toEqual([])
     })
 
+    it("Wörter aus dem Code: Slot, Engagement, IServ, …knoten (Hilfe-Durchsicht D, Schritt 2)", () => {
+        // Zusammensetzungen wie „Kontextknoten“, „Einstiegsknoten“ fing das Knoten-Muster nicht:
+        // Davor steht ein Buchstabe. „IServ“ ist der Name eines Anbieters — die Oberfläche sagt
+        // „Schulkonto“ oder den konfigurierten Namen. „LiteLLM“ fehlt bewusst: Es steht zu Recht auf
+        // Admin-Seiten und unter „Über diese Software“.
+        const CODEWORT = /(?<![A-Za-zäöüß_$.])(Slots?|Engagements?|IServ)(?![A-Za-z_])|(?<![A-Za-z_])[A-ZÄÖÜ][a-zäöüß]+knoten(?![A-Za-z_])/
+        expect(fundstellen(CODEWORT)).toEqual([])
+        expect(CODEWORT.test('title="Passende Kontextknoten suchen"')).toBe(true)
+        expect(CODEWORT.test("N Slots gesamt")).toBe(true)
+        expect(CODEWORT.test("const slots = []")).toBe(false)
+    })
+
     it("die Suche greift überhaupt", () => {
         // Gegenprobe: Ein kaputtes Muster bliebe für immer grün.
         expect(fundstellen(/(?<![A-Za-zäöüß])Baustein/).length).toBeGreaterThan(20)

@@ -164,6 +164,13 @@
   {/if}
 
   {#if fehler}<ErrorBanner message={fehler} />{/if}
+  <!-- Ohne Treffer den Grund zeigen, den der Server mitschickt (fehlendes Kürzel u. a.;
+       Hilfe-Durchsicht D, Schritt 2) — vorher blieb nur „nichts gefunden“ stehen. -->
+  {#if antwort && antwort.hinweise?.length && !gruppen.length && !anlegbar.length}
+    {#each antwort.hinweise as h (h)}
+      <div class="mb-2"><WarningBanner message={h} /></div>
+    {/each}
+  {/if}
 
   {#if antwort === null}
     <button

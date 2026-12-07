@@ -817,3 +817,14 @@
     Die Einstellungen im Profil stehen jetzt in Bereichen: Budget und Kosten, Darstellung,
     Chat und Daten und Konto. Eine Leiste oben auf der Seite bringt dich direkt dorthin.
   link: /help/profil
+
+- id: "0.87-tablet-knoepfe"
+  version: "0.87.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-12-08
+  rollen: [student, teacher, admin]
+  titel: "Auf dem Tablet sind alle Knöpfe da"
+  text: >-
+    Einige Knöpfe erschienen nur, wenn man mit der Maus darüberfuhr — etwa „Speichern“ an
+    Bildern und Diagrammen oder die Knöpfe einer Zeile in der Jahresübersicht. Auf dem Tablet
+    blieben sie unsichtbar. Jetzt stehen sie auf Geräten ohne Maus immer da.

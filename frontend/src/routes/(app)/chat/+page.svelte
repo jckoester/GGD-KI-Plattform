@@ -2016,8 +2016,8 @@
                     type="button"
                     onclick={handleLookupRequest}
                     disabled={isStreaming || !input.trim()}
-                    title="Passende Kontextknoten zum eingetippten Text suchen"
-                    aria-label="Kontext-Lookup"
+                    title="Passende Bausteine zum eingetippten Text suchen"
+                    aria-label="Bausteine suchen"
                     class="knopf-zweit p-2 rounded-lg hover:bg-light-ui dark:hover:bg-dark-ui disabled:opacity-40 disabled:cursor-not-allowed shrink-0 transition-colors"
                 >
                     <Search class="w-5 h-5" />

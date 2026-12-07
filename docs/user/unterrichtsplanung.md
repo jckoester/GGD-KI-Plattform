@@ -52,7 +52,7 @@ Was du außerdem in der Übersicht tust:
   (Unterricht, Prüfung, Puffer, Ausfall, Vertretung), Stunden **anpinnen** (Fixpunkte
   wie Klassenarbeiten) und Kommentare hinterlegen. Die Knöpfe dafür stehen am rechten Rand
   jeder Zeile — Fixpunkt, Stundenentwurf, Nachbereiten, Kommentar und das Menü **⋯**. Sie
-  erscheinen, wenn du mit der Maus über die Zeile fährst; gesetzte (ein Fixpunkt, ein
+  erscheinen, wenn du mit der Maus über die Zeile fährst, auf dem Tablet stehen sie immer da; gesetzte (ein Fixpunkt, ein
   Kommentar) bleiben sichtbar. Prüfungsstunden sind **rot
   schraffiert**, ausgefallene gedämpft und durchgestrichen — der Tag lässt sich
   überfliegen, ohne jede Zeile zu lesen.
@@ -337,7 +337,7 @@ im **Verlauf**.
 ## Stundenentwurf
 
 Einen neuen Stundenentwurf legst du über den **Stift** am rechten Rand der Zeile in der
-Jahresübersicht an. Er erscheint, wenn du mit der Maus über die Zeile fährst, und nur an Zeilen
+Jahresübersicht an. Er erscheint, wenn du mit der Maus über die Zeile fährst (auf dem Tablet immer), und nur an Zeilen
 mit Einheit oder Thema — an einer leeren trägst du zuerst das Thema ein. Ein bestehender Entwurf
 öffnet sich auch über das Thema der Stunde. Auf der
 [Startseite](erste-30-minuten.md#6-den-tag-auf-der-startseite-beginnen-2-minuten) führt der Titel
@@ -603,7 +603,7 @@ oder per „Mach das rückgängig" im Chat **rückgängig** machen.
 
 Fortbildung, Krankheit, ein Termin: In der Jahresübersicht trägst du den Ausfall selbst ein —
 über das Menü **⋯** am rechten Rand einer Zeile (es erscheint, wenn du mit der Maus über die
-Zeile fährst), Eintrag **„Ich falle aus …"**. Es öffnet sich ein
+Zeile fährst; auf dem Tablet steht es immer da), Eintrag **„Ich falle aus …"**. Es öffnet sich ein
 Dialog mit zwei Fragen:
 
 - **Was ist betroffen?** Nur die gerade bearbeitete Gruppe, oder **alle** deine Stunden
@@ -694,7 +694,7 @@ Kopieren kannst du an drei Stellen:
 - im **Archiv** und in der Ansicht [Einheiten](#einheiten-und-stunden) an jeder Einheit und jeder
   Stunde,
 - in der **Jahresübersicht** über das Kopiersymbol an einer Einheit (es erscheint, wenn du mit der
-  Maus darüberfährst),
+  Maus darüberfährst; auf dem Tablet steht es immer da),
 - im **Stundenentwurf** über **Kopieren** im Kopf — auch, wenn die Stunde im Archiv liegt.
 
 Ziel ist immer eine deiner Gruppen **dieses Schuljahres im selben Fach**. Eine Stunde braucht

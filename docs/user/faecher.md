@@ -69,9 +69,8 @@ Chat und ohne Assistent —, vorher nicht.
 
 ### Einer Gruppe beitreten
 
-Auf der Seite **Meine Fächer** gibt es das Feld **„Einer Gruppe beitreten"**. Hast du noch kein
-Fach, fehlt der Eintrag in der Seitenleiste; dann tippst du den Code in der **Einrichtung** auf der
-Seite „Deine Fächer“ ein (Kasten „Einrichtung“ oben im Profil) oder rufst `/subjects` direkt auf. Dort den Code eintippen,
+Auf der Seite **Meine Fächer** (Seitenleiste) gibt es das Feld **„Einer Gruppe beitreten"** —
+auch, wenn du noch gar kein Fach hast. Dort den Code eintippen,
 den die Lehrkraft im Unterricht genannt hat — Groß- und Kleinschreibung und der Strich
 sind egal. Geklappt hat es, wenn **„Du bist der Gruppe beigetreten.“** erscheint. Du bist dann
 sofort Mitglied. In deiner Fachübersicht steht das Fach aber erst, wenn es dort etwas zu tun gibt

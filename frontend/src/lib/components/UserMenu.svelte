@@ -242,7 +242,7 @@
     <!-- Unterricht (nur Lehrkräfte) — Gruppen, Stundenplan-Kürzel, Abgleich.
          ⚠️ Seit dem 25.09.2026 eine eigene Seite (Paket 7, AP6). Sie war bis dahin ein
          Unterpunkt des Profils und nur von dort erreichbar; wer sie suchte, suchte sie im
-         Menü. Steht direkt über „Profil", weil beides Einstellungen sind — das eine zum
+         Menü. Steht direkt unter „Profil", weil beides Einstellungen sind — das eine zum
          Unterricht, das andere zur Person. -->
 
     <!-- Profile (immer sichtbar) -->

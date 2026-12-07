@@ -10,6 +10,7 @@
  */
 import { ueberschriftId } from './markdown.js'
 import { hilfeText } from './help-abschnitte.js'
+import { ohneSymbole } from './hilfe_symbole.js'
 
 /** Abschnitte, die nichts erklären, sondern nur auf andere zeigen (wie `AUSGELASSEN` im Backend). */
 const AUSGELASSEN = new Set(['Inhaltsverzeichnis'])
@@ -28,7 +29,7 @@ export function falte(text) {
 
 /** Markdown grob zu lesbarem Text: Links, Hervorhebung, Code-Zeichen, Kommentare weg. */
 export function klartext(md) {
-    return String(md ?? '')
+    return ohneSymbole(String(md ?? ''))
         .replace(/<!--[\s\S]*?-->/g, ' ')
         .replace(/\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]/g, ' ')
         .replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1')

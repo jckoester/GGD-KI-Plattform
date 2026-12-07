@@ -200,7 +200,7 @@ kennst, nimm den [Formel-Editor](#formeln-eingeben) oder bitte die KI, etwas „
 schreiben — sie kümmert sich um die richtige Notation. Versteht die Darstellung eine Formel nicht, erscheint **„Formel nicht
 darstellbar"**; ein Klick zeigt den Quelltext.
 
-**Weiterverwenden.** Fährst du über eine abgesetzte Formel, erscheint **„Kopieren"**: In der
+**Weiterverwenden.** Fährst du über eine abgesetzte Formel, erscheint **„Kopieren"** (auf dem Tablet steht es immer da): In der
 Zwischenablage landet die Schreibweise `$$…$$`, die sich in Chat, Werkstatt oder Bibliothek
 wieder einfügen lässt. Wer Text mit Formeln markiert und kopiert, bekommt die Formeln ebenfalls
 so.

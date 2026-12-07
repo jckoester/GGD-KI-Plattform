@@ -2218,7 +2218,7 @@
                                 />
                                 Unterrichtsplanung
                                 <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">
-                                    (Jahresplan, Slot-Zuweisung, Themen)
+                                    (Jahresplan, Stunden zuweisen, Themen)
                                 </span>
                             </label>
                             <label class="flex items-center gap-2 text-sm text-light-tx dark:text-dark-tx cursor-pointer">

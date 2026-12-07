@@ -22,7 +22,7 @@ Werkzeug startet einen Chat damit.
 2. Im Chat **beschreiben**, was das Bild zeigen soll — je genauer, desto besser
    (Motiv, Stil, Bildausschnitt).
 3. Das fertige Bild erscheint in der Antwort. Fährst du mit der Maus darüber, erscheint oben
-   rechts eine Leiste mit **Speichern** (in deiner [Werkstatt](werkstatt.md) — sonst
+   rechts eine Leiste (auf dem Tablet steht sie immer da) mit **Speichern** (in deiner [Werkstatt](werkstatt.md) — sonst
    verschwindet es mit dem Chat), **Herunterladen** und **Neu erzeugen**.
 4. Gespeichert ist es, wenn unter dem Bild **„In der Werkstatt ✓“** steht; der Link führt
    dorthin. „Schon da“ heißt, es liegt bereits in der Werkstatt; bei „Werkstatt voll“ räumst du
