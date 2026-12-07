@@ -16,6 +16,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Geändert
 
+- Betrieb: nginx lässt Bilder nur von der eigenen Adresse zu (CSP `img-src 'self' data: blob:`) und liefert den
+  Ordner `static/` unter `/static/` aus — der dokumentierte Weg für ein lokales Logo funktionierte bisher nicht.
+  **Prod: Logo nach `static/` legen, `PUBLIC_SCHOOL_LOGO_URL…` auf `/static/…` umstellen, Frontend neu bauen;**
+  ein Logo auf einem anderen Server erscheint sonst nicht mehr.
+
 - Schüler:innen sehen „Meine Fächer“ immer in der Seitenleiste, auch ohne Fach — dort steht „Einer Gruppe
   beitreten“.
 - „Wiederherstellen“ im Verlauf des Planers fragt nach: Es setzt die ganze Planung zurück, auch spätere

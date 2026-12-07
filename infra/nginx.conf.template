@@ -30,7 +30,12 @@ server {
     # Clickjacking-Schutz + Härtung, die das Laden von Skripten/Styles NICHT beeinflusst
     # (bricht die SPA nicht). Eine vollständige ressourcenbeschränkende CSP (default-src/
     # script-src …) muss gegen den gebauten Frontend-Build getestet werden — Vorlage unten.
-    add_header Content-Security-Policy "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
+    # `img-src` (Hilfe-Durchsicht D, Schritt 11): Bilder nur von der eigenen Adresse, `data:` und `blob:`.
+    # Zweite Sicherung dafür, dass Text eines Modells keine fremden Bilder nachlädt
+    # (`![…](https://image.pollinations.ai/…)` gab Prompt und IP an einen Dritten; die erste Sicherung
+    # ist der Renderer, `frontend/src/lib/fremde_quellen.js`). Ein Logo der Schule liegt deshalb
+    # unter /static/ (unten), nicht auf einem fremden Server.
+    add_header Content-Security-Policy "img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
     #
     # Vollständige CSP-Vorlage (erst nach Test aktivieren; ersetzt die Zeile oben):
     # add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
@@ -73,6 +78,13 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Eigene Dateien der Schule (Logo u. Ä.), eingebunden aus `./static` (docker-compose.yml).
+    # Ohne eigenes `add_header` erben die Antworten die Sicherheitsköpfe von oben.
+    location /static/ {
+        alias /usr/share/nginx/static/;
+        autoindex off;
     }
 
     # Alles andere → SvelteKit-Frontend

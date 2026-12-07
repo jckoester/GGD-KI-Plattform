@@ -265,6 +265,14 @@ Mehr dazu: [Datensicherung](updates-und-wartung.md#datensicherung-seit-073).
 | `PUBLIC_SCHOOL_LOGO_URL_LIGHT` | Logo für helles Theme | `/static/logo-light.png` |
 | `PUBLIC_SCHOOL_LOGO_URL_DARK` | Logo für dunkles Theme | `/static/logo-dark.png` |
 
+> **Das Logo liegt lokal.** Leg die Dateien in den Ordner `static/` neben `docker-compose.yml`;
+> nginx liefert ihn unter `/static/` aus (`infra/nginx.conf.template`). Eine Adresse auf einem
+> anderen Server, auch einer Subdomain der Schule, zeigt die Plattform nicht an: Die
+> Content-Security-Policy lässt Bilder nur von der eigenen Adresse zu (`img-src 'self' data: blob:`).
+> Sie verhindert, dass Text eines Modells fremde Bilder nachlädt und dabei Daten an Dritte gibt.
+> Die `PUBLIC_…`-Werte werden beim Bau des Frontends eingesetzt — nach einer Änderung das
+> Frontend neu bauen.
+
 ### Upload-Grenzen
 
 Vier Zahlen, die dasselbe Ereignis begrenzen — drei in der Anwendung, eine am
