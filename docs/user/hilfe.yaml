@@ -28,8 +28,8 @@
 
 - {gruppe: Einstieg, label: Übersicht,              slug: '',                   file: README}
 - {gruppe: Einstieg, label: Erste Schritte,         slug: erste-schritte,       file: erste-schritte, kurz: 'Anmelden, Oberfläche, erster Chat'}
-- {gruppe: Einstieg, label: Die ersten 30 Minuten,  slug: erste-30-minuten,     file: erste-30-minuten,     fuer: teacher, kurz: 'von der Anmeldung zum ersten Jahresplan'}
-- {gruppe: Einstieg, label: 'Für Schüler:innen',    slug: schueler,             file: schueler, kurz: 'was das hier ist, wer was sieht, wie man zitiert'}
+- {gruppe: Einstieg, label: Für Lehrkräfte,          slug: erste-30-minuten,     file: erste-30-minuten,     fuer: teacher, kurz: 'Einrichtung, Startseite, von der Anmeldung zum ersten Jahresplan'}
+- {gruppe: Einstieg, label: 'Für Schüler:innen',    slug: schueler,             file: schueler, kurz: 'was das hier ist, Einrichtung, Startseite, wer was sieht, wie man zitiert'}
 
 - {gruppe: Chat und Assistenten, label: Chat nutzen,            slug: chat,                 file: chat, kurz: 'Nachrichten, Dateien, Modelle, Verlauf, Fragen zur Plattform'}
 - {gruppe: Chat und Assistenten, label: Bessere Antworten,      slug: bessere-antworten,    file: bessere-antworten,    fuer: teacher, kurz: 'wie die Assistenten genauer auf deinen Unterricht antworten'}

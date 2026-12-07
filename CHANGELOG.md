@@ -16,11 +16,16 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   `PUBLIC_SCHOOL_NAME` nicht gesetzt ist.
 - Hilfe: Diagramme erscheinen als Bild wie im Chat; „Chat nutzen“ zeigt zu Formeln und Diagrammen auch das
   Ergebnis.
+- Hilfe: „Erste Schritte“ ist kürzer; Einrichtung und Startseite stehen auf den Seiten „Für Lehrkräfte“
+  (bisher „Die ersten 30 Minuten“) und „Für Schüler:innen“. Das Nutzermenü heißt überall so und liegt
+  unten links.
 
 ### Behoben
 
 - `$$` mitten in einer Zeile wurde als abgesetzte Formel gesetzt und riss den Absatz auseinander — auch in
   Inline-Code (Chat, Hilfe, Bibliothek).
+- Einrichtung und Hilfe für Schüler:innen beschrieben die Einsicht im Krisenfall noch wie vor 0.85 („zwei
+  Personen geben gemeinsam frei“); jetzt: das Krisenteam, befristet, nur lesend, protokolliert.
 
 ### Nach dem Update
 

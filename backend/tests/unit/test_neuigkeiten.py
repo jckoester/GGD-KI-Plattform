@@ -2,6 +2,7 @@
 
 Der Lader weist kaputte Dateien ab; `sichtbar` entscheidet an einer Stelle, wer was sieht.
 """
+import re
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -67,6 +68,40 @@ def test_ausgelieferte_datei_ist_gueltig():
     assert all(n.eintrag in bekannt for n in liste if n.eintrag)
     # Ziel ist die Hilfe: eine Seite oder, seit 0.82, die Übersicht selbst.
     assert all(n.link is None or n.link == "/help" or n.link.startswith("/help/") for n in liste)
+
+
+def _anker(markdown: str) -> set[str]:
+    """Anker aller Überschriften einer Hilfeseite, außerhalb von Codeblöcken."""
+    from app.context.hilfe import ueberschrift_id
+    anker, im_code = set(), False
+    for zeile in markdown.splitlines():
+        if zeile.lstrip().startswith(("```", "~~~")):
+            im_code = not im_code
+        elif not im_code and (m := re.match(r"^#{1,6}\s+(.+?)\s*#*\s*$", zeile)):
+            anker.add(ueberschrift_id(m.group(1)))
+    return anker
+
+
+def test_links_fuehren_auf_seite_und_abschnitt():
+    """Der Link einer Neuigkeit zeigt auf eine Hilfeseite und einen Abschnitt, den es gibt.
+
+    Ein umgezogener Abschnitt bräche ihn sonst still (BN Teil 3: die Einrichtung zog aus
+    „Erste Schritte“ auf die Einstiegsseiten der Rollen). Dieselbe Prüfung wie für das „?“
+    (`frontend/src/lib/hilfe_link_ziele.test.js`).
+    """
+    from app.context.hilfe import seiten
+    docs = Path(__file__).resolve().parents[3] / "docs" / "user"
+    nach_slug = {s.slug: s.file for s in seiten(docs)}
+    falsch = []
+    for n in lade(DATEI):
+        if not n.link or n.link == "/help":
+            continue
+        slug, _, anker = n.link.removeprefix("/help/").partition("#")
+        if slug not in nach_slug:
+            falsch.append(f"{n.id}: Seite „{slug}“ gibt es nicht")
+        elif anker and anker not in _anker((docs / f"{nach_slug[slug]}.md").read_text(encoding="utf-8")):
+            falsch.append(f"{n.id}: Abschnitt „#{anker}“ fehlt in {nach_slug[slug]}.md")
+    assert not falsch, "\n".join(falsch)
 
 
 # ── Wer was sieht ────────────────────────────────────────────────────────────

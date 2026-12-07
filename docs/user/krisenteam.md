@@ -7,7 +7,7 @@ sieht die Gespräche nicht; sie hilft nur, wenn du eine Person ermitteln lassen 
 
 ## Die Übersicht
 
-Im Benutzermenü unten links: **Krisenteam**. Zwei Zahlen stehen daneben: rot die neuen
+Im Nutzermenü unten links: **Krisenteam**. Zwei Zahlen stehen daneben: rot die neuen
 Meldungen, blau die Fälle, die gerade bearbeitet werden. Neue Meldungen kündigt auch eine
 Mail an dein Krisenteam-Postfach an; sie nennt nur die Zahl, nie einen Fall.
 

@@ -1,6 +1,6 @@
 # Profil & Einstellungen
 
-Die Profilseite erreichst du über das User-Menü oben rechts → **„Profil"**. Sie hat fünf
+Die Profilseite erreichst du über das Nutzermenü unten links → **„Profil"**. Sie hat fünf
 Bereiche: [Budget und Kosten](#budget-und-kosten), [Darstellung](#darstellung), [Chat](#chat),
 [Verbindungen](#verbindungen) (nur Lehrkräfte) und [Daten und Konto](#daten-und-konto). Oben auf
 der Seite springst du mit einer Leiste direkt dorthin.
@@ -12,15 +12,15 @@ Einen Speichern-Knopf gibt es nicht, weil es keinen braucht.
 > **Einrichtung (Lehrkräfte).** Oben steht der Kasten „Einrichtung“: Er öffnet den Dialog vom
 > ersten Login noch einmal — Erscheinungsbild, Umfang der Oberfläche, Stundenplan und Gruppen
 > in einem Durchgang. Hast du ihn mit „Später“ verlassen, zeigt der Kasten, wie weit du warst,
-> und setzt dort fort. Siehe [Erste Schritte](erste-schritte.md#die-einrichtung-lehrkräfte).
+> und setzt dort fort. Siehe [Für Lehrkräfte](erste-30-minuten.md#die-einrichtung).
 >
 > **Einrichtung (Schüler:innen).** Auch für dich steht oben der Kasten „Einrichtung“: Er zeigt
 > die Seiten vom ersten Login noch einmal — Erscheinungsbild, was du wissen solltest, deine
-> Fächer. Siehe [Erste Schritte](erste-schritte.md#die-einrichtung-schülerinnen).
+> Fächer. Siehe [Für Schüler:innen](schueler.md#die-einrichtung).
 
 > [!NOTE]
 > **Unterricht hat eine eigene Seite.** Dein Kürzel im Stundenplan, der Abgleich und deine
-> Unterrichtsgruppen stehen unter **Unterricht** — im Nutzermenü oben rechts, direkt über
+> Unterrichtsgruppen stehen unter **Unterricht** — im Nutzermenü unten links, direkt über
 > „Profil". Das sind Einstellungen, die du meist zu
 > Schuljahresbeginn einmal triffst — im Profil standen sie nur, weil sie irgendwo stehen
 > mussten.

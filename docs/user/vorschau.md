@@ -7,7 +7,7 @@ Unterrichts im Chat an?
 
 ## So startest du
 
-- **Im Benutzermenü** unten links: **Als Schüler:in ansehen…** Wählst du eine deiner
+- **Im Nutzermenü** unten links: **Als Schüler:in ansehen…** Wählst du eine deiner
   Unterrichtsgruppen, ergibt sich die Klasse aus ihr. Ohne Gruppe wählst du die Klasse selbst —
   ebenso bei einer Gruppe, deren Jahrgang die Plattform nicht kennt (manche Kurse und AGs).
 - **Auf der Seite einer Unterrichtsgruppe**, Reiter **„Assistenten"**: **Als Schüler:in

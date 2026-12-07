@@ -31,6 +31,11 @@ beiden Richtungen gleich.
 
 - `<!-- einstieg -->` — ein Tipp „Neu hier?“: Lehrkräfte und Admins nach
   `erste-30-minuten`, alle anderen nach `schueler` (`einstiegFuer`).
+
+  Die beiden Einstiegsseiten tragen, was nur eine Rolle betrifft: Einrichtung und Startseite stehen
+  für Lehrkräfte in `erste-30-minuten.md` (Titel „Für Lehrkräfte“), für Schüler:innen in `schueler.md`.
+  `erste-schritte.md` hält nur, was für alle gilt, und verweist auf beide (BN Teil 3, 07.12.2026).
+  Links der Neuigkeiten auf Seite und Anker prüft `test_neuigkeiten.py`.
 - `<!-- verzeichnis -->` — das Inhaltsverzeichnis aus `hilfe.yaml`, nach Gruppen und nach Rolle
   gefiltert (`sichtbareHilfe`). Die Marke steht unter `## Inhaltsverzeichnis`; diesen Abschnitt
   übernehmen weder der Chat noch die Suche.

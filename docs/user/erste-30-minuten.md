@@ -1,10 +1,10 @@
-# Die ersten 30 Minuten
-
-*(für Lehrkräfte)*
+# Für Lehrkräfte: die ersten 30 Minuten
 
 Ein Weg statt einer Liste: Was du einmal einrichtest, damit die Plattform deinen Unterricht
 kennt — und was danach von allein geht. Die Einzelheiten stehen jeweils auf der verlinkten
-Seite; hier geht es um die **Reihenfolge**.
+Seite; hier geht es um die **Reihenfolge**. Zum Nachschlagen stehen außerdem hier: die
+[Einrichtung](#die-einrichtung) beim ersten Login und die Kacheln deiner
+[Startseite](#6-den-tag-auf-der-startseite-beginnen-2-minuten).
 
 > [!TIP]
 > Rechne mit einer halben Stunde. Nichts davon muss heute fertig werden: Jeder
@@ -14,7 +14,35 @@ Seite; hier geht es um die **Reihenfolge**.
 > **Die Einrichtung nimmt dir die Schritte 3 und 4 zum Teil ab.** Beim ersten Login führt
 > sie dich durch Erscheinungsbild, Umfang der Oberfläche, Stundenplan-Kürzel und
 > Unterrichtsgruppen. Hast du sie übersprungen: Kasten „Einrichtung“ unter **Unterricht**
-> oder oben im **Profil**. Mehr dazu: [Erste Schritte](erste-schritte.md#die-einrichtung-lehrkräfte)
+> oder oben im **Profil**. Mehr dazu: [Die Einrichtung](#die-einrichtung)
+
+---
+
+## Die Einrichtung
+
+Meldest du dich als Lehrkraft zum ersten Mal an, öffnet sich die **Einrichtung**: ein Dialog
+mit sechs kurzen Seiten, etwa fünf Minuten.
+
+1. **Willkommen** — Erscheinungsbild: Hell, Dunkel oder wie dein Gerät.
+2. **Gut zu wissen** — keine echten Namen in den Chat, wann Chats und Konten gelöscht werden,
+   wie dein Budget wächst. Pflegt deine Schule einen eigenen Hinweis, steht er darunter.
+3. **Umfang der Oberfläche** — wie viel du in der Seitenleiste sehen willst (siehe
+   [Erste Schritte](erste-schritte.md#warum-die-seitenleiste-so-kurz-ist)).
+4. **Stundenplan** — dein Kürzel, falls deine Schule den Stundenplan angebunden hat; sonst
+   fehlt die Seite.
+5. **Unterrichtsgruppen** — was für dich bereitliegt: Angebote aus dem Schulkonto, Vorschläge
+   aus deinen Klassen und Fachschaften, Gruppen aus deinem Stundenplan. Ab der Stufe
+   „Unterricht planen“ auch das Stundenraster.
+6. **Fertig** — was eingerichtet ist und wo du Fehlendes nachholst.
+
+Jede Wahl gilt sofort; **„Weiter“** geht auch ohne Wahl. **„Später“** (oder Escape) schließt
+den Dialog, ohne dass etwas verloren geht. Auf der Startseite steht dann „Einrichtung
+fortsetzen“; ein Klick führt an die Seite zurück, an der du aufgehört hast, das × blendet
+den Hinweis aus.
+
+Erneut durchgehen kannst du die Einrichtung jederzeit über den Kasten **„Einrichtung“** oben
+im **Profil** und auf der Seite **Unterricht**. Alles, was sie einstellt, findest du dort auch
+einzeln.
 
 ---
 
@@ -41,7 +69,7 @@ Mehr dazu: [Assistenten](assistenten.md)
 
 ## 3. Deine Unterrichtsgruppen einrichten *(8 Minuten)*
 
-Das ist der Schritt, der alles Weitere trägt. Über das Nutzermenü oben rechts kommst du
+Das ist der Schritt, der alles Weitere trägt. Über das Nutzermenü unten links kommst du
 auf **Unterricht**. Dort stehen drei Dinge nebeneinander:
 
 - **Meine Unterrichtsgruppen** — was die Plattform schon kennt.
@@ -90,8 +118,37 @@ Mehr dazu: [Unterrichtsplanung](unterrichtsplanung.md) · [Schulcurriculum](curr
 ## 6. Den Tag auf der Startseite beginnen *(2 Minuten)*
 
 Ab jetzt zeigt dir die Startseite, was heute und am nächsten Schultag ansteht — mit dem
-Weg in den jeweiligen Stundenentwurf. Welche Kacheln du sehen willst, stellst du im
-[Profil](profil.md) ein.
+Weg in den jeweiligen Stundenentwurf. Oben steht das Eingabefeld für einen neuen Chat,
+darunter die Kacheln:
+
+| Kachel | Was darin steht |
+|---|---|
+| **Heute** | Deine heutigen Stunden aus allen eigenen Unterrichtsgruppen, nach Stundennummer sortiert |
+| **Nächster Schultag** | Dasselbe für den nächsten Unterrichtstag, mit Datum |
+| **Meine Unterrichtsgruppen** | Deine Gruppen als Direktlinks, dazu offene Vorschläge aus dem Stundenplan und Angebote aus dem Schulkonto |
+
+Eine Zeile in „Heute" sieht so aus:
+
+> 🧪 **3.–4. · 9C · Titration** — *Erst einer Einheit zuordnen*
+
+Von links nach rechts: das Fach-Icon in der Fachfarbe, die Stundennummer, die Gruppe und
+das Thema. Steht kein Thema und keine Unterrichtseinheit fest, heißt die Stunde „ohne
+Thema".
+
+**Der Titel führt in den Stundenentwurf.** Gibt es noch keinen, wird er beim Klick
+angelegt und geöffnet — auch dann, wenn die Stunde noch zu keiner Unterrichtseinheit
+gehört. Die Zuordnung zur Einheit kannst du später in der Jahresplanung nachholen;
+solange sie fehlt, steht rechts der Hinweis *„Erst einer Einheit zuordnen"*, der ebenfalls
+dorthin führt.
+
+Ausgefallene und vertretene Stunden bleiben sichtbar — sie erklären die Lücke im Tag,
+statt sie zu verschweigen. Warum eine Kachel manchmal ganz fehlt:
+[Erste Schritte](erste-schritte.md#wann-eine-kachel-fehlt).
+
+**Kacheln wählen.** Unter den Kacheln steht **„Kacheln wählen"**. Dort schaltest du einzelne
+ab; die Einstellung gilt für dein Konto und bleibt erhalten. Neue Kacheln, die später
+dazukommen, sind zunächst sichtbar — abgespeichert wird, was du ausgeblendet hast, nicht was
+du sehen willst. Dieselbe Wahl steht im [Profil](profil.md#kacheln-der-startseite-nur-lehrkräfte).
 
 ---
 

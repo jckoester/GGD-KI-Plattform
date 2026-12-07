@@ -390,7 +390,7 @@
     Umfang der Oberfläche, Stundenplan-Kürzel und Unterrichtsgruppen. Du kannst ihn auch
     nachträglich durchgehen — etwa wenn dir noch Gruppen fehlen: Kasten „Einrichtung“ unter
     „Unterricht“ oder oben im Profil.
-  link: /help/erste-schritte#die-einrichtung-lehrkräfte
+  link: /help/erste-30-minuten#die-einrichtung
 
 - id: "0.44-curriculum-begriffe"
   version: "0.44.0"
@@ -464,7 +464,7 @@
     deine Chats sieht, wie lange sie bleiben, wie die Assistenten helfen und wie du einem Fach
     beitrittst. Du kannst ihn auch ansehen — Kasten „Einrichtung“ oben im Profil. Neu ist außerdem
     die Werkstatt in der Seitenleiste: Dort landet, was du aus dem Chat speicherst.
-  link: /help/erste-schritte#die-einrichtung-schülerinnen
+  link: /help/schueler#die-einrichtung
 
 - id: "0.48-bibliothek-uebersicht"
   version: "0.48.0"

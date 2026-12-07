@@ -24,7 +24,7 @@ Damit die Plattform weiß, welcher Plan deiner ist, trägst du unter **Unterrich
 
 Du wählst es aus einer Liste; freies Tippen ist nicht nötig und ein Vertipper damit
 ausgeschlossen. Dieselbe Auswahl steht auch in der **Einrichtung** beim ersten Login
-([Erste Schritte](erste-schritte.md#die-einrichtung-lehrkräfte)).
+([Für Lehrkräfte](erste-30-minuten.md#die-einrichtung)).
 
 **Was mit dem Kürzel geschieht:**
 

@@ -309,7 +309,7 @@ im **Verlauf**.
 
 Den Stundenentwurf öffnest du über den Titel einer Stunde oder den Stift in der
 Jahresübersicht — oder über den Stundentitel auf der
-[Startseite](erste-schritte.md#die-startseite). Gibt es noch keinen Entwurf, entsteht er
+[Startseite](erste-30-minuten.md#6-den-tag-auf-der-startseite-beginnen-2-minuten). Gibt es noch keinen Entwurf, entsteht er
 beim Klick; eine Unterrichtseinheit braucht es dafür nicht, die Zuordnung kannst du
 nachholen. Er besteht aus dem **Verlaufsplan** (Phasen) und der Leiste **„Kompetenzen und
 Fachbegriffe“**.

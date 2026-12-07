@@ -203,7 +203,8 @@ def test_die_echte_hilfe():
     rollen = {x.pfad: x.rolle for x in a}
     assert rollen["/help/profil#zugangstoken"] == "teacher"
     assert rollen["/help/profil#budget"] == "alle"
-    assert rollen["/help/erste-schritte#die-einrichtung-lehrkräfte"] == "teacher"
+    assert rollen["/help/erste-30-minuten#die-einrichtung"] == "teacher"
+    assert rollen["/help/erste-schritte#die-einrichtung"] == "alle"
     assert rollen["/help/curriculum#ein-curriculum-anlegen"] == "teacher"
 
 

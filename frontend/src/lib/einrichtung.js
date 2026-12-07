@@ -170,9 +170,10 @@ export function gutZuWissenSchueler(daten, budget) {
             // F5 a: „niemand“ ohne die Ausnahme wäre nicht ehrlich (Wortlaut wie `docs/user/schueler.md`).
             titel: 'Deine Chats sieht niemand außer dir.',
             text: 'Auch deine Lehrkraft kann sie nicht lesen. Eine Ausnahme gibt es: Schreibst du ' +
-                'etwas, das nach einer Notlage klingt, bekommt die Schule einen Hinweis — ohne ' +
-                'deinen Namen und ohne den Text — und du siehst Hilfsangebote. Hineinsehen kann ' +
-                'erst jemand, wenn zwei Personen der Schule das gemeinsam freigeben.',
+                'etwas, das nach einer Notlage klingt, bekommt das Krisenteam deiner Schule einen ' +
+                'Hinweis — ohne deinen Namen und ohne den Text — und du siehst Hilfsangebote. Nur ' +
+                'das Krisenteam kann dieses Gespräch dann öffnen, für kurze Zeit und nur lesend; ' +
+                'jeder Blick hinein wird festgehalten.',
         },
         {
             titel: 'Chats bleiben nicht für immer.',

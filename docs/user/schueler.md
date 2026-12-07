@@ -25,24 +25,66 @@ statt dir die Lösung hinzulegen.
 Wenn du für ein bestimmtes Fach oder eine bestimmte Aufgabe einen **Assistenten** findest
 (in der Seitenleiste), nimm ihn: Er weiß schon, worum es geht.
 
-Beim ersten Login führt dich die **Einrichtung** in fünf kurzen Seiten durch das Wichtigste;
-wiederfinden kannst du sie im Profil ([Die Einrichtung](erste-schritte.md#die-einrichtung-schülerinnen)).
+Beim ersten Login führt dich die **Einrichtung** in fünf kurzen Seiten durch das Wichtigste
+(siehe [unten](#die-einrichtung)).
 
 Mehr dazu: [Erste Schritte](erste-schritte.md) · [Chat nutzen](chat.md)
+
+## Die Einrichtung
+
+Meldest du dich zum ersten Mal an, öffnet sich die **Einrichtung**: fünf kurze Seiten, etwa
+drei Minuten.
+
+1. **Willkommen** — was {{plattform}} ist, und das Erscheinungsbild: Hell, Dunkel oder wie dein
+   Gerät.
+2. **Gut zu wissen** — keine Namen in den Chat, wer deine Chats sehen kann, wann Chats und
+   Konten gelöscht werden, wie dein Budget wächst. Pflegt deine Schule einen eigenen Hinweis,
+   steht er darunter.
+3. **So hilft dir die KI** — warum die Assistenten oft zurückfragen, wo du die Assistenten für
+   deine Fächer findest, und dass du KI in einer GFS oder Facharbeit angibst.
+4. **Deine Fächer** — die Fächer, die du schon hast. Fehlt eins, trittst du mit dem Code
+   deiner Lehrkraft bei.
+5. **Fertig** — wo du anfängst: Chat, Assistenten, Hilfe.
+
+Jede Wahl gilt sofort; **„Weiter“** geht auch ohne Wahl. **„Später“** (oder Escape) schließt
+den Dialog, ohne dass etwas verloren geht. Auf der Startseite steht dann „Einrichtung
+fortsetzen“; ein Klick führt an die Seite zurück, an der du aufgehört hast, das × blendet den
+Hinweis aus. Noch einmal ansehen kannst du die Einrichtung jederzeit über den Kasten
+**„Einrichtung“** oben im **Profil**.
+
+## Deine Startseite
+
+Nach der Anmeldung landest du auf der Startseite: oben das Eingabefeld für einen neuen Chat,
+darunter deine heutigen Fächer und die des nächsten Schultags, jedes verlinkt auf seine
+Fachseite. Fällt eine Stunde aus, ist Vertretung oder eine Prüfung angesetzt, steht es
+daneben.
+
+Was deine Lehrkraft für die Stunde vorbereitet hat — Thema, Unterrichtseinheit,
+Stundenentwurf —, erscheint hier nicht. Das gehört ihr (siehe
+[Datenschutz](datenschutz.md)).
+
+Warum eine Kachel manchmal fehlt: [Erste Schritte](erste-schritte.md#wann-eine-kachel-fehlt).
 
 ## Wer sieht meine Chats?
 
 **Niemand außer dir.** Deine Lehrkraft kann deine Gespräche nicht lesen — weder einzelne
 Nachrichten noch eine Liste davon.
 
-Es gibt genau **eine** Ausnahme, und die hat mit Sicherheit zu tun: Wenn in einer
+Es gibt zwei Ausnahmen. Die erste hat mit deiner Sicherheit zu tun: Wenn in einer
 Nachricht Wörter vorkommen, die auf eine Notlage hindeuten (zum Beispiel Selbstverletzung
-oder Gewalt), bekommt die Schule einen Hinweis — **ohne** deinen Namen und **ohne** den
-Text. Erst wenn zwei Personen der Schule das gemeinsam beantragen und freigeben, kann
-jemand hineinsehen. Das ist kein Mitlesen, sondern eine Notbremse.
+oder Gewalt), bekommt das **Krisenteam** deiner Schule einen Hinweis — **ohne** deinen
+Namen und **ohne** den Text. Das Krisenteam sind wenige Personen, die die Schule dafür
+benannt hat, etwa die Schulsozialarbeit; deine Lehrkräfte gehören nicht automatisch dazu.
+Nur sie können dieses eine Gespräch öffnen, um zu sehen, ob du Hilfe brauchst — für kurze
+Zeit, nur lesend, und jeder Blick hinein wird festgehalten. Wer du bist, wissen sie dabei
+nicht; das muss erst eigens ermittelt werden. Das ist kein Mitlesen, sondern eine
+Notbremse.
 
-Gleichzeitig bekommst du dann Hinweise auf Hilfsangebote angezeigt. Die sind für dich
-gedacht, nicht für die Schule.
+Gleichzeitig bekommst du Hinweise auf Hilfsangebote angezeigt. Die sind für dich gedacht,
+nicht für die Schule.
+
+Die zweite Ausnahme ist eine rechtliche Pflicht, etwa eine richterliche Anordnung. Mehr dazu:
+[Wer kann meine Chats lesen?](datenschutz.md#wer-kann-meine-chats-lesen)
 
 ## Was weiß die KI über mich?
 

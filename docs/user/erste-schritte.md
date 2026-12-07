@@ -6,90 +6,20 @@ Die Anmeldung bei {{plattform}} erfolgt über dein Schulkonto. Klick auf der Sta
 
 Ein separater Account ist nicht notwendig. Wer ein Schulkonto hat, kann sofort loslegen.
 
-## Die Einrichtung (Lehrkräfte)
+## Die Einrichtung
 
-Meldest du dich als Lehrkraft zum ersten Mal an, öffnet sich die **Einrichtung**: ein Dialog
-mit sechs kurzen Seiten, etwa fünf Minuten.
-
-1. **Willkommen** — Erscheinungsbild: Hell, Dunkel oder wie dein Gerät.
-2. **Gut zu wissen** — keine echten Namen in den Chat, wann Chats und Konten gelöscht werden,
-   wie dein Budget wächst. Pflegt deine Schule einen eigenen Hinweis, steht er darunter.
-3. **Umfang der Oberfläche** — wie viel du in der Seitenleiste sehen willst (siehe unten).
-4. **Stundenplan** — dein Kürzel, falls deine Schule den Stundenplan angebunden hat; sonst
-   fehlt die Seite.
-5. **Unterrichtsgruppen** — was für dich bereitliegt: Angebote aus dem Schulkonto, Vorschläge
-   aus deinen Klassen und Fachschaften, Gruppen aus deinem Stundenplan. Ab der Stufe
-   „Unterricht planen“ auch das Stundenraster.
-6. **Fertig** — was eingerichtet ist und wo du Fehlendes nachholst.
-
-Jede Wahl gilt sofort; **„Weiter“** geht auch ohne Wahl. **„Später“** (oder Escape) schließt
-den Dialog, ohne dass etwas verloren geht. Auf der Startseite steht dann „Einrichtung
-fortsetzen“; ein Klick führt an die Seite zurück, an der du aufgehört hast, das × blendet
-den Hinweis aus.
-
-Erneut durchgehen kannst du die Einrichtung jederzeit über den Kasten **„Einrichtung“** oben
-im **Profil** und auf der Seite **Unterricht**. Alles, was sie einstellt, findest du dort auch
-einzeln.
-
-## Die Einrichtung (Schüler:innen)
-
-Meldest du dich als Schüler:in zum ersten Mal an, öffnet sich ebenfalls die **Einrichtung**:
-fünf kurze Seiten, etwa drei Minuten.
-
-1. **Willkommen** — was {{plattform}} ist, und das Erscheinungsbild: Hell, Dunkel oder wie dein
-   Gerät.
-2. **Gut zu wissen** — keine Namen in den Chat, wer deine Chats sehen kann, wann Chats und
-   Konten gelöscht werden, wie dein Budget wächst. Pflegt deine Schule einen eigenen Hinweis,
-   steht er darunter.
-3. **So hilft dir die KI** — warum die Assistenten oft zurückfragen, wo du die Assistenten für
-   deine Fächer findest, und dass du KI in einer GFS oder Facharbeit angibst.
-4. **Deine Fächer** — die Fächer, die du schon hast. Fehlt eins, trittst du mit dem Code
-   deiner Lehrkraft bei.
-5. **Fertig** — wo du anfängst: Chat, Assistenten, Hilfe.
-
-**„Weiter“** und **„Später“** funktionieren wie bei den Lehrkräften: Nichts geht verloren, und
-auf der Startseite steht dann „Einrichtung fortsetzen“. Noch einmal ansehen kannst du die
-Einrichtung jederzeit über den Kasten **„Einrichtung“** oben im **Profil**.
+Beim ersten Login öffnet sich die **Einrichtung**: ein kurzer Dialog, der dich durch das
+Wichtigste führt — für Lehrkräfte sechs Seiten, für Schüler:innen fünf. Was darin steht, erklären
+[Für Lehrkräfte](erste-30-minuten.md#die-einrichtung) und
+[Für Schüler:innen](schueler.md#die-einrichtung).
 
 ## Die Startseite
 
 Nach der Anmeldung landest du auf der Startseite. Oben steht das Eingabefeld für einen
-neuen Chat; darunter erscheinen **Kacheln**, sofern es etwas zu zeigen gibt.
-
-### Als Lehrkraft
-
-| Kachel | Was darin steht |
-|---|---|
-| **Heute** | Deine heutigen Stunden aus allen eigenen Unterrichtsgruppen, nach Stundennummer sortiert |
-| **Nächster Schultag** | Dasselbe für den nächsten Unterrichtstag, mit Datum |
-| **Meine Unterrichtsgruppen** | Deine Gruppen als Direktlinks, dazu offene Vorschläge aus dem Stundenplan und Angebote aus dem Schulkonto |
-
-Eine Zeile in „Heute" sieht so aus:
-
-> 🧪 **3.–4. · 9C · Titration** — *Erst einer Einheit zuordnen*
-
-Von links nach rechts: das Fach-Icon in der Fachfarbe, die Stundennummer, die Gruppe und
-das Thema. Steht kein Thema und keine Unterrichtseinheit fest, heißt die Stunde „ohne
-Thema".
-
-**Der Titel führt in den Stundenentwurf.** Gibt es noch keinen, wird er beim Klick
-angelegt und geöffnet — auch dann, wenn die Stunde noch zu keiner Unterrichtseinheit
-gehört. Die Zuordnung zur Einheit kannst du später in der Jahresplanung nachholen;
-solange sie fehlt, steht rechts der Hinweis *„Erst einer Einheit zuordnen"*, der ebenfalls
-dorthin führt.
-
-Ausgefallene und vertretene Stunden bleiben sichtbar — sie erklären die Lücke im Tag,
-statt sie zu verschweigen.
-
-### Als Schüler:in
-
-Du siehst deine heutigen Fächer und die des nächsten Schultags, jedes verlinkt auf seine
-Fachseite. Fällt eine Stunde aus, ist Vertretung oder eine Prüfung angesetzt, steht es
-daneben.
-
-Was deine Lehrkraft für die Stunde vorbereitet hat — Thema, Unterrichtseinheit,
-Stundenentwurf —, erscheint hier nicht. Das gehört ihr (siehe
-[Datenschutz](datenschutz.md)).
+neuen Chat; darunter erscheinen **Kacheln**, sofern es etwas zu zeigen gibt — als Lehrkraft
+deine Stunden von heute und vom nächsten Schultag, als Schüler:in deine Fächer. Was genau
+darin steht: [Für Lehrkräfte](erste-30-minuten.md#6-den-tag-auf-der-startseite-beginnen-2-minuten)
+· [Für Schüler:innen](schueler.md#deine-startseite).
 
 ### Wann eine Kachel fehlt
 
@@ -104,18 +34,11 @@ werden benannt, weil sie die Lücke erklären.
 Fehlen dir als Lehrkraft noch Unterrichtsgruppen oder ein Wochenmuster, bleibt die
 Kachel ebenfalls stehen — mit dem Weg zum Einrichten.
 
-### Kacheln wählen
-
-Unter den Kacheln steht **„Kacheln wählen"**. Dort schaltest du einzelne ab; die
-Einstellung gilt für dein Konto und bleibt erhalten. Neue Kacheln, die später dazukommen,
-sind zunächst sichtbar — abgespeichert wird, was du ausgeblendet hast, nicht was du
-sehen willst.
-
 ## Die Oberfläche auf einen Blick
 
 Nach der Anmeldung siehst du die Hauptansicht der Plattform:
 
-> 📷 *Screenshot folgt: Hauptansicht mit Seitenleiste, Chat-Bereich und User-Menü.*
+> 📷 *Screenshot folgt: Hauptansicht mit Seitenleiste, Chat-Bereich und Nutzermenü.*
 <!-- Ersetzen durch: ![Hauptansicht](/help-images/erste-schritte/oberflaeche.png) -->
 
 **Seitenleiste (links)**
@@ -132,7 +55,7 @@ Oberseite, Profil und Unterricht schließt du mit „Schließen“.
 **Hauptbereich (Mitte)**
 - Der Chat-Bereich, in dem Gespräche stattfinden
 
-**User-Menü (oben rechts, dein Name)**
+**Nutzermenü (unten links, dein Name)**
 - **Profil** — Budget und persönliche Einstellungen
 - **Hilfe** — diese Hilfe, mit Suche und Verzeichnis
 - **Über diese Software** — Version und Lizenzinformationen
@@ -157,3 +80,10 @@ verloren geht.
    im gleichen Gespräch weiter fragen — die KI kennt den bisherigen Gesprächsverlauf.
 
 Ein Gespräch kann so lange fortgeführt werden, wie du möchtest. Wenn du ein neues, unabhängiges Thema beginnst, empfiehlt es sich, einen **neuen Chat** zu starten — so bleibt jedes Gespräch übersichtlich.
+
+## Wie es weitergeht
+
+- **Als Lehrkraft:** [Für Lehrkräfte: die ersten 30 Minuten](erste-30-minuten.md) — was du einmal
+  einrichtest, damit die Plattform deinen Unterricht kennt.
+- **Als Schüler:in:** [Für Schüler:innen](schueler.md) — was das hier ist, wer deine Chats sieht
+  und wie du KI in einer GFS angibst.
