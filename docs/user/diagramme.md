@@ -14,12 +14,14 @@ nichts installieren oder zeichnen können, sondern nur danach fragen.
 - **Strukturformeln** (Chemie) — z. B. „Zeichne die Strukturformel von Ethanol" oder „Zeige die
   Grenzformeln des Phenolat-Ions". Mehr dazu [unten](#strukturformeln).
 
-Der Assistent beschreibt die Grafik in einem Code-Block, der bei uns automatisch als Bild
-dargestellt wird. Fährst du mit der Maus über die Grafik, erscheint oben rechts dieselbe Leiste
-wie an Bildern und Texten:
+Der Assistent schreibt die Grafik als kurzen Text in einer Zeichensprache (Code), und die
+Plattform zeigt daraus das Bild. Fährst du mit der Maus über die Grafik, erscheint oben rechts
+dieselbe Leiste wie an Bildern und Texten:
+
+<!-- bild: diagramme/diagramm — Diagramm in der Antwort mit Leiste (Speichern, Herunterladen, Code kopieren) und Vergrößern -->
 
 - **„Speichern"** — legt die Grafik dauerhaft in der [Werkstatt](werkstatt.md) ab; sonst
-  verschwindet sie mit dem Chat.
+  verschwindet sie mit dem Chat. Geklappt hat es, wenn darunter **„In der Werkstatt ✓“** steht.
 - **„Herunterladen"** — die Grafik als SVG-Datei. Sie ist **immer hell**, auch wenn du den
   Dunkelmodus nutzt, damit sie auf weißem Papier lesbar bleibt.
 - **„Code kopieren"** — der Quelltext der Grafik, etwa um sie in einem Dokument der
@@ -57,6 +59,8 @@ Ob der Assistent an deiner Schule für Schüler:innen freigeschaltet ist, entsch
 
 ## Strukturformeln
 
+<!-- bild: diagramme/strukturformel — Valenzstrichformel mit freien Elektronenpaaren auf heller Karte im Dunkelmodus -->
+
 Fragst du nach einer Strukturformel, zeichnet der Chat sie als Bild:
 
 - **Valenzstrichformel** ist die Vorgabe: alle Atome, auch die Wasserstoffatome, und die
@@ -83,9 +87,10 @@ Im Dunkelmodus stehen Strukturformeln auf einer hellen Karte, weil die Farben de
   Lässt sich eine Formel nicht darstellen, steht dort **„Formel nicht darstellbar"**; ein Klick
   darauf klappt den Quelltext auf.
 - Klappt eine Grafik mal nicht (z. B. ein sehr ungewöhnlicher Schaltplan), erscheint statt des
-  Bildes ein kurzer Hinweis mit der Beschreibung. Bitte den Assistenten dann, es anders zu
-  formulieren.
-- **Für Lehrkräfte:** Wenn du gezielt einen Funktionsgraphen möchtest, hilft eine klare Angabe
-  von **Funktion(en) und Wertebereich**. Der Assistent kennt das passende ```plot-Format
-  (Funktionen als `f(x) = …`, Multiplikation immer mit `*`, Potenzen mit `^`); du kannst es aber
-  auch einfach in Worten beschreiben.
+  Bildes ein kurzer Hinweis mit der Beschreibung. Bitte den Assistenten dann um eine einfachere
+  Fassung, etwa: „Zeichne den Schaltplan noch einmal, nur mit Batterie, Schalter und zwei Lampen
+  in Reihe.“
+- **Funktionsgraphen** gelingen am besten, wenn du **Funktion(en) und Bereich** nennst: „Zeichne
+  f(x) = x² − 2 und g(x) = 2x + 1 für x von −4 bis 4 in ein Koordinatensystem.“ Wie du die
+  Funktion schreibst, ist egal — in Worten geht es auch („die Normalparabel, um 2 nach unten
+  verschoben“).

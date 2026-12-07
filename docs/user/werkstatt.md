@@ -4,10 +4,6 @@ In der **Werkstatt** liegt, was du aus dem Chat behalten willst: Bilder, Diagram
 Dokumente. Hier bearbeitest du Arbeitsblätter und exportierst sie als **PDF, Word (DOCX) oder
 OpenDocument (ODT)**.
 
-> [!NOTE]
-> Bisher hieß dieser Bereich „Bibliothek“. Die **[Bibliothek](bibliothek.md)** ist jetzt der
-> Bereich mit Suche und Bausteinen, der früher „Wissensgraph“ hieß.
-
 Chats werden nach drei Monaten ohne neue Nachricht automatisch gelöscht — die darin erzeugten
 Bilder und Diagramme verschwinden dann mit. Was in der Werkstatt liegt, bleibt unabhängig vom
 Chat, bis du es löschst oder die Aufbewahrungsfrist abläuft.
@@ -21,9 +17,12 @@ steht sie immer. Ein Text wird dabei als Dokument gespeichert — der Chat bleib
 
 Ein Klick speichert das Element. Darunter erscheint der Link **„In der Werkstatt ✓“**, der
 dich direkt dorthin führt. Speicherst du dasselbe Element zweimal, entsteht **kein Duplikat** —
-es bleibt bei einem Eintrag.
+der Knopf zeigt dann **„Schon da“**. Zeigt er **„Werkstatt voll“**, ist dein Speicherplatz
+belegt; lösch erst ältere Produkte (siehe [Gut zu wissen](#gut-zu-wissen)).
 
 ## Die Werkstatt öffnen
+
+<!-- bild: werkstatt/uebersicht — Werkstatt mit Suche, Filtern, Speicherbalken und Karten -->
 
 Über den Eintrag **„Werkstatt"** in der Seitenleiste. Du siehst dort alle gespeicherten
 Produkte mit Vorschau, dazu oben einen Balken, wie viel Speicherplatz du schon belegst.
@@ -55,6 +54,8 @@ Gruppierung merkt sich die Werkstatt.
 
 ## Die Ansicht eines Produkts
 
+<!-- bild: werkstatt/ansicht — Ansicht eines Dokuments mit Kopfangaben und den Knöpfen oben -->
+
 Ein Klick auf Titel oder Vorschaubild öffnet das Produkt. Oben stehen Titel, Art, Fach, Thema,
 woher es stammt (Assistent, Modell und — solange es ihn gibt — ein Link zum Chat), wann es
 angelegt und zuletzt bearbeitet wurde und bis wann es aufbewahrt wird. Darunter je nach Art:
@@ -65,8 +66,9 @@ angelegt und zuletzt bearbeitet wurde und bis wann es aufbewahrt wird. Darunter 
   Kopieren.
 - **Bild** — das Bild und die Beschreibung, mit der es erzeugt wurde.
 
-Zu jedem Eintrag gibt es:
+Die Knöpfe sind auf **Karte** und **Ansicht** verteilt. An der **Karte** in der Übersicht:
 
+- **Stift** — Titel, Fach und Thema ändern.
 - **Herunterladen** — die Originaldatei (Bild als PNG, Diagramm als SVG).
 - **PNG** — bei Diagrammen zusätzlich als Pixelbild (praktisch zum Einfügen in Dokumente).
 - **Code** — bei Diagrammen der zugrunde liegende Quelltext: zum **Kopieren** oder als Datei
@@ -74,17 +76,33 @@ Zu jedem Eintrag gibt es:
   Bildern ist das die Bildbeschreibung, mit der das Bild erzeugt wurde.
 - **GeoGebra** — bei Funktionsgraphen eine `.ggb`-Datei, die du in GeoGebra öffnen und dort
   weiterbearbeiten kannst (Funktionen, Punkte, Wertebereich werden übernommen).
-- **Als Baustein** *(Lehrkräfte)* — bei Dokumenten und Flussdiagrammen: übernimmt den Inhalt in die
-  [Bibliothek](bibliothek.md#aus-einem-chat-ergebnis-einen-baustein-machen), damit er
-  über die Suche wiederauffindbar ist und im Unterricht als Material verwendet werden
-  kann. Ist das geschehen, trägt die Karte das Kennzeichen
-  **„als Baustein übernommen →"** mit einem Link dorthin.
+- **Zitieren** — Plattform, Modell und Datum als Textbaustein für eine Quellenangabe
+  (siehe [KI-Ergebnisse zitieren](zitieren.md)).
+- **Im Chat verwenden** und **Als Baustein** — wie in der Ansicht, siehe unten.
+- **Löschen** (Papierkorb) — mit Rückfrage.
+
+In der **Ansicht** eines Produkts, oben:
+
+- **Angaben** — Titel, Fach und Thema ändern.
+- **Herunterladen** — die Originaldatei.
 - **Im Chat verwenden** — bei Dokumenten und Diagrammen: beginnt einen neuen Chat, in dem die KI
   das Produkt kennt (siehe [Chat](chat.md#eigene-produkte-aus-der-werkstatt-mitgeben)). In einem
   laufenden Chat holst du es mit **`@`** dazu.
-- **Zitieren** — Plattform, Modell und Datum als Textbaustein für eine Quellenangabe
-  (siehe [KI-Ergebnisse zitieren](zitieren.md)).
-- **Löschen** — entfernt den Eintrag (mit Rückfrage).
+- **Als Baustein übernehmen** *(Lehrkräfte)* — bei Dokumenten und Flussdiagrammen: übernimmt den
+  Inhalt in die [Bibliothek](bibliothek.md#aus-einem-chat-ergebnis-einen-baustein-machen), damit
+  er über die Suche wiederauffindbar ist und im Unterricht als Material verwendet werden kann. Ist
+  das geschehen, trägt die Karte das Kennzeichen **„als Baustein übernommen →"** mit einem Link
+  dorthin.
+- **Als Kopie speichern** — nur bei Dokumenten.
+- **Löschen** — mit Rückfrage; hängen Exporte daran, nennt sie ihre Zahl.
+
+### Ein Diagramm ändern
+
+Diagramme lassen sich in der Werkstatt nicht direkt bearbeiten. Der Weg führt über den Chat:
+**Im Chat verwenden** → im neuen Chat sagen, was anders werden soll („Beschrifte die Pfeile“,
+„Nimm statt der Lampe einen Motor“) → das neue Diagramm unter der Antwort **speichern**. Das alte
+bleibt, bis du es löschst. Wer den Code kennt, kann ihn auch kopieren und in einem Dokument der
+Werkstatt ändern.
 
 ## Ein Dokument anlegen
 
@@ -93,7 +111,8 @@ Zwei Wege:
 - **Aus dem Chat:** Lass dir von einem Assistenten ein Arbeitsblatt schreiben und klicke unter
   der Antwort auf **„Als Dokument bearbeiten"**. Der Text wird als Dokument übernommen und die
   Werkstatt öffnet sich. (Rahmensätze wie „Hier ist dein Arbeitsblatt:" kannst du im Editor löschen.)
-- **Leer:** In der Werkstatt oben rechts auf **„Neues Dokument"**.
+- **Leer:** In der Werkstatt oben rechts auf **„Neues Dokument"**. Es heißt zunächst „Neues
+  Dokument“; den Titel änderst du in der Ansicht über **„Angaben“**.
 
 > [!IMPORTANT]
 > **Der Knopf daneben heißt „Als Baustein speichern" (nur für Lehrkräfte) und macht etwas anderes.** Die
@@ -103,6 +122,8 @@ Zwei Wege:
 > schließt sich nicht aus — erst schreiben, dann übernehmen, ist der übliche Weg.
 
 ## Bearbeiten
+
+<!-- bild: werkstatt/editor — Dokument-Editor: links Markdown, rechts Vorschau mit Formel und Tabelle -->
 
 Der Editor ist zweigeteilt: links schreibst du in **Markdown**, rechts siehst du sofort die
 **Vorschau**. Markdown ist eine einfache Textauszeichnung:
@@ -122,6 +143,8 @@ Diagramme, Schaltpläne und Funktionsgraphen funktionieren wie im Chat (Codeblö
 Änderungen zeigt der Editor oben an.
 
 ## Exportieren
+
+<!-- bild: werkstatt/export — Export-Leiste mit PDF, Word, ODT und Kästchen „In der Werkstatt behalten“ -->
 
 Über die **Export**-Leiste: **PDF**, **Word** oder **ODT**. Das Kästchen **„In der Werkstatt
 behalten"** daneben entscheidet, wohin die Datei geht:

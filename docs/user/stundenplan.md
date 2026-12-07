@@ -5,8 +5,8 @@
 Wenn deine Schule den Stundenplan angebunden hat, kann die Plattform dir zwei Arten von
 Tipparbeit abnehmen:
 
-- **Wochenmuster** — wann welche deiner Gruppen Unterricht hat, statt es im Jahresplan von
-  Hand einzutragen
+- **Wochenmuster** — wann welche deiner Gruppen Unterricht hat, statt es in der Jahresübersicht
+  von Hand einzutragen
 - **Entfall, Vertretung und Verlegung** — deine Jahresplanung erfährt, welche Stunden
   ausgefallen sind, ohne dass du sie einzeln nachträgst
 
@@ -24,8 +24,11 @@ Tipparbeit abnehmen:
 Damit die Plattform weiß, welcher Plan deiner ist, trägst du unter **Unterricht** (Nutzermenü unten links, auf deinem Namen) bei
 „Stundenplan" dein Lehrkraft-Kürzel ein — dasselbe, das im Vertretungsplan steht (z. B. `AK`).
 
+<!-- bild: stundenplan/kuerzel — Seite „Unterricht“, Abschnitt Stundenplan mit gewähltem Kürzel und darunter „Abgleich“ -->
+
 Du wählst es aus einer Liste; freies Tippen ist nicht nötig und ein Vertipper damit
-ausgeschlossen. Geklappt hat es, wenn darunter **„Kürzel gespeichert.“** erscheint. Dieselbe Auswahl steht auch in der **Einrichtung** beim ersten Login
+ausgeschlossen. Geklappt hat es, wenn darunter **„Kürzel gespeichert.“** erscheint; außerdem steht dann
+darunter der Bereich **Abgleich** mit dem Knopf „Jetzt abgleichen“. Dieselbe Auswahl steht auch in der **Einrichtung** bei der ersten Anmeldung
 ([Für Lehrkräfte](erste-30-minuten.md#die-einrichtung)).
 
 **Was mit dem Kürzel geschieht:**
@@ -44,7 +47,7 @@ Ohne Kürzel passiert nichts — die Übernahme ist freiwillig.
 
 ## Alle Gruppen auf einmal: das Stundenraster
 
-Der schnellste Weg von null zu einem bespielbaren Jahresplan steht auf der Seite
+Der schnellste Weg von null zu einer Jahresübersicht mit Terminen steht auf der Seite
 **Unterricht**: **„Stundenplan lesen"**. Die Plattform liest vier Wochen deines Plans und
 legt für **jede** deiner Gruppen das Wochenmuster samt Stunden an — du siehst vorher, was
 sie gefunden hat, und bestätigst mit **„Für n Gruppen übernehmen"**.
@@ -54,64 +57,22 @@ Wochenmuster einer einzelnen Gruppe, siehe unten). Beide legen dasselbe an; es i
 Frage der Zahl, nicht der Wirkung.
 
 **Was sie nicht tut:** Gruppen anlegen. Was der Stundenplan hergibt und noch keine Gruppe
-ist, steht auf derselben Seite als Vorschlag — erst wenn du ihn bestätigst, entsteht
-eine Gruppe, und erst dann kann sie Stunden bekommen.
+ist, steht darunter unter „Noch ohne Unterrichtsgruppe“ — erst wenn du dort anlegst, entsteht
+eine Gruppe, und erst dann kann sie Stunden bekommen (nächster Abschnitt).
 
-Steht keine Stundenplanquelle bereit oder fehlt dein Kürzel, erscheint der Knopf gar nicht.
+Hat deine Schule keinen Stundenplan angebunden, fehlt der Knopf. **Trag vorher dein Kürzel ein**
+(oben): Ohne Kürzel findet „Stundenplan lesen“ nichts.
 
-## Wochenmuster übernehmen — Gruppe für Gruppe
+## Fehlt deine Gruppe? Direkt anlegen
 
-Im **Jahresplan** einer Gruppe öffnest du die Wochenmuster und wählst dort
-**„Aus Stundenplan übernehmen"**.
-
-Die Plattform sieht sich vier aufeinanderfolgende Unterrichtswochen an — die laufende und
-die kommenden — und schlägt vor, was sie darin regelmäßig findet: Wochentag, Stunde, Länge
-und Rhythmus (wöchentlich, A- oder B-Woche). Doppelstunden erkennt sie daran, dass zwischen
-zwei Stunden keine Pause liegt.
-
-Nach vorn, weil der Stundenplan ein Plan ist: Kommende Wochen zeigen den regelmäßigen
-Ablauf, vergangene zeigen Ausfall und Vertretung. Stehen vor den Ferien oder am
-Schuljahresende nicht genug Wochen bevor, ergänzt die Plattform aus der Vergangenheit —
-über eine Ferienlücke hinweg aber nie, dort ist der A-/B-Takt nicht bestimmbar.
-
-Bei 14-tägigen Terminen steht unter der Zeile, **wann die Stunde tatsächlich stattfindet**
-(„findet statt am 15.06. · 29.06. · 13.07. · …"). Prüfe diese Daten, nicht den
-Buchstaben: Ob deine Schule dieselbe Woche „A" nennt wie die Plattform, spielt keine Rolle —
-die Termine stimmen so oder so. Wer den Buchstaben „korrigiert", verschiebt den Takt um
-eine Woche.
-
-**Der Vorschlag füllt nur das Formular.** Nichts ist gespeichert, bis du auf „Speichern"
-klickst. Du kannst vorher jede Zeile ändern, löschen oder ergänzen.
-
-**Stunden bis zum Schuljahresende anlegen.** Solange das 1. Halbjahr läuft, ist diese
-Option vorbelegt: Das 2. Halbjahr entsteht dann **vorläufig** aus dem jetzigen Raster,
-damit deine Jahresplanung über den Halbjahreswechsel hinweg Termine hat. Kommt im Februar
-der neue Stundenplan, erzeugst du das Halbjahr neu — deine Planung wird dabei umgehängt,
-nicht verworfen. Wie das läuft, steht in der
-[Unterrichtsplanung](unterrichtsplanung.md#das-ganze-jahr-planen).
-
-Angezeigt wird auch, wie viele Einträge aus wie vielen Wochen stammen und welche davon
-**unsicher** sind — etwa weil eine Stunde nur einmal vorkam. Wochen, in denen du gar
-keinen Unterricht hast (Praktikums- oder Projektwoche), zählen dabei nicht mit; sie
-belegen nichts.
-
-**Wenn deine Gruppe nicht im Vorschlag auftaucht**, klapp „Was der Stundenplan
-hergab" auf. Dort steht, welche Lerngruppen erkannt wurden und wohin sie gingen, für
-welche noch keine Unterrichtsgruppe existiert, welche Fachkürzel die Plattform nicht kennt
-und wo die Zuordnung mehrdeutig blieb. Unbekannte Fachkürzel gehören der Administration
-gemeldet; alles andere klärt sich meist an dieser Liste. Von Hand eintragen funktioniert
-weiterhin.
-
-### Fehlt deine Gruppe? Direkt anlegen
-
-Lerngruppen aus deinem Stundenplan, für die es auf der Plattform noch keine
-Unterrichtsgruppe gibt, stehen unter **„Noch ohne Unterrichtsgruppe"** — mit einem Knopf
-**„Anlegen"**. Du wirst darin automatisch Lehrkraft.
+Nach **„Stundenplan lesen“** auf der Seite **Unterricht** stehen Lerngruppen aus deinem
+Stundenplan, für die es auf der Plattform noch keine Unterrichtsgruppe gibt, unter **„Noch ohne
+Unterrichtsgruppe"** — mit einem Knopf **„Anlegen"**. Du wirst darin automatisch Lehrkraft.
 
 Vor dem Anlegen fragt die Plattform, **wer dazugehört**:
 
-- **Die ganze Klasse** — die Schüler:innen dieser Klasse kommen von selbst dazu, beim
-  nächsten Login. Du musst nichts weiter tun.
+- **Die ganze Klasse** — die Schüler:innen dieser Klasse kommen von selbst dazu, bei ihrer
+  nächsten Anmeldung. Du musst nichts weiter tun.
 - **Nur ein Teil der Klasse** — dann ist es eine Teilgruppe, und die Schüler:innen treten
   über einen [Beitrittscode](faecher.md#beitrittscode) bei.
 
@@ -134,12 +95,58 @@ Gruppe die ganze Klasse.
 du dich vertan, löschst du sie unter **Unterricht** (Papierkorb) und legst sie neu an — am besten
 gleich, denn mit der Gruppe verschwindet auch, was du darin schon geplant hast.
 
+## Wochenmuster übernehmen — Gruppe für Gruppe
+
+In der Jahresübersicht einer Gruppe öffnest du **Wochenmuster** in der Kopfzeile und wählst
+dort **„Aus Stundenplan übernehmen"**.
+
+<!-- bild: stundenplan/wochenmuster — Dialog Wochenmuster mit Vorschlag aus dem Stundenplan, eine 14-tägige Zeile mit „findet statt am …“ -->
+
+Die Plattform sieht sich vier aufeinanderfolgende Unterrichtswochen an — die laufende und
+die kommenden — und schlägt vor, was sie darin regelmäßig findet: Wochentag, Stunde, Länge
+und Rhythmus (wöchentlich, A- oder B-Woche). Doppelstunden erkennt sie daran, dass zwischen
+zwei Stunden keine Pause liegt.
+
+Nach vorn, weil der Stundenplan ein Plan ist: Kommende Wochen zeigen den regelmäßigen
+Ablauf, vergangene zeigen Ausfall und Vertretung. Stehen vor den Ferien oder am
+Schuljahresende nicht genug Wochen bevor, ergänzt die Plattform aus der Vergangenheit —
+über eine Ferienlücke hinweg aber nie, dort ist der A-/B-Takt nicht bestimmbar.
+
+Bei 14-tägigen Terminen steht unter der Zeile, **wann die Stunde tatsächlich stattfindet**
+(„findet statt am 15.06. · 29.06. · 13.07. · …"). Prüfe diese Daten, nicht den
+Buchstaben: Ob deine Schule dieselbe Woche „A" nennt wie die Plattform, spielt keine Rolle —
+die Termine stimmen so oder so. Wer den Buchstaben „korrigiert", verschiebt den Takt um
+eine Woche.
+
+**Der Vorschlag füllt nur das Formular.** Du kannst jede Zeile ändern, löschen oder ergänzen.
+Dann: **„Speichern und Stunden erzeugen“** legt die Termine an. **„Nur speichern“** merkt sich das
+Muster, legt aber **keine** Termine an. Geschlossen ohne Speichern ist nichts übernommen.
+
+**Stunden bis zum Schuljahresende anlegen.** Solange das 1. Halbjahr läuft, ist diese
+Option vorbelegt: Das 2. Halbjahr entsteht dann **vorläufig** aus dem jetzigen Raster,
+damit deine Jahresplanung über den Halbjahreswechsel hinweg Termine hat. Kommt im Februar
+der neue Stundenplan, erzeugst du das Halbjahr neu — deine Planung wird dabei umgehängt,
+nicht verworfen. Wie das läuft, steht in der
+[Unterrichtsplanung](unterrichtsplanung.md#das-ganze-jahr-planen).
+
+Angezeigt wird auch, wie viele Einträge aus wie vielen Wochen stammen und welche davon
+**unsicher** sind — etwa weil eine Stunde nur einmal vorkam. Wochen, in denen du gar
+keinen Unterricht hast (Praktikums- oder Projektwoche), zählen dabei nicht mit; sie
+belegen nichts.
+
+**Wenn deine Gruppe nicht im Vorschlag auftaucht**, klapp „Was der Stundenplan
+hergab" auf. Dort steht, welche Lerngruppen erkannt wurden und wohin sie gingen, für
+welche noch keine Unterrichtsgruppe existiert, welche Fachkürzel die Plattform nicht kennt
+und wo die Zuordnung mehrdeutig blieb. Unbekannte Fachkürzel gehören der Administration
+gemeldet; alles andere klärt sich meist an dieser Liste. Von Hand eintragen funktioniert
+weiterhin.
+
 ---
 
 ## Wenn eine Gruppe nicht mehr im Stundenplan steht
 
 Findet die Plattform zu einer deiner Unterrichtsgruppen nichts im Stundenplan, sagt sie
-das als Hinweis — und **ändert nichts**. Jahresplan, Stundenentwürfe und Chats bleiben.
+das als Hinweis — und **ändert nichts**. Planung, Stundenentwürfe und Chats bleiben.
 
 Das kann zwei Gründe haben: Die Gruppe läuft nicht mehr, oder sie liegt gerade außerhalb
 des Abrufzeitraums (die Plattform sieht vier Wochen). Welcher zutrifft, weißt nur du —
@@ -160,21 +167,18 @@ erzeugen sollst — siehe [Was im Februar passiert](unterrichtsplanung.md#was-im
 
 ---
 
-
----
-
 ## Ausfall und Vertretung abgleichen
 
 Es gibt zwei Wege — für den ersten musst du nichts tun.
 
 ### Automatisch, jeden Morgen
 
-Werktags vor Unterrichtsbeginn gleicht die Plattform deine Stunden ab und trägt Entfall und
-Vertretung in die Jahresplanung ein.
+Werktags früh morgens, vor Unterrichtsbeginn, gleicht die Plattform deine Stunden ab und trägt
+Entfall und Vertretung in die Jahresübersicht ein.
 
 ### Von Hand, wenn du es sofort brauchst
 
-Dafür gibt es den Knopf **„Stundenplan"** in der Werkzeugleiste des Jahresplans und
+Dafür gibt es den Knopf **„Stundenplan"** in der Kopfzeile der Jahresübersicht und
 **„Jetzt abgleichen"** unter **Unterricht**.
 
 Das ist der praktisch wichtigere Weg: An vielen Schulen wird der Vertretungsplan erst
@@ -185,10 +189,12 @@ geändert hat — insbesondere bei einer **Verlegung** —, holst du es dir mit 
 **Erst siehst du, was sich ändern würde.** Der Knopf zeigt eine Vorschau, nach Datum
 geordnet: welche Stunden entfallen, vertreten werden oder neu dazukommen, welche Verlegungen
 der Stundenplan meldet und was er **nicht** anfasst (festgehaltene oder von Hand gesetzte
-Stunden). Im Jahresplan stehen die Stunden der Gruppe, die du gerade planst, oben; die
+Stunden). In der Jahresübersicht stehen die Stunden der Gruppe, die du gerade planst, oben; die
 anderen Gruppen siehst du darunter, denn übernommen wird für alle. Erst mit **„Übernehmen“**
 ändert sich deine Planung — danach zeigt der Dialog, was tatsächlich geändert wurde. Gibt es
 nichts zu übernehmen, kommt kein Dialog, nur die Meldung.
+
+<!-- bild: stundenplan/abgleich — Vorschau des Handabgleichs: entfällt, Vertretung, „verlegt auf …“, nicht angefasst -->
 
 Darunter steht, wann zuletzt abgeglichen wurde. War der letzte automatische Lauf gestört,
 siehst du auch das.
@@ -215,7 +221,7 @@ entsteht dort ein Termin — sonst verlöre deine Planung diese Stunde. Der Term
 ohne Jahresplanung wird nichts angelegt; dort bleibt es beim Hinweis.
 
 **Sie plant nicht für dich um.**
-Fällt eine Stunde aus, wird sie als Ausfall markiert und als *anzupassen* gekennzeichnet.
+Fällt eine Stunde aus, wird sie als Ausfall markiert und bekommt die Marke **„Anpassung“**.
 Was mit dem Stoff geschieht, bleibt deine Entscheidung — der Verschiebe-Assistent hilft
 dabei, aber er entscheidet nicht.
 
@@ -248,16 +254,18 @@ verlegte Doppelstunde bleibt eine Meldung.
 Fehlt der Zieltermin in deiner Jahresplanung, wird er angelegt — leer. So bleibt die
 Stundenzahl stimmig; den Stoff verschiebst du selbst.
 
-In der Vorschau des Abgleichs steht die Verlegung als „verlegt auf …“. Was mit dem Stoff
-geschieht, entscheidest du im Jahresplan mit dem Verschiebe-Assistenten; von der Vorschau
-aus öffnet er sich nicht.
+In der Vorschau des Abgleichs steht die Verlegung als „verlegt auf …“. Von dort öffnet sich
+der Verschiebe-Assistent nicht. Den Weg findest du nach dem Übernehmen in der Jahresübersicht:
+War an der entfallenen Stunde etwas geplant, steht an ihrer Zeile **„Geplante Inhalte:
+entfallen lassen · verschieben · umplanen“**. **„verschieben“** öffnet den Assistenten, der den
+Stoff auf den neuen Termin bringt ([Was mit den Inhalten geschieht](unterrichtsplanung.md#was-mit-den-inhalten-geschieht)).
 
 ---
 
 ## Ferien und Feiertage
 
 Darum kümmert sich die Administration — Ferien, Feiertage und bewegliche Ferientage werden
-einmal je Schuljahr übernommen. In deinem Jahresplan erscheinen sie einfach als
+einmal je Schuljahr übernommen. In deiner Jahresübersicht erscheinen sie einfach als
 unterrichtsfrei.
 
 Kommt unterjährig ein schulfreier Tag dazu (Wandertag, pädagogischer Tag), erreicht dich das

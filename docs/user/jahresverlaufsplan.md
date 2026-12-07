@@ -25,7 +25,8 @@ zeigt, was in den anderen Fächern zur selben Zeit läuft.
 Oben wählst du wie bei den Curricula **Meine Fächer**, **Alle Fächer** oder ein **bestimmtes
 Fach**. Je Fach stehen die Pläne nach Schuljahr — das laufende zuerst, dann das kommende —, je
 Klassenstufe eine Zeile. Daneben steht, ob der Plan beschlossen ist, wie viele Wochen er
-verplant und ob er sequenz- oder kapitelgenau plant. Pläne vergangener Schuljahre liegen
+verplant und ob er nach Lernsequenzen oder nach ganzen Kapiteln plant (siehe
+[unten](#sequenz--oder-kapitelgenau)). Pläne vergangener Schuljahre liegen
 eingeklappt im **Archiv**.
 
 ## Wer darf was
@@ -36,6 +37,11 @@ eingeklappt im **Archiv**.
   taugen sie trotzdem (siehe [Übernehmen](#in-ein-anderes-schuljahr-übernehmen)).
 
 ## Einen Plan anlegen
+
+**Voraussetzung:** Für die Klassenstufe gibt es ein **veröffentlichtes** Curriculum — aus ihm
+wählst du die Abschnitte. Ohne steht im Editor „Für diese Stufe gibt es kein veröffentlichtes
+Curriculum.“, und es gibt nichts zu wählen ([Schulcurriculum](curriculum.md#entwurf-und-veröffentlichen)).
+Das Formular zum Anlegen sehen nur Mitglieder der Fachschaft und Admins.
 
 Unter den Plänen eines Fachs wählst du **Klassenstufe**, **Schuljahr** (das laufende oder das
 kommende) und die **Planung** und klickst **Neuer Plan**. Gibt es für dieselbe Stufe schon einen
@@ -55,6 +61,18 @@ wieder her.
 
 ## Abschnitte
 
+**So füllst du einen Plan:**
+
+1. **Bearbeiten** oben öffnet den Editor.
+2. **„+ Abschnitt“** unter der Liste hängt einen Abschnitt an.
+3. Im Abschnitt die Lernsequenzen (oder Kapitel) wählen — die Dauer schlägt der Editor vor,
+   ändern kannst du sie im Feld **Wo.**. Ein Thema schreiben, wenn der Titel der ersten
+   Sequenz nicht passt.
+4. Weitere Abschnitte ebenso. Gespeichert wird von selbst („Gespeichert“ oben).
+5. **Fertig** schließt den Editor.
+
+<!-- bild: jahresverlaufsplan/abschnitt — ein Abschnitt im Editor: Wo., Thema, Sequenzauswahl, „bis zu den Ferien“, Pfeile -->
+
 Ein Plan ist eine Folge von **Abschnitten**. Jeder hat eine **Dauer in Unterrichtswochen**, ein
 Thema, die Sequenzen oder Kapitel, die er behandelt, und eine Notiz. Wann ein Abschnitt liegt,
 musst du nicht eintragen: Der erste beginnt in der ersten Unterrichtswoche, jeder weitere
@@ -65,7 +83,6 @@ Die Notiz lesen alle Lehrkräfte und auch KI-Programme, die eine Lehrkraft mit d
 verbunden hat (siehe [KI-Programme verbinden](profil.md#ki-programme-verbinden)). Schreib deshalb
 keine Namen von Schüler:innen oder Kolleg:innen hinein.
 
-- **Bearbeiten** öffnet den Editor; gespeichert wird von selbst. **Fertig** schließt ihn.
 - Die **Reihenfolge** änderst du mit den Pfeilen oder durch Ziehen.
 - Wählst du für einen neuen Abschnitt die erste Sequenz (oder das erste Kapitel), schlägt der
   Editor die Dauer aus den Stunden im Curriculum und den Wochenstunden vor. Hast du die Dauer
@@ -97,7 +114,9 @@ Für Pläne des laufenden Schuljahrs steht dabei, ob sie zu den Plänen beider F
 
 ## Die Ablaufleiste
 
-Über den Abschnitten zeigt die Ablaufleiste das ganze Schuljahr:
+<!-- bild: jahresverlaufsplan/ablaufleiste — Ablaufleiste mit farbigen Abschnitten, Puffer, Ferien und Linie „heute“ -->
+
+Über den Abschnitten zeigt die **Ablaufleiste** das ganze Schuljahr als Zeitstrahl:
 
 - je Unterrichtswoche eine Spalte, darüber die Monate, darunter die Wochennummern;
 - die **Ferien** als gelb schraffierte Lücke mit Kurznamen;
@@ -115,7 +134,9 @@ Wochen, ohne Daten und Ferien.
 
 ## Stunden je Kapitel
 
-Die Bilanz unter dem Plan vergleicht je Kapitel die Stunden aus dem Curriculum (**Soll**) mit
+<!-- bild: jahresverlaufsplan/bilanz — Stunden je Kapitel mit Soll, Geplant und den drei Symbolen -->
+
+Die **Bilanz** unter dem Plan vergleicht je Kapitel die Stunden aus dem Curriculum (**Soll**) mit
 den geplanten (**Geplant** = Wochen × Wochenstunden). Ein Abschnitt mit mehreren Kapiteln teilt
 seine Wochen gleich auf. Am Anfang jeder Zeile zeigt ein Symbol, ob das Kapitel eingetragen ist:
 
@@ -125,19 +146,25 @@ seine Wochen gleich auf. Am Anfang jeder Zeile zeigt ein Symbol, ob das Kapitel 
 - gestrichelter Kreis — kein Abschnitt nennt das Kapitel.
 
 Ganze Wochen zählen ganz, auch wenn sie nur zwei Unterrichtstage haben. Ohne Wochenstunden im
-Curriculum zählt die Bilanz nur Wochen.
+Curriculum zählt die Bilanz nur Wochen. Die Wochenstunden trägt die Fachschaft im Curriculum
+unter **Rahmen** ein ([Rahmen](curriculum.md#rahmen)).
 
 ## Entwurf und Beschluss
 
 Ein neuer Plan ist ein **Entwurf**. Hat die Fachschaft ihn verabschiedet, wählt jemand aus der
-Fachschaft **Beschließen**; der Plan zeigt dann das Datum des Beschlusses. Ändern geht auch
-danach, der Plan bleibt beschlossen.
+Fachschaft **Beschließen** und bestätigt die Rückfrage. Danach heißt er überall „beschlossen am
+…“ statt „Entwurf“ — in der Liste, im Planer der Gruppen und in der Vernetzung; die Prüfung der
+Absprachen kennzeichnet seine Wochen nicht mehr mit „(Entwurf)“. Ändern geht auch danach, der
+Plan bleibt beschlossen. **Zurücknehmen lässt sich der Beschluss nicht.**
 
 ## In ein anderes Schuljahr übernehmen
 
-Am Ende der Seite steht **Für ein anderes Schuljahr übernehmen**: Es legt eine Kopie mit
-denselben Abschnitten als Entwurf im gewählten Schuljahr an; Daten und Ferien kommen aus dessen
-Kalender. Der alte Plan bleibt unverändert.
+Am Ende der Seite steht der Kasten **Für ein anderes Schuljahr übernehmen** (bei einem Plan
+aus einem vergangenen Schuljahr: **Als Ausgangspunkt für ein neues Schuljahr**). Schuljahr
+wählen, **„Als Entwurf übernehmen“** — es entsteht eine Kopie mit denselben Abschnitten als
+Entwurf, und die Seite springt in die Kopie. Daten und Ferien kommen aus dem Kalender des
+Zielschuljahrs. Der alte Plan bleibt unverändert. Den Kasten sieht die Fachschaft; zur Wahl stehen das
+laufende und das kommende Schuljahr.
 
 Hat sich das Curriculum seither geändert, sucht die Kopie jede Sequenz und jedes Kapitel im
 heutigen Curriculum wieder — bei einer neuen Fassung über den gleichen Titel. Was sich nicht
@@ -161,8 +188,17 @@ Was andere Fächer derselben Stufe zur selben Zeit unterrichten, zeigt dir der K
 Im [Planer](unterrichtsplanung.md#der-jahresverlaufsplan-der-fachschaft) einer Gruppe steht der
 Plan ihres Fachs und ihrer Klassenstufe über der Jahresübersicht, und das Thema jeder Woche
 steht im Kopf der Woche. Von dort legst du auch die Einheiten der Gruppe nach dem Plan an —
-mit Vorschau und Rückgängig —, per Knopf oder mit dem
+mit Vorschau und Rückgängig —, per Knopf **„Einheiten anlegen …“** oder mit dem
 [Jahresplan-Assistenten](unterrichtsplanung.md#mit-dem-jahresplan-assistenten-planen).
+
+Statt der Leiste steht dort ein Satz, wenn etwas fehlt:
+
+- „… gibt es im Schuljahr … noch keinen Jahresverlaufsplan der Fachschaft.“ — mit dem Link
+  **Jahresverlaufspläne des Fachs**.
+- „Die Klassenstufe dieser Gruppe ist nicht bekannt …“ — mit dem Link **Zu Unterricht**; dort
+  trägst du den Jahrgang ein.
+
+„Einheiten anlegen …“ fehlt, solange der Kalender der Schule für das Schuljahr nicht vorliegt.
 
 ## Häufige Fragen
 

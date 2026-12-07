@@ -54,6 +54,9 @@ Hinweis aus. Noch einmal ansehen kannst du die Einrichtung jederzeit über den K
 
 ## Deine Startseite
 
+<!-- bild: schueler/startseite — Startseite einer Schülerin mit Eingabefeld und Fach-Kacheln von heute und vom nächsten Schultag -->
+
+
 Nach der Anmeldung landest du auf der Startseite: oben das Eingabefeld für einen neuen Chat,
 darunter deine heutigen Fächer und die des nächsten Schultags, jedes verlinkt auf seine
 Fachseite. Fällt eine Stunde aus, ist Vertretung oder eine Prüfung angesetzt, steht es
@@ -64,6 +67,20 @@ Stundenentwurf —, erscheint hier nicht. Das gehört ihr (siehe
 [Datenschutz](datenschutz.md)).
 
 Warum eine Kachel manchmal fehlt: [Erste Schritte](erste-schritte.md#wann-eine-kachel-fehlt).
+
+## Ein Fach fehlt
+
+Steht ein Fach nicht in deiner Fachübersicht, gibt es zwei Gründe:
+
+- **Du bist noch nicht in der Gruppe.** Hat deine Lehrkraft einen **Beitrittscode** genannt, tipp
+  ihn unter **Meine Fächer** in das Feld **„Einer Gruppe beitreten“**. Fehlt „Meine Fächer“ noch
+  in der Seitenleiste, geht es über die Einrichtung (Kasten „Einrichtung“ oben im **Profil**,
+  Seite „Deine Fächer“). Hat die Lehrkraft die Gruppe ohne Code angelegt, meldest du dich einmal ab
+  und wieder an.
+- **Im Fach gibt es noch nichts zu tun** — keinen Assistenten und keinen Chat. Dann erscheint es,
+  sobald deine Lehrkraft einen Assistenten für die Gruppe freigibt.
+
+Mehr dazu: [Ein Fach fehlt](faecher.md#ein-fach-fehlt)
 
 ## Wer sieht meine Chats?
 
@@ -128,7 +145,9 @@ Mehr dazu: [KI-Ergebnisse zitieren](zitieren.md)
 
 Jede und jeder hat ein **Budget** für KI-Anfragen. Es wächst jede Unterrichtswoche
 wieder. Ist es fast aufgebraucht, kannst du dir einmal in der Woche einen **Nachschlag**
-aus dem Schultopf holen, solange der reicht. Sonst musst du bis zur nächsten Woche
+aus dem Schultopf holen, solange der reicht. Den Knopf **„Nachschlag holen“** findest du dann im
+Profil, unten in der Seitenleiste und unter der Meldung im Chat
+([mehr dazu](profil.md#nachschlag-aus-dem-schultopf)). Sonst musst du bis zur nächsten Woche
 warten — auf der [Profilseite](profil.md) steht, wann das ist.
 
 Und wenn etwas kaputt aussieht: Sag es über „Feedback geben" im Nutzermenü. Das hilft

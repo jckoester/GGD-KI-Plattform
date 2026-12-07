@@ -927,3 +927,10 @@ Tabellengröße: Auf einer fast leeren Testdatenbank tut er es nicht, auf dem
 Entwicklungsbestand nachweislich.
 
 Auf `embedding` liegt **absichtlich kein Index** (siehe oben).
+
+## Offene Bewertung: thematische Suche
+
+Der Bestand besteht bislang fast nur aus Bildungsplan-Daten. Sobald Lehrkräfte in größerem
+Umfang eigene Bausteine anlegen (Begriffsdefinitionen, Methoden, Anleitungen), ist die
+Ähnlichkeitssuche („Nächstliegende Bausteine“) neu zu bewerten. Der Satz stand bis 07.12.2026 in
+der Hilfe (`docs/user/bibliothek.md`) und ist als Entwicklernotiz hierher gezogen.

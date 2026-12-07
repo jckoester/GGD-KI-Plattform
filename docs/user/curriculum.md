@@ -11,7 +11,7 @@ eines Fachs unterrichtet werden.
 > und lässt sich hier nicht ändern. Das **Curriculum** ist eure Fachschaftsarbeit darauf:
 > Kapitel, Lernsequenzen, Konkretisierungen, Material.
 
-Du erreichst Curricula über **Bibliothek → Curricula** oder direkt von der Fachseite aus. Oben
+Du erreichst Curricula über **Bibliothek → Curricula** oder auf der Fachseite (**Meine Fächer** → Fach) im Reiter **Curriculum**. Oben
 verlinkt ein Curriculum den [Jahresverlaufsplan](jahresverlaufsplan.md) seiner Stufe.
 
 > [!NOTE]
@@ -21,8 +21,9 @@ verlinkt ein Curriculum den [Jahresverlaufsplan](jahresverlaufsplan.md) seiner S
 ## Die Liste
 
 Die Liste ist nach dem Bildungsplan gegliedert: je **Fach** die **Fassungen** des Bildungsplans,
-darin die **Bänder** des Plans („Klassen 5/6“, „Klassen 12/13 (Leistungsfach)“) und in jedem
-Band die Curricula, die dazu gehören.
+darin die **Bänder** und in jedem Band die Curricula, die dazu gehören. Ein **Band** sind die
+Klassenstufen, für die der Bildungsplan seine Kompetenzen gemeinsam aufführt, etwa „Klassen
+5/6“ oder „Klassen 12/13 (Leistungsfach)“.
 
 - Oben wählst du **Meine Fächer**, **Alle Fächer** oder ein **bestimmtes Fach**. Bei „Meine
   Fächer“ bietet auch die Fachauswahl nur deine Fächer an.
@@ -44,6 +45,7 @@ zwischen Fächern abzustimmen. Mit dem **Veröffentlichen** gilt es für alle.
 
 | | Entwurf | Veröffentlicht |
 |---|---|---|
+| **Anlegen** | Mitglieder der Fachschaft, Admins | — |
 | **Ansehen** | alle Lehrkräfte | alle Lehrkräfte |
 | **Bearbeiten** | Mitglieder der Fachschaft, Admins | Fachvorsitz und Admins\* |
 | **Veröffentlichen** | Fachvorsitz und Admins\* | — |
@@ -63,15 +65,18 @@ veröffentlichtes Curriculum überarbeitest du ohne Fachvorsitz über **„Als E
 
 ## Ein Curriculum anlegen
 
-**Wissen → Curricula → Neu**, dann zwei Angaben:
+**Bibliothek → Curricula**, im Block deines Fachs **„Neues Curriculum“** — oder derselbe Knopf
+auf der Fachseite im Reiter **Curriculum**. Dann zwei Angaben:
 
 1. **Bildungsplan** des Fachs auswählen. Damit steht auch die Fassung fest (z. B. BP 2016
    oder die überarbeitete Fassung V2).
 2. **Jahrgangsstufe oder Stufenband** eintragen — freie Eingabe: `7`, `7/8`, `5–6`.
 
-Den Rest baust du im Editor auf. Das neue Curriculum ist ein **Entwurf** — siehe nächster
-Abschnitt. Legst du für dieselbe Stufe und Fassung noch einmal eins an, öffnet sich dein
-vorhandener Entwurf; ein Doppel entsteht nicht.
+Mit **„Neues Curriculum anlegen“** öffnet sich das leere Curriculum; wie du es füllst, steht
+unter [Aufbau](#aufbau-kapitel-lernsequenzen-einträge). Das neue Curriculum ist ein **Entwurf** —
+siehe nächster Abschnitt. Legst **du** für dieselbe Stufe und Fassung noch einmal eins an, öffnet
+sich dein vorhandenes. Legt jemand anderes aus der Fachschaft eins an, entsteht ein zweiter
+Entwurf; schaut deshalb vorher in die Liste.
 
 **Oberstufe: das Band wählen.** In der Kursstufe gibt es zu denselben Klassen mehrere Bänder
 im Bildungsplan — Basis- und Leistungsfach, in Physik auch zwei Basisfach-Schwerpunkte. Dann
@@ -97,7 +102,7 @@ Assistenten erscheint die kommende Fassung erst, wenn sie gilt.
 Ein Curriculum, das als YAML vorliegt — aus dem Export einer anderen Plattform oder von einem
 KI-Programm entworfen (siehe [KI-Programme verbinden](profil.md#ki-programme-verbinden)) —,
 holst du über **Aus YAML importieren** herein — in der Liste der Curricula eines Fachs oder auf
-der Fachseite im Reiter Curricula. Den Knopf sieht, wer in der Fachschaft des Fachs ist, und
+der Fachseite im Reiter Curriculum. Den Knopf sieht, wer in der Fachschaft des Fachs ist, und
 Admins (in jedem Fach, dazu oben auf der Seite der Curricula; das Fach steht in der Datei).
 
 1. Datei wählen oder den Text einfügen.
@@ -115,7 +120,9 @@ Admins (in jedem Fach, dazu oben auf der Seite der Curricula; das Fach steht in 
 3. Gibt es zu Fach, Klasse und Fassung schon ein veröffentlichtes Curriculum, wählst du:
    **ersetzt beim Veröffentlichen** dieses Curriculum (vorausgewählt) oder **neuer Entwurf,
    der nichts ersetzt**. Beim Ersetzen wandern die Unterrichtseinheiten an Kapiteln mit
-   gleichem Titel mit, wie bei „Als Entwurf kopieren“.
+   gleichem Titel mit, wie bei „Als Entwurf kopieren“. Die zweite Wahl schiebt die Entscheidung
+   nur auf: Weil je Stufe und Fassung ein Curriculum gilt, fragt das Veröffentlichen später
+   doch, welches der Entwurf ersetzt (siehe [Entwurf und Veröffentlichen](#entwurf-und-veröffentlichen)).
 4. **Als Entwurf anlegen** — der Editor öffnet sich.
 
 Es entsteht **immer ein Entwurf**. Vorhandene Curricula ändert der Import nicht; sichtbar für
@@ -212,11 +219,29 @@ dir, jemand anderem aus der Fachschaft oder dem Assistenten stammt.
 ## Aufbau: Kapitel, Lernsequenzen, Einträge
 
 ```
-Curriculum  (Fach + Jahrgangsband)
+Curriculum  (Fach + Jahrgangsstufe)
 └── Kapitel            z. B. „Kreise und Körper"        · Stundenansatz
     └── Lernsequenz    z. B. „Satz des Pythagoras"      · Stundenansatz
         └── Eintrag    Kompetenzen + Konkretisierung + Begriffe + Fachmethoden + Hinweise + Material
 ```
+
+<!-- bild: curriculum/aufbau — Curriculum-Tabelle mit zwei Kapiteln, Lernsequenzen und Stundenansätzen -->
+
+**So füllst du ein Curriculum:**
+
+1. **Bearbeiten** oben in der Ansicht öffnet den Editor.
+2. **„Erstes Kapitel hinzufügen“** (später **„Kapitel hinzufügen“** unter dem letzten) — Titel
+   und Stunden eintragen.
+3. Im Kapitel **„Lernsequenz hinzufügen“**, ebenso mit Titel und Stunden.
+4. In der Lernsequenz **„+ Eintrag“** — dort verknüpfst du Kompetenzen und schreibst
+   Konkretisierung, Begriffe, Hinweise und Material.
+5. **Speichern** oben rechts. Geklappt hat es, wenn „Curriculum erfolgreich gespeichert.“
+   erscheint.
+
+> [!WARNING]
+> **Der Editor speichert nicht von selbst.** **Zurück** und **Abbrechen** schließen ihn ohne
+> Rückfrage — was du seit dem letzten Speichern geändert hast, ist dann weg. Speichere bei
+> längerer Arbeit zwischendurch.
 
 **Kapitel** gliedern das Schuljahr, **Lernsequenzen** die Kapitel. Ein Kapitel lässt sich
 über den Pfeil im Kopf **einklappen** — bei langen Curricula die schnellste Art, den
@@ -262,10 +287,15 @@ In jedem Eintrag verknüpfst du Kompetenzen des Bildungsplans:
 - **IK** — inhaltsbezogene Kompetenzen (was inhaltlich behandelt wird)
 - **PK** — prozessbezogene Kompetenzen (welche Arbeitsweisen geübt werden)
 
-Beide Felder durchsuchen den Bildungsplan **deines Fachs in der passenden Fassung** — du
-musst dich also nicht darum kümmern, ob eine Kompetenz zur richtigen Edition gehört.
+<!-- bild: curriculum/kompetenzen — Eintrag im Editor mit IK-Suche, Trefferliste und Kästchen „partiell“ -->
 
-**„Partiell" ankreuzen**, wenn eine Kompetenz an dieser Stelle nur teilweise bedient wird.
+Im Editor tippst du in **„IK-Nummer suchen“** bzw. **„PK suchen“** eine Nummer oder ein
+Stichwort und wählst aus der Liste. Beide Felder durchsuchen den Bildungsplan **deines Fachs in
+der passenden Fassung** — du musst dich also nicht darum kümmern, ob eine Kompetenz zur
+richtigen Fassung gehört.
+
+**„Partiell“** — das Kästchen vor einer gewählten IK — kreuzt du an, wenn die Kompetenz an
+dieser Stelle nur teilweise bedient wird. Bei PK gibt es das nicht.
 Das ist kein Schönheitsfehler, sondern die ehrliche Auskunft: Dieselbe Kompetenz taucht
 dann an mehreren Stellen auf, und keine behauptet, sie allein abzudecken.
 
@@ -298,6 +328,8 @@ Kürzel des Fachs in seiner Farbe, etwa **PH** oder **BNT**. Ein Klick klappt di
 - **wo das andere Fach die Stelle behandelt**: in welchem Curriculum und Kapitel, Entwürfe als
   solche gekennzeichnet. Steht dort „in keinem Curriculum … verknüpft“, hat die andere
   Fachschaft die Stelle noch nicht eingeplant — ein guter Anlass für eine Absprache.
+
+<!-- bild: curriculum/querverweis — Kompetenz mit Fachmarken (PH, BNT), eine aufgeklappt mit Fundstelle im anderen Curriculum -->
 
 Die Verweise kommen aus dem Bildungsplan und lassen sich nicht bearbeiten. Du siehst sie in
 beide Richtungen: auch, wenn nur das andere Fach auf deins verweist. Gilt die Fassung des
@@ -386,6 +418,12 @@ Bildungsplan-Kompetenzen erscheinen hier bewusst **nicht** — dafür gibt es di
 PK-Felder. Zwei Wege für dieselbe Verknüpfung wären nur verwirrend.
 
 ### Abdeckung
+
+<!-- bild: curriculum/abdeckung — Abdeckung aufgeklappt mit Symbolen verknüpft, partiell, über den Bereich, fehlt -->
+
+**Wozu:** Lücken finden. Klapp die Abdeckung auf, such die Kompetenzen mit dem roten Symbol
+(„fehlt“), verknüpf sie im Editor an einem passenden Eintrag und speichere — danach zählt die
+Abdeckung neu.
 
 Über der Tabelle steht aufklappbar die **Abdeckung**: Wie viele inhaltsbezogene Kompetenzen
 des Bands das Curriculum verknüpft, welche nur partiell, welche nur **über einen ganzen
@@ -496,7 +534,7 @@ mit **Enter** übernehmen. Ein Begriff muss dafür noch nicht in der Bibliothek 
 ### Begriffe
 
 Beim Tippen schlägt die Plattform passende Begriffe aus der Bibliothek deines Fachs und
-seiner Bezugsfächer vor. **Enter** übernimmt einen Vorschlag, der genau so heißt, oder den
+seiner Bezugsfächer vor — Fächer, auf denen es aufbaut, in NwT etwa Biologie, Chemie und Physik. **Enter** übernimmt einen Vorschlag, der genau so heißt, oder den
 mit den Pfeiltasten gewählten — sonst den Namen, wie du ihn getippt hast.
 
 Die Farbe zeigt, ob es den Begriff gibt:
@@ -510,7 +548,7 @@ Die Farbe zeigt, ob es den Begriff gibt:
 Gespeichert wird der **Name**, keine feste Verknüpfung. Legt die Fachschaft einen
 fehlenden Begriff später an, erscheint er von selbst violett — am Curriculum musst du
 nichts ändern. Wird ein Begriff in der Bibliothek umbenannt, bleibt der alte Name als
-Alias erhalten; das Curriculum findet ihn weiter.
+weiterer Name (Alias) am Begriff erhalten; das Curriculum findet ihn weiter.
 
 ### Fehlende Begriffe anlegen
 
@@ -549,10 +587,10 @@ neu an, damit er den aktuellen schulweiten Prompt übernimmt
 
 ---
 
-## Titel und Jahrgangsband ändern
+## Titel und Jahrgangsstufe ändern
 
-Beides änderst du im Bearbeitungsmodus direkt im Kopf: den **Titel** durch Klick darauf,
-das **Jahrgangsband** im Feld daneben.
+Beides änderst du im Editor direkt im Kopf: den **Titel** durch Klick darauf, die
+**Jahrgangsstufe** im Feld daneben.
 
 Die **Bildungsplan-Fassung** steht dort nur zur Anzeige. Sie lässt sich nicht frei
 umstellen, weil an ihr sämtliche Kompetenzverweise hängen — ein Wechsel per Hand würde sie
@@ -593,7 +631,7 @@ anlegen](#ein-curriculum-anlegen)).
 
 ## Exportieren
 
-Über **Export** erhältst du das Curriculum als:
+In der Ansicht steht die Zeile **Exportieren:** mit einem Knopf je Format:
 
 - **PDF** — zum Ausdrucken, für Konferenzen und die Fachschaftsakte; Begriffe und
   Fachmethoden stehen als eigene Zeilen unter der Konkretisierung; der Rahmen steht vor dem ersten Kapitel;

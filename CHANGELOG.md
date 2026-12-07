@@ -27,6 +27,46 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Ort im Nutzermenü, wichtige Handgriffe ihre Erfolgsmeldung. Versionsnummern und interne Wörter
   („Wissensspeicher“, „Slots“, „Mein Tag“) sind ersetzt; ein Test hält sie fern. `/` und `#` im Chat sind
   beschrieben.
+- Hilfe „Für Lehrkräfte“: Stundenplan übernehmen und Jahresübersicht füllen stehen als Schritte mit den
+  Knöpfen der Oberfläche („Für … Gruppen übernehmen“, „+ UE“, „UE zuweisen“); der Abgleich läuft
+  werktags früh morgens, nicht nachts.
+- Hilfe „Unterrichtsplanung“: Die Jahresübersicht beginnt mit dem Weg von der leeren Übersicht zum Plan;
+  Nachbereiten und Phasen stehen als Schritte da. Beschrieben sind jetzt, was „Wiederherstellen“ im Verlauf
+  zurücknimmt, dass Ziehen zwei Zeilen tauscht und wo „Ausfall zurücknehmen …“ steht.
+- Hilfe „Chat nutzen“: Grenzen beim Hochladen (drei Dateien, Dateitypen) und was zu tun ist, wenn ein Modell
+  keine Bilder liest; Fehlermeldungen mit ihrem Wortlaut; wo ältere Chats und das Menü ⋮ stehen.
+- Hilfe „Schulcurriculum“: Ein Curriculum füllen steht als Schrittfolge da, mit dem Hinweis, dass der Editor
+  nicht von selbst speichert. Wege und Namen folgen der Oberfläche (Knopf „Neues Curriculum“, Reiter
+  „Curriculum“, Felder der Kompetenzsuche).
+- Hilfe „Fächer und Unterrichtsgruppen“: Gruppen aus dem Schulkonto stehen an einer Stelle; Beitrittscode,
+  Block „Jetzt“ und Reiter „Planung“ mit Ort und Knöpfen. Die Hilfe sagte, die Planung früherer Gruppen lasse
+  sich nicht mehr öffnen — sie steht unter Planung → Archiv.
+- Hilfe „Stundenplan übernehmen“: Gruppe anlegen steht als eigener Abschnitt; Wochenmuster mit beiden Knöpfen;
+  Weg vom Abgleich einer Verlegung zum Verschiebe-Assistenten. Die Marke an einer Stunde heißt überall wie in
+  der Oberfläche „Anpassung“.
+- Hilfe „Jahresverlaufsplan“: Voraussetzung (veröffentlichtes Curriculum), Abschnitte als Schrittfolge, was
+  der Beschluss ändert (nicht zurücknehmbar) und wie die Übernahme ins nächste Schuljahr geht.
+- Hilfe „Vernetzung der Fächer“: beginnt mit zwei typischen Fragen und ihrem Weg; Bedienung auf dem Tablet,
+  Abhilfe bei leerer Übersicht, Beschriftungen wie in der Oberfläche.
+- Hilfe „Assistenten“: Beim Anlegen sind Zielgruppe und Gruppe beschrieben — die Vorgabe „Schüler:innen“
+  macht den Assistenten auch für die Lehrkraft zur Lernhilfe. Wann ein schulweiter Assistent durch die Freigabe
+  geht, hängt an der Einstellung der Schule; Speichern reicht ihn ein.
+- Hilfe „Bessere Antworten“: alle drei Wege zu einem Chat mit Gruppenbezug, Pfad zu den Methodenblättern und der
+  Name des Felds, um das Lehrkräfte die Administration bitten.
+- Hilfe zu Bildern, Diagrammen, Zitieren und Feedback: Erfolgsmeldungen und Knöpfe wie in der Oberfläche;
+  „Eigene Eingabe“ im Zitat ist nur die letzte Frage, auf 300 Zeichen gekürzt.
+- Hilfe „Bibliothek“: neue Abschnitte zum Suchen und zum Anlegen eines Bausteins; Aufräumen in „Meine Bausteine“,
+  Zurückholen aus dem Archiv und die Knöpfe zum Übernehmen aus Chat und Werkstatt mit ihren Namen.
+- Hilfemenü: „Bibliothek“ steht vor „Schulcurriculum“; Leitperspektiven haben einen eigenen Abschnitt.
+- Hilfe „Fachbegriffe pflegen“: Einspielen als Schrittfolge, Knöpfe nur auf der Fachseite, Abhilfe bei doppelter
+  Kennung im Paket.
+- Hilfe „Werkstatt“: welche Knöpfe an der Karte und welche in der Ansicht stehen; wie man ein Diagramm über den
+  Chat ändert; Namen eines neuen Dokuments, „Schon da“ und „Werkstatt voll“.
+- Hilfe „Datenschutz“: Ein Widerspruch wirkt erst bei der nächsten Anmeldung — die Seite sagt, wie man ihn sofort
+  wirksam macht; Aufbewahrungsfrist der Werkstatt ab Werk; welche Teile einer Stunde wann an den KI-Anbieter gehen.
+- Hilfe, übrige Seiten: Seitenleiste und Nutzermenü vollständig („Erste Schritte“), „Ein Fach fehlt“ für
+  Schüler:innen, Ort des Nachschlag-Knopfs, Obergrenze offener Krisenfälle (ein Jahr), „Verhaltenshinweise“ statt
+  „schulweite Leitlinien“.
 
 ### Behoben
 

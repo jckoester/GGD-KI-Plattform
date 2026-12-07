@@ -105,7 +105,7 @@ Sekunden Verzögerung. Damit die Antwort nicht darauf warten muss, erscheint sie
 zuerst — und der Betrag wird nachgetragen. Bleibt der Hinweis stehen, siehst du den
 Betrag beim nächsten Öffnen des Gesprächs.
 
-#### „mindestens 0,01 €"
+#### „mindestens … Einheiten“
 
 Eine KI-Antwort besteht manchmal aus mehreren Teilanfragen — etwa wenn ein Werkzeug
 benutzt oder ein Gesprächstitel erzeugt wird. Liegt für eine davon keine Abrechnung
@@ -128,8 +128,11 @@ Du kannst zwischen drei Darstellungsmodi wählen:
 
 ### Umfang der Oberfläche
 
+<!-- bild: profil/umfang — Abschnitt „Umfang der Oberfläche“ mit den Stufen zur Auswahl -->
+
+
 Die Plattform kann viel — und zeigt deshalb anfangs bewusst wenig. Sie beginnt mit
-Chat, Assistenten und Verlauf; alles Weitere blendest du selbst ein, wenn du
+Chat, Assistenten und Letzte Chats; alles Weitere blendest du selbst ein, wenn du
 es brauchst.
 
 Im Profil steht dafür der Abschnitt **Umfang der Oberfläche**. Jede Stufe enthält die
@@ -153,12 +156,12 @@ also von der einer anderen Schule unterscheiden. In der Grundeinstellung gilt:
 
 | Stufe | Lehrkräfte sehen zusätzlich |
 | --- | --- |
-| **Chatten** (Start) | Startseite, Chat, Assistenten, Verlauf |
+| **Chatten** (Start) | Startseite, Chat, Assistenten, Letzte Chats |
 | **Eigene Assistenten und Material** | Meine Assistenten, Werkstatt, Meine Fächer |
 | **Unterricht planen** | Planung |
 | **Wissen strukturieren** | Bibliothek mit Jahresverlaufsplänen, Curricula, Vernetzung und Bildungsplänen |
 
-Schüler:innen beginnen mit **Chatten** (Startseite, Chat, Assistenten, Meine Fächer, Verlauf,
+Schüler:innen beginnen mit **Chatten** (Startseite, Chat, Assistenten, Meine Fächer, Letzte Chats,
 Werkstatt); **Nachschlagen** bringt die Bibliothek dazu.
 
 **Unterricht** im Nutzermenü und die Hilfe stehen immer da, auf jeder Stufe.
@@ -177,7 +180,7 @@ du kannst es jederzeit wieder einblenden.
 
 ### Chats in der Seitenleiste
 
-Wie viele deiner letzten Chats die Seitenleiste zeigt. Alle anderen findest du im Verlauf.
+Wie viele deiner letzten Chats die Seitenleiste unter „Letzte Chats“ zeigt. Alle anderen findest du unter **Meine Chats** — ein Klick auf die Überschrift „Letzte Chats“ führt dorthin.
 
 ## Chat
 
@@ -255,6 +258,9 @@ Ein Token kann **nicht** chatten, keine Budgets sehen und nichts verwalten. Es e
 Behandle den Tokentext wie ein Passwort: nicht per Mail verschicken, nicht in geteilte Notizen schreiben. Falls er doch einmal irgendwo gelandet ist, beende ihn im Profil — das wirkt sofort, auch mitten in einem laufenden Abgleich.
 
 ### KI-Programme verbinden
+
+<!-- bild: profil/verbundene-programme — „Verbundene Programme“ mit einem verbundenen Programm und seinen Rechten -->
+
 
 Hat deine Schule ein KI-Abo, etwa für Claude, kann das Programm Curricula, Jahresverlaufspläne, Bildungspläne und Leitlinien direkt aus der Plattform lesen. Dann kannst du dort zum Beispiel fragen: „Wo kommt BNE in unseren Curricula der Klassen 7 und 8 vor, und wo fehlt es?“ oder „Vergleiche die Curricula Mathematik und Physik in Klasse 9.“
 

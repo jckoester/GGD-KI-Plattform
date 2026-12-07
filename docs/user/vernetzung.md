@@ -3,16 +3,27 @@
 *(nur für Lehrkräfte)*
 
 Die Vernetzung zeigt, **was in anderen Fächern parallel läuft** und **worauf ein Kapitel
-aufbaut**. Sie hat zwei Reiter:
+aufbaut**. Zwei Fragen beantwortet sie besonders schnell:
+
+- **Was macht das andere Fach, während ich Kapitel X unterrichte?** Öffne dein Curriculum, am
+  Kapitel **„Vernetzung“**. Die Zeitachse zeigt dein Fach in der Mitte, das Kapitel ist gewählt,
+  und die Tafel rechts nennt, was die anderen Fächer in denselben Wochen unterrichten und welche
+  Bezüge es gibt.
+- **Wird unsere Absprache eingehalten?** Reiter **Übersicht**, deine Klassenstufe: Ein rotes
+  Warnzeichen in einer Zelle heißt „nicht eingehalten“. Ein Klick auf die Zelle öffnet die
+  Zeitachse der beiden Fächer; die rote Linie führt zum Kapitel, die Tafel nennt die Wochen.
+
+Die Seite hat zwei Reiter:
 
 - Die **Übersicht** zeigt für eine Klassenstufe, welche Fächer miteinander verbunden sind und wie
   stark.
 - Die **Zeitachse** läuft von oben nach unten durch die Klassenstufen, mit einem Fach in der Mitte.
-  Links und rechts stehen die Fächer, mit denen es verbunden ist. Ganz außen siehst du die
-  Leitlinien der Schule und die Leitperspektiven des Bildungsplans.
+  Links und rechts stehen in eigenen Spalten — **Spuren** — die Fächer, mit denen es verbunden
+  ist. Ganz außen siehst du die Leitlinien der Schule und die Leitperspektiven des Bildungsplans.
 
 Du erreichst sie in der Bibliothek über **Vernetzung der Fächer**; ohne gewähltes Fach beginnt
-sie mit der Übersicht. Mit einem Fach kommst du von hier aus direkt in die Zeitachse:
+sie mit der Übersicht, und der Reiter **Zeitachse** ist gesperrt. Ein Fach wählst du oben im
+Feld **„Zeitachse eines Fachs“** — oder du kommst mit einem Fach gleich in die Zeitachse:
 
 > [!NOTE]
 > **Fehlt „Vernetzung der Fächer“ unter Bibliothek in der Seitenleiste?** Sie erscheint ab der Stufe **„Wissen strukturieren“**. Umstellen kannst du das im Profil unter
@@ -39,6 +50,8 @@ andere Fächer verbindet, nimm eines davon in die Mitte.
 
 ## Übersicht
 
+<!-- bild: vernetzung/uebersicht — Tabelle Fach × Fach für eine Klassenstufe, Zellen mit A/Q/B, ein rotes Warnzeichen -->
+
 Die Übersicht ist eine Tabelle Fach × Fach für eine **Klassenstufe**. Oben wählst du die Stufe
 und das Schuljahr (laufendes oder kommendes) und, was mitzählt: Querverweise des Bildungsplans,
 Bezüge auf ganze Bereiche und Entwürfe.
@@ -56,6 +69,10 @@ Bezüge auf ganze Bereiche und Entwürfe.
 Gezählt werden Kapitel, die laut Jahresverlaufsplan (oder geschätzt) in der gewählten Stufe
 liegen. Bezüge in eine andere Klassenstufe zeigt nur die Zeitachse.
 
+**Die Tabelle ist leer?** Dann steht dort „Für Kl. … gibt es kein veröffentlichtes Curriculum.“
+Hak **„mit Entwürfen“** an, um Curricula zu sehen, die noch entstehen — oder die Fachschaft
+veröffentlicht ihr Curriculum ([Schulcurriculum](curriculum.md#entwurf-und-veröffentlichen)).
+
 **Ein Klick auf eine Zelle** öffnet die Zeitachse: das Fach der Zeile in der Mitte, das Fach der
 Spalte als einzige Spur daneben, an der gewählten Stufe. Deine gemerkte Wahl der Spuren bleibt
 dabei unverändert. Leitlinien und Leitperspektiven zeigt die Übersicht nicht; dafür gibt es die
@@ -63,12 +80,15 @@ dabei unverändert. Leitlinien und Leitperspektiven zeigt die Übersicht nicht; 
 
 ## Die Zeitachse
 
+<!-- bild: vernetzung/zeitachse — Zeitachse mit Fach in der Mitte, Spuren links und rechts, ein Kapitel gewählt, Tafel rechts offen -->
+
 **Oben** stehen die Werkzeuge:
 
-- das **Fach** in der Mitte (× führt zurück zur Übersicht);
+- das Feld **„Fach in der Mitte“** (× führt zurück zur Übersicht);
 - der **Zeitraum** (siehe unten);
 - **Springe zu** einer Klassenstufe;
-- **Tafel** ein- und ausblenden, **Liste** statt Zeitachse und **PDF**.
+- **Tafel** ein- und ausblenden (die Tafel ist die Spalte rechts mit den Bezügen des gewählten
+  Kapitels, siehe unten), **Liste** statt Zeitachse und **PDF**.
 
 Darunter wählst du, was angezeigt wird: Querverweise des Bildungsplans, Bezüge auf ganze
 Bereiche, alle Linien, Leitlinien und Leitperspektiven und Entwürfe. Scrollst du nach unten,
@@ -77,8 +97,9 @@ stehen.
 
 **Die Zeitachse:**
 
-- Jede **Klassenstufe** hat einen Kopf mit Schuljahr, Bildungsplan-Fassung und Herkunft der
-  Lage. Anmerkungen stehen darunter, etwa wenn es kein Curriculum der geltenden Fassung gibt
+- Jede **Klassenstufe** hat einen Kopf mit Schuljahr, Bildungsplan-Fassung und woher die
+  **Lage** der Kapitel stammt — also in welchen Wochen sie stehen: aus einem Jahresverlaufsplan
+  oder geschätzt. Anmerkungen stehen darunter, etwa wenn es kein Curriculum der geltenden Fassung gibt
   oder die Fassung zwischen zwei Stufen wechselt.
 - Links stehen die **Kalenderwochen**, quer die **Ferien**. Eine blaue Linie zeigt, wo die Schule
   **heute** steht.
@@ -96,6 +117,9 @@ Kompetenzen und was im eigenen Fach darauf aufbaut. Ein Klick auf einen Eintrag 
 Von dort kommst du ins Curriculum oder nimmst ein anderes Fach in die Mitte. **Escape** hebt die
 Wahl auf. Ist neben der Zeitachse kein Platz, erscheint die Tafel unten.
 
+**Auf dem Tablet** gibt es kein Überfahren mit der Maus: Tipp ein Kapitel an, dann ist es gewählt,
+und die Tafel zeigt seine Bezüge. Noch einmal tippen hebt die Wahl auf.
+
 ### Welche Fächer daneben stehen
 
 Vorgeschlagen werden die Fächer mit Absprachen, dann die mit den meisten Querverweisen. Passt
@@ -105,13 +129,16 @@ aus. Deine Wahl wird je Fach gemerkt, „Spuren wie vorgeschlagen“ setzt sie z
 
 ## Zeitraum
 
-- **Schuljahr (laufendes)**, die Vorgabe: Jede Klassenstufe liegt auf dem Jahresverlaufsplan
+Das Feld **Zeitraum** bietet drei Einträge:
+
+- **„Schuljahr …“ mit der Jahreszahl des laufenden** (etwa „Schuljahr 2026/27“), die Vorgabe: Jede Klassenstufe liegt auf dem Jahresverlaufsplan
   dieses Schuljahrs. Die Ansicht zeigt den **Aufbau** der Curricula, nicht den Weg einer Klasse:
   Kl. 7 und Kl. 8 sind verschiedene Klassen.
-- **Schuljahr (kommendes)**: dasselbe für das nächste Jahr, mit den Plänen und der
+- **„Schuljahr …“ des kommenden** (sobald sein Kalender vorliegt): dasselbe für das nächste Jahr, mit den Plänen und der
   Bildungsplan-Fassung, die dann gelten. So siehst du, wie die Planung für das kommende Jahr
   aussieht.
-- **Weg einer Klasse**: Du wählst, in welcher Stufe die Klasse jetzt ist. Jede Stufe zeigt dann
+- **Weg einer Klasse**: Daneben erscheint ein zweites Feld, **„Klasse, die [laufendes Schuljahr] in … ist“** —
+  dort wählst du, in welcher Stufe die Klasse jetzt ist. Jede Stufe zeigt dann
   den Plan des Schuljahrs, in dem die Klasse dort war oder sein wird. Für vergangene Jahre sind
   das die archivierten Pläne. Für künftige Jahre, für die es noch keinen Plan gibt, ist die Lage
   geschätzt.
@@ -122,10 +149,12 @@ Fassungsgrenze fehlen dann; der Kopf der Stufe sagt es dazu.
 
 ## Entwürfe
 
-Ohne Schalter zählen die **veröffentlichten** Curricula. Mit **mit Entwürfen** tritt ein Entwurf
-an die Stelle seines Originals, und neue Curricula, die noch entstehen, erscheinen ebenfalls.
-Jahresverlaufspläne im Entwurf zählen immer, wenn es keinen beschlossenen gibt; dann steht
-„(Entwurf)“ dabei.
+Ohne das Kästchen **„mit Entwürfen“** zählen nur **veröffentlichte** Curricula. Angehakt tritt ein
+Entwurf an die Stelle seines Originals, und neue Curricula, die noch entstehen, erscheinen
+ebenfalls.
+
+Bei **Jahresverlaufsplänen** gibt es je Fach, Stufe und Schuljahr nur einen. Ist er noch nicht
+beschlossen, zählt er trotzdem — unabhängig vom Kästchen — und trägt „(Entwurf)“.
 
 ## Liste und PDF
 

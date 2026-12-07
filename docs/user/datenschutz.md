@@ -14,6 +14,10 @@ Gespeichert werden:
 - Dein echter Name oder deine E-Mail-Adresse in Verbindung mit den Chat-Inhalten
 - Passwörter oder andere Zugangsdaten
 
+Das sind nur die wichtigsten Punkte. **Vollständig** — mit Werkstatt, Einstellungen,
+Gruppen, Rückmeldungen und allem anderen — zeigt es dir **Profil → Meine Daten** (siehe
+[unten](#deine-daten-ansehen-herunterladen-löschen)).
+
 ## Was landet beim KI-Anbieter?
 
 Wenn du eine Nachricht sendest, geht sie über einen schuleigenen Vermittlungsserver an den KI-Anbieter. Übertragen wird der **Inhalt der Konversation**, also deine Fragen und die bisherigen Antworten im aktuellen Gespräch. Dazu kommen die Anweisungen der Plattform an die KI. Damit die Antwort passt, stehen darin einige Angaben:
@@ -28,13 +32,13 @@ Der KI-Anbieter erhält **nichts**, was dich als Person erkennbar macht: keinen 
 
 ### Aktueller Unterricht in Gruppen-Chats
 
-Führst du einen Chat **mit Bezug zu einer Unterrichtsgruppe**, ergänzt die Plattform einen kleinen Hinweis zum aktuellen Unterricht, damit der Assistent passend helfen kann: Thema und Inhalte der letzten und vorletzten Stunde, das nächste Thema sowie Termin und Umfang der nächsten Klassenarbeit. Als Inhalte erscheinen die Kompetenzen (und Fachbegriffe) aus dem Stundenentwurf — nur solche, die alle in der Gruppe ohnehin lesen dürfen; ist eine Stunde noch nicht nachbereitet, steht dabei „laut Plan“. Der Hinweis nennt außerdem die Titel der Fachbegriffe, die die Gruppe in der laufenden Unterrichtseinheit schon hatte — ebenfalls nur solche, die alle in der Gruppe lesen dürfen.
+Führst du einen Chat **mit Bezug zu einer Unterrichtsgruppe**, gibt die Plattform der KI ein paar Sätze zum aktuellen Unterricht mit, damit der Assistent passend helfen kann: Thema und Inhalte der letzten und vorletzten Stunde, das nächste Thema sowie Termin und Umfang der nächsten Klassenarbeit. „Inhalte“ heißt: welche Kompetenzen aus dem Bildungsplan und welche Fachbegriffe die Lehrkraft für die Stunde eingetragen hat. Hat sie die Stunde noch nicht nachbereitet, steht dabei „laut Plan“. Dazu kommen die Namen der Fachbegriffe, die die Gruppe in der laufenden Unterrichtseinheit schon hatte. Es geht nur mit, was alle in der Gruppe ohnehin lesen dürfen.
 
 **Assistenten-Vorschlag im Chat**: Passt eine Nachricht im normalen Chat zu einem Assistenten, fragt die Plattform ein kurzes Modell, welcher passt. Dafür geht **dieselbe Nachricht ein zweites Mal** an einen KI-Anbieter — über denselben Vermittlungsserver, ohne deinen Code, zusammen mit den Namen und Beispielsätzen der infrage kommenden Assistenten. Gespeichert wird nur, welche Assistenten in diesem Chat schon angeboten wurden (ihre Nummern, damit derselbe nicht noch einmal kommt); diese Angabe wird mit dem Chat gelöscht.
 
 **Begriffsvorschläge im Stundenentwurf**: Schlägt die Leiste „Kompetenzen und Fachbegriffe" Begriffe vor, geht der Text des Entwurfs — Titel, Stundenziel und Phasen — an den KI-Anbieter, auf demselben Weg und mit demselben anonymen Code wie im Chat. Das geschieht auf Knopfdruck und automatisch, nachdem der Stundenassistent den Entwurf geändert hat; den Entwurf kennt der Assistent dann ohnehin.
 
-**Nicht** übermittelt werden interne Planungsfelder der Lehrkraft — etwa Kommentare, Reflexionen, der Pin-Status oder die einzelnen Phasen einer Stunde. Es werden nur Angaben weitergegeben, die ohnehin für die Gruppe bestimmt sind (Themen, Stundenziele, Kompetenzen und Fachbegriffe der Stunden, Klassenarbeits-Umfang). Material bleibt draußen — ein Arbeitsblatt mit Lösungen etwa.
+**In den Chats der Gruppe nicht** übermittelt werden interne Planungsfelder der Lehrkraft — etwa Kommentare, Reflexionen, Fixpunkte oder die einzelnen Phasen einer Stunde. (Die Phasen gehen nur mit, wenn die Lehrkraft selbst für ihren Entwurf Begriffe vorschlagen lässt, siehe oben.) In den Chats der Gruppe werden nur Angaben weitergegeben, die ohnehin für die Gruppe bestimmt sind (Themen, Stundenziele, Kompetenzen und Fachbegriffe der Stunden, Klassenarbeits-Umfang). Material bleibt draußen — ein Arbeitsblatt mit Lösungen etwa.
 
 Dasselbe gilt für die **Bibliothek**: Jahrespläne, Unterrichtseinheiten und Stundenentwürfe sind den **Lehrkräften ihrer Unterrichtsgruppe** vorbehalten. Schüler:innen derselben Gruppe finden sie weder über die Suche noch über einen Direktaufruf.
 
@@ -128,7 +132,7 @@ geschrieben hast.
 | Eigene Bausteine, die du geteilt hast *(Lehrkräfte)* | bleiben — ohne deinen Namen |
 | Eigene Assistenten, die nur du nutzt *(Lehrkräfte)* | mit dem Account |
 | Eigene Assistenten, die du geteilt hast *(Lehrkräfte)* | bleiben — ohne deinen Namen; ändern können sie dann nur Admins |
-| Deine Werkstatt (Bilder, Diagramme, Dokumente) | nach der Aufbewahrungsfrist oder mit dem Account |
+| Deine Werkstatt (Bilder, Diagramme, Dokumente) | nach der Aufbewahrungsfrist — ab Werk 1 Jahr für Schüler:innen, 2 Jahre für Lehrkräfte, die Schule kann es ändern; jedes Bearbeiten beginnt sie neu — oder mit dem Account |
 | Gruppenmitgliedschaften, Lernstand, eigene Einstellungen | mit dem Account |
 | Rückmeldungen (Feedback) | 180 Tage nach dem Abschluss; offene bleiben stehen |
 
@@ -154,6 +158,8 @@ Planungen anderer. Der Baustein bleibt, die Verbindung zu dir wird entfernt.
 > {{plattform}} ist kein dauerhaftes Archiv.
 
 ## Deine Daten ansehen, herunterladen, löschen
+
+<!-- bild: datenschutz/meine-daten — Seite „Meine Daten“ mit Aufstellung je Art, Kopie herunterladen, Inhalte löschen -->
 
 Unter **Profil → Meine Daten** siehst du alles, was {{plattform}} zu dir speichert: je Art, wie
 viele Einträge es gibt, aus welcher Zeit und wann sie gelöscht werden. Die Liste ist
@@ -181,7 +187,10 @@ Du darfst der Verarbeitung deiner Daten widersprechen. Bei Schüler:innen entsch
 meist die Erziehungsberechtigten. Der Widerspruch geht an die **Schule**, nicht an
 {{plattform}}. Die Schule trägt dich dann in eine Gruppe deines Schulkontos ein.
 
-Bei der nächsten Anmeldung schaltet {{plattform}} sich für dich ab und löscht deine Daten. Nur ein
+Bei der nächsten Anmeldung schaltet {{plattform}} sich für dich ab und löscht deine Daten.
+**Wichtig:** Eine Anmeldung bleibt bis zu 30 Tage gültig. Bis dahin läuft {{plattform}} noch.
+Willst du, dass der Widerspruch sofort wirkt, melde dich ab (Nutzermenü → „Abmelden“) und
+wieder an, nachdem die Schule dich eingetragen hat. Nur ein
 Gespräch, das die Schule wegen eines möglichen Krisen-Hinweises noch aufbewahren muss, bleibt bis
 zum Ende dieser Frist. Statt der Plattform siehst du dann eine Seite, auf der steht, wie du wieder
 Zugang bekommst.

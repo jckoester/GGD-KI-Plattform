@@ -20,7 +20,9 @@ Du kannst deine Begriffe **in Dateien pflegen** (etwa in einem Obsidian-Vault) u
 einspielen, oder du pflegst sie **in der Oberfläche** im Editor. Beides geht, und du
 kannst wechseln: Der Export gibt dir den Bestand jederzeit wieder als Dateien.
 
-Beides findest du unter **Meine Fächer → dein Fach → „weiterer Kontext"**:
+Beides findest du auf der **Fachseite**: **Meine Fächer → dein Fach → „weiterer Kontext"**.
+Im gleichnamigen Reiter auf der Seite einer Unterrichtsgruppe stehen „Aus Dateien“ und „Als Zip“
+nicht — nur „+ Neuer Baustein“.
 
 | Schaltfläche | Was sie tut |
 |---|---|
@@ -52,6 +54,9 @@ erste eigene Datei.
 
 Eine Datei besteht aus einem **Kopf** zwischen zwei Zeilen aus drei Strichen und einem
 **Textteil** in Abschnitten:
+
+Die erste Zeile im Kopf, `knotentyp`, sagt, welche Art Eintrag die Datei ist: ein
+Fachbegriff (`begriff`) oder ein Stoffsteckbrief (`stoffsteckbrief`).
 
 ```markdown
 ---
@@ -132,11 +137,11 @@ Ist ein Alias fachlich falsch, gehört die Richtigstellung als Fehlvorstellung d
 
 Ein Suchbegriff wirkt auch **mitten im Satz**: Steht er in einer
 Chat-Nachricht, bietet die Plattform der KI den Eintrag mit seinem Titel an — sie holt ihn,
-wenn er für die Antwort zählt —, legt ihn aber nicht ungefragt in den Prompt. Wähle
+wenn er für die Antwort zählt —, legt ihn aber nicht ungefragt dazu. Wähle
 Suchbegriffe deshalb als **zweite Namen** des Begriffs, nicht als Themenwörter: „Umwelt" am
 Gefahrenpiktogramm GHS09 ließe die KI bei jedem Satz über Umweltschutz an das Piktogramm
-denken. Welche Einträge oft angeboten und nie nachgeschlagen werden, zeigt die Statistik der
-Vorab-Suche (für Admins) — das ist die Liste zum Aufräumen.
+denken. Welche Einträge oft angeboten und nie nachgeschlagen werden, kann dir die Administration
+aus ihrer Statistik nennen — das ist die Liste zum Aufräumen.
 
 Manchmal liegt nicht ein Wort, sondern das **Thema** zu nah am Alltag: Das Piktogramm GHS09
 handelt von Umweltschäden, und die Plattform bot es auch ohne den Suchbegriff bei „Ich will
@@ -151,6 +156,8 @@ auch Umschreibungen an, die keinen Suchbegriff treffen.
 sind Luft" wirkt, „Aggregatzustandsänderung wird häufig fehlinterpretiert" nicht. Ein
 Assistent spricht die vermerkten Irrtümer an, wenn sie zur Frage passen — er zählt sie
 nicht auf.
+
+<!-- bild: fachbegriffe-pflegen/zwei-fassungen — Fachbegriff „Oxidation“ in zwei Fassungen (Kl. 8 Sauerstoffaufnahme, Kl. 10 Elektronenabgabe) mit „vertieft in“ -->
 
 **4. Zwei Fassungen statt eines Kompromisses.** Bedeutet ein Begriff in Klasse 8 etwas
 anderes als in Klasse 10, leg **zwei** Einträge an, unterscheide sie über
@@ -214,9 +221,15 @@ er sieht die Zeichnung nicht — und das, was ein Screenreader vorliest.
 
 ## Einspielen: erst Vorschau, dann bestätigen
 
-„Aus Dateien" nimmt einzelne `.md`-Dateien, einzelne `.svg` oder ein **Zip-Paket** mit
-allem darin. Danach folgt eine **Vorschau** — und bis du bestätigst, ist nichts
-geschrieben.
+1. Auf der Fachseite, Reiter **„weiterer Kontext“**: **„Aus Dateien“**.
+2. **„Dateien wählen“** — einzelne `.md`-Dateien, einzelne `.svg` oder ein **Zip-Paket** mit
+   allem darin.
+3. **„Vorschau“**. Bis hierher ist nichts geschrieben; was die Vorschau zeigt, steht unten.
+   Hast du Dateien geändert, holt **„Vorschau erneuern“** den neuen Stand.
+4. **„Einspielen“**. Geklappt hat es, wenn **„Eingespielt: …“** mit den Zahlen erscheint.
+5. **„Schließen“.**
+
+<!-- bild: fachbegriffe-pflegen/vorschau — Vorschau vor dem Einspielen: Gruppen Neu, Wird aktualisiert, In der Oberfläche bearbeitet, Hinweise -->
 
 Die Vorschau zeigt je Datei, was geschähe:
 
@@ -310,7 +323,7 @@ liest. Ein einzelner Eintrag geht über „Als Markdown" in seiner Detailansicht
 | „nicht lesbar" | Der Kopf ist kaputt — meist ein Anführungszeichen zu viel. Enthält ein Wert selbst Anführungszeichen, nimm einfache: `'…'` |
 | „Fach „X" unbekannt" / „importiert wird nach Y" | Die Datei nennt ein anderes Fach. Zeile löschen oder das richtige Fach öffnen |
 | „keine `id` ableitbar" | Der Dateiname besteht nur aus Sonderzeichen. Datei umbenennen oder `id:` setzen |
-| „Kennung … gehört schon zu …" | Zwei Dateien beanspruchen dieselbe Kennung |
+| „Kennung … gehört in diesem Bündel schon zu …" | Zwei Dateien im Paket beanspruchen dieselbe Kennung — meist eine kopierte Datei, deren `id:` mitkam, oder zwei Dateinamen, die sich nur in Groß- und Kleinschreibung oder Satzzeichen unterscheiden. Die zweite Datei wurde übersprungen. Trag in ihr eine eigene `id:` ein (oder lösch die kopierte Zeile) und spiel erneut ein |
 | „Abbildung abgelehnt" | Die SVG enthält Skripte oder Verweise nach außen |
 | „Gerüst ohne Definition" | Ein Gerüst aus dem Curriculum ist noch leer. Definition eintragen und erneut einspielen |
 | „größer als …" / „entpackt … MB" | Das Paket ist zu groß. In mehreren Läufen einspielen |

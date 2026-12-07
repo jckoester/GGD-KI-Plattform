@@ -27,7 +27,7 @@ Filtern kannst du nach Status, Schweregrad und Kategorie.
 2. Wähle das **Zeitfenster**, in dem du lesen willst (24 Stunden bis eine Woche; Standard
    48 Stunden).
 3. **Melde dich neu an.** Die Plattform schickt dich zum Schulkonto; dort gibst du Passwort
-   und zweiten Faktor ein. Danach kommst du zurück und klickst noch einmal auf **Fall öffnen**.
+   und — wenn euer Schulkonto ihn verlangt — den zweiten Faktor ein. Danach kommst du zurück und klickst noch einmal auf **Fall öffnen**.
 4. Du landest direkt in der **Einsicht**: das ganze Gespräch, nur lesend. Eine zweite
    Anmeldung ist dafür nicht nötig. Lädst du die Einsicht später neu oder kommst wieder,
    meldest du dich erneut an.
@@ -69,7 +69,9 @@ Pflicht, bei einem Fehlalarm freiwillig. Er bleibt mit dem Fall gespeichert.
 
 Danach wird das Gespräch noch **180 Tage** aufbewahrt und dann wie jedes andere gelöscht.
 Ein Fall, der lange offen bleibt, wird nicht unbegrenzt aufbewahrt: Nach einer Woche erinnert
-eine Mail an unerledigte Fälle, und vor der Obergrenze kommt eine letzte Warnung.
+eine Mail an unerledigte Fälle. **Ein Jahr nach der Meldung** (die Schule kann die Frist ändern)
+endet der Schutz, auch wenn der Fall noch offen ist; das Gespräch wird dann gelöscht wie jedes
+andere, und mit ihm, was ihr lesen konntet. Vorher kommt eine letzte Warnung per Mail.
 
 ## Was du der Schüler:in sagst
 

@@ -53,7 +53,7 @@ Hat deine Schule dir etwas mitzuteilen, steht es im Kasten „Von deiner Schule�
 Die Anmeldung läuft über dein Schulkonto (SSO). Wenn die Anmeldung fehlschlägt, prüfe zunächst, ob du dich bei deinem Schulkonto sonst normal anmelden kannst. Falls das Problem bestehen bleibt, wende dich an deine Lehrkraft oder den IT-Support der Schule.
 
 **Mein Budget ist aufgebraucht — was jetzt?**
-Jede Nutzerin und jeder Nutzer hat ein Budget für KI-Anfragen, das **jede Unterrichtswoche wächst**. Ist es aufgebraucht, werden neue Anfragen abgelehnt, bis in der nächsten Unterrichtswoche wieder Guthaben dazukommt — die [Profilseite](profil.md) nennt den Termin.
+Jede Nutzerin und jeder Nutzer hat ein Budget für KI-Anfragen, das **jede Unterrichtswoche wächst**. Ist es aufgebraucht, werden neue Anfragen abgelehnt, bis in der nächsten Unterrichtswoche wieder Guthaben dazukommt — die [Profilseite](profil.md) nennt den Termin. Reicht der Schultopf, holst du dir mit **„Nachschlag holen“** einmal je Woche einen Wochenbetrag dazu ([Nachschlag](profil.md#nachschlag-aus-dem-schultopf)).
 
 **Kann ich meine früheren Chats wiederfinden?**
 Ja — über „Letzte Chats" in der Seitenleiste. Gespräche bleiben bis zu 3 Monate nach der letzten Nachricht gespeichert, danach werden sie automatisch gelöscht.

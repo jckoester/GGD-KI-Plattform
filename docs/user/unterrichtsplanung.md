@@ -29,13 +29,26 @@ erscheinen als eigene, schraffierte Zeilen.
 > 📷 *Screenshot folgt: Jahresübersicht mit Wochenzeilen, UE-Farbbalken und Stundenbilanz in der Leiste.*
 <!-- Ersetzen durch: ![Jahresübersicht](/help-images/unterrichtsplanung/jahresuebersicht.png) -->
 
-Damit arbeitest du so:
+**Von der leeren Übersicht zum Plan:**
 
-- **Unterrichtseinheiten (UE) anlegen** und mit Kapiteln des
-  [Schulcurriculums](curriculum.md) verknüpfen. Die
-  Leiste oben zeigt pro UE die **Stundenbilanz**: Soll-Stunden aus dem Lehrplan
-  gegen die zugewiesenen Stunden.
-- **Stunden einer UE zuordnen**, Themen direkt eintragen, **Kategorie** ändern
+1. **Termine anlegen.** **Wochenmuster** in der Kopfzeile: Mit **+ Zeile** trägst du ein, an welchem
+   Wochentag in welcher Stunde die Gruppe Unterricht hat. **„Speichern und Stunden erzeugen“** legt
+   daraus die Termine des Halbjahres an — auf Wunsch gleich
+   [bis zum Schuljahresende](#das-ganze-jahr-planen). **„Nur speichern“** merkt sich nur das Muster
+   und legt **keine** Termine an. Hat deine Schule den Stundenplan angebunden, geht das auch ohne
+   Tippen (Kasten unten).
+2. **Einheit anlegen.** **„+ UE“** über der Liste legt eine **Unterrichtseinheit (UE)** an: Titel,
+   Farbe und, wenn es passt, das Kapitel des [Schulcurriculums](curriculum.md). **„Anlegen“**.
+3. **Stunden zuweisen.** In jeder Zeile steht **„UE zuweisen“**. Wähl die Einheit; die Zeile bekommt
+   links den Farbstreifen der Einheit. Ein Klick auf den Streifen wechselt sie wieder.
+4. **Themen eintragen.** Ein Klick auf **„Thema eingeben …“** in der Zeile; Enter speichert.
+
+Über der Liste steht je Einheit die **Stundenbilanz**: zugewiesene Stunden gegen den Umfang des
+Kapitels („6/8 Std“), dazu, wie viele Stunden noch keiner Einheit gehören.
+
+Was du außerdem in der Übersicht tust:
+
+- **Kategorie** ändern
   (Unterricht, Prüfung, Puffer, Ausfall, Vertretung), Stunden **anpinnen** (Fixpunkte
   wie Klassenarbeiten) und Kommentare hinterlegen. Die Knöpfe dafür stehen am rechten Rand
   jeder Zeile — Fixpunkt, Stundenentwurf, Nachbereiten, Kommentar und das Menü **⋯**. Sie
@@ -44,12 +57,17 @@ Damit arbeitest du so:
   schraffiert**, ausgefallene gedämpft und durchgestrichen — der Tag lässt sich
   überfliegen, ohne jede Zeile zu lesen.
 - **Klick auf eine UE** in der oberen Leiste springt zur ersten Stunde dieser UE.
-- **Klick auf den Titel** einer geplanten Stunde öffnet deren Stundenentwurf.
+- **Klick auf das Thema** einer Stunde mit Stundenentwurf öffnet den Entwurf. Ohne Entwurf
+  bearbeitest du so das Thema; den Entwurf legt der Stift am rechten Rand an.
 - Beim Öffnen scrollt die Übersicht automatisch zur **aktuellen Woche**.
-- Über **Wochenmuster** legst du fest, an welchen Wochentagen die Gruppe
-  Unterricht hat, und erzeugst daraus die Termine eines Halbjahres — auf Wunsch gleich
-  [bis zum Schuljahresende](#das-ganze-jahr-planen).
-- Über **Verlauf** machst du Änderungen rückgängig (jede Änderung wird gesichert).
+- **Ziehen und Ablegen:** Ziehst du eine Zeile auf eine andere, **tauschen** die beiden ihren Inhalt
+  („Getauscht — Undo im Verlauf verfügbar“). Hängt an einer der beiden schon ein Stundenentwurf,
+  tauscht die Plattform nicht, sondern bietet den [Verschiebe-Assistenten](#verschiebe-assistent) an.
+- **Verlauf** in der Kopfzeile: Vor jeder Änderung sichert die Plattform den Stand der ganzen
+  Planung. **„Wiederherstellen“** an einem Eintrag setzt die **ganze** Planung auf diesen Stand
+  zurück — auch alles, was du danach geändert hast, nicht nur die eine Änderung. Den Stand davor
+  sichert sie als Eintrag „Wiederherstellung“; damit kommst du zurück, falls es zu viel war.
+  Gelöschte Stundenentwürfe holt der Verlauf nicht zurück.
 - **Doppelstunde teilen:** Im Menü **⋯** einer Doppelstunde steht *In zwei Einzelstunden
   teilen* — etwa für eine Klassenarbeit in der ersten Stunde oder den Wechsel zur nächsten
   Einheit. Danach sind es zwei Zeilen. Einheit, Kategorie und ein Ausfall gelten für beide;
@@ -75,6 +93,8 @@ Entwurf ist. Im Kopf jeder Woche steht klein das Thema des Abschnitts, der in di
 ist, mit einem Punkt in seiner Farbe; ein Puffer steht kursiv. Die Leiste lässt sich mit einem
 Klick auf ihre Überschrift einklappen; die Plattform merkt sich das. Ein Klick auf einen Block
 oder auf **Plan öffnen** führt zum Plan, **Zurück** wieder in den Planer.
+
+<!-- bild: unterrichtsplanung/verlaufsplan — Ablaufleiste des Jahresverlaufsplans der Fachschaft über der Jahresübersicht, mit Linie „heute“ -->
 
 Gibt es keinen Plan, sagt eine Zeile das und verweist auf die Pläne des Fachs. Ist die
 Klassenstufe der Gruppe nicht bekannt, legst du sie unter [Unterricht](#der-jahrgang-einer-unterrichtsgruppe)
@@ -113,7 +133,7 @@ Plattform, **woran** es liegt — die drei Gründe verlangen verschiedene Schrit
 
 | Was dasteht | Was fehlt | Was zu tun ist |
 |---|---|---|
-| „Dieser Gruppe ist kein Fach zugeordnet." | das **Fach** an der Gruppe | Ohne Fach gibt es weder Curriculum noch Assistentenauswahl noch Fachseite. Leg die Gruppe über **Klasse und Fach** neu an. |
+| „Dieser Gruppe ist kein Fach zugeordnet." | das **Fach** an der Gruppe | Ohne Fach gibt es weder Curriculum noch Assistentenauswahl noch Fachseite. Das kommt bei Gruppen aus dem Schulkonto vor; unter **Unterricht** steht dann „Keinem Fach zugeordnet“. Beheben kann es die Administration. |
 | „Der Jahrgang dieser Gruppe ist nicht bekannt." | die **Stufe** | Trag sie unter **Unterricht** (Nutzermenü unten links) **→ Meine Unterrichtsgruppen** im Feld „Jahrgang" ein. |
 | „Für diese Stufe ist kein Curriculum hinterlegt." | tatsächlich das Curriculum | Nichts — die Verknüpfung ist optional. Wer eines braucht, legt es unter [Schulcurriculum](curriculum.md) an. |
 
@@ -152,6 +172,8 @@ Die Jahresübersicht beantwortet, **wann** etwas stattfindet. Was zu einer Einhe
 zeigt die zweite Ansicht des Planers: Oben rechts schaltest du zwischen **Jahresübersicht**
 und **Einheiten** um. Die Plattform merkt sich deine Wahl — die Kachel auf der Übersicht
 „Planung“ und die Gruppen im Menü öffnen dann gleich diese Ansicht.
+
+<!-- bild: unterrichtsplanung/einheiten — Ansicht „Einheiten“: Liste der Einheiten, eine aufgeklappt mit ihren Stunden und „ohne Termin“ -->
 
 Unter **Einheiten** stehen die Einheiten der Gruppe als Liste oder Kacheln, mit der Zahl
 ihrer Stunden („5 Stunden · 1 ohne Termin“). Hat das Kapitel einer Einheit Absprachen mit
@@ -223,8 +245,8 @@ Halbjahres neu. Dabei geht deine Planung **nicht** verloren — sie wird auf die
 - **Klassenarbeiten und festgehaltene Stunden behalten ihr Datum.** Eine Arbeit am 12.03.
   bleibt am 12.03.
 - **Alles andere wandert in seiner Reihenfolge mit** auf die neuen Termine.
-- **Ändert sich der Umfang** einer Stunde (Einzel- ↔ Doppelstunde), wird sie als
-  *anzupassen* markiert. Das ist Absicht: Für eine Doppelstunde planst du anders als für
+- **Ändert sich der Umfang** einer Stunde (Einzel- ↔ Doppelstunde), bekommt sie
+  die Marke **„Anpassung“**. Das ist Absicht: Für eine Doppelstunde planst du anders als für
   eine Einzelstunde, und diese Entscheidung nimmt dir niemand ab.
 - **Nichts wird verworfen.** Was keinen Termin mehr findet, landet auf dem **Parkplatz**.
 
@@ -314,11 +336,13 @@ im **Verlauf**.
 
 ## Stundenentwurf
 
-Den Stundenentwurf öffnest du über den Titel einer Stunde oder den Stift in der
-Jahresübersicht — oder über den Stundentitel auf der
-[Startseite](erste-30-minuten.md#6-den-tag-auf-der-startseite-beginnen-2-minuten). Gibt es noch keinen Entwurf, entsteht er
-beim Klick; eine Unterrichtseinheit braucht es dafür nicht, die Zuordnung kannst du
-nachholen. Er besteht aus dem **Verlaufsplan** (Phasen) und der Leiste **„Kompetenzen und
+Einen neuen Stundenentwurf legst du über den **Stift** am rechten Rand der Zeile in der
+Jahresübersicht an. Er erscheint, wenn du mit der Maus über die Zeile fährst, und nur an Zeilen
+mit Einheit oder Thema — an einer leeren trägst du zuerst das Thema ein. Ein bestehender Entwurf
+öffnet sich auch über das Thema der Stunde. Auf der
+[Startseite](erste-30-minuten.md#6-den-tag-auf-der-startseite-beginnen-2-minuten) führt der Titel
+einer Stunde in den Entwurf und legt ihn an, wenn es noch keinen gibt; eine Unterrichtseinheit
+braucht es dafür nicht. Er besteht aus dem **Verlaufsplan** (Phasen) und der Leiste **„Kompetenzen und
 Fachbegriffe“**.
 
 > 📷 *Screenshot folgt: Stundenentwurf mit Phasentabelle, Zeitbudget-Balken und der Leiste „Kompetenzen und Fachbegriffe“.*
@@ -342,6 +366,11 @@ Vorlage**, mit dem Datum der Vorlagenstunde. Sie ist nur ein Hinweis für dich: 
 als Nachbereitung dieser Stunde, und mit **Entfernen** ist sie weg.
 
 ### Phasen
+
+**Phasen anlegen und ordnen:** **„+ Phase hinzufügen“** unter der Tabelle hängt eine Phase an.
+Die Pfeile am Ende der Zeile schieben sie nach oben oder unten, das ✕ daneben löscht sie. Du musst
+nichts speichern: Der Entwurf speichert sich kurz nach jeder Eingabe selbst („Speichern …“ unter
+dem Titel).
 
 Jede Phase hat eine **Dauer**, eine **Priorität**, eine **Sozialform/Methode** und
 **Material**. Der Zeitbudget-Balken oben zeigt, ob du im verfügbaren Zeitrahmen
@@ -441,7 +470,7 @@ formuliert ein Stundenziel und schlägt Kompetenzen vor. **Geschrieben wird erst
 zustimmst.** Eine Phase ohne Dauer bleibt ohne, bis du Minuten willst; bereits
 nachbereitete Phasen behalten ihren Stand.
 
-**Fachbegriffe:** Die schlägt seit Version 0.18 die Leiste vor ([Vorgeschlagene
+**Fachbegriffe:** Die schlägt die Leiste vor ([Vorgeschlagene
 Begriffe](#vorgeschlagene-begriffe)) — nach jeder Änderung durch den Assistenten neu. Der
 Assistent selbst nennt Begriffe nur, wenn du danach fragst („Welche Fachbegriffe führt die
 Stunde ein?“) oder selbst welche nennen: „Trag Katalysator als Begriff ein.“ Dann trägt er sie
@@ -499,15 +528,22 @@ Abschnitte zu Fachbegriffen aus dem neuen Assistenten in deinen alten.
 
 ## Nachbereiten
 
-Nach einer Stunde hältst du über **Nachbereiten** fest, welche Phasen erledigt,
-offen oder gestrichen wurden, und schreibst optional eine Kurzreflexion. Den Knopf
-**☑︎ Nachbereiten** findest du im Kopf des Stundenentwurfs und am rechten Rand der Zeile in der
-Jahresübersicht. Mit **Abschließen** speicherst du; geklappt hat es, wenn **„✓ Stunde
-nachbereitet“** erscheint. Die
-behandelten Kompetenzen und Fachbegriffe fließen damit in den Lernstand der Klasse ein (das
-nutzen die Schüler-Assistenten als „Vorwissen"). Blieben Phasen offen, fragt der Dialog,
-welche Kompetenzen und Begriffe dadurch nicht behandelt wurden. Die übrigen zählen zum
-Umfang der nächsten Klassenarbeit, den die Assistenten in Chats mit Gruppenbezug kennen
+Nach einer Stunde hältst du fest, was davon gelaufen ist:
+
+1. **☑︎ Nachbereiten** im Kopf des Stundenentwurfs (oder am rechten Rand der Zeile in der
+   Jahresübersicht).
+2. Je Phase den Stand wählen: **✓** erledigt, **⏸** offen (verschoben), **✕** gestrichen.
+3. Unter der Tabelle optional eine **Kurzreflexion**.
+4. **Abschließen.** Blieb eine Phase offen, fragt die Plattform, welche Kompetenzen und Begriffe
+   dadurch nicht behandelt wurden; hak sie an und klick noch einmal **Abschließen**.
+5. Geklappt hat es, wenn **„✓ Stunde nachbereitet“** erscheint. **↩︎ Rückgängig** darunter öffnet
+   die Nachbereitung wieder.
+
+<!-- bild: unterrichtsplanung/nachbereiten — Phasentabelle im Nachbereiten mit ✓/⏸/✕ je Phase und Kurzreflexion darunter -->
+
+Die behandelten Kompetenzen und Fachbegriffe fließen damit in den Lernstand der Klasse ein (das
+nutzen die Schüler-Assistenten als „Vorwissen"). Die übrigen zählen zum Umfang der nächsten
+Klassenarbeit, den die Assistenten in Chats mit Gruppenbezug kennen
 (siehe [Datenschutz](datenschutz.md)).
 
 Die Knöpfe beginnen mit dem Stand, den eine Phase schon hat: Eine Phase, die der
@@ -516,8 +552,8 @@ Assistent vorab gestrichen hat, steht bereits auf *gestrichen*, alle übrigen au
 nächste gehabt, gilt sie über Nacht mit genau dieser Vorbelegung als nachbereitet
 (Kennzeichen **„✓ auto"**); **„Rückgängig"** öffnet sie wieder.
 
-Blieben **Phasen offen**, bietet der Abschluss-Dialog **„Verschiebe-Dialog starten"**
-an — damit überträgst du die offenen Inhalte mit dem Assistenten auf die
+Blieben **Phasen offen**, steht nach dem Abschließen **„↪ Verschiebe-Dialog starten"**
+da — damit überträgst du die offenen Inhalte mit dem Assistenten auf die
 Folgestunde (siehe unten).
 
 ---
@@ -525,7 +561,7 @@ Folgestunde (siehe unten).
 ## Verschiebe-Assistent
 
 Wenn der Plan durcheinandergerät — Ausfall, verschobene Stunden, offene Phasen oder
-nach einer Halbjahres-Regenerierung — hilft der **Verschiebe-Assistent**, Inhalte
+nach dem Neuerzeugen des 2. Halbjahres — hilft der **Verschiebe-Assistent**, Inhalte
 neu zu verteilen und Kürzungen vorzuschlagen. Er respektiert dabei Fixpunkte (angepinnte
 Stunden, Klassenarbeiten) und benennt die Folge jeder Änderung in Zahlen. In der Regel zeigt er
 zuerst einen Vorschlag und ändert den Plan erst, wenn du zustimmst. Kleine, eindeutige Fälle,
@@ -538,9 +574,9 @@ Anliegen schon im Eingabefeld steht; abgeschickt wird es erst, wenn du auf Sende
 - **Ausfall:** Wo an einer ausgefallenen Stunde etwas geplant war, stehen **an der Zeile**
   drei Wege — *entfallen lassen*, *verschieben*, *umplanen*. Die beiden letzten öffnen den
   Assistenten. Mehr unter [Wenn du ausfällst](#wenn-du-ausfällst).
-- **Verschieben per Drag & Drop:** Ziehst du eine **bereits ausgeplante** Stunde,
-  öffnet sich der Dialog (statt eines einfachen Tauschs) — der Drop ist ein Auftrag,
-  kein direkter Eingriff.
+- **Ziehen und Ablegen:** Hängt an einer der beiden Zeilen schon ein Stundenentwurf, tauscht die
+  Plattform nicht. Über der Übersicht erscheint stattdessen eine Leiste „Eine der Stunden ist
+  bereits ausgeplant …“ mit **„Umplanen (Assistent)“**. Zeilen ohne Entwurf tauschen direkt.
 - **Halbjahreswechsel:** Nach dem Neu-Erzeugen des 2. Halbjahres berichtet ein Hinweis,
   was umgehängt wurde. Liegt etwas auf dem Parkplatz, führt er von dort zum Assistenten —
   siehe [Das ganze Jahr planen](#das-ganze-jahr-planen).
@@ -565,8 +601,9 @@ oder per „Mach das rückgängig" im Chat **rückgängig** machen.
 
 ## Wenn du ausfällst
 
-Fortbildung, Krankheit, ein Termin: Im Jahresplan trägst du den Ausfall selbst ein —
-über das Menü **⋯** an einer Stunde, Eintrag **„Ich falle aus …"**. Es öffnet sich ein
+Fortbildung, Krankheit, ein Termin: In der Jahresübersicht trägst du den Ausfall selbst ein —
+über das Menü **⋯** am rechten Rand einer Zeile (es erscheint, wenn du mit der Maus über die
+Zeile fährst), Eintrag **„Ich falle aus …"**. Es öffnet sich ein
 Dialog mit zwei Fragen:
 
 - **Was ist betroffen?** Nur die gerade bearbeitete Gruppe, oder **alle** deine Stunden
@@ -596,6 +633,8 @@ Stunde etwas geplant war, bietet die Zeile deshalb drei Wege an:
 | **verschieben** | Die Inhalte wandern mit dem Assistenten auf die folgenden Stunden |
 | **umplanen** | Die Einheit wird neu zugeschnitten — kürzen oder zusammenlegen |
 
+<!-- bild: unterrichtsplanung/ausfall — ausgefallene Zeile in der Jahresübersicht mit „Ausfall (Fortbildung)“ und „Geplante Inhalte: entfallen lassen · verschieben · umplanen“ -->
+
 Der Hinweis steht **an der betroffenen Stunde** und bleibt dort, bis du entschieden
 hast — auch nach dem Neuladen. War an der Stunde nichts geplant, fragt die Plattform
 gar nicht erst.
@@ -605,12 +644,15 @@ aus, schieb alles eine Stunde nach hinten." Der Assistent trägt den Ausfall ein
 nach deiner Zustimmung — die folgenden Stunden bis zum nächsten freien Termin nachrücken. Über
 eine Klassenarbeit oder eine angepinnte Stunde rückt nichts hinweg; reicht der Platz davor
 nicht, sagt er es und ändert nichts. Ein leerer Puffer wird dabei aufgebraucht. Landet ein
-Entwurf in einer Stunde anderer Länge — Doppel- statt Einzelstunde —, ist er als
-**„Anpassung nötig"** markiert.
+Entwurf in einer Stunde anderer Länge — Doppel- statt Einzelstunde —, trägt die Zeile
+die Marke **„Anpassung“**. Ist sie erledigt, nimmst du die Marke im Menü **⋯** mit **„Anpassung
+als erledigt markieren“** wieder weg.
 
 ### Zurücknehmen
 
-Auch das Zurücknehmen läuft über den Dialog; die Reichweite wählst du dort genauso.
+Im Menü **⋯** einer Stunde, die du selbst als Ausfall eingetragen hast, steht statt „Ich falle
+aus …“ der Eintrag **„Ausfall zurücknehmen …“**. Er öffnet denselben Dialog; die Reichweite wählst
+du dort genauso.
 
 ⚠️ Die Rücknahme eines Tages nimmt **alle selbst eingetragenen** Ausfälle dieses Tages
 mit — auch solche, die du vorher einzeln für eine Stunde gesetzt hattest. Nach dem

@@ -5,9 +5,10 @@ zum Beispiel eine Illustration für ein Arbeitsblatt oder eine schematische Skiz
 
 ## Wo finde ich die Bild-Werkzeuge?
 
-In der **Assistentenliste** tragen Assistenten, die etwas herstellen, eine Marke — etwa
-**„erstellt Bilder“**. Über der Liste filterst du nach **Werkzeuge** oder gleich nach
-**Bilder**. Ein Klick auf ein Werkzeug startet einen Chat damit.
+Ein **Werkzeug** ist ein Assistent, der etwas herstellt — ein Bild, ein Diagramm, ein
+Dokument. In der **Assistentenliste** tragen Werkzeuge eine Marke, etwa **„erstellt Bilder“**.
+Über der Liste filterst du nach **Werkzeuge** oder gleich nach **Bilder**. Ein Klick auf ein
+Werkzeug startet einen Chat damit.
 
 > [!NOTE]
 > Erscheint der Filter nicht, ist für dich derzeit kein Werkzeug freigegeben. Ob und
@@ -15,12 +16,17 @@ In der **Assistentenliste** tragen Assistenten, die etwas herstellen, eine Marke
 
 ## Wie erzeuge ich ein Bild?
 
+<!-- bild: bilder-erzeugen/bild — erzeugtes Bild in der Antwort mit Leiste oben rechts (Speichern, Herunterladen, Neu erzeugen) -->
+
 1. In der Assistentenliste den Filter **Bilder** wählen und einen Bild-Assistenten öffnen.
 2. Im Chat **beschreiben**, was das Bild zeigen soll — je genauer, desto besser
    (Motiv, Stil, Bildausschnitt).
-3. Das fertige Bild erscheint in der Antwort. Über die Leiste oben rechts am Bild kannst du
-   es **speichern** (in deiner [Werkstatt](werkstatt.md) — sonst verschwindet es mit dem
-   Chat), **herunterladen** oder **neu erzeugen** lassen.
+3. Das fertige Bild erscheint in der Antwort. Fährst du mit der Maus darüber, erscheint oben
+   rechts eine Leiste mit **Speichern** (in deiner [Werkstatt](werkstatt.md) — sonst
+   verschwindet es mit dem Chat), **Herunterladen** und **Neu erzeugen**.
+4. Gespeichert ist es, wenn unter dem Bild **„In der Werkstatt ✓“** steht; der Link führt
+   dorthin. „Schon da“ heißt, es liegt bereits in der Werkstatt; bei „Werkstatt voll“ räumst du
+   dort erst auf.
 
 ## Noch einmal versuchen
 

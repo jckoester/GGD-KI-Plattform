@@ -2,14 +2,15 @@
 
 ## Anmelden
 
-Die Anmeldung bei {{plattform}} erfolgt über dein Schulkonto. Klick auf der Startseite auf **„Anmelden"** — du wirst zur gewohnten Anmeldeseite deines Schulkontos weitergeleitet. Nach erfolgreicher Anmeldung kehrst du automatisch zur Plattform zurück.
+Die Anmeldung bei {{plattform}} erfolgt über dein Schulkonto. Klick auf der Startseite auf **„Anmelden mit …“** (dahinter steht der Name eures Schulkontos) — du wirst zur gewohnten Anmeldeseite deines Schulkontos weitergeleitet. Nach erfolgreicher Anmeldung kehrst du automatisch zur Plattform zurück.
 
 Ein separater Account ist nicht notwendig. Wer ein Schulkonto hat, kann sofort loslegen.
 
 ## Die Einrichtung
 
 Beim ersten Login öffnet sich die **Einrichtung**: ein kurzer Dialog, der dich durch das
-Wichtigste führt — für Lehrkräfte sechs Seiten, für Schüler:innen fünf. Was darin steht, erklären
+Wichtigste führt — für Lehrkräfte sechs Seiten (fünf, wenn deine Schule keinen Stundenplan
+angebunden hat), für Schüler:innen fünf. Was darin steht, erklären
 [Für Lehrkräfte](erste-30-minuten.md#die-einrichtung) und
 [Für Schüler:innen](schueler.md#die-einrichtung).
 
@@ -41,10 +42,15 @@ Nach der Anmeldung siehst du die Hauptansicht der Plattform:
 > 📷 *Screenshot folgt: Hauptansicht mit Seitenleiste, Chat-Bereich und Nutzermenü.*
 <!-- Ersetzen durch: ![Hauptansicht](/help-images/erste-schritte/oberflaeche.png) -->
 
-**Seitenleiste (links)**
+**Seitenleiste (links)** — anfangs, in der Stufe „Chatten“:
+- **Startseite** — zurück zur Startseite mit den Kacheln
 - **Neuer Chat** — startet ein leeres Gespräch
-- **Letzte Chats** — zeigt deine früheren Gespräche
 - **Assistenten** — öffnet die Liste verfügbarer Assistenten
+- **Werkstatt** *(Schüler:innen)* — was du aus dem Chat gespeichert hast
+- **Letzte Chats** — deine letzten Gespräche; die Überschrift führt zu allen
+
+Mit weiteren Stufen kommen **Meine Fächer**, **Bibliothek**, **Planung** und für Lehrkräfte die
+Werkstatt dazu (siehe [unten](#warum-die-seitenleiste-so-kurz-ist)).
 
 Jede Zeile ist auf ganzer Breite klickbar. Bei Einträgen mit Pfeil (etwa Bibliothek oder Meine
 Fächer) öffnet der Name die Seite und zeigt die Unterpunkte, der Pfeil klappt sie nur auf oder
@@ -56,10 +62,14 @@ Oberseite, Profil und Unterricht schließt du mit „Schließen“.
 - Der Chat-Bereich, in dem Gespräche stattfinden
 
 **Nutzermenü (unten links, dein Name)**
-- **Profil** — Budget und persönliche Einstellungen
+- **Feedback geben** — etwas melden ([Feedback geben](feedback.md))
+- **Feedback & Neuigkeiten** — bekannte Probleme, deine Meldungen, was neu ist
 - **Hilfe** — diese Hilfe, mit Suche und Verzeichnis
 - **Über diese Software** — Version und Lizenzinformationen
-- **Abmelden** — sicher ausloggen
+- **Profil** — Budget und persönliche Einstellungen
+- **Als Schüler:in ansehen…** *(Lehrkräfte)* — die [Vorschau](vorschau.md)
+- **Unterricht** *(Lehrkräfte)* — Unterrichtsgruppen, Stundenplan-Kürzel, Abgleich
+- **Abmelden**
 
 ### Warum die Seitenleiste so kurz ist
 

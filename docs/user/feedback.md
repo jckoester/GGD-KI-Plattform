@@ -19,8 +19,10 @@ wenn sie Werkzeuge betreffen, die es nur für sie gibt.
 ## Eine Meldung schreiben
 
 Über das **Nutzermenü** unten links (auf deinem Namen) → **„Feedback geben"**. Bist du
-gerade in einem Chat, gibt es oben rechts zusätzlich ein Symbol, das dasselbe Formular
-öffnet — mit dem Chat schon vorausgewählt.
+gerade in einem Chat, steht oben rechts zusätzlich eine **Sprechblase mit Ausrufezeichen**
+(„Feedback zu diesem Chat“). Sie öffnet dasselbe Formular — mit dem Chat schon vorausgewählt.
+
+<!-- bild: feedback/formular — Formular „Feedback geben“ mit „Aktuellen Chat anhängen“ -->
 
 Im Formular:
 
@@ -31,6 +33,9 @@ Im Formular:
   über das Symbol im Chat, ist das Häkchen schon gesetzt; über das Nutzermenü ist es aus. Nimm
   es heraus, wenn die Administration den Chat nicht lesen soll.
 - **Wie erreichen wir dich?** — freiwillig, siehe unten.
+
+**Absenden** schickt sie ab. Angekommen ist die Meldung, wenn **„Danke! Deine Meldung ist angekommen.“** erscheint. Was
+daraus wird, siehst du unter [Meine Meldungen](#meine-meldungen).
 
 ## Was automatisch mitgeschickt wird
 
@@ -61,8 +66,8 @@ bleibt sie bis zur Löschfrist stehen.
 
 ## Das Kontaktfeld ist freiwillig
 
-Eine Meldung trägt sonst nur dein Pseudonym und deine Rolle — keinen Namen, keine
-Klasse. Wer erreichbar sein möchte, kann ins Kontaktfeld schreiben, was er möchte;
+Eine Meldung trägt sonst nur dein Pseudonym — eine anonyme Kennung, die die Plattform statt
+deines Namens verwendet — und deine Rolle; keinen Namen, keine Klasse. Wer erreichbar sein möchte, kann ins Kontaktfeld schreiben, was er möchte;
 niemand muss es.
 
 Für die Bearbeitung ist die Angabe **nicht nötig**: Was aus deiner Meldung geworden ist,

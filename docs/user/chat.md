@@ -23,7 +23,7 @@ Die KI antwortet direkt im Gesprächsfenster. Sie sieht dabei immer den gesamten
 
 ## Modell wechseln
 
-Über das Auswahlmenü im Chatfenster kannst du zwischen verschiedenen KI-Modellen wechseln — auch mitten in einem laufenden Gespräch. Welche Modelle verfügbar sind, hängt von der Konfiguration deiner Schule ab.
+Die Modellauswahl steht **unter dem Eingabefeld**. Bei wenig Platz — mit offener Bildschirmtastatur — ist sie ausgeblendet und kommt zurück, sobald die Tastatur zu ist. Du kannst das Modell wechseln, auch mitten in einem laufenden Gespräch. Welche Modelle verfügbar sind, hängt von der Konfiguration deiner Schule ab.
 
 > 📷 *Screenshot folgt: Geöffnete Modell-Auswahl im Chatfenster.*
 <!-- Ersetzen durch: ![Modell-Auswahl](/help-images/chat/modell-auswahl.png) -->
@@ -58,11 +58,18 @@ Du kannst Dateien direkt in ein Gespräch einbinden — zum Beispiel ein PDF, ei
 
 **So lädst du eine Datei hoch:**
 1. Klick auf das Büroklammer-Symbol neben dem Textfeld.
-2. Wähle eine Datei von deinem Gerät aus.
+2. Wähle eine Datei von deinem Gerät aus. Sie erscheint über dem Textfeld.
 3. Schreib dazu, was die KI damit tun soll, und sende die Nachricht.
 
-**Unterstützte Dateitypen:** PDF, gängige Bildformate (JPG, PNG, …), Textdateien  
-**Maximale Dateigröße:** 10 MB pro Datei
+<!-- bild: chat/anhang — angehängte PDF über dem Eingabefeld mit dem Hinweis zu persönlichen Daten -->
+
+**Unterstützte Dateitypen:** PDF, Text (TXT, MD, CSV), Bilder (PNG, JPG, WebP)  
+**Höchstens:** 3 Dateien je Nachricht, 10 MB pro Datei. Sind drei angehängt, ist die Büroklammer gesperrt.
+
+**Bilder** kann nicht jedes Modell lesen, und die Auswahl zeigt nicht an, welches es kann. Kommt
+„Das ausgewählte Modell unterstützt keine Bilddateien“, wähl ein anderes Modell und sende noch
+einmal. Im Assistenten-Chat können Schüler:innen das Modell nicht wechseln; beschreib dort, was
+auf dem Bild steht, oder frag deine Lehrkraft.
 
 **Schau vorher in die Datei.** Die Warnung vor persönlichen Daten prüft nur, was du tippst,
 keine Dateien. Was du sendest, geht an den KI-Anbieter. Namen, Adressen, Noten oder Fotos von
@@ -73,9 +80,12 @@ du die Nachricht sendest.
 
 ## Kontextbausteine hinzufügen
 
-Über den **Suche-Button** (Lupensymbol) neben dem Textfeld kannst du passende Wissensbausteine aus der Bibliothek in den Chat einbinden — zum Beispiel Bildungsplan-Kompetenzen oder Unterrichtsmaterial. Die KI berücksichtigt diese Bausteine beim Antworten.
+Willst du sicher sein, dass die KI bestimmte Bausteine aus der Bibliothek kennt — zum Beispiel Bildungsplan-Kompetenzen oder Unterrichtsmaterial —, gibst du sie ihr mit:
 
-Tippe deine Frage oder einen beschreibenden Text ein und klick den Button. Die Plattform sucht semantisch passende Bausteine und zeigt sie zur Auswahl an. Bestätigte Bausteine erscheinen als Chips oberhalb des Textfelds und können dort wieder entfernt werden.
+1. Tipp deine Frage ins Textfeld, noch ohne zu senden.
+2. Klick auf die **Lupe** neben dem Textfeld. Die Plattform sucht Bausteine, die zur Frage passen, und zeigt sie als Liste.
+3. Hak an, was dazugehören soll, und klick **„Hinzufügen“**.
+4. Die Bausteine stehen jetzt als kleine Kärtchen über dem Textfeld; das ✕ nimmt einen wieder heraus. Dann senden.
 
 Alternativ tippst du **`@`** ins Textfeld, um direkt nach einem Baustein zu suchen.
 
@@ -118,7 +128,9 @@ viele Tage dir bleiben.
 
 ## Kontext unter der Antwort
 
-Unter einer Antwort steht oft **„Kontext (n)“**. Aufgeklappt zeigt die Zeile die Bausteine
+<!-- bild: chat/kontext — „Kontext (3)“ unter einer Antwort, aufgeklappt, mit Fach und Link je Baustein -->
+
+Worauf stützt sich eine Antwort? Das prüfst du unter der Antwort: Dort steht oft **„Kontext (n)“**. Aufgeklappt zeigt die Zeile die Bausteine
 aus der Bibliothek der Schule, die der KI beim Antworten **vorlagen** — mit Fach und
 einem Link zum Baustein. Die Plattform sucht zu jeder Nachricht selbst passende Bausteine
 heraus; schlägt der Assistent beim Antworten weitere nach, stehen sie mit dabei.
@@ -143,9 +155,9 @@ immer.
 Wie ausführlich die Zeile ist, stellst du im [Profil](profil.md) unter **„Kontext zur
 Antwort“** ein. „Ausführlich“ zeigt zusätzlich:
 
-- den **Fundweg**: „vorab zur Frage gefunden“ (die Plattform hat gesucht) oder „vom
-  Assistenten nachgeschlagen“ (das Modell hat selbst gesucht), bei der Vorab-Suche dazu
-  die **Ähnlichkeit** zur Frage oder „über den Namen“;
+- **wie der Baustein dazukam**: „vorab zur Frage gefunden“ (die Plattform hat gesucht) oder
+  „vom Assistenten nachgeschlagen“ (die KI hat selbst gesucht); bei „vorab gefunden“ dazu, wie
+  gut er zur Frage passt (**Ähnlichkeit**), oder „über den Namen“;
 - das **Änderungsdatum** — wann zuletzt jemand an dem Baustein gearbeitet hat;
 - die **Abbildungen** des Bausteins, etwa ein Gefahrenpiktogramm oder eine
   Strukturformel.
@@ -200,6 +212,8 @@ weiterverwendest, steht unter
 
 ### Formeln eingeben
 
+<!-- bild: chat/formel-editor — Formel-Editor (Σ) mit getippter Formel und Vorschau darunter -->
+
 Mit dem Knopf **Σ** neben dem Eingabefeld öffnest du den **Formel-Editor**. Du tippst die
 Formel ungefähr so wie in einen Taschenrechner und siehst darunter sofort, wie sie im Chat
 aussehen wird. **Einfügen** (oder Enter) setzt sie an die Stelle, an der der Cursor im Text
@@ -242,7 +256,9 @@ Namen und ohne den Chat; mehr dazu unter [Feedback geben](feedback.md#antworten-
 
 ## Chat-Verlauf
 
-Alle deine Gespräche werden unter **„Letzte Chats"** in der Seitenleiste gespeichert. Von dort kannst du ein älteres Gespräch jederzeit wieder öffnen und fortsetzen.
+Aufgeklappt zeigt **„Letzte Chats"** in der Seitenleiste deine letzten zehn Gespräche (wie viele, stellst du im [Profil](profil.md#chats-in-der-seitenleiste) ein). Alle übrigen findest du mit einem Klick auf die Überschrift „Letzte Chats“: Sie führt zur Seite **Meine Chats**. Von dort öffnest du jedes Gespräch wieder und setzt es fort.
+
+Neben jedem Chat steht das Menü **⋮** mit **Umbenennen**, **Fach zuweisen** und **Löschen**.
 
 Gespräche, die mit einem Assistenten geführt wurden, sind im Verlauf entsprechend gekennzeichnet.
 
@@ -259,11 +275,23 @@ er wird überall verwendet.
 
 ## Wenn etwas schiefläuft
 
-**„Budget aufgebraucht"**
+**„Dein Budget ist aufgebraucht.“**
 Dein Budget für KI-Anfragen ist erschöpft. In der nächsten Unterrichtswoche kommt wieder Guthaben dazu; den Termin und den Betrag nennt deine [Profilseite](profil.md). Ein Ausweichen auf ein anderes Modell gibt es nicht. Ist im Schultopf noch etwas übrig und hast du deine Nachschläge nicht aufgebraucht, steht unter der Meldung der Knopf „Nachschlag holen“ ([mehr dazu](profil.md#nachschlag-aus-dem-schultopf)). Ältere Gespräche kannst du weiterhin lesen.
 
-**Die Antwort kommt nicht / der Chat hängt**
-Lade die Seite neu. Dein Gespräch bleibt im Verlauf erhalten — du kannst dort weitermachen.
+**„Der KI-Dienst hat zu lange nicht geantwortet.“ / „Die Verbindung zum KI-Dienst ist abgebrochen.“**
+Schick die Nachricht noch einmal ab. Was bis dahin kam, bleibt stehen.
 
-**Fehlermeldung: Modell nicht verfügbar**
-Das gewählte Modell ist momentan nicht erreichbar. Wechsle zu einem anderen Modell oder versuch es etwas später erneut.
+**„Zu viele Anfragen. Bitte kurz warten und erneut versuchen.“**
+Du hast in kurzer Zeit sehr viele Nachrichten geschickt. Warte eine Minute.
+
+**„Dieses Modell ist für dich nicht freigeschaltet.“**
+Wähl unter dem Eingabefeld ein anderes Modell. Heißt es „Der Assistent … ist für dich noch nicht
+freigeschaltet“, nimm einen anderen Assistenten oder sag der Administration Bescheid.
+
+**„Das ausgewählte Modell unterstützt keine Bilddateien.“**
+Siehe [Dateien hochladen](#dateien-hochladen).
+
+**Die Antwort kommt nicht / der Chat hängt, ohne Meldung**
+Lade die Seite neu. Dein Gespräch bleibt erhalten — unter „Letzte Chats“ machst du weiter.
+Kommt eine andere Fehlermeldung oder hängt es immer wieder, melde es über
+[Feedback geben](feedback.md).

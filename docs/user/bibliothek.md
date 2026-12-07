@@ -1,13 +1,14 @@
 # Bibliothek
 
-> [!NOTE]
-> Die Bibliothek hieß bisher „Wissensgraph“. Deine gespeicherten Bilder, Diagramme und Dokumente
-> liegen jetzt in der **[Werkstatt](werkstatt.md)** — so hieß bisher, was in der Seitenleiste
-> „Bibliothek“ stand.
-
-Die Bibliothek ist eine Sammlung von Wissensbausteinen, die du einer Chat-Unterhaltung gezielt hinzufügen kannst. Die KI liest diese Bausteine beim Antworten mit und kann so präzisere, inhaltlich passendere Antworten geben.
+Die Bibliothek ist der gemeinsame Bestand der Schule an **Bausteinen**: Bildungspläne,
+Curricula, Fachbegriffe, Methodenblätter, Material der Fachschaften. Die Assistenten lesen
+passende Bausteine beim Antworten mit; du kannst sie selbst durchsuchen und einem Chat gezielt
+mitgeben. Deine eigenen Bilder, Diagramme und Dokumente liegen dagegen in der
+**[Werkstatt](werkstatt.md)**.
 
 ## Die Übersicht
+
+<!-- bild: bibliothek/uebersicht — Übersicht der Bibliothek mit Suchformular, Kacheln und Block Sammlungen -->
 
 Ein Klick auf **Bibliothek** in der Seitenleiste öffnet die Übersicht. Fehlt der Eintrag, schalte im Profil unter
 [Umfang der Oberfläche](profil.md#umfang-der-oberfläche) eine Stufe höher: Lehrkräfte brauchen „Wissen strukturieren“, Schüler:innen
@@ -20,12 +21,46 @@ eine Kachel je Bereich:
 - Jahresverlaufspläne (siehe [Jahresverlaufsplan](jahresverlaufsplan.md))
 - Curricula
 - Bildungspläne
+- Vernetzung der Fächer (siehe [Vernetzung](vernetzung.md))
+- Bildungspläne
 - Leitperspektiven
-- das Archiv
-- die Sammlungen
+- Archiv
 
-Jahresverlaufspläne, Curricula, Vernetzung, Bildungspläne und Leitperspektiven erscheinen ab der Stufe
-**„Wissen strukturieren“** ([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)). Aus den Bereichen führt „Zurück“ wieder auf die Übersicht.
+Darunter stehen in einem eigenen Block die **Sammlungen** — gepflegte Bestände je Bausteinart,
+etwa Fachbegriffe oder Methodenblätter. Jahresverlaufspläne, Curricula, Vernetzung, Bildungspläne
+und Leitperspektiven erscheinen ab der Stufe **„Wissen strukturieren“**
+([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)). Aus den Bereichen führt „Zurück“
+wieder auf die Übersicht.
+
+## Suchen
+
+Das Suchformular oben auf der Übersicht: Suchwort eintippen, wahlweise **Bausteinart**, **Fach**
+und **Stufe** wählen, **„Suchen“**. Die Ergebnisseite zeigt die Treffer in Abschnitten; ein
+Klick öffnet den Baustein. Die Filter stehen in der Adresse — eine Suche lässt sich also als Link
+weitergeben.
+
+> [!NOTE]
+> **Was die Suche zusagt — und was nicht.** Sie antwortet in getrennten Abschnitten, und
+> der Unterschied ist wichtig:
+>
+> - **Bausteine mit diesem Namen** und **Alle passenden Bausteine** sind
+>   vollständig — mit Zahl. Steht dort „24 gefunden", gibt es 24; steht dort „8 von 24
+>   angezeigt", weißt du, dass mehr da ist. Wird ein Name nicht gefunden, heißt das
+>   verlässlich: Es gibt keinen Baustein dieses Namens.
+> - **Nächstliegende Bausteine** sind eine Empfehlung nach Ähnlichkeit und **nie
+>   vollständig**. Dass dort etwas fehlt, heißt nicht, dass es das nicht gibt.
+>
+> Was daraus folgt: Suchst du nach etwas Bestimmtem, nimm den Namen — über die
+> Suchseite oder den `@`-Shortcode. Für „was gibt es zu diesem Thema?" ist die
+> Suche nach Ähnlichem gedacht: Sie schlägt vor, sie zählt nicht.
+
+## Leitperspektiven und Leitlinien
+
+*(Ansicht und Übersicht für Lehrkräfte)*
+
+Die **Leitperspektiven** des Bildungsplans — etwa Bildung für nachhaltige Entwicklung oder
+Medienbildung — ziehen sich durch alle Fächer. Die Kachel **Leitperspektiven** auf der Übersicht
+zeigt sie mit ihren Aspekten, dazu den Leitfaden Demokratiebildung.
 
 Unter **Leitperspektiven** stehen auch die **Leitlinien der Schule** — eigene Rahmenwerke wie
 die Nachhaltigkeitsziele oder das Weltethos, mit ihren Aspekten. Sie pflegt die
@@ -72,26 +107,6 @@ Gezählt werden die Verweise im Feld *Hinweise* (siehe
 du lesen kannst. Wie bei der Abdeckung eines einzelnen Curriculums ist das eine Information,
 keine Pflicht.
 
-> [!NOTE]
-> **Was die Suche zusagt — und was nicht.** Sie antwortet in getrennten Abschnitten, und
-> der Unterschied ist wichtig:
->
-> - **Bausteine mit diesem Namen** und **Alle passenden Bausteine** sind
->   vollständig — mit Zahl. Steht dort „24 gefunden", gibt es 24; steht dort „8 von 24
->   angezeigt", weißt du, dass mehr da ist. Wird ein Name nicht gefunden, heißt das
->   verlässlich: Es gibt keinen Baustein dieses Namens.
-> - **Nächstliegende Bausteine** sind eine Empfehlung nach Ähnlichkeit und **nie
->   vollständig**. Dass dort etwas fehlt, heißt nicht, dass es das nicht gibt.
->
-> Was daraus folgt: Suchst du nach etwas Bestimmtem, nimm den Namen — über die
-> Suchseite oder den `@`-Shortcode. Für „was gibt es zu diesem Thema?" ist die
-> Ähnlichkeitssuche gedacht, und die bleibt eine Heuristik: Sie schlägt vor, sie zählt
-> nicht.
->
-> Der Bestand besteht bislang fast nur aus Bildungsplan-Daten. Sobald Lehrkräfte in
-> größerem Umfang eigene Bausteine anlegen — Begriffsdefinitionen, Methoden, Anleitungen
-> —, ist die thematische Suche neu zu bewerten.
-
 ## Was sind Bausteine?
 
 Ein Baustein ist ein konkretes Informationsstück — zum Beispiel:
@@ -131,12 +146,14 @@ Neben dem Textfeld im Chat gibt es einen **Suche-Button** (Lupensymbol). Er ist 
 3. Eine Auswahlliste erscheint über dem Eingabefeld, nach Abschnitten geordnet: **Bausteine mit diesem Namen**, **Ähnlich benannte Bausteine** und **Nächstliegende Bausteine**. Vorausgewählt sind höchstens fünf je Abschnitt, ähnlich benannte keine — du kannst einzeln zu- und abwählen oder oben rechts **„Alle"** klicken.
 4. Klick **„Hinzufügen"** — die gewählten Bausteine werden als Chips über dem Textfeld angeheftet.
 
+<!-- bild: bibliothek/trefferliste — Auswahlliste der Lupe über dem Eingabefeld mit drei Abschnitten, Vorauswahl und „Alle“ -->
+
 Warum nicht alles vorausgewählt ist: Ein Name kann vielen Bausteinen gehören — „nennen" etwa steht als Operator in jedem Fach und in mehreren Bildungsplan-Fassungen. Jeder angeheftete Baustein geht als Text an das Sprachmodell; vorausgewählt ist deshalb nur, was oben steht. Wurde die Liste gekürzt, führt ein Verweis am Abschnittsende zur Suchseite (Menüpunkt **Bibliothek**), die alle Treffer zeigt.
 
 > 📷 *Screenshot folgt: Angeheftete Bausteine als Chips über dem Eingabefeld.*
 <!-- Ersetzen durch: ![Kontext-Chips](/help-images/kontext/kontext-chips.png) -->
 
-Die Suche verwendet semantische Ähnlichkeit: Du musst nicht exakte Schlagwörter treffen — auch ein vollständig formulierter Prompt liefert passende Treffer.
+Die Suche achtet auf die Bedeutung, nicht nur auf Wörter: Du musst nicht exakte Schlagwörter treffen — auch eine ganz ausformulierte Frage liefert passende Treffer.
 
 **Namen werden direkt nachgeschlagen.** Suchst du nach einem Begriff, den es als Baustein gibt — einem Operator wie „nennen", einer Leitidee, einem Fachbegriff —, steht er oben, auch wenn andere Bausteine thematisch näher liegen. Die Frageform ist dabei egal: „nennen", „Operator nennen" und „Was bedeutet der Operator nennen?" führen zum selben Ergebnis. Wo derselbe Name in mehreren Fächern vorkommt, erscheinen die Fächer nacheinander.
 
@@ -158,7 +175,7 @@ Angeheftete Bausteine werden als beschriftete Chips oberhalb des Textfelds angez
 
 ## Angezeigte Trefferzahl einstellen
 
-Das Vorschlagsfenster zeigt standardmäßig bis zu 8 Treffer. Wenn du häufig mit komplexen Themen arbeitest und mehr Auswahlmöglichkeiten wünschst, kannst du den Wert auf deiner [Profilseite](profil.md) erhöhen.
+Das Vorschlagsfenster zeigt standardmäßig bis zu 8 Treffer. Wenn du mehr Auswahl möchtest, stellst du im [Profil](profil.md) unter **Chat → Kontext-Suche** das Feld **„Angezeigte Treffer im Vorschlagsfenster“** höher.
 
 Die Einstellung betrifft **nur deine eigene Suche** über den Suche-Button. Wie viele Bausteine ein Assistent bei seiner eigenen Suche heranzieht, legt die Schule zentral fest — dort geht es nicht um Platz auf dem Bildschirm, sondern um Kosten. Diese Suche läuft im Hintergrund: Der Assistent liest die gefundenen Bausteine, ohne dass dir dazu eine Auswahlliste angeboten wird. Das Vorschlagsfenster erscheint also nur, wenn du selbst gesucht hast.
 
@@ -176,7 +193,10 @@ Dinge da:
 
 - **Nachsehen, was da ist.** Der einzige Ort, der deinen Gesamtbestand zeigt, egal ob
   ein Baustein aus einer Sammlung, einem Upload oder einem Chat stammt.
-- **Aufräumen.** Umbenennen, archivieren, löschen — alles direkt in der Zeile.
+- **Aufräumen.** Alles direkt in der Zeile, über kleine Symbole am rechten Rand:
+  **Umbenennen**, **Ablaufdatum ändern**, **Archivieren**, bei Archiviertem **Zurückholen**
+  (mit neuem Ablaufdatum) und **Löschen**. Zeigt ein Symbol nur ein Bild, nennt der Tooltip
+  seinen Namen.
 - **Den Lebenszyklus im Blick behalten.** Ablaufdaten, automatisch archivierte
   Bausteine und Verweise auf Archiviertes laufen nur hier zusammen. Der übliche
   Anlass ist der Schuljahreswechsel.
@@ -187,6 +207,8 @@ Jahrespläne, Einheiten und Stunden stehen hier nicht: Sie haben ihren eigenen O
 **Planung** in der Seitenleiste, mit Planer und Archiv (siehe
 [Unterrichtsplanung](unterrichtsplanung.md#archiv-und-kopieren)).
 
+<!-- bild: bibliothek/meine-bausteine — Meine Bausteine mit Hinweis „Nur diese anzeigen“ und den Symbolen am Zeilenende -->
+
 **Wonach die Seite sortiert:** nach Fach, innerhalb nach zuletzt geändert. Bausteine
 ohne Fach stehen am Ende. Über der Liste filterst du nach Bausteinart.
 
@@ -194,6 +216,10 @@ ohne Fach stehen am Ende. Über der Liste filterst du nach Bausteinart.
 etwas läuft demnächst ab, ist abgelaufen, verweist auf Archiviertes, oder es fehlt noch
 der Inhalt. Oben auf der Seite steht dann derselbe Hinweis mit einem Knopf **„Nur diese
 anzeigen"**.
+
+**So räumst du auf,** etwa zum Schuljahreswechsel: **„Nur diese anzeigen“** → je Zeile
+entscheiden: noch gebraucht → **Ablaufdatum ändern**; nicht mehr gebraucht → **Archivieren**;
+sicher überflüssig → **Löschen**. Ist der Zähler weg, ist nichts mehr offen.
 
 **Für Lehrkräfte** zeigt jede Zeile zusätzlich, in welcher Einheit oder Stunde der
 Baustein steckt. Ein Klick darauf filtert die Liste. Trägt ein Baustein hier nichts,
@@ -208,6 +234,23 @@ nutzt ihn keine Einheit mehr — dann ist er ein guter Kandidat fürs Archiv.
 **Schüler:innen** sehen diesen Eintrag nicht: Ihre Arbeiten liegen in der
 [Werkstatt](werkstatt.md).
 
+## Einen Baustein anlegen
+
+*(für Lehrkräfte)*
+
+**„+ Neuer Baustein“** steht über der Liste unter **Alle Bausteine**, auf der Fachseite im Reiter
+**weiterer Kontext** und auf der Seite einer Unterrichtsgruppe im selben Reiter. Im Formular:
+
+1. **Titel** — so, wie man danach suchen würde.
+2. **Kategorie** und **Typ** — was es ist, etwa Material → Arbeitsblatt.
+3. **Inhalt.**
+4. **Lese-Sichtbarkeit** und **Schreib-Sichtbarkeit** — wer lesen und wer ändern darf.
+5. **Speichern.** Danach ist der Baustein sofort für alle da, die ihn lesen dürfen — auch für die
+   Assistenten (siehe [Speichern heißt veröffentlichen](#speichern-heißt-veröffentlichen)).
+
+Fachbegriffe und andere Sammlungseinträge legst du besser in ihrer Sammlung an; dort hilft ein
+eigener Editor ([Fachbegriffe pflegen](fachbegriffe-pflegen.md)).
+
 ## Aus einem Chat-Ergebnis einen Baustein machen
 
 *(für Lehrkräfte)*
@@ -216,10 +259,12 @@ Was im Chat entsteht, ist zunächst flüchtig: Nach drei Monaten ohne neue Nachr
 das Gespräch gelöscht. Ein gelungenes Arbeitsblatt, eine Mindmap, eine Zusammenfassung —
 das soll bleiben und wiederauffindbar sein. Dafür gibt es **„Als Baustein speichern"**.
 
-Zwei Wege führen zum selben Formular:
+Drei Stellen führen zum selben Formular; der Knopf heißt je Ort etwas anders:
 
-- **Im Chat**, unter der Antwort neben „Als Dokument bearbeiten".
-- **In der [Werkstatt](werkstatt.md)**, an jedem Dokument und jedem Flussdiagramm.
+- **Im Chat**, in der Leiste unter der Antwort: **„Als Baustein speichern“**.
+- **In der [Werkstatt](werkstatt.md)**, in der Liste an jedem Dokument und Flussdiagramm:
+  **„Als Baustein“**.
+- **In der Ansicht eines Produkts** in der Werkstatt: **„Als Baustein übernehmen“**.
 
 Im Formular legst du fest:
 
@@ -227,14 +272,14 @@ Im Formular legst du fest:
 |---|---|
 | **Bausteinart** | Was ist das — ein Arbeitsblatt, ein Lerntext, eine Gliederung? Danach wird später gefiltert und gesucht. |
 | **Titel** | Vorbelegt aus der ersten Überschrift; ändere ihn zu dem, wonach du suchen würdest. |
-| **Sichtbarkeit** | Wer lesen und wer ändern darf. |
+| **Wer darf lesen? / Wer darf ändern?** | **Nur ich**, **Eine Unterrichtsgruppe** (samt ihren Schüler:innen), **Die Fachschaft** oder **Die ganze Schule**. Für Unfertiges: „Nur ich“ (siehe [unten](#speichern-heißt-veröffentlichen)). |
 | **Ablauf und Schuljahr** | Aufklappbar. Ohne Angabe gilt bei den meisten Arten das Ende des laufenden Schuljahres. |
 
 Schüler:innen bekommen den Knopf nicht: Was sie behalten wollen, bleibt ein Produkt in
 ihrer [Werkstatt](werkstatt.md).
 
-**Das Ergebnis steht danach in [Meine Bausteine](#meine-bausteine)** und ist über die
-Suche auffindbar. In der Werkstatt trägt der Eintrag ein Kennzeichen
+Geklappt hat es, wenn im Dialog der Link **„Baustein ansehen“** erscheint. **Das Ergebnis
+steht danach in [Meine Bausteine](#meine-bausteine)** und ist über die Suche auffindbar. In der Werkstatt trägt der Eintrag ein Kennzeichen
 **„als Baustein übernommen →"**, das dorthin führt.
 
 ### Wenn du etwas überarbeitest
@@ -285,8 +330,9 @@ Bausteine, die du selbst angelegt hast, kannst du unter **Meine Bausteine**
 vermuten lassen:
 
 - **Archiviert** heißt: aus Suche und Assistenten heraus, aber nicht weg. Der Baustein
-  bleibt in deinem Archiv, alle Verknüpfungen bleiben, und du kannst ihn jederzeit
-  zurückholen.
+  bleibt im Archiv, alle Verknüpfungen bleiben, und du kannst ihn jederzeit zurückholen:
+  über die Kachel **Archiv** auf der Übersicht der Bibliothek → **„Wiederherstellen“**, oder
+  unter **Meine Bausteine** mit **Zurückholen** in der Zeile.
 - **Gelöscht** heißt: endgültig fort, samt seiner Verknüpfungen.
 
 Deshalb greift eine Regel: **Verweisen aktive Bausteine anderer auf deinen, lässt er sich

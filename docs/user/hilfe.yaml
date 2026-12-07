@@ -44,8 +44,8 @@
 - {gruppe: Planung, label: Jahresverlaufsplan,     slug: jahresverlaufsplan,   file: jahresverlaufsplan,   fuer: teacher, kurz: 'Abschnitte der Fachschaft auf dem Schuljahr, Puffer, Stundenbilanz'}
 - {gruppe: Planung, label: Vernetzung der Fächer,  slug: vernetzung,           file: vernetzung,           fuer: teacher, kurz: 'Fach × Fach je Klassenstufe, Absprachen, Querverweise, Leitperspektiven'}
 
-- {gruppe: Bibliothek und Material, label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher, kurz: 'Kapitel und Lernsequenzen, Kompetenzen verknüpfen, Fassungswechsel, Export'}
 - {gruppe: Bibliothek und Material, label: Bibliothek,             slug: bibliothek,           file: bibliothek, kurz: 'Bausteine suchen und gezielt in den Chat einbinden'}
+- {gruppe: Bibliothek und Material, label: Schulcurriculum,        slug: curriculum,           file: curriculum,           fuer: teacher, kurz: 'Kapitel und Lernsequenzen, Kompetenzen verknüpfen, Fassungswechsel, Export'}
 - {gruppe: Bibliothek und Material, label: Fachbegriffe pflegen,   slug: fachbegriffe-pflegen, file: fachbegriffe-pflegen, fuer: teacher, kurz: 'Dateiformat, Einspielen mit Vorschau, Export'}
 - {gruppe: Bibliothek und Material, label: Fächer und Gruppen,     slug: faecher,              file: faecher, kurz: 'die Übersichtsseite, „Jetzt“, Archiv früherer Schuljahre'}
 - {gruppe: Bibliothek und Material, label: Werkstatt,              slug: werkstatt,            file: werkstatt, kurz: 'Bilder, Diagramme und Dokumente aufbewahren, bearbeiten und exportieren'}

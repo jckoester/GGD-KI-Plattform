@@ -16,7 +16,9 @@ from pathlib import Path
 
 HILFE = Path(__file__).resolve().parents[3] / "docs" / "user"
 
-VERSION = re.compile(r"\b(?:seit|bis|ab|vor|in|nach)\s+0\.\d+(?:\.\d+)?\b", re.IGNORECASE)
+VERSION = re.compile(
+    r"\b(?:seit|bis|ab|vor|in|nach)\s+(?:(?:der\s+)?(?:Version|Fassung)\s+)?0\.\d+(?:\.\d+)?\b", re.IGNORECASE,
+)
 CODEWORT = re.compile(
     r"Wissensspeicher|\bSlots?\b|Einzelslot|\bpinned\b|\bSidebar\b|Mein Tag|LiteLLM|vorsprung_wochen",
 )
@@ -50,6 +52,7 @@ def test_muster_greifen():
     """Gegenprobe: Der Wächter erkennt, was er finden soll."""
     assert VERSION.search("Das gibt es seit 0.46.")
     assert VERSION.search("bis 0.74.2 nicht")
+    assert VERSION.search("schlägt seit Version 0.18 die Leiste vor")
     assert not VERSION.search("Version 2.0 des Bildungsplans")
     assert CODEWORT.search("im Wissensspeicher")
     assert CODEWORT.search("die Slots eines Halbjahres")

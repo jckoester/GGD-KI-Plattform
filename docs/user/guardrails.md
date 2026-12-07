@@ -19,12 +19,13 @@ Das bedeutet **nicht**, dass du etwas falsch gemacht hast — Sperren können au
 
 **Was du tun kannst:**
 - Formuliere deine Frage um und versuche es erneut.
-- Wähle ein anderes KI-Modell aus.
+- Wähle ein anderes KI-Modell aus — im freien Chat unter dem Eingabefeld. Im Chat mit einem
+  Assistenten geht das nur für Lehrkräfte.
 - Sprich deine Lehrkraft an, wenn du glaubst, dass die Sperre deinen Arbeitsauftrag betrifft.
 
 ## Verhaltenshinweise der Schule
 
-Deine Schule kann der KI schulweite Leitlinien mitgeben — etwa den Hinweis, altersgerechte Sprache zu verwenden, Unsicherheiten zu kennzeichnen oder bei emotionaler Belastung auf schulische Ansprechpersonen hinzuweisen. Diese Leitlinien gelten für alle Gespräche und alle Assistenten.
+Deine Schule kann der KI Verhaltenshinweise mitgeben — etwa den Hinweis, altersgerechte Sprache zu verwenden, Unsicherheiten zu kennzeichnen oder bei emotionaler Belastung auf schulische Ansprechpersonen hinzuweisen. Diese Hinweise gelten für alle Gespräche und alle Assistenten. (Sie sind etwas anderes als die [Leitlinien der Schule](bibliothek.md#leitperspektiven-und-leitlinien) in der Bibliothek — Rahmenwerke wie das Weltethos, auf die Curricula verweisen.)
 
 ## Wer legt die Guardrails fest?
 

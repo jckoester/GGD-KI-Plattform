@@ -22,6 +22,9 @@ und wo eine Schüler:in ihn findet* und mit welchem Unterrichtsbezug er arbeitet
 
 ## Was du siehst
 
+<!-- bild: vorschau/leiste — Leiste der Vorschau oben mit Gruppe, Klassenstufe und „Vorschau beenden“ -->
+
+
 Oben steht ein gelbes Band: „Du siehst die App als Schüler:in — Klasse 9, Gruppe M9c“, dazu die
 verbleibende Zeit und der Knopf **Vorschau beenden**. Darunter ist alles wie bei einer
 Schüler:in dieser Klasse:
@@ -58,7 +61,8 @@ Daten echter Schüler:innen kommen darin nicht vor.
 Eine Vorschau dauert höchstens eine Stunde. Danach — oder mit **Vorschau beenden** — siehst du
 die Plattform wieder als Lehrkraft, ohne dich neu anzumelden.
 
-Chats aus der Vorschau findest du unter **Meine Chats → Aus der Vorschau**. Lesen und löschen
+Chats aus der Vorschau findest du unter **Meine Chats** (ein Klick auf die Überschrift „Letzte
+Chats“ in der Seitenleiste) im Reiter **Aus der Vorschau**. Lesen und löschen
 kannst du sie dort; weiterschreiben nur in einer neuen Vorschau. Nach 30 Tagen werden sie
 gelöscht.
 

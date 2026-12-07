@@ -16,12 +16,15 @@ Alle diese Angaben hält die Plattform bereit. Du musst sie nicht abschreiben.
 
 ## Im Chat
 
-Unter jeder Antwort steht ein kleiner Knopf **„Herkunft"**. Ein Klick zeigt:
+Unter einer Antwort steht ein kleiner Knopf **„Herkunft"** — immer dann, wenn die Plattform
+weiß, welches Modell geantwortet hat. Ein Klick zeigt:
 
 ```
 Text: gpt-oss-120b
 Erzeugt am 29.08.2026, 07:31
 ```
+
+<!-- bild: zitieren/herkunft — „Herkunft“ unter einer Antwort aufgeklappt mit Modell, Datum und „Angaben zum Zitieren kopieren“ -->
 
 Darunter liegt **„Angaben zum Zitieren kopieren"**. Das legt einen fertigen Textbaustein in
 die Zwischenablage:
@@ -30,6 +33,15 @@ die Zwischenablage:
 {{plattform}}, Modell gpt-oss-120b, abgerufen am 29.08.2026, 07:31
 Eigene Eingabe: „Erkläre mir bitte den Wasserkreislauf für eine Klassenarbeit in Klasse 7."
 ```
+
+Geklappt hat es, wenn der Knopf kurz **„✓ Kopiert“** zeigt. Dann fügst du den Text in dein
+Dokument ein. Zwei Dinge dabei:
+
+- **„Eigene Eingabe“ ist nur deine Frage direkt vor dieser Antwort**, nicht das ganze Gespräch.
+  Ist sie länger als 300 Zeichen, endet sie mit „…“. Haben frühere Fragen die Antwort geprägt,
+  ergänze sie selbst.
+- **Schreib den Modellnamen genau so ab**, wie er dasteht — nicht „ChatGPT“ oder „die KI“.
+  Erst der genaue Name sagt, womit die Antwort entstanden ist.
 
 ## Bei Bildern
 
@@ -74,16 +86,6 @@ Sie erscheint nur bei Dokumenten, die aus einer KI-Antwort entstanden sind — w
 geschrieben hast, bleibt unmarkiert.
 
 ---
-
-## Warum manchmal nichts dasteht
-
-Bei älteren Inhalten fehlt die Angabe. Das ist kein Fehler: Sie wird erst seit dem Update
-vom 29.08.2026 mitgeschrieben, und für alles davor lässt sie sich nicht nachträglich
-ermitteln — welches Modell damals gearbeitet hat, weiß niemand mehr. Ein geratener Wert
-wäre in einer Quellenangabe schlimmer als eine Lücke.
-
-Dasselbe gilt für Diagramme und Dokumente, die du aus einer **alten** Konversation
-speicherst.
 
 ## Weiter
 

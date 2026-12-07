@@ -26,8 +26,10 @@ Ein Chat ohne Fach kennt nichts davon.
 
 Sag deinen Schüler:innen deshalb, wie sie einen Chat mit Gruppenbezug beginnen:
 
-- über **Meine Fächer → das Fach → „+ Neuer Chat“**, oder
-- über das Menü neben dem Chat; dort weisen sie einen bestehenden Chat nachträglich dem Fach zu.
+- über **Meine Fächer → das Fach → „+ Neuer Chat“**. Hat eine Schüler:in in dem Fach zwei
+  Gruppen, fragt die Seite vorher: „Du hast in diesem Fach mehrere Gruppen. Welche meinst du?“;
+- mit **`#`** im leeren Eingabefeld — das ordnet auch einen laufenden Chat zu; oder
+- nachträglich über das Menü **⋮** neben dem Chat → **Fach zuweisen**.
 
 Wie das im Einzelnen aussieht, steht unter [Fächer und Unterrichtsgruppen](faecher.md).
 
@@ -86,7 +88,7 @@ es seinem allgemeinen Schema vor. Dann fragt er nach der „Vermutung“, wenn d
 „Vermutung“ schreibt und nicht „Hypothese“.
 
 **Anlegen:** unter **Meine Fächer → dein Fach → „weiterer Kontext“ → „+ Neuer Baustein“**, Bausteinart
-„Methodenblatt“. Die ganze Sammlung steht in der Seitenleiste unter **Sammlungen →
+„Methodenblatt“. Die ganze Sammlung steht in der Seitenleiste unter **Bibliothek → Sammlungen →
 Methodenblätter**. Voreingestellt darf die ganze Schule lesen und die Fachschaft ändern.
 
 **Was die Plattform dabei leistet und was nicht.** Wir haben das mit drei Blättern gemessen:
@@ -142,9 +144,10 @@ Damit Schüler:innen den Assistenten finden:
   Aufgabe schreibt. Wie das aussieht, siehst du im Vorschaumodus.
 
 Die allgemeinen Assistenten **begleiten**, statt zu lösen: Sie nennen das Ergebnis nicht
-vorab und helfen in Stufen. Dieses Verhalten steckt in gemessenen Bausteinen hinter dem
-Prompt. Diese Bausteine hängt die Administration an; bitte sie darum, wenn dein Assistent
-genauso begleiten soll. Wie du einen Assistenten anlegst und freigibst, steht unter
+vorab und helfen in Stufen. Dieses Verhalten steckt in gemessenen Textblöcken, die die
+Plattform an den Prompt hängt. Wählen kann sie nur die Administration, im Editor unter
+**„Bausteine hinter dem Prompt“**. Bitte sie darum, wenn dein Assistent genauso begleiten soll,
+und nenn den Namen deines Assistenten. Wie du einen Assistenten anlegst und freigibst, steht unter
 [Assistenten](assistenten.md#für-lehrkräfte-den-eigenen-assistenten-pflegen).
 
 ## Was die Assistenten noch nicht gut können

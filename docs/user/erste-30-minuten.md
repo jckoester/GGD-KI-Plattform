@@ -23,6 +23,8 @@ Seite; hier geht es um die **Reihenfolge**. Zum Nachschlagen stehen außerdem hi
 Meldest du dich als Lehrkraft zum ersten Mal an, öffnet sich die **Einrichtung**: ein Dialog
 mit sechs kurzen Seiten, etwa fünf Minuten.
 
+<!-- bild: erste-30-minuten/einrichtung — Dialog „Einrichtung“, Schritt „Umfang der Oberfläche“ -->
+
 1. **Willkommen** — Erscheinungsbild: Hell, Dunkel oder wie dein Gerät.
 2. **Gut zu wissen** — keine echten Namen in den Chat, wann Chats und Konten gelöscht werden,
    wie dein Budget wächst. Pflegt deine Schule einen eigenen Hinweis, steht er darunter.
@@ -95,29 +97,39 @@ Schritt, und was zu tun ist, wenn Schüler:innen die Gruppe nicht sehen:
 Auf derselben Seite trägst du unter **Stundenplan** dein Kürzel ein — dasselbe, das im
 Vertretungsplan steht. Danach kann die Plattform deinen Plan lesen.
 
-Der Knopf **„Stundenplan lesen"** liest vier Wochen und legt für **alle** deine Gruppen
-auf einmal das Wochenmuster samt Stunden an. Das ist der schnellste Weg von null zu einem
-bespielbaren Jahresplan. Wer lieber einzeln vorgeht, macht dasselbe im Jahresplan jeder
-Gruppe.
+Dann:
 
-Ab dann läuft der **Abgleich** nachts von allein: Entfall, Vertretung und Verlegungen
-kommen in deine Planung, ohne dass du etwas tust.
+1. **„Stundenplan lesen“** — die Plattform liest vier Wochen deines Plans und listet je Gruppe,
+   wie viele Termine sie erkannt hat.
+2. **„Für … Gruppen übernehmen“** — legt für **alle** diese Gruppen auf einmal das Wochenmuster
+   samt Stunden an. Unter jeder Gruppe steht danach, was entstanden ist.
+
+Das ist der schnellste Weg von null zu einer Jahresübersicht mit Terminen. Wer lieber einzeln
+vorgeht, macht dasselbe in der Jahresübersicht jeder Gruppe.
+
+Ab dann läuft der **Abgleich** jeden Werktag früh morgens von allein: Entfall, Vertretung und
+Verlegungen kommen in deine Planung, ohne dass du etwas tun musst.
 
 Mehr dazu: [Stundenplan übernehmen](stundenplan.md)
 
-## 5. Den ersten Jahresplan füllen *(10 Minuten)*
+## 5. Die Jahresübersicht füllen *(10 Minuten)*
 
 Dafür brauchst du **Planung** in der Seitenleiste. Sie erscheint ab der Stufe **„Unterricht
 planen“**; steht sie bei dir noch nicht, stell im Profil unter [Umfang der Oberfläche](profil.md#umfang-der-oberfläche) um. Klick
 dann auf **Planung** und auf die Kachel einer Gruppe: Es öffnet sich ihre **Jahresübersicht**. Du siehst deine Termine mit
 Ferien, Feiertagen und den Stunden aus dem Stundenplan.
 
-Leg eine **Unterrichtseinheit** an und zieh sie über die Stunden, die sie
-braucht. Wenn dein Schulcurriculum in der Plattform steht, kannst du die Einheit an ein
-**Kapitel** hängen — dann rechnet die Bilanz mit, ob du im Plan liegst.
+1. **„+ UE“** über der Liste legt eine **Unterrichtseinheit** an: Titel, Farbe, und — wenn dein
+   Schulcurriculum in der Plattform steht — das **Kapitel**, zu dem sie gehört. **„Anlegen“**.
+2. In jeder Zeile steht jetzt **„UE zuweisen“**. Wähl dort die Einheit; die Zeile bekommt links
+   den Farbstreifen der Einheit. So gehst du die Stunden durch, die die Einheit braucht.
+3. Über der Liste zählt die Plattform mit, wie viele Stunden jede Einheit hat und wie viele
+   noch keiner Einheit gehören. Hängt die Einheit an einem Kapitel, siehst du auch, ob die
+   Stunden zum Umfang des Kapitels passen.
 
-Ein **Stundenentwurf** entsteht mit einem Klick an der Stunde: Thema, Verlauf, Material.
-Er ist kein Pflichtprogramm — auch ein Jahresplan ohne Entwürfe ist ein Jahresplan.
+Einen **Stundenentwurf** — Thema, Verlauf, Material — legst du über das Stiftsymbol rechts in
+der Zeile an (es erscheint, wenn du mit der Maus darüberfährst); danach führt auch das Thema der
+Stunde hinein. Er ist kein Pflichtprogramm: Auch eine Planung ohne Entwürfe ist eine Planung.
 
 Mehr dazu: [Unterrichtsplanung](unterrichtsplanung.md) · [Schulcurriculum](curriculum.md)
 
@@ -126,6 +138,8 @@ Mehr dazu: [Unterrichtsplanung](unterrichtsplanung.md) · [Schulcurriculum](curr
 Ab jetzt zeigt dir die Startseite, was heute und am nächsten Schultag ansteht — mit dem
 Weg in den jeweiligen Stundenentwurf. Oben steht das Eingabefeld für einen neuen Chat,
 darunter die Kacheln:
+
+<!-- bild: erste-30-minuten/startseite — Startseite einer Lehrkraft mit den Kacheln „Heute“, „Nächster Schultag“, „Meine Unterrichtsgruppen“ -->
 
 | Kachel | Was darin steht |
 |---|---|
@@ -143,7 +157,7 @@ Thema".
 
 **Der Titel führt in den Stundenentwurf.** Gibt es noch keinen, wird er beim Klick
 angelegt und geöffnet — auch dann, wenn die Stunde noch zu keiner Unterrichtseinheit
-gehört. Die Zuordnung zur Einheit kannst du später in der Jahresplanung nachholen;
+gehört. Die Zuordnung zur Einheit kannst du später in der Jahresübersicht nachholen;
 solange sie fehlt, steht rechts der Hinweis *„Erst einer Einheit zuordnen"*, der ebenfalls
 dorthin führt.
 
@@ -151,10 +165,10 @@ Ausgefallene und vertretene Stunden bleiben sichtbar — sie erklären die Lück
 statt sie zu verschweigen. Warum eine Kachel manchmal ganz fehlt:
 [Erste Schritte](erste-schritte.md#wann-eine-kachel-fehlt).
 
-**Kacheln wählen.** Unter den Kacheln steht **„Kacheln wählen"**. Dort schaltest du einzelne
-ab; die Einstellung gilt für dein Konto und bleibt erhalten. Neue Kacheln, die später
-dazukommen, sind zunächst sichtbar — abgespeichert wird, was du ausgeblendet hast, nicht was
-du sehen willst. Dieselbe Wahl steht im [Profil](profil.md#kacheln-der-startseite-nur-lehrkräfte).
+**Kacheln wählen.** Unter den Kacheln steht **„Kacheln wählen"**. Der Link führt ins Profil;
+unter **Darstellung → Kacheln der Startseite** schaltest du einzelne ab. Die Einstellung gilt
+für dein Konto und bleibt erhalten. Neue Kacheln, die später
+dazukommen, sind zunächst sichtbar. Mehr dazu: [Kacheln der Startseite](profil.md#kacheln-der-startseite-nur-lehrkräfte)
 
 ---
 
