@@ -503,7 +503,7 @@ async def kontext_fuer_frage(
     )
 
     # UP-7: Planungs-Block „Aktueller Unterricht" für Conversations mit Gruppenbezug.
-    planning_block, im_block = await _planning_block(db, chat_id)
+    planning_block, im_block = await _planning_block(db, chat_id, rollen)
     if planning_block:
         text = f"{planning_block}\n\n{base}" if base else planning_block
     else:
@@ -581,11 +581,19 @@ async def _conversation_grade(db: AsyncSession, chat_id: UUID | None) -> int | N
     return await group_grade(db, conv.group_id)
 
 
-async def _group_label(db: AsyncSession, group_id: int) -> str:
+async def _group_label(db: AsyncSession, group_id: int, *, mit_klasse: bool) -> str | None:
+    """Was in der Klammer hinter „Aktueller Unterricht" steht — ``None``: keine Klammer.
+
+    ``mit_klasse=False`` (Schüler:innen, seit 07.12.2026): nur das Fach. Der Anzeigename
+    („Chemie, 8b") nennt die Klasse, und die geht sonst an den KI-Anbieter; die Klassenstufe
+    steht ohnehin in einer eigenen Zeile des Prompts. Lehrkräfte behalten ihn — er
+    unterscheidet Parallelklassen."""
     group = await db.get(Group, group_id)
     if group is None:
-        return "Unterricht"
+        return None
     subj = await db.get(Subject, group.subject_id) if group.subject_id else None
+    if not mit_klasse:
+        return subj.name if subj else None
     # `anzeigename`: Was hier entsteht, lesen Menschen — in Chat-Beschriftungen und im
     # Kontext des Modells. Der rohe Name aus dem Schulkonto gehört dorthin nicht.
     name = group.anzeigename
@@ -594,9 +602,15 @@ async def _group_label(db: AsyncSession, group_id: int) -> str:
     return name
 
 
-async def _planning_block(db: AsyncSession, chat_id: UUID | None) -> tuple[str | None, list[str]]:
+async def _planning_block(
+    db: AsyncSession, chat_id: UUID | None, rollen: Sequence[str] = (),
+) -> tuple[str | None, list[str]]:
     """Markdown-Block aus den Planungsdaten der Conversation-Gruppe (UP-7) — und die Kennungen
-    der Begriffe, deren Titel die Zeile „bereits eingeführt" nennt (0.20, für die Statistik)."""
+    der Begriffe, deren Titel die Zeile „bereits eingeführt" nennt (0.20, für die Statistik).
+
+    ``rollen``: Den Gruppennamen samt Klasse bekommen nur Lehrkräfte; ohne Angabe gilt der
+    strengere Fall (Schüler:in). In der Vorschau sind die Rollen simuliert — sie zeigt also,
+    was eine Schüler:in bekommt."""
     if chat_id is None:
         return None, []
     conv = await db.get(Conversation, chat_id)
@@ -618,7 +632,8 @@ async def _planning_block(db: AsyncSession, chat_id: UUID | None) -> tuple[str |
     if topic is None and exam is None:
         return None, []
     im_block = topic.bereits.node_ids if topic is not None and topic.bereits is not None else []
-    return render_topic_block(topic, await _group_label(db, conv.group_id), exam), im_block
+    label = await _group_label(db, conv.group_id, mit_klasse="teacher" in rollen)
+    return render_topic_block(topic, label, exam), im_block
 
 
 # -- KS-Phase-6 Curriculum Import Logic -----------------------------------------

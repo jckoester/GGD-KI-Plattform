@@ -19,6 +19,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Hilfe: „Erste Schritte“ ist kürzer; Einrichtung und Startseite stehen auf den Seiten „Für Lehrkräfte“
   (bisher „Die ersten 30 Minuten“) und „Für Schüler:innen“. Das Nutzermenü heißt überall so und liegt
   unten links.
+- Der Prompt einer Schüler:in nennt die Klasse nicht mehr: Im Block zum aktuellen Unterricht steht nur das Fach
+  statt des Gruppennamens („Chemie, 8b“). Die Klassenstufe steht weiter im Prompt; Lehrkräfte behalten den
+  Gruppennamen.
 
 ### Behoben
 

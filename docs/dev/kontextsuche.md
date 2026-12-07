@@ -384,7 +384,11 @@ zwei Verwender:**
   unter `VORAB_MAX` Platz ist. Knoten mit „nur wenn genannt" bleiben Angebot. `grund` geht
   nicht ans Modell (`modellsicht.fuer_modell`), nur in Statistik (`vorab_statistik.grund`,
   Alembic 0089) und Messkanal (`vorab_debug.sicher_gruppe`).
-- **Block „Aktueller Unterricht":** `student_context._bereits_eingefuehrt` — Einheit der letzten
+- **Block „Aktueller Unterricht", Überschrift:** In der Klammer steht bei Lehrkräften der Anzeigename
+  der Gruppe („Chemie, 8b“), bei allen anderen nur das Fach (`service._group_label`, `mit_klasse`;
+  seit 07.12.2026). Die Klasse einer Schüler:in geht so nicht an den Anbieter; die Klassenstufe steht
+  in einer eigenen Zeile (`compose.stufen_hinweis`). Wächter `tests/unit/test_gruppenname_schuelerprompt.py`.
+- **Block „Aktueller Unterricht", Begriffe:** `student_context._bereits_eingefuehrt` — Einheit der letzten
   Stunde, sonst `EINGEFUEHRT_STUNDEN` (8); ohne die Titel der zwei Stunden; `EINGEFUEHRT_TITEL`
   (12). Die Kennungen gehen als `Kontext.block_angebot` in die Statistik (`grund="block"`, ohne
   Wochenzähler).

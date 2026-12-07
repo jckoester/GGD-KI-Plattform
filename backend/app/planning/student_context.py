@@ -311,10 +311,12 @@ def _fmt_datum(d: date) -> str:
 
 
 def render_topic_block(
-    topic: CurrentTopic | None, group_label: str, exam: ExamScope | None = None
+    topic: CurrentTopic | None, group_label: str | None, exam: ExamScope | None = None
 ) -> str:
-    """Token-kompakter Markdown-Block „Aktueller Unterricht" für den Chat-Kontext."""
-    lines = [f"## Aktueller Unterricht ({group_label})"]
+    """Token-kompakter Markdown-Block „Aktueller Unterricht" für den Chat-Kontext.
+
+    ``group_label`` steht in Klammern hinter der Überschrift; ohne ihn keine Klammer."""
+    lines = [f"## Aktueller Unterricht ({group_label})" if group_label else "## Aktueller Unterricht"]
     if topic is not None:
         # „Letzte" und „Vorletzte" wie in der Frage der Schüler:in. Der Stand sagt ehrlich,
         # woher das Thema stammt: nachbereitet, per Auto-Bestätigung — oder nur aus dem Plan.

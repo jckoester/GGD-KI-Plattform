@@ -20,7 +20,7 @@ Wenn du eine Nachricht sendest, geht sie über einen schuleigenen Vermittlungsse
 
 - bei Schüler:innen die **Klassenstufe**, etwa „Klasse 8“;
 - das **Fach**, wenn der Chat zu einem Fach gehört;
-- in Chats zu einer **Unterrichtsgruppe** ihr Name, etwa „Chemie, 8b“, und der aktuelle Unterricht (siehe unten);
+- in Chats zu einer **Unterrichtsgruppe** der aktuelle Unterricht (siehe unten); bei Lehrkräften auch der Name der Gruppe, etwa „Chemie, 8b“, damit Parallelklassen unterscheidbar bleiben. Bei Schüler:innen steht dort nur das Fach, nie die Klasse;
 - das heutige Datum und die schulfreien Tage;
 - die Anweisungen des Assistenten und passende Bausteine aus der Bibliothek.
 

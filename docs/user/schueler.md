@@ -93,7 +93,8 @@ geben“, liest die Administration der Schule ihn mit. Mehr dazu:
 
 Nicht deinen Namen. Die Plattform schickt an den KI-Anbieter nur ein **Pseudonym** —
 eine Zeichenfolge, aus der sich dein Name nicht zurückrechnen lässt. Weitergegeben wird,
-was du schreibst; nicht, wer du bist.
+was du schreibst; nicht, wer du bist. Damit die Antworten zu dir passen, erfährt die KI deine
+Klassenstufe (etwa „Klasse 8“) und das Fach, aber nicht deine Klasse.
 
 **Was du selbst schreibst, geht allerdings mit.** Schreibe deshalb keine Namen, Adressen,
 Telefonnummern oder Ähnliches von dir oder anderen in den Chat. Wenn die Plattform so
