@@ -7,7 +7,8 @@ Wo du wieder anknüpfst, wenn du etwas fortsetzen willst.
 ## Die Übersichtsseite
 
 Jedes Fach hat eine Übersicht, die eine einzige Frage beantworten soll: **Wo war ich
-stehengeblieben?** Du erreichst sie über die Sidebar oder über **Meine Fächer**.
+stehengeblieben?** Du erreichst sie über **Meine Fächer** in der Seitenleiste. Als Lehrkraft siehst du
+den Eintrag ab der Stufe „Eigene Assistenten und Material“ ([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)).
 
 Die Seite ist für Schüler:innen und Lehrkräfte dieselbe — sie zeigt beiden dieselbe
 Unterrichtsgruppe, nur aus zwei Richtungen.
@@ -30,7 +31,7 @@ die Liste trennt danach aber nicht, weil es für deine Arbeit dieselbe Sorte Erg
 
 ## Für Schüler:innen: Fach heißt Unterrichtsgruppe
 
-Wenn in der Sidebar „Mathematik" steht, ist damit **dein** Mathematikunterricht gemeint —
+Wenn in der Seitenleiste „Mathematik" steht, ist damit **dein** Mathematikunterricht gemeint —
 also die Gruppe bei deiner Lehrkraft. Alles, was du anlegst, gehört zu dieser Gruppe:
 deine Chats, deine Bausteine.
 
@@ -66,9 +67,12 @@ Chat und ohne Assistent —, vorher nicht.
 
 ### Einer Gruppe beitreten
 
-Unter **Fächer** gibt es das Feld **„Einer Gruppe beitreten"**. Dort den Code eintippen,
+Auf der Seite **Meine Fächer** gibt es das Feld **„Einer Gruppe beitreten"**. Hast du noch kein
+Fach, fehlt der Eintrag in der Seitenleiste; dann tippst du den Code in der **Einrichtung** auf der
+Seite „Deine Fächer“ ein (Kasten „Einrichtung“ oben im Profil) oder rufst `/subjects` direkt auf. Dort den Code eintippen,
 den die Lehrkraft im Unterricht genannt hat — Groß- und Kleinschreibung und der Strich
-sind egal. Danach erscheint die Gruppe in deiner Fachübersicht.
+sind egal. Geklappt hat es, wenn **„Du bist der Gruppe beigetreten.“** erscheint; die Gruppe
+steht dann sofort in deiner Fachübersicht.
 
 Klappt es nicht, sagt die Meldung warum: Ein **abgelaufener** Code braucht einen neuen
 von der Lehrkraft. Sonst stimmt die Schreibweise nicht — oder der Code gehört zu einer
@@ -172,7 +176,8 @@ und deinen Schüler:innen.
 
 **Was du tust:** Unter **Unterricht → Meine Unterrichtsgruppen** steht die Gruppe als **Angebot**.
 Wähle **„Als neue Gruppe anlegen“** — oder **„Zuordnen“**, wenn du die Gruppe schon auf einem
-anderen Weg angelegt hast. Mehr nicht.
+anderen Weg angelegt hast. Mehr nicht. Geklappt hat es, wenn **„Die Gruppe wurde angelegt.“**
+erscheint; die Gruppe steht dann unter **Meine Unterrichtsgruppen**.
 
 **Mitglieder:** Wer im Schulkonto in der Gruppe ist, ist es hier auch — jede Schülerin bei ihrer
 nächsten Anmeldung. Einen Beitrittscode gibt es für diese Gruppen nicht.
@@ -214,7 +219,7 @@ Kürzel eingetragen ([Stundenplan übernehmen](stundenplan.md#einmal-einrichten-
    mehreren Klassen und in der Kursstufe immer „nur ein Teil“.
 3. Bei „nur ein Teil“: Auf der Seite der Gruppe gibst du einen
    [Beitrittscode](#beitrittscode) aus und schreibst ihn im Unterricht an. Die Schüler:innen tippen ihn
-   unter **Fächer → „Einer Gruppe beitreten“** ein. Sie sind **sofort** Mitglied.
+   unter **Meine Fächer → „Einer Gruppe beitreten“** ein. Sie sind **sofort** Mitglied.
 
 **Mitglieder:** per Code, sofort; bei „ganze Klasse“ wie bei Weg 2 mit der nächsten Anmeldung. Wer
 fehlt, tritt mit einem neuen Code später bei — ein Code gilt drei Tage.

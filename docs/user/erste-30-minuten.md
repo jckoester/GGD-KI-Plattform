@@ -13,7 +13,7 @@ Seite; hier geht es um die **Reihenfolge**. Zum Nachschlagen stehen außerdem hi
 > [!TIP]
 > **Die Einrichtung nimmt dir die Schritte 3 und 4 zum Teil ab.** Beim ersten Login führt
 > sie dich durch Erscheinungsbild, Umfang der Oberfläche, Stundenplan-Kürzel und
-> Unterrichtsgruppen. Hast du sie übersprungen: Kasten „Einrichtung“ unter **Unterricht**
+> Unterrichtsgruppen. Hast du sie übersprungen: Kasten „Einrichtung“ unter **Unterricht** (Nutzermenü unten links)
 > oder oben im **Profil**. Mehr dazu: [Die Einrichtung](#die-einrichtung)
 
 ---
@@ -61,7 +61,9 @@ Ein **Assistent** ist ein Chat mit vorgegebener Rolle — er weiß schon, worum 
 du sparst dir die Erklärung. In der Seitenleiste unter „Assistenten" findest du die
 schulweit freigegebenen.
 
-Wenn du einen für deinen eigenen Unterricht bauen willst: Ein Assistent für deine Gruppe
+Wenn du einen für deinen eigenen Unterricht bauen willst, brauchst du **Meine Assistenten**. Der
+Eintrag erscheint unter „Assistenten“ ab der Stufe **„Eigene Assistenten und Material“**; umstellen
+kannst du das im Profil unter [Umfang der Oberfläche](profil.md#umfang-der-oberfläche). Ein Assistent für deine Gruppe
 oder deine Fachschaft ist **sofort** einsatzbereit, ohne Freigabe, und du kannst ihn
 jederzeit ändern, abschalten und löschen. Nur schulweite gehen durch eine Prüfung.
 
@@ -105,7 +107,9 @@ Mehr dazu: [Stundenplan übernehmen](stundenplan.md)
 
 ## 5. Den ersten Jahresplan füllen *(10 Minuten)*
 
-Öffne eine Gruppe und darin die **Jahresplanung**. Du siehst deine Termine mit
+Dafür brauchst du **Planung** in der Seitenleiste. Sie erscheint ab der Stufe **„Unterricht
+planen“**; steht sie bei dir noch nicht, stell im Profil unter [Umfang der Oberfläche](profil.md#umfang-der-oberfläche) um. Klick
+dann auf **Planung** und auf die Kachel einer Gruppe: Es öffnet sich ihre **Jahresübersicht**. Du siehst deine Termine mit
 Ferien, Feiertagen und den Stunden aus dem Stundenplan.
 
 Leg eine **Unterrichtseinheit** an und zieh sie über die Stunden, die sie

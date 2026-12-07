@@ -20,7 +20,7 @@ Du kannst deine Begriffe **in Dateien pflegen** (etwa in einem Obsidian-Vault) u
 einspielen, oder du pflegst sie **in der Oberfläche** im Editor. Beides geht, und du
 kannst wechseln: Der Export gibt dir den Bestand jederzeit wieder als Dateien.
 
-Beides findest du unter **Fächer → dein Fach → „weiterer Kontext"**:
+Beides findest du unter **Meine Fächer → dein Fach → „weiterer Kontext"**:
 
 | Schaltfläche | Was sie tut |
 |---|---|
@@ -130,7 +130,7 @@ machen den Eintrag auffindbar. Geantwortet wird immer mit `bevorzugter_begriff`.
 
 Ist ein Alias fachlich falsch, gehört die Richtigstellung als Fehlvorstellung daneben.
 
-Ein Suchbegriff wirkt auch **mitten im Satz** *(seit 0.16)*: Steht er in einer
+Ein Suchbegriff wirkt auch **mitten im Satz**: Steht er in einer
 Chat-Nachricht, bietet die Plattform der KI den Eintrag mit seinem Titel an — sie holt ihn,
 wenn er für die Antwort zählt —, legt ihn aber nicht ungefragt in den Prompt. Wähle
 Suchbegriffe deshalb als **zweite Namen** des Begriffs, nicht als Themenwörter: „Umwelt" am
@@ -170,8 +170,6 @@ Lauf die Lücke von selbst.
 
 ## Begriffe anderer Fächer
 
-*Seit 0.16.*
-
 **Verweisen statt doppelt anlegen.** NwT braucht „Fotosynthese", Biologie hat den Eintrag
 schon: Verweise auf ihn, statt einen eigenen anzulegen. `[[Fotosynthese]]` findet ihn,
 wenn Biologie ein **Bezugsfach** von NwT ist (das legt die Schule in ihrer Fächerliste
@@ -194,7 +192,7 @@ fragt die Plattform beim Speichern nach („Mit Abgrenzung speichern"); den Unte
 du danach unter „Verknüpfen" als Hinweis ein. Gleiche **Suchbegriffe** in zwei Fächern sind
 erlaubt — der Bericht nennt sie nur.
 
-Einträge, die schon vor 0.16 doppelt angelegt waren, bleiben bearbeitbar. Die Admins haben
+Einträge, die schon vor dieser Prüfung doppelt angelegt waren, bleiben bearbeitbar. Die Admins haben
 eine Liste davon; ob einer zurücktritt oder beide sich abgrenzen, entscheiden die
 Fachschaften.
 
@@ -293,8 +291,8 @@ auch Schüler:innen sehen. Ausgefüllte Gerüste werden ganz normale Einträge.
 liest. Ein einzelner Eintrag geht über „Als Markdown" in seiner Detailansicht.
 
 > [!WARNING]
-> **Der Export ersetzt deinen Arbeitsordner nicht.** Er ist der Stand des
-> Wissensspeichers, nicht deine Datei von vorgestern. Nicht mitkommen können:
+> **Der Export ersetzt deinen Arbeitsordner nicht.** Er ist der Stand der
+> Bibliothek, nicht deine Datei von vorgestern. Nicht mitkommen können:
 >
 > - **Verweise auf Begriffe, die es noch nicht gibt.** Sie sind zu keiner Verbindung
 >   geworden und daher im Speicher nicht abgebildet. Wer damit einen gepflegten Ordner

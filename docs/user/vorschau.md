@@ -30,7 +30,7 @@ Schüler:in dieser Klasse:
   im vollen Umfang, den Schüler:innen einblenden können, unabhängig davon, wie viel du selbst
   eingeblendet hast;
 - mit Gruppe: was du für die Gruppe freigegeben hast, ihre Fachseite und ihr Unterricht
-  („Mein Tag“, das aktuelle Thema im Chat, eingeführte Fachbegriffe);
+  (die Kachel „Heute“ auf der Startseite, das aktuelle Thema im Chat, eingeführte Fachbegriffe);
 - die Leitplanken für Schüler:innen, etwa beim Hausversuch oder bei fertigen Lösungen.
 
 **Nicht** zu sehen sind deine eigenen Entwürfe und privaten Assistenten — eine Schüler:in sieht

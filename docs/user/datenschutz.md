@@ -28,15 +28,15 @@ Der KI-Anbieter erhält **nichts**, was dich als Person erkennbar macht: keinen 
 
 ### Aktueller Unterricht in Gruppen-Chats
 
-Führst du einen Chat **mit Bezug zu einer Unterrichtsgruppe**, ergänzt die Plattform einen kleinen Hinweis zum aktuellen Unterricht, damit der Assistent passend helfen kann: Thema und Inhalte der letzten und vorletzten Stunde, das nächste Thema sowie Termin und Umfang der nächsten Klassenarbeit. Als Inhalte erscheinen die Kompetenzen (und Fachbegriffe) aus dem Stundenentwurf — nur solche, die alle in der Gruppe ohnehin lesen dürfen; ist eine Stunde noch nicht nachbereitet, steht dabei „laut Plan“. Seit 0.20 nennt der Hinweis außerdem die Titel der Fachbegriffe, die die Gruppe in der laufenden Unterrichtseinheit schon hatte — ebenfalls nur solche, die alle in der Gruppe lesen dürfen.
+Führst du einen Chat **mit Bezug zu einer Unterrichtsgruppe**, ergänzt die Plattform einen kleinen Hinweis zum aktuellen Unterricht, damit der Assistent passend helfen kann: Thema und Inhalte der letzten und vorletzten Stunde, das nächste Thema sowie Termin und Umfang der nächsten Klassenarbeit. Als Inhalte erscheinen die Kompetenzen (und Fachbegriffe) aus dem Stundenentwurf — nur solche, die alle in der Gruppe ohnehin lesen dürfen; ist eine Stunde noch nicht nachbereitet, steht dabei „laut Plan“. Der Hinweis nennt außerdem die Titel der Fachbegriffe, die die Gruppe in der laufenden Unterrichtseinheit schon hatte — ebenfalls nur solche, die alle in der Gruppe lesen dürfen.
 
-**Assistenten-Vorschlag im Chat** *(seit 0.24)*: Passt eine Nachricht im normalen Chat zu einem Assistenten, fragt die Plattform ein kurzes Modell, welcher passt. Dafür geht **dieselbe Nachricht ein zweites Mal** an einen KI-Anbieter — über denselben Vermittlungsserver, ohne deinen Code, zusammen mit den Namen und Beispielsätzen der infrage kommenden Assistenten. Gespeichert wird nur, welche Assistenten in diesem Chat schon angeboten wurden (ihre Nummern, damit derselbe nicht noch einmal kommt); diese Angabe wird mit dem Chat gelöscht.
+**Assistenten-Vorschlag im Chat**: Passt eine Nachricht im normalen Chat zu einem Assistenten, fragt die Plattform ein kurzes Modell, welcher passt. Dafür geht **dieselbe Nachricht ein zweites Mal** an einen KI-Anbieter — über denselben Vermittlungsserver, ohne deinen Code, zusammen mit den Namen und Beispielsätzen der infrage kommenden Assistenten. Gespeichert wird nur, welche Assistenten in diesem Chat schon angeboten wurden (ihre Nummern, damit derselbe nicht noch einmal kommt); diese Angabe wird mit dem Chat gelöscht.
 
-**Begriffsvorschläge im Stundenentwurf** *(seit 0.18)*: Schlägt die Leiste „Kompetenzen und Fachbegriffe" Begriffe vor, geht der Text des Entwurfs — Titel, Stundenziel und Phasen — an den KI-Anbieter, auf demselben Weg und mit demselben anonymen Code wie im Chat. Das geschieht auf Knopfdruck und automatisch, nachdem der Stundenassistent den Entwurf geändert hat; den Entwurf kennt der Assistent dann ohnehin.
+**Begriffsvorschläge im Stundenentwurf**: Schlägt die Leiste „Kompetenzen und Fachbegriffe" Begriffe vor, geht der Text des Entwurfs — Titel, Stundenziel und Phasen — an den KI-Anbieter, auf demselben Weg und mit demselben anonymen Code wie im Chat. Das geschieht auf Knopfdruck und automatisch, nachdem der Stundenassistent den Entwurf geändert hat; den Entwurf kennt der Assistent dann ohnehin.
 
 **Nicht** übermittelt werden interne Planungsfelder der Lehrkraft — etwa Kommentare, Reflexionen, der Pin-Status oder die einzelnen Phasen einer Stunde. Es werden nur Angaben weitergegeben, die ohnehin für die Gruppe bestimmt sind (Themen, Stundenziele, Kompetenzen und Fachbegriffe der Stunden, Klassenarbeits-Umfang). Material bleibt draußen — ein Arbeitsblatt mit Lösungen etwa.
 
-Dasselbe gilt für den **Wissensbereich**: Jahrespläne, Unterrichtseinheiten und Stundenentwürfe sind den **Lehrkräften ihrer Unterrichtsgruppe** vorbehalten. Schüler:innen derselben Gruppe finden sie weder über die Suche noch über einen Direktaufruf. *(Bis September 2026 war das anders — sie galten als gruppenweit lesbar, was auch die Schüler:innen einschloss. Seit 0.11 nicht mehr.)*
+Dasselbe gilt für die **Bibliothek**: Jahrespläne, Unterrichtseinheiten und Stundenentwürfe sind den **Lehrkräften ihrer Unterrichtsgruppe** vorbehalten. Schüler:innen derselben Gruppe finden sie weder über die Suche noch über einen Direktaufruf.
 
 ## Warnung bei persönlichen Daten
 
@@ -197,7 +197,7 @@ gespeichert:
 | Eine **freiwillige** Kontaktangabe | nur wenn du das Feld ausfüllst | beim Abschluss der Meldung, spätestens mit der Meldung |
 | Eine **Kopie des Chats**, wenn du ihn anhängst | nur mit gesetztem Häkchen (über das Symbol im Chat ist es schon gesetzt) | beim Abschluss der Meldung, sofern sie nicht ausdrücklich behalten wird |
 
-Die Meldung trägt dein Pseudonym und deine Rolle — sonst keine Identität. Lesen können sie
+Die Meldung trägt dein Pseudonym (den anonymen Code, siehe oben) und deine Rolle — sonst keine Identität. Lesen können sie
 nur die Administrator:innen der Schule; sie dient allein der Verbesserung der Plattform.
 Eine Kontaktangabe wird **ausschließlich** für Rückfragen zu dieser einen Meldung
 genutzt, nie als Grundlage für Einsicht in Chats.

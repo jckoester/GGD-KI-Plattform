@@ -40,7 +40,7 @@ Im Verlauf sind Assistenten-Gespräche mit einem Icon gekennzeichnet, damit du s
 ## Für Lehrkräfte: Assistenten, die mitplanen
 
 Einige Assistenten arbeiten nicht nur im Chat, sondern schreiben nach deiner Zustimmung in die
-Planung: **Jahresplanung**, **Stundenentwurf** und seit 0.46 der Assistent
+Planung: **Jahresplanung**, **Stundenentwurf** und der Assistent
 **Curriculum-Entwurf**. Er baut mit der Fachschaft ein Schulcurriculum auf — Rahmen, Gerüst mit
 Stunden, dann Kapitel für Kapitel die Einträge mit Kompetenzen — und schreibt nur in Entwürfe.
 Wie das abläuft, steht unter [Schulcurriculum → Mit dem Assistenten
@@ -154,7 +154,8 @@ Weiterschreiben kannst du jederzeit; der Kasten verschwindet dann. Fragen nach e
 
 ## Eigene Assistenten erstellen
 
-**Als Lehrkraft** legst du einen Assistenten unter **Assistenten → Meine Assistenten** mit
+**Als Lehrkraft** legst du einen Assistenten unter **Assistenten → Meine Assistenten** (ab der Stufe
+„Eigene Assistenten und Material“, siehe [Umfang der Oberfläche](profil.md#umfang-der-oberfläche)) mit
 **„Neuer Assistent“** an:
 
 1. Gib im Editor einen **Namen**, eine kurze **Beschreibung** und den **System-Prompt** ein, also
@@ -221,9 +222,9 @@ siehe [Unterrichtsplanung](unterrichtsplanung.md#ein-eigener-stundenassistent).
 mit den Werten, mit denen deine Klasse rechnet. Der Assistent bekommt sie **bei jeder
 Nachricht vollständig** mit, bei allen, die ihn nutzen. **Daten von Schüler:innen gehören
 deshalb nicht hinein**, keine Namen, Noten oder Bemerkungen zu Einzelnen; der Editor sagt das
-neben den Dokumenten. Das ist der Unterschied zum Wissensspeicher: Dessen Bausteine
+neben den Dokumenten. Das ist der Unterschied zur Bibliothek: Deren Bausteine
 kommen nur dazu, wenn eine Frage passt. Dokumente sind deshalb für Kurzes gedacht, das immer
-gilt. Für viel Stoff ist der Wissensspeicher der bessere Weg, weil jedes Dokument jede
+gilt. Für viel Stoff ist die Bibliothek der bessere Weg, weil jedes Dokument jede
 Nachricht teurer macht.
 
 Im Chat zeigt ein Info-Knopf ⓘ neben dem Namen des Assistenten, welche Dokumente er kennt und

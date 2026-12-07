@@ -29,8 +29,8 @@ es bleibt bei einem Eintrag.
 Produkte mit Vorschau, dazu oben einen Balken, wie viel Speicherplatz du schon belegst.
 
 > [!NOTE]
-> Als Lehrkraft siehst du die Werkstatt in der Seitenleiste erst ab der zweiten Darstellungsstufe
-> (Profil); als Schüler:in von Anfang an. Speichern kannst du auch vorher — der Link
+> Als Lehrkraft siehst du die Werkstatt in der Seitenleiste erst ab der Stufe **„Eigene Assistenten
+> und Material“** ([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)); als Schüler:in von Anfang an. Speichern kannst du auch vorher — der Link
 > „In der Werkstatt ✓“ unter dem gespeicherten Element führt hin.
 
 ## Ordnen und wiederfinden

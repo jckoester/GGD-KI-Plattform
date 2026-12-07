@@ -20,8 +20,8 @@ Einen Speichern-Knopf gibt es nicht, weil es keinen braucht.
 
 > [!NOTE]
 > **Unterricht hat eine eigene Seite.** Dein Kürzel im Stundenplan, der Abgleich und deine
-> Unterrichtsgruppen stehen unter **Unterricht** — im Nutzermenü unten links, direkt über
-> „Profil". Das sind Einstellungen, die du meist zu
+> Unterrichtsgruppen stehen unter **Unterricht** — im Nutzermenü unten links (auf deinem Namen),
+> unter „Profil". Das sind Einstellungen, die du meist zu
 > Schuljahresbeginn einmal triffst — im Profil standen sie nur, weil sie irgendwo stehen
 > mussten.
 
@@ -33,7 +33,7 @@ Jede Nutzerin und jeder Nutzer hat ein Budget für KI-Anfragen, das die tatsäch
 
 **Angezeigt wird es in Einheiten, nicht in Euro.** Eine Nachricht kostet nur Bruchteile eines Cents — in Euro stünde bei fast jeder Antwort dasselbe „weniger als ein Cent". Eine Einheit ist ein Hundertstelcent (10.000 Einheiten = 1 €; der Kurs steht auch im Profil). Eine gewöhnliche Nachricht kostet damit einige Einheiten, ein teures Modell deutlich mehr — im Modellwähler steht die Schätzung neben jedem Modell („~7 🪙").
 
-**Das Budget wächst jede Unterrichtswoche.** Es wird nicht zurückgesetzt: Was du in einer ruhigen Woche nicht verbrauchst, bleibt dir für dichtere Wochen erhalten. Ansammeln lässt sich allerdings höchstens der Betrag einiger Wochen — wie vieler, legt die Schule fest (`vorsprung_wochen`, Vorgabe fünf); die Profilseite nennt die Zahl und den Betrag. In den Ferien kommt nichts dazu.
+**Das Budget wächst jede Unterrichtswoche.** Es wird nicht zurückgesetzt: Was du in einer ruhigen Woche nicht verbrauchst, bleibt dir für dichtere Wochen erhalten. Ansammeln lässt sich allerdings höchstens der Betrag einiger Wochen — wie vieler, legt die Schule fest (Vorgabe: fünf); die Profilseite nennt die Zahl und den Betrag. In den Ferien kommt nichts dazu.
 
 Auf der Profilseite siehst du:
 - **Oben im grauen Kasten** die Regeln, die für alle gelten: wöchentlicher Zuwachs, Ferien, wie viel sich höchstens ansammelt, wann es einen Nachschlag gibt und wie voll der Schultopf ist.
@@ -149,7 +149,19 @@ Aufgeklappt nennt der Hinweis die nächste Stufe und was sie mitbringt — samt 
 was sie an Vorbereitung kostet.
 
 Welche Funktion zu welcher Stufe gehört, legt deine Schule fest; die Aufteilung kann sich
-also von der einer anderen Schule unterscheiden.
+also von der einer anderen Schule unterscheiden. In der Grundeinstellung gilt:
+
+| Stufe | Lehrkräfte sehen zusätzlich |
+| --- | --- |
+| **Chatten** (Start) | Startseite, Chat, Assistenten, Verlauf |
+| **Eigene Assistenten und Material** | Meine Assistenten, Werkstatt, Meine Fächer |
+| **Unterricht planen** | Planung |
+| **Wissen strukturieren** | Bibliothek mit Jahresverlaufsplänen, Curricula, Vernetzung und Bildungsplänen |
+
+Schüler:innen beginnen mit **Chatten** (Startseite, Chat, Assistenten, Meine Fächer, Verlauf,
+Werkstatt); **Nachschlagen** bringt die Bibliothek dazu.
+
+**Unterricht** im Nutzermenü und die Hilfe stehen immer da, auf jeder Stufe.
 
 ### Kacheln der Startseite (nur Lehrkräfte)
 
@@ -185,7 +197,7 @@ du am iPad mit Tastaturhülle, wähle **„Enter sendet"**, wenn Enter abschicke
 
 ### Kontext zur Antwort
 
-Unter einer Antwort im Chat kann stehen, welche Bausteine aus dem Wissensspeicher dabei
+Unter einer Antwort im Chat kann stehen, welche Bausteine aus der Bibliothek dabei
 vorlagen („Kontext (n)“). Wie ausführlich, wählst du selbst:
 
 - **Gar nicht** — keine Zeile
@@ -248,9 +260,9 @@ Hat deine Schule ein KI-Abo, etwa für Claude, kann das Programm Curricula, Jahr
 
 Das geht nur, wenn die Schule es eingeschaltet hat. Die Adresse, die du im Programm einträgst, bekommst du von der Schule; sie steht auch beim Anlegen eines Zugangstokens unter der Berechtigung **„Curricula, Jahresverlaufspläne, Bildungspläne und Leitlinien lesen — für KI-Programme“**.
 
-**Was das Programm sieht:** alle Curricula, die du auch im Browser lesen kannst, auch Entwürfe, und die Jahresverlaufspläne der Fachschaften samt Notizen, auch Entwürfe und frühere Schuljahre (seit 0.60, ohne neue Zustimmung für bestehende Verbindungen). Dazu die Bildungspläne mit Kompetenzen und Leitperspektiven, die Leitlinien der Schule und die Übersicht, wo eine Leitperspektive im Unterricht vorkommt.
+**Was das Programm sieht:** alle Curricula, die du auch im Browser lesen kannst, auch Entwürfe, und die Jahresverlaufspläne der Fachschaften samt Notizen, auch Entwürfe und frühere Schuljahre. Dazu die Bildungspläne mit Kompetenzen und Leitperspektiven, die Leitlinien der Schule und die Übersicht, wo eine Leitperspektive im Unterricht vorkommt.
 
-**Deine Unterrichtsplanung** (seit 0.75) sieht es nur, wenn du sie beim Verbinden freigibst — siehe [Unterrichtsplanung freigeben](#unterrichtsplanung-freigeben).
+**Deine Unterrichtsplanung** sieht es nur, wenn du sie beim Verbinden freigibst — siehe [Unterrichtsplanung freigeben](#unterrichtsplanung-freigeben).
 
 **Was es nicht sieht und nicht kann:** keine Chats, keine Namen von Personen, keine Nachbereitung. Curricula schreiben kann es nicht.
 
@@ -291,7 +303,7 @@ Andere Programme, die das Verbinden auf diese Weise beherrschen (etwa ChatGPT od
 
 #### Unterrichtsplanung freigeben
 
-*(seit 0.75)* Beim Verbinden kannst du dem Programm deine eigene Planung freigeben. Dann geht zum Beispiel: „Plane die Einheit Optik in der 8a auf die nächsten sechs Stunden auf“, „Schreib die Phasen für die Stunde am Dienstag, Gruppenarbeit in der Erarbeitung“ oder „Die Stunde am Freitag fällt aus, schieb alles eins nach hinten.“
+Beim Verbinden kannst du dem Programm deine eigene Planung freigeben. Dann geht zum Beispiel: „Plane die Einheit Optik in der 8a auf die nächsten sechs Stunden auf“, „Schreib die Phasen für die Stunde am Dienstag, Gruppenarbeit in der Erarbeitung“ oder „Die Stunde am Freitag fällt aus, schieb alles eins nach hinten.“
 
 - **Lesen:** deine Unterrichtsgruppen des laufenden Schuljahrs mit ihren Namen, Termine, Einheiten, Themen und Stundenentwürfe mit Phasen und Kompetenzen. Nicht das Archiv, keine fremden Gruppen.
 - **Ändern:** Einheiten und Stunden anlegen, eine Stunde ohne Termin einplanen, Themen und Kategorien setzen, Phasen schreiben, den Plan umbauen (verlegen, Ausfall, Nachrücken), Einheiten aus dem Jahresverlaufsplan anlegen, eine Nachbereitung eintragen. Löschen kann das Programm nichts — eine Stunde löschst du im Planer.
@@ -299,7 +311,7 @@ Andere Programme, die das Verbinden auf diese Weise beherrschen (etwa ChatGPT od
 
 **Du siehst, was das Programm geändert hat.** Im Verlauf des Planers steht jede Änderung als „Über KI-Programm“ mit dem Namen des Programms; dort nimmst du sie zurück wie jede andere. Ein Stundenentwurf, den das Programm geändert hat, zeigt einen Hinweis, bis du ihn im Editor speicherst. Das Programm selbst kann nur seine eigene letzte Änderung zurücknehmen, keine, die du in der Plattform gemacht hast. Mehr als 60 Änderungen in der Stunde nimmt die Plattform nicht an.
 
-Die Planung lässt sich nur freigeben, wenn die Schule eine Nutzungsvereinbarung hinterlegt hat. Hast du ein Programm schon vor 0.75 verbunden, darf es nur Curricula lesen; für die Planung verbindest du es neu.
+Die Planung lässt sich nur freigeben, wenn die Schule eine Nutzungsvereinbarung hinterlegt hat. Hast du ein Programm verbunden, bevor es die Freigabe der Planung gab (Ende November 2026), darf es nur Curricula lesen; für die Planung verbindest du es neu.
 
 #### Mit Claude Code verbinden
 

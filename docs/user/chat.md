@@ -36,17 +36,19 @@ Ein gewähltes Modell bleibt für weitere Chats in diesem Browser-Tab vorausgew�
 
 Ein Assistent bringt sein Modell mit. **Schüler:innen** arbeiten immer mit diesem Modell; im Assistenten-Chat gibt es für sie keine Modellauswahl.
 
-**Lehrkräfte** können auch im Assistenten-Chat umstellen. Der erste Eintrag der Auswahl heißt „wie der Assistent“ und nennt dessen Modell. Die Wahl gilt für diese eine Unterhaltung; neben jedem Modell steht, was eine Nachricht an diesen Assistenten damit ungefähr kostet. Kann der Assistent etwas, das Funktionen braucht — etwa im Wissensspeicher suchen oder in die Planung schreiben —, stehen nur Modelle mit `⚙` zur Wahl. Bei Planungs-Assistenten startet die Auswahl mit deinem bevorzugten Modell für die Planung, falls du eins gewählt hast. Ist es nicht mehr freigeschaltet, läuft der Chat mit dem Modell des Assistenten, und ein Hinweis sagt dir das.
+**Lehrkräfte** können auch im Assistenten-Chat umstellen. Der erste Eintrag der Auswahl heißt „wie der Assistent“ und nennt dessen Modell. Die Wahl gilt für diese eine Unterhaltung; neben jedem Modell steht, was eine Nachricht an diesen Assistenten damit ungefähr kostet. Kann der Assistent etwas, das Funktionen braucht — etwa in der Bibliothek suchen oder in die Planung schreiben —, stehen nur Modelle mit `⚙` zur Wahl. Bei Planungs-Assistenten startet die Auswahl mit deinem bevorzugten Modell für die Planung, falls du eins gewählt hast. Ist es nicht mehr freigeschaltet, läuft der Chat mit dem Modell des Assistenten, und ein Hinweis sagt dir das.
 
 Modelle unterscheiden sich in Geschwindigkeit, Qualität und Kosten. Für die meisten Aufgaben reicht das voreingestellte Modell aus. Wenn du sehr lange Texte verarbeitest oder besonders anspruchsvolle Aufgaben stellst, kann ein leistungsstärkeres Modell besser geeignet sein.
 
-**Was neben dem Namen steht.** `~7 🪙` schätzt, wie viele Einheiten eine gewöhnliche Nachricht mit diesem Modell kostet; abgerechnet wird nach dem tatsächlichen Verbrauch. Was eine Einheit ist, erklärt [Profil & Budget](profil.md). Das Zahnrad `⚙` heißt: Das Modell kann die Fähigkeiten eines Assistenten nutzen, etwa im Wissensspeicher suchen oder Unterricht planen. Fehlt es, ist das nicht der Fall oder nicht bekannt — für einfache Fragen spielt es keine Rolle.
+**Was neben dem Namen steht.** `~7 🪙` schätzt, wie viele Einheiten eine gewöhnliche Nachricht mit diesem Modell kostet; abgerechnet wird nach dem tatsächlichen Verbrauch. Was eine Einheit ist, erklärt [Profil & Budget](profil.md). Das Zahnrad `⚙` heißt: Das Modell kann die Fähigkeiten eines Assistenten nutzen, etwa in der Bibliothek suchen oder Unterricht planen. Fehlt es, ist das nicht der Fall oder nicht bekannt — für einfache Fragen spielt es keine Rolle.
 
 Wenn du das Modell wechselst, erscheint im Gesprächsverlauf ein schmaler Trenner, der anzeigt, ab welcher Antwort das neue Modell aktiv war. Der bisherige Verlauf bleibt vollständig erhalten und ist weiterhin Teil des Kontexts.
 
 ## Assistenten im laufenden Chat wechseln
 
-Du kannst auch während eines Gesprächs zu einem anderen Assistenten wechseln, ohne einen neuen Chat starten zu müssen. Tippe dazu **`/`** in das Textfeld — der Assistenten-Picker öffnet sich und du kannst einen anderen Assistenten auswählen.
+Du kannst auch während eines Gesprächs zu einem anderen Assistenten wechseln, ohne einen neuen Chat starten zu müssen. Tippe dazu **`/`** in das **leere** Textfeld — die Auswahl der Assistenten öffnet sich und du kannst einen anderen wählen. Steht schon Text im Feld, ist `/` ein gewöhnliches Zeichen.
+
+Ebenso öffnet **`#`** im leeren Feld die Auswahl deiner Fächer und Unterrichtsgruppen: Damit ordnest du den Chat einem Fach oder einer Gruppe zu. Er erscheint dann auf deren Seite unter **Meine Fächer**, und in einem Gruppen-Chat kennt der Assistent den aktuellen Unterricht.
 
 Nach dem Wechsel erscheint ein Hinweis über dem Eingabefeld, der den neuen Assistenten bestätigt. Beim nächsten Senden ist der neue Assistent aktiv. Im Gesprächsverlauf wird der Wechsel durch einen Trenner markiert.
 
@@ -117,7 +119,7 @@ viele Tage dir bleiben.
 ## Kontext unter der Antwort
 
 Unter einer Antwort steht oft **„Kontext (n)“**. Aufgeklappt zeigt die Zeile die Bausteine
-aus dem Wissensspeicher der Schule, die der KI beim Antworten **vorlagen** — mit Fach und
+aus der Bibliothek der Schule, die der KI beim Antworten **vorlagen** — mit Fach und
 einem Link zum Baustein. Die Plattform sucht zu jeder Nachricht selbst passende Bausteine
 heraus; schlägt der Assistent beim Antworten weitere nach, stehen sie mit dabei.
 
@@ -134,7 +136,7 @@ tatsächlich verwendet hat, und nicht, dass die Antwort stimmt. Eine Antwort kan
 sein und trotzdem passende Bausteine unter sich haben. Im Zweifel öffnest du den Baustein
 und liest selbst nach.
 
-Steht keine Zeile da, lag zu dieser Frage nichts aus dem Wissensspeicher vor — oder du
+Steht keine Zeile da, lag zu dieser Frage nichts aus der Bibliothek vor — oder du
 hast die Zeile im Profil ausgeschaltet. Bei Antworten von vor Oktober 2026 fehlt sie
 immer.
 
@@ -247,7 +249,7 @@ Gespräche, die mit einem Assistenten geführt wurden, sind im Verlauf entsprech
 **Für Lehrkräfte:** Gehört ein Chat zu einer Unterrichtsgruppe, steht deren Name in der
 Chat-Übersicht neben dem Titel; in der Seitenleiste nennt ihn der Tooltip. Vier Chats mit
 dem Titel „Sinusfunktionen verstehen" lassen sich sonst nicht auseinanderhalten. Ist dir
-der Name zu lang, vergib der Gruppe unter *Unterricht* einen kürzeren Anzeigenamen —
+der Name zu lang, vergib der Gruppe unter **Unterricht** (Nutzermenü unten links) einen kürzeren Anzeigenamen —
 er wird überall verwendet.
 
 > [!IMPORTANT]

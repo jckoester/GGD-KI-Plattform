@@ -21,11 +21,11 @@ Tipparbeit abnehmen:
 
 ## Einmal einrichten: dein Kürzel
 
-Damit die Plattform weiß, welcher Plan deiner ist, trägst du unter **Unterricht** bei
+Damit die Plattform weiß, welcher Plan deiner ist, trägst du unter **Unterricht** (Nutzermenü unten links, auf deinem Namen) bei
 „Stundenplan" dein Lehrkraft-Kürzel ein — dasselbe, das im Vertretungsplan steht (z. B. `AK`).
 
 Du wählst es aus einer Liste; freies Tippen ist nicht nötig und ein Vertipper damit
-ausgeschlossen. Dieselbe Auswahl steht auch in der **Einrichtung** beim ersten Login
+ausgeschlossen. Geklappt hat es, wenn darunter **„Kürzel gespeichert.“** erscheint. Dieselbe Auswahl steht auch in der **Einrichtung** beim ersten Login
 ([Für Lehrkräfte](erste-30-minuten.md#die-einrichtung)).
 
 **Was mit dem Kürzel geschieht:**
@@ -33,7 +33,7 @@ ausgeschlossen. Dieselbe Auswahl steht auch in der **Einrichtung** beim ersten L
 - Es wird verwendet, um deinen Stundenplan abzurufen.
 - Es wird **nie an eine KI übergeben** — weder im Chat noch bei der Unterrichtsplanung.
 - Reichst du einen Assistenten zur Freigabe ein, sehen die Admins dort dein Kürzel — damit
-  sie wissen, wen sie bei einer Rückfrage ansprechen können (seit 0.27).
+  sie wissen, wen sie bei einer Rückfrage ansprechen können.
 - Du kannst es jederzeit wieder entfernen. Dann entfällt die Übernahme, sonst ändert sich
   nichts. Das Leeren funktioniert auch dann, wenn der Stundenplan gerade nicht erreichbar
   ist.
@@ -146,8 +146,8 @@ des Abrufzeitraums (die Plattform sieht vier Wochen). Welcher zutrifft, weißt n
 deshalb wird nichts archiviert und nichts gelöscht.
 
 **Zum Halbjahreswechsel** wird daraus ein Vorschlag: Steht der neue Stundenplan und nennt er
-eine Gruppe ab dem 2. Halbjahr nicht mehr, zeigt ihr Planer **„Zum Halbjahr beenden“**. Ab
-Anzeigestufe 3 steht der Hinweis auch auf der Startseite. Was beim Beenden geschieht, steht
+eine Gruppe ab dem 2. Halbjahr nicht mehr, zeigt ihr Planer **„Zum Halbjahr beenden“**. Ab der
+Stufe „Unterricht planen“ ([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)) steht der Hinweis auch auf der Startseite. Was beim Beenden geschieht, steht
 unter [Eine Gruppe zum Halbjahr beenden](unterrichtsplanung.md#eine-gruppe-zum-halbjahr-beenden).
 Auch hier entscheidest du; von selbst beendet die Plattform nichts.
 
@@ -175,7 +175,7 @@ Vertretung in die Jahresplanung ein.
 ### Von Hand, wenn du es sofort brauchst
 
 Dafür gibt es den Knopf **„Stundenplan"** in der Werkzeugleiste des Jahresplans und
-**„Jetzt abgleichen"** unter *Unterricht*.
+**„Jetzt abgleichen"** unter **Unterricht**.
 
 Das ist der praktisch wichtigere Weg: An vielen Schulen wird der Vertretungsplan erst
 wenige Minuten vor Unterrichtsbeginn gepflegt, und über den Vormittag kommt Weiteres dazu.
@@ -200,7 +200,7 @@ siehst du auch das.
 Das ist der wichtigere Teil dieser Seite.
 
 **Sie überschreibt deine Entscheidungen nicht.**
-Stunden, die du festgehalten (`pinned`) oder von Hand gesetzt hast, bleiben unangetastet.
+Stunden, die du als Fixpunkt markiert oder von Hand gesetzt hast, bleiben unangetastet.
 Weicht der Stundenplan davon ab, wird das gemeldet — geändert wird nichts.
 
 **Sie überschreibt deine Notizen nicht.**

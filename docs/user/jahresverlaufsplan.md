@@ -16,6 +16,10 @@ vom Curriculum aus: Oben verlinkt es den Plan seiner Stufe im laufenden Schuljah
 verlinkt der Plan oben sein **Curriculum** und die [Vernetzung der Fächer](vernetzung.md), die
 zeigt, was in den anderen Fächern zur selben Zeit läuft.
 
+> [!NOTE]
+> **Fehlt „Jahresverlaufspläne“ unter Bibliothek in der Seitenleiste?** Sie erscheinen ab der Stufe **„Wissen strukturieren“**. Umstellen kannst du das im Profil unter
+> [Umfang der Oberfläche](profil.md#umfang-der-oberfläche).
+
 ## Die Liste
 
 Oben wählst du wie bei den Curricula **Meine Fächer**, **Alle Fächer** oder ein **bestimmtes

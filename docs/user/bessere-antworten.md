@@ -26,7 +26,7 @@ Ein Chat ohne Fach kennt nichts davon.
 
 Sag deinen Schüler:innen deshalb, wie sie einen Chat mit Gruppenbezug beginnen:
 
-- über **Fächer → das Fach → „+ Neuer Chat“**, oder
+- über **Meine Fächer → das Fach → „+ Neuer Chat“**, oder
 - über das Menü neben dem Chat; dort weisen sie einen bestehenden Chat nachträglich dem Fach zu.
 
 Wie das im Einzelnen aussieht, steht unter [Fächer und Unterrichtsgruppen](faecher.md).
@@ -85,7 +85,7 @@ Versuchsprotokoll, eine Gedichtanalyse, eine Erörterung. Findet der Assistent d
 es seinem allgemeinen Schema vor. Dann fragt er nach der „Vermutung“, wenn deine Fachschaft
 „Vermutung“ schreibt und nicht „Hypothese“.
 
-**Anlegen:** unter **Fächer → dein Fach → „weiterer Kontext“ → „+ Neuer Baustein“**, Bausteinart
+**Anlegen:** unter **Meine Fächer → dein Fach → „weiterer Kontext“ → „+ Neuer Baustein“**, Bausteinart
 „Methodenblatt“. Die ganze Sammlung steht in der Seitenleiste unter **Sammlungen →
 Methodenblätter**. Voreingestellt darf die ganze Schule lesen und die Fachschaft ändern.
 

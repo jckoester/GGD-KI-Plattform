@@ -6,8 +6,12 @@ mit einem Assistenten. Du erreichst sie über den Menüpunkt **Planung** in der
 Seitenleiste: Ein Klick darauf öffnet die Übersicht mit einer Kachel je
 Unterrichtsgruppe dieses Schuljahres und, abgesetzt darunter, dem
 [Archiv](#archiv-und-kopieren) früherer Schuljahre. Aufgeklappt zeigt der Menüpunkt
-dieselben Gruppen mit ihrem Fachsymbol. Der Weg über **Fächer → Gruppe → Planung**
+dieselben Gruppen mit ihrem Fachsymbol. Der Weg über **Meine Fächer → Gruppe → Planung**
 geht weiterhin.
+
+> [!NOTE]
+> **Fehlt „Planung“ in der Seitenleiste?** Sie erscheint ab der Stufe **„Unterricht planen“**. Umstellen kannst du das im Profil unter
+> [Umfang der Oberfläche](profil.md#umfang-der-oberfläche).
 
 > [!NOTE]
 > Die Unterrichtsplanung ist eine Funktion für **Lehrkräfte**.
@@ -30,17 +34,20 @@ Damit arbeitest du so:
 - **Unterrichtseinheiten (UE) anlegen** und mit Kapiteln des
   [Schulcurriculums](curriculum.md) verknüpfen. Die
   Leiste oben zeigt pro UE die **Stundenbilanz**: Soll-Stunden aus dem Lehrplan
-  gegen die zugewiesenen Slots.
-- **Slots einer UE zuordnen**, Themen direkt eintragen, **Kategorie** ändern
+  gegen die zugewiesenen Stunden.
+- **Stunden einer UE zuordnen**, Themen direkt eintragen, **Kategorie** ändern
   (Unterricht, Prüfung, Puffer, Ausfall, Vertretung), Stunden **anpinnen** (Fixpunkte
-  wie Klassenarbeiten) und Kommentare hinterlegen. Prüfungsstunden sind **rot
+  wie Klassenarbeiten) und Kommentare hinterlegen. Die Knöpfe dafür stehen am rechten Rand
+  jeder Zeile — Fixpunkt, Stundenentwurf, Nachbereiten, Kommentar und das Menü **⋯**. Sie
+  erscheinen, wenn du mit der Maus über die Zeile fährst; gesetzte (ein Fixpunkt, ein
+  Kommentar) bleiben sichtbar. Prüfungsstunden sind **rot
   schraffiert**, ausgefallene gedämpft und durchgestrichen — der Tag lässt sich
   überfliegen, ohne jede Zeile zu lesen.
 - **Klick auf eine UE** in der oberen Leiste springt zur ersten Stunde dieser UE.
 - **Klick auf den Titel** einer geplanten Stunde öffnet deren Stundenentwurf.
 - Beim Öffnen scrollt die Übersicht automatisch zur **aktuellen Woche**.
 - Über **Wochenmuster** legst du fest, an welchen Wochentagen die Gruppe
-  Unterricht hat, und erzeugst daraus die Slots eines Halbjahres — auf Wunsch gleich
+  Unterricht hat, und erzeugst daraus die Termine eines Halbjahres — auf Wunsch gleich
   [bis zum Schuljahresende](#das-ganze-jahr-planen).
 - Über **Verlauf** machst du Änderungen rückgängig (jede Änderung wird gesichert).
 - **Doppelstunde teilen:** Im Menü **⋯** einer Doppelstunde steht *In zwei Einzelstunden
@@ -107,7 +114,7 @@ Plattform, **woran** es liegt — die drei Gründe verlangen verschiedene Schrit
 | Was dasteht | Was fehlt | Was zu tun ist |
 |---|---|---|
 | „Dieser Gruppe ist kein Fach zugeordnet." | das **Fach** an der Gruppe | Ohne Fach gibt es weder Curriculum noch Assistentenauswahl noch Fachseite. Leg die Gruppe über **Klasse und Fach** neu an. |
-| „Der Jahrgang dieser Gruppe ist nicht bekannt." | die **Stufe** | Trag sie unter **Unterricht → Meine Unterrichtsgruppen** im Feld „Jahrgang" ein. |
+| „Der Jahrgang dieser Gruppe ist nicht bekannt." | die **Stufe** | Trag sie unter **Unterricht** (Nutzermenü unten links) **→ Meine Unterrichtsgruppen** im Feld „Jahrgang" ein. |
 | „Für diese Stufe ist kein Curriculum hinterlegt." | tatsächlich das Curriculum | Nichts — die Verknüpfung ist optional. Wer eines braucht, legt es unter [Schulcurriculum](curriculum.md) an. |
 
 Zur Auswahl stehen nur **veröffentlichte** Curricula. Ein Entwurf deiner Fachschaft erscheint
@@ -229,7 +236,7 @@ und wie viele übrig bleiben. Ein Wiederherstellungspunkt wird vorher angelegt; 
 sind, legt der [Stundenplan-Abgleich](stundenplan.md) dort keine neuen Termine an. Findet er
 Unterricht nach dem neuen Stundenplan, zeigt der Planer der Gruppe die Leiste **„Neuer
 Stundenplan ab …“**. Ihr Knopf **„Wochenmuster öffnen“** öffnet das Wochenmuster gleich für
-das 2. Halbjahr. Ab Anzeigestufe 3 steht derselbe Hinweis auch auf der Startseite unter
+das 2. Halbjahr. Ab der Stufe „Unterricht planen“ steht derselbe Hinweis auch auf der Startseite unter
 **„Neues Halbjahr“**. Nach dem Neuerzeugen verschwindet er.
 
 Leere Termine, die der Abgleich vorher angelegt hat, ersetzt das Neuerzeugen durch die
@@ -250,7 +257,7 @@ Die Gruppe läuft dann bis zum letzten Tag des 1. Halbjahres. Danach:
 - sind ihre Termine im 2. Halbjahr entfernt. Vorher werden sie gesichert. Einheiten und
   Stundenentwürfe bleiben.
 
-**Zurücknehmen** steht unter *Unterricht* neben dem Enddatum. Die gesicherten Termine kommen
+**Zurücknehmen** steht unter **Unterricht** neben dem Enddatum. Die gesicherten Termine kommen
 dabei zurück, samt der Planung, die auf ihnen lag.
 
 > [!NOTE]
@@ -300,7 +307,7 @@ Anwendungen‘“). Andere Wochen oder eine andere Reihenfolge ordnet er danach.
 rückgängig“ nimmt das Anlegen wieder zurück, auch wenn ihr danach noch anderes geändert habt.
 
 Eine Stunde ohne Termin plant er ein wie der Knopf [Einplanen](#eine-stunde-einplanen) („Häng
-die Stunde Spiegelgesetz an Dienstag“), mit denselben Regeln (seit 0.75).
+die Stunde Spiegelgesetz an Dienstag“), mit denselben Regeln.
 
 Was der Assistent ändert, siehst du im Planer, wenn du zu ihm zurückkehrst. Jede Änderung steht
 im **Verlauf**.
@@ -346,7 +353,7 @@ zur Unterrichtszeit: Die Zeitspalte zeigt „–", die folgenden Phasen rücken 
 der Zeitbudget-Balken lässt sie weg. Das gilt ebenso im PDF-, DOCX-, ODT- und Markdown-Export.
 Eine *offene* Phase zählt dagegen mit.
 
-- **Priorität** (farbiges Pill): *Kern*, *Übung* oder *Vertiefung*. Sie steuert
+- **Priorität** (farbige Marke): *Kern*, *Übung* oder *Vertiefung*. Sie steuert
   später, was bei Zeitnot zuerst gekürzt wird.
 - **Sozialform / Methode** (gestapelt: oben Sozialform, darunter Methode): Du
   tippst frei oder wählst aus dem mitgelieferten Vokabular (z. B. *Partnerarbeit*,
@@ -372,7 +379,7 @@ Eine *offene* Phase zählt dagegen mit.
 
 Unter dem Verlaufsplan steht, was die Stunde fördert und einführt: die **Kompetenzen** aus
 dem Bildungsplan und die **Fachbegriffe** der Stunde. Fachbegriffe sind Begriffe und
-Stoffsteckbriefe aus dem Wissensspeicher deines Fachs; ein Symbol zeigt, welches von beiden.
+Stoffsteckbriefe aus der Bibliothek deines Fachs; ein Symbol zeigt, welches von beiden.
 
 Über **„✎ bearbeiten“** wählst du Kompetenzen und Begriffe aus:
 
@@ -380,14 +387,14 @@ Stoffsteckbriefe aus dem Wissensspeicher deines Fachs; ein Symbol zeigt, welches
    im Fach der Unterrichtsgruppe und in seinen **Bezugsfächern** — in NwT etwa auch in
    Biologie, Chemie und Physik. Begriffe aus einem Bezugsfach tragen den Fachnamen.
 2. Ein Klick auf einen Treffer fügt ihn hinzu, **✕** entfernt ihn wieder.
-3. Findet die Suche einen Begriff nicht, gibt es ihn im Wissensspeicher noch nicht. Anlegen
+3. Findet die Suche einen Begriff nicht, gibt es ihn in der Bibliothek noch nicht. Anlegen
    kann ihn deine Fachschaft.
 
 Kompetenzen und Begriffe bearbeitest du getrennt: Wer Kompetenzen ändert, lässt die Begriffe
 stehen und umgekehrt.
 
 Steht ein Begriff unter einem anderen Namen in der Stunde, steht dieser hinter dem Titel —
-etwa **„elektrophile Substitution · σ-Komplex, Arenium-Ion“**. Im Wissensspeicher sind das
+etwa **„elektrophile Substitution · σ-Komplex, Arenium-Ion“**. In der Bibliothek sind das
 Aliase desselben Begriffs. Unter **„✎ bearbeiten“** hat jeder dieser Namen ein eigenes **✕**:
 So entfernst du einen einzelnen Namen, der zu deiner Stunde nicht passt, und der Begriff
 bleibt. Fügst du einen Begriff über die Suche hinzu und trifft sie ihn über einen solchen
@@ -405,8 +412,8 @@ und auf Knopfdruck: **„Begriffe vorschlagen“**. Das dauert einige Sekunden.
   dieser Gruppe stehen, mit Datum. Mit **✓** trägst du sie trotzdem ein, etwa als Wiederholung.
   Diese Liste ist eine **Planungshilfe, kein Lernstand**: Was vor der Plattform oder ohne
   Eintrag behandelt wurde — etwa Grundbegriffe aus früheren Klassen —, steht dort nie.
-- **„… Namen ohne Eintrag im Wissensspeicher“** (aufklappen) zeigt Begriffe, die die Stunde
-  nennt, die es im Wissensspeicher aber nicht gibt. Anlegen kann sie deine Fachschaft.
+- **„… Namen ohne Eintrag in der Bibliothek“** (aufklappen) zeigt Begriffe, die die Stunde
+  nennt, die es in der Bibliothek aber nicht gibt. Anlegen kann sie deine Fachschaft.
 - Änderst du den Entwurf danach, heißt der Knopf **„Entwurf geändert — neu vorschlagen“**.
 
 Die Vorschläge sind ein Angebot: Sie übersehen manchmal einen Begriff oder nennen einen, der
@@ -438,7 +445,7 @@ nachbereitete Phasen behalten ihren Stand.
 Begriffe](#vorgeschlagene-begriffe)) — nach jeder Änderung durch den Assistenten neu. Der
 Assistent selbst nennt Begriffe nur, wenn du danach fragst („Welche Fachbegriffe führt die
 Stunde ein?“) oder selbst welche nennen: „Trag Katalysator als Begriff ein.“ Dann trägt er sie
-nach deiner Zustimmung ein und sagt, welche es im Wissensspeicher nicht gibt.
+nach deiner Zustimmung ein und sagt, welche es in der Bibliothek nicht gibt.
 
 Der Bezug bleibt am Chat: Öffnest du ihn später aus dem Verlauf, weiß der Assistent noch,
 um welche Stunde es geht. **Oben im Chat** steht dann neben dem Titel die Stunde mit Datum
@@ -447,7 +454,7 @@ erscheint auch, sobald der Assistent im freien Chat eine Stunde gewählt oder an
 Weitere Wege zu ihm:
 
 - **✦ an einer Phase** — Material für diese Phase, mit derselben Stunde als Bezug.
-- **Startseite** — in „Mein Tag" steht an jeder Stunde ein Assistenten-Symbol. Fehlt der
+- **Startseite** — in der Kachel „Heute" steht an jeder Stunde ein Assistenten-Symbol. Fehlt der
   Entwurf, wird er zuerst angelegt.
 - **Im Chat** — „Hilf mir mit meiner Stunde morgen in der 9d" genügt. Der Assistent sucht in
   deinen Unterrichtsgruppen, fragt bei mehreren Treffern nach und arbeitet dann mit Bezug
@@ -475,9 +482,9 @@ mit passendem Fach, dann dein eigener ohne Fach, dann der schulweite; die übrig
 der Auswahl hinter dem Pfeil. Spätere Änderungen am schulweiten Assistenten übernimmt deiner
 nicht — er gehört dir.
 
-**Eigener Assistent aus einer früheren Version (vor 0.18):** Sein Prompt regelt die
-Fachbegriffe noch auf dem alten Weg — vor 0.17 gar nicht, in 0.17 mit einem eigenen Absatz
-„Begriffe dieser Stunde“ nach jedem Ausarbeiten, den es seit 0.18 nicht mehr gibt. So bringst
+**Eigener Assistent aus einer älteren Fassung:** Sein Prompt regelt die Fachbegriffe noch auf
+dem alten Weg — gar nicht oder mit einem eigenen Absatz „Begriffe dieser Stunde“ nach jedem
+Ausarbeiten, den es nicht mehr gibt. So bringst
 du ihn auf den heutigen Stand:
 
 1. Leg wie oben einen **neuen** eigenen Stundenassistenten an. Er bekommt den heutigen
@@ -493,7 +500,10 @@ Abschnitte zu Fachbegriffen aus dem neuen Assistenten in deinen alten.
 ## Nachbereiten
 
 Nach einer Stunde hältst du über **Nachbereiten** fest, welche Phasen erledigt,
-offen oder gestrichen wurden, und schreibst optional eine Kurzreflexion. Die
+offen oder gestrichen wurden, und schreibst optional eine Kurzreflexion. Den Knopf
+**☑︎ Nachbereiten** findest du im Kopf des Stundenentwurfs und am rechten Rand der Zeile in der
+Jahresübersicht. Mit **Abschließen** speicherst du; geklappt hat es, wenn **„✓ Stunde
+nachbereitet“** erscheint. Die
 behandelten Kompetenzen und Fachbegriffe fließen damit in den Lernstand der Klasse ein (das
 nutzen die Schüler-Assistenten als „Vorwissen"). Blieben Phasen offen, fragt der Dialog,
 welche Kompetenzen und Begriffe dadurch nicht behandelt wurden. Die übrigen zählen zum
@@ -612,7 +622,7 @@ wieder eine Klassenarbeit, nicht bloß „Unterricht".
 
 ## Mit einem KI-Programm planen
 
-*(seit 0.75)* Hast du ein KI-Programm wie Claude mit der Plattform verbunden und ihm deine Planung freigegeben, kann es deine Planung lesen und ändern — wie der Jahresplan- und der Stundenassistent hier im Chat. Wie du es verbindest und was es darf: [Profil → Unterrichtsplanung freigeben](profil.md#unterrichtsplanung-freigeben).
+Hast du ein KI-Programm wie Claude mit der Plattform verbunden und ihm deine Planung freigegeben, kann es deine Planung lesen und ändern — wie der Jahresplan- und der Stundenassistent hier im Chat. Wie du es verbindest und was es darf: [Profil → Unterrichtsplanung freigeben](profil.md#unterrichtsplanung-freigeben).
 
 Was das Programm ändert, steht im **Verlauf** des Planers als „Über KI-Programm“ und lässt sich dort zurücknehmen. Ein Stundenentwurf, den es geändert hat, zeigt oben einen Hinweis; speicherst du ihn im Editor, verschwindet der Hinweis. Deine Nachbereitung sieht das Programm nicht.
 
@@ -691,14 +701,14 @@ die Stunde nachbereitet, stehen dort die eingeführten — ohne die, die du als 
 hast; sonst die geplanten, ausdrücklich als **„laut Plan"** gekennzeichnet. Die Nachbereitung
 lohnt sich also auch hier: Erst sie sagt dem Assistenten, was wirklich drankam.
 
-*Seit 0.20* kommen die **Fachbegriffe** hinzu, die die Gruppe schon früher hatte:
+Dazu kommen die **Fachbegriffe**, die die Gruppe schon früher hatte:
 
 - Eine Zeile **„In dieser Gruppe bereits eingeführt"** nennt die Begriffe der laufenden
   Unterrichtseinheit (ohne Einheit: der letzten acht Stunden), die nicht schon bei der letzten
   oder vorletzten Stunde stehen — nur die Titel, höchstens zwölf, wieder getrennt nach
   nachbereitet und „laut Plan".
 - Fragt eine Schüler:in nach einem Begriff, den die Gruppe hatte, bekommt der Assistent
-  dessen Eintrag aus dem Wissensspeicher auch dann mit, wenn die Frage nicht ganz eindeutig
+  dessen Eintrag aus der Bibliothek auch dann mit, wenn die Frage nicht ganz eindeutig
   ist — „Stoff" in deiner Chemiegruppe ist der Stoffbegriff, im Deutsch-Chat nicht. Das gilt
   ohne zeitliche Grenze, also auch für den Begriff vor vier Wochen.
 - Beginnt eine Schüler:in einen Chat nur mit Fach (etwa über einen Fach-Assistenten) und hat
@@ -725,7 +735,7 @@ Kopieren gewählt hast — mit dem Vermerk „ohne Termin“. In der Jahresüber
 wenn du sie [eingeplant](#eine-stunde-einplanen) hast.
 
 **Warum stehen meine Stunden nicht mehr unter „Meine Bausteine“?**
-Planung hat seit 0.42 ihren eigenen Ort: den Menüpunkt **Planung** mit Planer und Archiv. Unter
+Planung hat ihren eigenen Ort: den Menüpunkt **Planung** mit Planer und Archiv. Unter
 „Meine Bausteine“ siehst du an deinem Material weiterhin, in welcher Einheit oder Stunde es steckt.
 
 **Muss ich den Assistenten benutzen?**
@@ -747,7 +757,7 @@ unter [Das ganze Jahr planen](#das-ganze-jahr-planen).
 Nein. Verworfen wird nur der Eintrag auf dem Parkplatz. Der Stundenentwurf bleibt an
 seiner Unterrichtseinheit erhalten.
 
-**Eine Doppelstunde passt nicht auf einen Einzelslot — was tun?**
+**Eine Doppelstunde passt nicht auf eine Einzelstunde — was tun?**
 Der Assistent erkennt das an der Stundenzahl und schlägt vor, die Phasen auf zwei
 Stunden zu verteilen oder die Stunde umzubauen, statt sie stillschweigend zu
 quetschen.

@@ -14,6 +14,10 @@ eines Fachs unterrichtet werden.
 Du erreichst Curricula über **Bibliothek → Curricula** oder direkt von der Fachseite aus. Oben
 verlinkt ein Curriculum den [Jahresverlaufsplan](jahresverlaufsplan.md) seiner Stufe.
 
+> [!NOTE]
+> **Fehlt „Curricula“ unter Bibliothek in der Seitenleiste?** Die Curricula erscheinen ab der Stufe **„Wissen strukturieren“**. Umstellen kannst du das im Profil unter
+> [Umfang der Oberfläche](profil.md#umfang-der-oberfläche).
+
 ## Die Liste
 
 Die Liste ist nach dem Bildungsplan gegliedert: je **Fach** die **Fassungen** des Bildungsplans,
@@ -104,7 +108,7 @@ Admins (in jedem Fach, dazu oben auf der Seite der Curricula; das Fach steht in 
    - **Hinweise** (gelb): Kompetenznummern oder Verweise, die es in dieser Plattform nicht
      gibt, unbekannte Felder. Der Import geht trotzdem; was nicht aufgelöst wird, bleibt ohne
      Verknüpfung.
-   - **Ganze Bereiche** (seit 0.74): Nennt die Datei statt einer Kompetenz einen ganzen
+   - **Ganze Bereiche**: Nennt die Datei statt einer Kompetenz einen ganzen
      Bereich — ein Kapitel des Bildungsplans wie „3.2.1.1“ oder eine Gruppe prozessbezogener
      Kompetenzen wie „2.1“ —, wird er als Bereich verknüpft. Die Vorschau zählt diese Fälle
      gesondert auf; verloren geht dabei nichts. Siehe [Ganze Bereiche](#ganze-bereiche).
@@ -140,7 +144,7 @@ im Titel, damit ihr beide auseinanderhaltet.
 ## Entwurf und Veröffentlichen
 
 Ein neues Curriculum ist zunächst ein **Entwurf**: In der Liste trägt es die Marke „Entwurf“,
-in Ansicht und Editor steht ein Hinweis. Lesen können den Entwurf alle Lehrkräfte (seit 0.52),
+in Ansicht und Editor steht ein Hinweis. Lesen können den Entwurf alle Lehrkräfte,
 bearbeiten nur die Mitglieder der Fachschaft und Admins. Wer ihn nur liest, sieht oben
 „Entwurf — nur lesen“ und keine Knöpfe zum Bearbeiten; exportieren geht. In Suche, Chat und
 Jahresplanung erscheint ein Entwurf nicht — für niemanden, auch nicht für die Fachschaft. Ein Entwurf läuft nicht ab; die Liste zeigt, wann er zuletzt geändert wurde.
@@ -356,7 +360,7 @@ Im Feld **Hinweise** schreibst du Freitext. Mit `@` verweist du zusätzlich auf
 **Leitperspektiven** und ihre Aspekte, mit `#` auf Kompetenzen **anderer Fächer** — das ist
 der Weg, fächerverbindende Bezüge sichtbar zu machen.
 
-Seit 0.74.2 kann ein solcher Verweis auch auf einen **ganzen Bereich** eines anderen Fachs
+Ein solcher Verweis kann auch auf einen **ganzen Bereich** eines anderen Fachs
 zeigen, etwa „Biologie 3.2.3“. So schreiben es viele Beispielcurricula. Solche Verweise kommen
 über den [YAML-Import](#aus-einer-yaml-datei-importieren); in der
 [Vernetzung der Fächer](vernetzung.md) erscheinen sie als Bezug über einen Bereich.
@@ -648,6 +652,6 @@ Zu seinen Klassen gibt es im Bildungsplan mehrere Bänder (Basis- und Leistungsf
 Editor unter **Band im Bildungsplan** das richtige und speichere.
 
 **Wer sieht mein Curriculum?**
-Alle Lehrkräfte der Schule — auch schon den Entwurf (seit 0.52; bis dahin nur die Fachschaft).
+Alle Lehrkräfte der Schule — auch schon den Entwurf.
 Bearbeiten kann den Entwurf nur die Fachschaft. Schüler:innen sehen ein Curriculum erst, wenn
 es veröffentlicht ist. Es ist ein Fachschaftsdokument, kein persönlicher Entwurf.

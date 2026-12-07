@@ -22,6 +22,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Der Prompt einer Schüler:in nennt die Klasse nicht mehr: Im Block zum aktuellen Unterricht steht nur das Fach
   statt des Gruppennamens („Chemie, 8b“). Die Klassenstufe steht weiter im Prompt; Lehrkräfte behalten den
   Gruppennamen.
+- Hilfe: Wo eine Funktion erst ab einer Stufe der Oberfläche erscheint, sagt die Seite, ab welcher, und
+  führt ins Profil; das Profil zeigt die Stufen der Grundeinstellung als Tabelle. „Unterricht“ nennt seinen
+  Ort im Nutzermenü, wichtige Handgriffe ihre Erfolgsmeldung. Versionsnummern und interne Wörter
+  („Wissensspeicher“, „Slots“, „Mein Tag“) sind ersetzt; ein Test hält sie fern. `/` und `#` im Chat sind
+  beschrieben.
 
 ### Behoben
 

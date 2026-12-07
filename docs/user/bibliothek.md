@@ -9,7 +9,9 @@ Die Bibliothek ist eine Sammlung von Wissensbausteinen, die du einer Chat-Unterh
 
 ## Die Übersicht
 
-Ein Klick auf **Bibliothek** in der Seitenleiste öffnet die Übersicht. Oben steht die Suche mit
+Ein Klick auf **Bibliothek** in der Seitenleiste öffnet die Übersicht. Fehlt der Eintrag, schalte im Profil unter
+[Umfang der Oberfläche](profil.md#umfang-der-oberfläche) eine Stufe höher: Lehrkräfte brauchen „Wissen strukturieren“, Schüler:innen
+„Nachschlagen“. Oben steht die Suche mit
 Bausteinart, Fach und Stufe. „Suchen“ führt auf die Ergebnisseite. Als Lehrkraft findest du darunter
 eine Kachel je Bereich:
 
@@ -22,8 +24,8 @@ eine Kachel je Bereich:
 - das Archiv
 - die Sammlungen
 
-Jahresverlaufspläne, Curricula, Bildungspläne und Leitperspektiven erscheinen erst ab der Darstellungsstufe, die sie
-zeigt. Aus den Bereichen führt „Zurück“ wieder auf die Übersicht.
+Jahresverlaufspläne, Curricula, Vernetzung, Bildungspläne und Leitperspektiven erscheinen ab der Stufe
+**„Wissen strukturieren“** ([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)). Aus den Bereichen führt „Zurück“ wieder auf die Übersicht.
 
 Unter **Leitperspektiven** stehen auch die **Leitlinien der Schule** — eigene Rahmenwerke wie
 die Nachhaltigkeitsziele oder das Weltethos, mit ihren Aspekten. Sie pflegt die
