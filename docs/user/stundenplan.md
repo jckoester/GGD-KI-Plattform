@@ -128,8 +128,9 @@ Umgekehrt gilt: Auch eine **einzelne** Klasse kann geteilt sein — Religion und
 nennen nur einen Klassennamen. Dort wählst du „nur ein Teil der Klasse", sonst erbt die
 Gruppe die ganze Klasse.
 
-**Die Entscheidung ist korrigierbar.** Stellst du eine Gruppe später auf Teilgruppe um,
-verlieren die zu viel geerbten Schüler:innen ihre Mitgliedschaft beim nächsten Login.
+**Überleg die Antwort vor dem Anlegen.** Umstellen lässt sich eine Gruppe danach nicht mehr. Hast
+du dich vertan, löschst du sie unter **Unterricht** (Papierkorb) und legst sie neu an — am besten
+gleich, denn mit der Gruppe verschwindet auch, was du darin schon geplant hast.
 
 ---
 

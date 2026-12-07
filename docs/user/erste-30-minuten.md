@@ -69,22 +69,24 @@ Mehr dazu: [Assistenten](assistenten.md)
 
 ## 3. Deine Unterrichtsgruppen einrichten *(8 Minuten)*
 
-Das ist der Schritt, der alles Weitere trägt. Über das Nutzermenü unten links kommst du
-auf **Unterricht**. Dort stehen drei Dinge nebeneinander:
+Das ist der Schritt, der alles Weitere trägt. Über das Nutzermenü unten links kommst du auf
+**Unterricht**. Dort gibt es drei Wege zu einer Gruppe — nimm je Gruppe den ersten, der passt:
 
-- **Meine Unterrichtsgruppen** — was die Plattform schon kennt.
-- **Vorgeschlagene Unterrichtsgruppen** — was dein Stundenplan hergibt und noch nicht
-  angelegt ist. Ein Klick legt die Gruppe an; du entscheidest dabei, ob die ganze Klasse
-  dazugehört oder nur eine Teilgruppe.
-- **Angebote aus dem Schulkonto** — Gruppen, die dort für dich geführt werden. Die
-  Plattform legt sie **nicht** von allein an: Ob `unterricht.9d.ch` deine vorhandene
-  Gruppe *Chemie 9D* meint oder eine neue ist, weißt nur du.
+- **Aus dem Schulkonto:** Führt deine Schule die Gruppe dort, steht sie als **Angebot** bereit.
+  „Als neue Gruppe anlegen“ — fertig, die Mitglieder kommen aus dem Schulkonto.
+- **Ganze Klasse:** Unterrichtest du ein Fach in **einer ganzen** Klasse, bestätigst du unter
+  **Vorgeschlagene Unterrichtsgruppen** den Vorschlag „Klasse × Fach“. Alle Schüler:innen der Klasse
+  sind dann Mitglied.
+- **Aus dem Stundenplan:** Kurse, Teilgruppen und Gruppen über mehrere Klassen legst du aus deinem
+  Stundenplan an (Schritt 4) und gibst einen **Beitrittscode** aus.
 
-Schüler:innen kommen in eine Gruppe, indem sie **geerbt** werden (ganze Klasse) oder per
-**Beitrittscode** selbst beitreten. Eine Namensliste gibt es nicht — die Plattform zeigt
-keine Klarnamen.
+> [!IMPORTANT]
+> Bei den ersten beiden Wegen kommen die Schüler:innen **bei ihrer nächsten Anmeldung** dazu. Wer noch
+> angemeldet ist, meldet sich einmal ab und wieder an. Ein Beitritt per Code wirkt sofort.
 
-Mehr dazu: [Fächer und Unterrichtsgruppen](faecher.md)
+Eine Namensliste gibt es nicht — die Plattform zeigt keine Klarnamen. Die drei Wege Schritt für
+Schritt, und was zu tun ist, wenn Schüler:innen die Gruppe nicht sehen:
+[Eine Unterrichtsgruppe einrichten](faecher.md#für-lehrkräfte-eine-unterrichtsgruppe-einrichten)
 
 ## 4. Den Stundenplan übernehmen *(5 Minuten)*
 

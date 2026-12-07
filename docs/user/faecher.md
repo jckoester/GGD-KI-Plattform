@@ -45,9 +45,11 @@ Was deine Lehrkraft für die Gruppe freigegeben hat, findest du über **Nachschl
 
 Zwei Dinge müssen zusammenkommen, damit ein Fach in deiner Übersicht steht.
 
-**Erstens die Zuordnung.** Sie kommt aus deinem Schulkonto, nicht aus dieser Plattform.
-Fehlt ein Fach oder steht eines zu viel da, wende dich an deine Lehrkraft — hier
-lässt sich das nicht ändern.
+**Erstens: Du bist in der Gruppe.** Das kommt über deine Klasse, über dein Schulkonto oder
+über einen [Beitrittscode](#einer-gruppe-beitreten) deiner Lehrkraft. Über Klasse und
+Schulkonto kommst du **beim Anmelden** in neue Gruppen: Hat deine Lehrkraft gerade eine angelegt,
+meldest du dich einmal ab und wieder an. Fehlt ein Fach danach noch oder steht eines zu viel da,
+wende dich an deine Lehrkraft — selbst ändern kannst du das hier nicht.
 
 **Zweitens: Im Fach muss etwas zu tun sein.** Angezeigt wird es, wenn mindestens eines
 davon zutrifft:
@@ -57,6 +59,19 @@ davon zutrifft:
 
 Trifft keines von beidem zu, bleibt das Fach aus der Übersicht — es gäbe dort nichts zu
 sehen. Sobald deine Lehrkraft einen Fachassistenten freigibt, erscheint es.
+
+Nutzt deine Schule die Plattform erst mit einem Teil der Fächer, kommt eine dritte Bedingung
+dazu: Deine Lehrkraft muss das Fach für euch **freigeben**. Bis dahin erscheint es nicht.
+
+### Einer Gruppe beitreten
+
+Unter **Fächer** gibt es das Feld **„Einer Gruppe beitreten"**. Dort den Code eintippen,
+den die Lehrkraft im Unterricht genannt hat — Groß- und Kleinschreibung und der Strich
+sind egal. Danach erscheint die Gruppe in deiner Fachübersicht.
+
+Klappt es nicht, sagt die Meldung warum: Ein **abgelaufener** Code braucht einen neuen
+von der Lehrkraft. Sonst stimmt die Schreibweise nicht — oder der Code gehört zu einer
+Gruppe, für die er nicht gedacht war.
 
 ---
 
@@ -127,7 +142,108 @@ schreibgeschützt; ein Hinweis am Kopf sagt das.
 
 Gibt es zu einem Fach frühere Gruppen, weist die Fachseite darauf hin.
 
+## Für Lehrkräfte: eine Unterrichtsgruppe einrichten
+
+Eine Unterrichtsgruppe ist der Ort, an dem dein Unterricht auf der Plattform stattfindet: Jahresplan,
+Stundenentwürfe, Assistenten für die Klasse, Chats deiner Schüler:innen mit Bezug zum Unterricht.
+Nutzen kannst du sie, wenn drei Dinge stimmen:
+
+1. **Die Gruppe gibt es**, und du bist Lehrkraft darin.
+2. **Deine Schüler:innen sind Mitglied.**
+3. **Sie sehen das Fach** — dafür muss im Fach etwas zu tun sein, und je nach Schule musst du die
+   Gruppe freigeben (siehe [unten](#wenn-schülerinnen-die-gruppe-nicht-sehen)).
+
+Für die ersten beiden gibt es drei Wege. Welcher passt, hängt davon ab, was deine Schule pflegt und wen
+du unterrichtest:
+
+| Weg | Passt, wenn … | Mitglieder kommen … |
+|---|---|---|
+| **Aus dem Schulkonto** | deine Schule Unterrichtsgruppen im Schulkonto führt | aus dem Schulkonto, von selbst |
+| **Ganze Klasse** | du ein Fach in **einer** Klasse unterrichtest, mit allen Schüler:innen | aus der Klasse, von selbst |
+| **Aus dem Stundenplan** | es ein Kurs, eine Teilgruppe oder mehrere Klassen sind | per Beitrittscode — oder aus der Klasse, wenn du „ganze Klasse“ wählst |
+
+Alle drei findest du unter **Unterricht** (Nutzermenü unten links).
+
+### Weg 1: aus dem Schulkonto
+
+Der einfachste Weg, wenn es ihn an deiner Schule gibt: Die Gruppe ist im Schulkonto angelegt, mit dir
+und deinen Schüler:innen.
+
+**Was du tust:** Unter **Unterricht → Meine Unterrichtsgruppen** steht die Gruppe als **Angebot**.
+Wähle **„Als neue Gruppe anlegen“** — oder **„Zuordnen“**, wenn du die Gruppe schon auf einem
+anderen Weg angelegt hast. Mehr nicht.
+
+**Mitglieder:** Wer im Schulkonto in der Gruppe ist, ist es hier auch — jede Schülerin bei ihrer
+nächsten Anmeldung. Einen Beitrittscode gibt es für diese Gruppen nicht.
+
+**Kein Angebot da?** Dann führt deine Schule diese Gruppe nicht im Schulkonto. Ob sie es kann oder
+künftig will, weiß die Administration der Plattform. Bis dahin nimmst du Weg 2 oder 3.
+
+### Weg 2: ganze Klasse
+
+Für Unterricht im Klassenverband: Du unterrichtest Chemie in der 8b, und die ganze 8b sitzt drin.
+
+**Voraussetzung:** Du bist im Schulkonto Mitglied der Klasse **und** der Fachschaft. Aus beidem macht
+die Plattform den Vorschlag „8b × Chemie“.
+
+**Was du tust:** Unter **Unterricht → Vorgeschlagene Unterrichtsgruppen** bestätigst du den Vorschlag
+(✓). Unterrichtest du das Fach in der Klasse nicht, lehnst du ihn ab (✗). Er steht dann unter
+**„Abgelehnte Kombinationen“** und lässt sich dort zurückholen.
+
+**Mitglieder:** alle Schüler:innen der Klasse, jede bei ihrer nächsten Anmeldung. Wer später in die
+Klasse kommt, ist auch in der Gruppe; wer geht, ist draußen. Einen Code brauchst du nicht.
+
+> [!WARNING]
+> Dieser Weg nimmt **immer** die ganze Klasse. Für Religion, Ethik oder eine geteilte Klasse nimm Weg 3
+> und wähle dort „nur ein Teil der Klasse“.
+
+### Weg 3: aus dem Stundenplan
+
+Für alles, was keine ganze Klasse ist: Kurse der Kursstufe, Teilgruppen, Gruppen über mehrere Klassen.
+
+**Voraussetzung:** Deine Schule hat den Stundenplan angebunden, und du hast unter **Unterricht** dein
+Kürzel eingetragen ([Stundenplan übernehmen](stundenplan.md#einmal-einrichten-dein-kürzel)).
+
+**Was du tust:**
+
+1. Klick unter **Unterricht** auf **„Stundenplan lesen“**. Lerngruppen aus deinem Stundenplan, die es
+   hier noch nicht gibt, stehen danach unter **„Noch ohne Unterrichtsgruppe“**. Klick bei der Gruppe auf
+   **„Anlegen“**.
+2. Beantworte die Frage, **wer dazugehört**: die ganze Klasse oder nur ein Teil. Vorgeschlagen ist bei
+   mehreren Klassen und in der Kursstufe immer „nur ein Teil“.
+3. Bei „nur ein Teil“: Auf der Seite der Gruppe gibst du einen
+   [Beitrittscode](#beitrittscode) aus und schreibst ihn im Unterricht an. Die Schüler:innen tippen ihn
+   unter **Fächer → „Einer Gruppe beitreten“** ein. Sie sind **sofort** Mitglied.
+
+**Mitglieder:** per Code, sofort; bei „ganze Klasse“ wie bei Weg 2 mit der nächsten Anmeldung. Wer
+fehlt, tritt mit einem neuen Code später bei — ein Code gilt drei Tage.
+
+### Wenn Schüler:innen die Gruppe nicht sehen
+
+Geh die Punkte der Reihe nach durch:
+
+1. **Seit dem Anlegen nicht neu angemeldet?** Bei Weg 1 und 2 und bei „ganze Klasse“ kommen die
+   Mitglieder **beim Anmelden** dazu. Wer noch von früher angemeldet ist, sieht die Gruppe erst, wenn er
+   sich abmeldet und wieder anmeldet (Nutzermenü → „Abmelden“). Ein Beitritt per Code wirkt dagegen
+   sofort.
+2. **Nicht freigegeben?** Steht in deiner Liste unter **Unterricht** bei der Gruppe das Kästchen
+   **„Für Schüler:innen sichtbar“**, nutzt deine Schule die Plattform gerade nur mit einem Teil der
+   Gruppen. Dann sehen Schüler:innen das Fach erst, wenn du es anhakst. Fehlt das Kästchen, ist nichts
+   zu tun.
+
+   <!-- bild: faecher/schueler-sichtbar — Eintrag einer Gruppe unter „Unterricht“ mit dem Kästchen „Für Schüler:innen sichtbar“, Ausschnitt -->
+3. **Im Fach ist nichts zu tun?** Ein Fach erscheint bei Schüler:innen erst, wenn es dort einen
+   Assistenten für sie gibt oder sie schon einen Chat darin haben
+   ([Ein Fach fehlt](#ein-fach-fehlt)). Abhilfe: einen Assistenten für die Gruppe freigeben.
+4. **Teilgruppe ohne Beitritt?** Bei „nur ein Teil der Klasse“ kommt niemand von selbst. Unter dem Code
+   steht, wie viele schon beigetreten sind.
+
+Prüfen kannst du das aus Sicht deiner Schüler:innen: Auf der Seite der Gruppe führt **Als Schüler:in
+ansehen** (Reiter „Assistenten“) in die [Vorschau](vorschau.md).
+
 ## Neue Gruppen aus dem Schulkonto
+
+*(für Lehrkräfte)*
 
 Führt deine Schule Unterrichtsgruppen auch im Schulkonto — etwa für ein
 Tauschverzeichnis —, tauchen sie unter **Unterricht → Meine Unterrichtsgruppen** als Angebot
@@ -161,6 +277,8 @@ Antwort gilt — danach ist die Frage für alle beantwortet.
 
 ## Beitrittscode
 
+*(für Lehrkräfte)*
+
 Nicht jede Unterrichtsgruppe bekommt ihre Mitglieder aus einer Klasse. Kurse der
 Kursstufe haben keine Klasse als Anker, Teilgruppen ziehen aus mehreren Klassen, und
 Nachzügler kommen später dazu. Für all das gibt es den **Beitrittscode**.
@@ -170,8 +288,6 @@ Nachzügler kommen später dazu. Für all das gibt es den **Beitrittscode**.
 > eine Mitgliederliste bestünde aus Pseudonymen und wäre nicht bedienbar. Wer darin
 > jemanden ein- oder austragen wollte, müsste raten. Der Code ist der Weg, der ohne
 > Namen auskommt.
-
-### Für Lehrkräfte
 
 Den Code findest du auf der Seite deiner Unterrichtsgruppe unter **Beitrittscode**.
 
@@ -195,19 +311,6 @@ ganzen Code-Runde** zurücknehmen.
 >
 > Geerbte Mitgliedschaften — also Schüler:innen, die über ihre Klasse in der Gruppe sind
 > — bleiben von der Rücknahme **unberührt**.
-
-### Für Schüler:innen
-
-Unter **Fächer** gibt es das Feld **„Einer Gruppe beitreten"**. Dort den Code eintippen,
-den die Lehrkraft im Unterricht genannt hat — Groß- und Kleinschreibung und der Strich
-sind egal. Danach erscheint die Gruppe in deiner Fachübersicht.
-
-Klappt es nicht, sagt die Meldung warum: Ein **abgelaufener** Code braucht einen neuen
-von der Lehrkraft. Sonst stimmt die Schreibweise nicht — oder der Code gehört zu einer
-Gruppe, für die er nicht gedacht war.
-
----
-
 
 ---
 
