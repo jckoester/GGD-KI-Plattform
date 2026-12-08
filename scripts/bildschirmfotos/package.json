@@ -1,0 +1,15 @@
+{
+  "name": "bildschirmfotos",
+  "private": true,
+  "description": "Bildschirmfotos für Hilfe und Produktseite aus einer Szenenliste (Päckchen BL Teil B, BN Teil 2)",
+  "type": "module",
+  "scripts": {
+    "fotos": "node fotografieren.mjs",
+    "probe": "node fotografieren.mjs --probe",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.49.0",
+    "yaml": "^2.6.0"
+  }
+}

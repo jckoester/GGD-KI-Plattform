@@ -1,0 +1,72 @@
+/**
+ * Szenenliste der Bildschirmfotos — laden, prüfen, auswählen (Päckchen BL Teil B, Schritt 8).
+ *
+ * Abhängigkeitsfrei bis auf das Einlesen der YAML-Datei (dynamischer Import), damit
+ * `node --test` im Prüflauf ohne node_modules läuft — wie die Sidecar-Tests.
+ */
+import path from 'node:path'
+
+/** Wohin Bilder dürfen: Hilfe und Produktseite. Alles andere ist ein Tippfehler. */
+export const ZIELORDNER = ['frontend/static/help-images/', 'site/seiten/bilder/']
+
+/** Was ein Schritt tun kann — je Schritt genau einer dieser Schlüssel. */
+export const SCHRITTE = ['klick', 'tippe', 'warte', 'warte_ms', 'druecke', 'zeige']
+
+const KENNUNG = /^[a-z0-9][a-z0-9_\-/.]*$/i
+
+export async function ladeSzenen(datei) {
+  const { readFile } = await import('node:fs/promises')
+  const { parse } = await import('yaml')
+  return parse(await readFile(datei, 'utf8'))
+}
+
+/**
+ * Prüft die Liste und gibt die Fehler zurück (leer = in Ordnung). Bild und Alternativtext werden
+ * zusammen gepflegt: Eine Szene ohne `alt` ist ein Fehler, nicht erst ein Fund der Hilfe.
+ */
+export function pruefeSzenen(liste) {
+  const fehler = []
+  if (!liste || typeof liste !== 'object') return ['Die Datei enthält keine Liste.']
+  const konten = liste.konten ?? {}
+  const gesehen = new Set()
+  const ziele = new Set()
+  for (const [i, s] of (liste.szenen ?? []).entries()) {
+    const wo = `Szene ${s?.id ?? `#${i + 1}`}`
+    if (!s?.id || !KENNUNG.test(s.id)) fehler.push(`${wo}: Kennung fehlt oder enthält Leerzeichen/Sonderzeichen.`)
+    if (gesehen.has(s?.id)) fehler.push(`${wo}: Kennung doppelt.`)
+    gesehen.add(s?.id)
+    if (!s?.adresse?.startsWith?.('/')) fehler.push(`${wo}: \`adresse\` muss mit / beginnen.`)
+    if (s?.konto != null && !(s.konto in konten)) fehler.push(`${wo}: Konto „${s.konto}“ steht nicht unter \`konten\`.`)
+    if (!s?.alt?.trim?.()) fehler.push(`${wo}: Alternativtext (\`alt\`) fehlt.`)
+    if (!s?.ziel || !ZIELORDNER.some((o) => s.ziel.startsWith(o)) || !s.ziel.endsWith('.png')) {
+      fehler.push(`${wo}: \`ziel\` muss eine PNG-Datei unter ${ZIELORDNER.join(' oder ')} sein.`)
+    } else if (s.ziel.includes('..')) {
+      fehler.push(`${wo}: \`ziel\` darf nicht mit .. aus dem Ordner führen.`)
+    }
+    if (ziele.has(s?.ziel)) fehler.push(`${wo}: \`ziel\` doppelt — zwei Szenen schrieben dieselbe Datei.`)
+    ziele.add(s?.ziel)
+    const a = s?.ausschnitt ?? 'fenster'
+    if (!(a === 'fenster' || a === 'seite' || (typeof a === 'object' && typeof a.element === 'string'))) {
+      fehler.push(`${wo}: \`ausschnitt\` ist „fenster“, „seite“ oder { element: <Selektor> }.`)
+    }
+    for (const [j, schritt] of (s?.schritte ?? []).entries()) {
+      const art = Object.keys(schritt ?? {})
+      if (art.length !== 1 || !SCHRITTE.includes(art[0])) {
+        fehler.push(`${wo}, Schritt ${j + 1}: genau einer von ${SCHRITTE.join(', ')}.`)
+      }
+    }
+  }
+  return fehler
+}
+
+/** Szenen nach Kennung oder Präfix (`hilfe/chat` nimmt alle Bilder der Chat-Seite). */
+export function waehleSzenen(szenen, auswahl = []) {
+  if (!auswahl.length) return szenen
+  return szenen.filter((s) => auswahl.some((a) => s.id === a || s.id.startsWith(a.endsWith('/') ? a : `${a}/`)
+    || s.id.startsWith(`${a}-`)))
+}
+
+/** Zielpfad: im Repository, oder bei `--probe` unter einem Ordner außerhalb (nichts wird eingecheckt). */
+export function zielPfad(szene, { wurzel, probe = null }) {
+  return path.join(probe ?? wurzel, szene.ziel)
+}

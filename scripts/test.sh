@@ -170,6 +170,10 @@ schritt "Scraper-Tests" '[0-9]+ (passed|failed).*' \
 # TeX-Motor selbst steckt im Smoke-Test (`npm run smoke`), der braucht node_modules des Sidecars.
 schritt "Sidecar-Tests" 'pass [0-9]+' \
   "node --test 'render-sidecar/test/*.test.mjs'"
+# Bildschirmfotos (BL Teil B): die Prüfung der Szenenliste, ohne node_modules. Die Fotos selbst
+# brauchen Playwright und eine laufende Plattform (`scripts/bildschirmfotos/README.md`).
+schritt "Bildschirmfotos-Tests" 'pass [0-9]+' \
+  "node --test 'scripts/bildschirmfotos/test/*.test.mjs'"
 # Produktseite (Päckchen BL): Vorbau- und Wächter-Tests mit der venv des Backends; der Bau selbst
 # nur, wenn die eigene venv der Seite da ist (`site/README.md`). `--strict` bricht bei toten Links
 # und Ankern ab — auch in `docs/`, die sonst niemand prüft —, der Wächter bei Anfragen an fremde

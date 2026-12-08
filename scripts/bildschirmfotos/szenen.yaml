@@ -1,0 +1,38 @@
+# Szenen der Bildschirmfotos — je Bild eine Szene (Päckchen BL Teil B, BN Teil 2).
+#
+# Bild und Alternativtext werden hier zusammen gepflegt. Felder je Szene:
+#   id         Kennung: hilfe/<seite>/<name> für die Hilfe, L1-1, U5-2 … für die Produktseite
+#   konto      Schlüssel unter `konten` (weglassen = nicht angemeldet)
+#   adresse    Pfad der Plattform, mit / am Anfang
+#   schritte   optional, je Schritt genau einer von:
+#                klick: <Selektor>      tippe: { in: <Selektor>, text: … }    warte: <Selektor>
+#                warte_ms: <Zahl>       druecke: <Taste>                     zeige: <Selektor> (Maus darüber)
+#   ausschnitt fenster (Vorgabe) | seite (ganze Seite) | { element: <Selektor>, rand: <px> }
+#   ziel       PNG unter frontend/static/help-images/ oder site/seiten/bilder/
+#   alt        Alternativtext — Pflicht
+#   verwendet  wo das Bild steht (Hilfeseite, Seite der Produktseite)
+#
+# Selektoren: Playwright (CSS, `text=…`, `role=button[name="…"]`).
+
+basis: http://localhost:4173
+fenster: { breite: 1280, hoehe: 800, dichte: 2 }
+
+konten:
+  # Bis zur Foto-Datenbank (Schritt 9) ein Konto der Dev-Umgebung; danach „Anna Berger“.
+  lehrerin: { benutzer: lehrer01 }
+
+szenen:
+  - id: probe/anmeldung
+    adresse: /
+    ausschnitt: fenster
+    ziel: site/seiten/bilder/probe/anmeldung.png
+    alt: Anmeldeseite der Plattform mit dem Knopf zum Anmelden
+    verwendet: Probe (Schritt 8), nicht eingecheckt
+
+  - id: probe/startseite
+    konto: lehrerin
+    adresse: /welcome
+    ausschnitt: fenster
+    ziel: site/seiten/bilder/probe/startseite.png
+    alt: Startseite einer Lehrkraft mit den Kacheln für den Schnelleinstieg
+    verwendet: Probe (Schritt 8), nicht eingecheckt
