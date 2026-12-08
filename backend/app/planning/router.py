@@ -204,11 +204,13 @@ async def _build_balance(
             )
         )
 
-    unzugewiesen = total_slots - len(assigned_slot_ids)
+    # Eine Klassenarbeit ist verplant, auch ohne Einheit — sie zählt nicht als „nicht zugewiesen“.
+    # Ein Puffer dagegen schon: Dort ist der Termin absichtlich freigehalten (Jan, 08.12.2026).
+    offen = [s for s in aktive_slots if s.id not in assigned_slot_ids and s.kategorie != "pruefung"]
     return BalanceRead(
-        items=items, total_slots=total_slots, unzugewiesen=unzugewiesen,
+        items=items, total_slots=total_slots, unzugewiesen=len(offen),
         stunden_gesamt=sum(s.periods for s in aktive_slots),
-        stunden_unzugewiesen=sum(s.periods for s in aktive_slots if s.id not in assigned_slot_ids),
+        stunden_unzugewiesen=sum(s.periods for s in offen),
     )
 
 

@@ -7,6 +7,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Behoben
 
+- Planer: Klassenarbeiten zählen über den Einheiten nicht mehr als „nicht zugewiesen“; Puffer weiterhin.
 - Planer: Direkt über die Adresse geöffnet (neu laden, Lesezeichen, Link von außen), blieb er bei „Jahresplanung wird
   geladen …“ stehen. Dieselbe Ursache konnte die Hilfe beim ersten Aufruf treffen.
 - Planer: „Stunden gesamt“ und „nicht zugewiesen“ über den Einheiten zählten Termine — eine Doppelstunde als eine.

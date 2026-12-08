@@ -299,6 +299,17 @@ async def test_bilanz_doppelstunde_zaehlt_zwei_stunden(
     assert bilanz["stunden_gesamt"] == sum(s["periods"] for s in alle)
     assert bilanz["stunden_unzugewiesen"] == bilanz["stunden_gesamt"] - 4
 
+    # Eine Klassenarbeit zählt nicht als „nicht zugewiesen“, ein Puffer schon (Jan, 08.12.2026).
+    frei = [s for s in alle if s["id"] not in {x["id"] for x in slots}][:2]
+    for slot, kategorie in zip(frei, ("pruefung", "puffer")):
+        resp = await test_client.patch(f"/planning/slots/{slot['id']}", json={"kategorie": kategorie},
+                                       headers=auth_headers)
+        assert resp.status_code == 200
+    nachher = (await test_client.get("/planning/groups/100/balance", headers=auth_headers)).json()
+    assert nachher["stunden_unzugewiesen"] == bilanz["stunden_unzugewiesen"] - frei[0]["periods"]
+    assert nachher["unzugewiesen"] == bilanz["unzugewiesen"] - 1
+    assert nachher["stunden_gesamt"] == bilanz["stunden_gesamt"]
+
 
 @pytest.mark.asyncio
 async def test_overview_liefert_feiertage_und_unterrichtsfreie(
