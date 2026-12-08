@@ -20,6 +20,7 @@ erfundenen Namen (Anna Berger, Mia K., Jonas T., Verwaltung), Chemie 8b als rote
 Backend auf Port **8100**, das Dev-Backend auf 8000 läuft weiter.
 
 ```bash
+../../backend/venv/bin/pip install -r requirements.txt   # einmal: time-machine, nur für die Foto-Umgebung
 export FOTO_PASSWORT=…                       # frei wählbar, gilt für alle Foto-Konten
 scripts/bildschirmfotos/umgebung.sh aufbauen # Datenbank neu (löscht eine alte Foto-DB), Bildungsplan CH/M, Assistenten
 scripts/bildschirmfotos/umgebung.sh fuellen  # Fachbegriffe, Curriculum Chemie 8, Verlaufsplan, Planer 8b, Werkstatt …
@@ -29,8 +30,12 @@ scripts/bildschirmfotos/umgebung.sh frontend # eigenes Terminal: baut ohne Schul
 
 - **Keine Modellaufrufe** beim Aufbau (`EMBEDDINGS_ENABLED=false`, kein Abgleich der Hilfe). Die Anmeldung
   legt die Konten aber im LiteLLM-Proxy der Dev-Umgebung an, wie jede Anmeldung.
-- **Datum:** Die Einheit „Redoxreaktionen“ beginnt zwei Wochen vor dem Aufbau, mit einer nachbereiteten Stunde
-  davor und einem Entwurf danach. Vor einem Fotolauf also neu aufbauen und füllen.
+- **Stundenplan:** Chemie 8b mit einer Doppelstunde dienstags (3./4.); die Kapitel des Curriculums der Reihe nach,
+  der Verlaufsplan der Fachschaft mit derselben Verteilung.
+- **„Heute“ der Fotos:** der zweite Termin der Einheit „Redoxreaktionen“, 7:45 Uhr — davor eine nachbereitete
+  Stunde, heute ein Entwurf. `fuellen` merkt das Datum in `data/foto/heute.txt`; das Foto-Backend läuft mit dieser
+  Uhr (`time-machine`, die Uhr läuft von dort weiter), der Browser bekommt dieselbe (`clock.setFixedTime`).
+  `FOTO_HEUTE` (ISO-Zeitpunkt) überschreibt beides.
 - **Daten** in `daten/`: Curriculum Chemie 8 und zwei Fassungen von „Oxidation“.
 - Das Skript bricht ab, wenn die Datenbank nicht „foto“ im Namen trägt.
 

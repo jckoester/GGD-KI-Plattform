@@ -11,7 +11,7 @@
  * `basis` bzw. FOTO_BASIS) — ohne Entwickler-Einblendungen. Angemeldet wird über die Schnittstelle des
  * Testadapters (`POST /api/auth/login`), einmal je Konto; das Passwort kommt aus FOTO_PASSWORT.
  */
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
@@ -35,6 +35,13 @@ function argumente(argv) {
   return a
 }
 
+/** „Heute“ der Fotos (ISO-Zeitpunkt): FOTO_HEUTE oder data/foto/heute.txt aus `umgebung.sh fuellen`. */
+function heute() {
+  const datei = path.join(WURZEL, 'data', 'foto', 'heute.txt')
+  const wert = process.env.FOTO_HEUTE || (existsSync(datei) ? readFileSync(datei, 'utf8').trim() : '')
+  return wert ? new Date(wert) : null
+}
+
 async function anmelden(browser, basis, fenster, konto) {
   const kontext = await browser.newContext({
     viewport: { width: fenster.breite, height: fenster.hoehe },
@@ -44,6 +51,9 @@ async function anmelden(browser, basis, fenster, konto) {
     locale: 'de-DE',
     timezoneId: 'Europe/Berlin',
   })
+  // Die Uhr des Browsers auf dasselbe „heute“ wie das Foto-Backend (Markierung „heute“, Wochen).
+  const zeitpunkt = heute()
+  if (zeitpunkt) await kontext.clock.setFixedTime(zeitpunkt)
   if (konto) {
     const passwort = process.env[konto.passwort_env ?? 'FOTO_PASSWORT']
     if (!passwort) throw new Error(`Passwort fehlt: Umgebungsvariable ${konto.passwort_env ?? 'FOTO_PASSWORT'} setzen.`)

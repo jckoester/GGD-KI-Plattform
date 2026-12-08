@@ -1,0 +1,4 @@
+# Nur für die Foto-Umgebung (umgebung.sh), nicht für die App:
+#   backend/venv/bin/pip install -r scripts/bildschirmfotos/requirements.txt
+# time-machine stellt die Uhr des Foto-Backends auf „heute“ der Fotos (FOTO_HEUTE).
+time-machine>=2.16

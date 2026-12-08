@@ -6,6 +6,7 @@ Datenbank „foto“ im Namen trägt. Die Dev-Datenbank bleibt unberührt.
 
     aufbauen   Datenbank von leer: Migrationen, Fächer, Bildungsplan Chemie und Mathematik,
                Methodik, Assistenten, Konten (data/foto/test_users.yaml), Unterrichtsgruppen.
+    backend    das Backend der Foto-Umgebung, die Uhr auf „heute“ der Fotos (time-machine).
     fuellen    Szenen-Daten über die echten Schnittstellen, mit echter Anmeldung (im Prozess,
                ohne laufenden Server): Fachbegriffe, Curriculum Chemie 8 (veröffentlicht),
                Jahresverlaufsplan, Planer der 8b mit Einheiten, Stundenentwurf und Nachbereitung,
@@ -57,7 +58,7 @@ GRUPPEN = [
 ]
 
 
-def _pruefe_umgebung() -> str:
+def _pruefe_umgebung(passwort: bool = True) -> str:
     url = os.environ.get("DATABASE_URL", "")
     try:
         datenbank = make_url(url).database or ""
@@ -65,7 +66,7 @@ def _pruefe_umgebung() -> str:
         datenbank = ""
     if "foto" not in datenbank:
         sys.exit("DATABASE_URL zeigt nicht auf eine Foto-Datenbank — bitte über umgebung.sh starten.")
-    if not os.environ.get("FOTO_PASSWORT"):
+    if passwort and not os.environ.get("FOTO_PASSWORT"):
         sys.exit("FOTO_PASSWORT setzen.")
     return url
 
@@ -133,11 +134,15 @@ async def aufbauen() -> None:
 
 # ── fuellen ──────────────────────────────────────────────────────────────────
 
-#: Stundenplan der 8b (F18): Dienstag 3./4. Stunde doppelt, Donnerstag 5. Stunde.
-RASTER_8B = [{"weekday": 1, "start_period": 3, "periods": 2}, {"weekday": 3, "start_period": 5, "periods": 1}]
-#: Die Einheit Redoxreaktionen beginnt so viele Tage vor dem Lauf — damit sie auf den Fotos die
-#: laufende ist, mit einer nachbereiteten Stunde davor und einem Entwurf danach.
-REDOX_VORLAUF_TAGE = 14
+#: Stundenplan der 8b (F18, Jan 08.12.): Chemie hat zwei Stunden, als Doppelstunde dienstags 3./4.
+RASTER_8B = [{"weekday": 1, "start_period": 3, "periods": 2}]
+#: „Heute“ der Fotos: der wievielte Termin der Einheit Redoxreaktionen. Davor liegt eine
+#: nachbereitete Stunde, heute steht ein Entwurf (Jan, 08.12.: Reihenfolge realistisch, das Datum
+#: passend — die Uhr des Foto-Backends stellt `time-machine`, nicht der Plan).
+HEUTE_TERMIN = 1
+#: Uhrzeit von „heute“ — vor der Stunde, damit „Heute“ auf der Startseite die Doppelstunde zeigt.
+HEUTE_UHRZEIT = (7, 45)
+HEUTE_DATEI = FOTO_DATEN / "heute.txt"
 
 ARBEITSBLATT = """# Oxidation von Metallen
 
@@ -223,12 +228,43 @@ async def _curriculum(anna: _Sitzung) -> tuple[str, list[dict]]:
     return cid, kapitel
 
 
-async def _verlaufsplan(anna: _Sitzung, kapitel: list[dict]) -> None:
+def _std(k: dict) -> int:
+    return int((k.get("metadata") or {}).get("std") or k.get("std") or 4)
+
+
+async def _termine_8b(anna: _Sitzung, kapitel: list[dict]) -> tuple[int, list[tuple[dict, list]]]:
+    """Stundenplan und Termine der 8b; die Kapitel der Reihe nach, je nach ihren Stunden."""
+    gid = (await _eine("SELECT id FROM groups WHERE slug = '8b-chemie'"))[0]
+    for hj in (1, 2):
+        await anna("PUT", f"/planning/groups/{gid}/pattern", json={"halbjahr": hj, "patterns": RASTER_8B})
+    await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": 1})
+    # Das zweite Halbjahr bestätigt (nicht „vorläufig“): „heute“ der Fotos liegt im März.
+    await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": 2})
+    slots = await _alle("SELECT id, date, periods FROM lesson_slots WHERE group_id = :g ORDER BY date, start_period",
+                        g=gid)
+    zuteilung, pos = [], 0
+    for k in kapitel:
+        n, stunden = 0, 0
+        # Kein Überhang: Eine Doppelstunde, die über das Kapitel hinausginge, bleibt beim nächsten —
+        # 21 Stunden werden 20, nicht 22 (sonst zeigt jedes Foto des Planers die Überhang-Warnung).
+        while pos + n < len(slots) and (stunden == 0 or stunden + slots[pos + n].periods <= _std(k)):
+            stunden += slots[pos + n].periods
+            n += 1
+        zuteilung.append((k, slots[pos:pos + n]))
+        pos += n
+    print(f"Termine 8b: {len(slots)} ({sum(s.periods for s in slots)} Stunden), "
+          f"davon {pos} für {len(kapitel)} Kapitel")
+    return gid, zuteilung
+
+
+async def _verlaufsplan(anna: _Sitzung, zuteilung: list[tuple[dict, list]]) -> None:
+    """Der Verlaufsplan der Fachschaft nach derselben Verteilung wie der Planer — eine Doppelstunde
+    je Woche, also so viele Wochen wie Termine."""
     from app.planning.calendar import load_school_year
 
     fach = (await _eine("SELECT id FROM subjects WHERE slug = 'chemie'"))[0]
-    abschnitte = [{"titel": k["title"], "wochen": max(1, round((k.get("metadata", {}).get("std") or k.get("std") or 4) / 3)),
-                   "kapitel_ids": [str(k["id"])]} for k in kapitel]
+    abschnitte = [{"titel": k["title"], "wochen": max(1, len(termine)), "kapitel_ids": [str(k["id"])]}
+                  for k, termine in zuteilung]
     plan = await anna("POST", "/context/verlaufsplaene", json={
         "subject_id": fach, "stufe": "8", "schuljahr": load_school_year().schuljahr,
         "planungsart": "kapitel", "abschnitte": abschnitte})
@@ -236,55 +272,38 @@ async def _verlaufsplan(anna: _Sitzung, kapitel: list[dict]) -> None:
     print(f"Jahresverlaufsplan Chemie 8: {len(abschnitte)} Abschnitte, beschlossen")
 
 
-def _std(k: dict) -> int:
-    return int((k.get("metadata") or {}).get("std") or k.get("std") or 4)
-
-
-async def _planer_8b(anna: _Sitzung, kapitel: list[dict]) -> None:
-    gid = (await _eine("SELECT id FROM groups WHERE slug = '8b-chemie'"))[0]
-    for hj in (1, 2):
-        await anna("PUT", f"/planning/groups/{gid}/pattern", json={"halbjahr": hj, "patterns": RASTER_8B})
-    await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": 1})
-    await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": 2, "vorlaeufig": True})
-    slots = await _alle("SELECT id, date, periods FROM lesson_slots WHERE group_id = :g ORDER BY date, start_period",
-                        g=gid)
-    heute = date.today()
-    redox_ab = heute - timedelta(days=REDOX_VORLAUF_TAGE)
-    redox = next(k for k in kapitel if k["title"].startswith("Redox"))
-    vorher = [k for k in kapitel if k is not redox and kapitel.index(k) < kapitel.index(redox)]
-    nachher = [k for k in kapitel if kapitel.index(k) > kapitel.index(redox)]
-
-    # Die Kapitel vor Redox teilen sich die Termine bis zum Beginn anteilig nach ihren Stunden.
-    frueh = [s for s in slots if s.date < redox_ab]
-    spaet = [s for s in slots if s.date >= redox_ab]
-    zuteilung: list[tuple[dict, list]] = []
-    summe = sum(_std(k) for k in vorher) or 1
-    pos = 0
-    for i, k in enumerate(vorher):
-        n = len(frueh) - pos if i == len(vorher) - 1 else round(len(frueh) * _std(k) / summe)
-        zuteilung.append((k, frueh[pos:pos + n]))
-        pos += n
-    pos = 0
-    for k in [redox, *nachher]:
-        n, stunden = 0, 0
-        while pos + n < len(spaet) and stunden < _std(k):
-            stunden += spaet[pos + n].periods
-            n += 1
-        zuteilung.append((k, spaet[pos:pos + n]))
-        pos += n
-
-    einheiten = {}
+async def _einheiten(anna: _Sitzung, gid: int, zuteilung: list[tuple[dict, list]]) -> None:
     for farbe, (k, termine) in enumerate(zuteilung):
         ue = await anna("POST", f"/planning/groups/{gid}/units",
                         json={"titel": k["title"], "kapitel_node_id": str(k["id"]), "farbe": farbe % 8})
-        einheiten[k["id"]] = ue["id"]
         for s in termine:
             await anna("PATCH", f"/planning/slots/{s.id}", json={"ue_node_id": ue["id"]})
-    print(f"Planer 8b: {len(slots)} Termine, {len(einheiten)} Einheiten; Redoxreaktionen ab {redox_ab:%d.%m.}")
+    print(f"Planer 8b: {len(zuteilung)} Einheiten")
 
-    redox_termine = next(t for k, t in zuteilung if k is redox)
-    await _stunden(anna, gid, redox, [s for s in redox_termine if s.date < heute],
-                   [s for s in redox_termine if s.date >= heute])
+
+def _heute_aus(termin_datum: date):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    return datetime(termin_datum.year, termin_datum.month, termin_datum.day, *HEUTE_UHRZEIT,
+                    tzinfo=ZoneInfo("Europe/Berlin"))
+
+
+def gemerktes_heute():
+    """„Heute“ der Fotos: FOTO_HEUTE (ISO-Zeitpunkt) oder, was `fuellen` gemerkt hat."""
+    from datetime import datetime
+
+    wert = os.environ.get("FOTO_HEUTE") or (HEUTE_DATEI.read_text().strip() if HEUTE_DATEI.exists() else "")
+    return datetime.fromisoformat(wert) if wert else None
+
+
+def uhr(zeitpunkt):
+    """Die Uhr des Prozesses auf `zeitpunkt` stellen; sie läuft von dort weiter (Anmeldung, Sitzung)."""
+    try:
+        import time_machine
+    except ImportError:
+        sys.exit("time-machine fehlt: backend/venv/bin/pip install -r scripts/bildschirmfotos/requirements.txt")
+    return time_machine.travel(zeitpunkt, tick=True)
 
 
 async def _stunden(anna: _Sitzung, gid: int, redox: dict, vergangen: list, kommend: list) -> None:
@@ -395,11 +414,33 @@ async def fuellen() -> None:
     await _wie_im_alltag(sitzungen)
     await _fachbegriffe(anna)
     _cid, kapitel = await _curriculum(anna)
-    await _verlaufsplan(anna, kapitel)
-    await _planer_8b(anna, kapitel)
-    await _werkstatt(anna)
-    await _eigener_assistent(anna)
+    gid, zuteilung = await _termine_8b(anna, kapitel)
+    await _verlaufsplan(anna, zuteilung)
+    await _einheiten(anna, gid, zuteilung)
+
+    redox, termine = next((k, t) for k, t in zuteilung if k["title"].startswith("Redox"))
+    heute = _heute_aus(termine[HEUTE_TERMIN].date)
+    HEUTE_DATEI.write_text(heute.isoformat())
+    print(f"Heute der Fotos: {heute:%a %d.%m.%Y %H:%M} (Einheit {redox['title']}, Termin {HEUTE_TERMIN + 1})")
+    # Was ein Datum trägt (Nachbereitung, Bewertungswochen), entsteht schon in der Zeit der Fotos.
+    with uhr(heute):
+        await anna.anmelden()     # die Sitzung von eben ist in der Zeit der Fotos abgelaufen
+        await _stunden(anna, gid, redox, termine[:HEUTE_TERMIN], termine[HEUTE_TERMIN:])
+        await _werkstatt(anna)
+        await _eigener_assistent(anna)
     print("Gefüllt.")
+
+
+def backend() -> None:
+    """Das Foto-Backend mit der Uhr auf „heute“ der Fotos (Port FOTO_PORT, Vorgabe 8100)."""
+    import uvicorn
+
+    zeitpunkt = gemerktes_heute()
+    if zeitpunkt is None:
+        sys.exit("Kein „heute“ bekannt — erst umgebung.sh fuellen (oder FOTO_HEUTE setzen).")
+    print(f"Foto-Backend: heute = {zeitpunkt:%a %d.%m.%Y %H:%M}")
+    with uhr(zeitpunkt):
+        uvicorn.run("app.main:app", port=int(os.environ.get("FOTO_PORT", "8100")), timeout_graceful_shutdown=3)
 
 
 if __name__ == "__main__":
@@ -408,5 +449,8 @@ if __name__ == "__main__":
         asyncio.run(aufbauen())
     elif was == "fuellen":
         asyncio.run(fuellen())
+    elif was == "backend":
+        _pruefe_umgebung(passwort=False)
+        backend()
     else:
         sys.exit(__doc__)

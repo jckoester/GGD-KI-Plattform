@@ -4,7 +4,7 @@
 #
 #   FOTO_PASSWORT=… scripts/bildschirmfotos/umgebung.sh aufbauen   Datenbank von leer aufbauen (löscht eine alte Foto-DB)
 #   FOTO_PASSWORT=… scripts/bildschirmfotos/umgebung.sh fuellen    Szenen-Daten anlegen (Curriculum, Planer, Werkstatt …)
-#   scripts/bildschirmfotos/umgebung.sh backend                    Backend der Foto-Umgebung (Port 8100)
+#   scripts/bildschirmfotos/umgebung.sh backend                    Backend der Foto-Umgebung (Port 8100), Uhr auf „heute“ der Fotos
 #   scripts/bildschirmfotos/umgebung.sh frontend                   Frontend bauen (ohne Schulname/Logo) und auf 4173 zeigen
 #
 # Die Datenbank heißt ggd_ki_foto auf demselben Server wie DATABASE_URL (überschreibbar: FOTO_DATABASE_URL).
@@ -38,8 +38,10 @@ case "${1:-}" in
     cd "$WURZEL/backend"
     exec venv/bin/python scripts/foto_welt.py "$1" ;;
   backend)
+    # Mit der Uhr auf „heute“ der Fotos (data/foto/heute.txt aus `fuellen`, oder FOTO_HEUTE).
     cd "$WURZEL/backend"
-    exec venv/bin/uvicorn app.main:app --port "$FOTO_PORT" --timeout-graceful-shutdown 3 ;;
+    export FOTO_PORT
+    exec venv/bin/python scripts/foto_welt.py backend ;;
   frontend)
     cd "$WURZEL/frontend"
     # Kein Schulname, kein Logo (F21): Es erscheint der Name der Software.
