@@ -110,3 +110,19 @@ export function toteVerweiseBeschriftungen(curr, ids) {
     return m ? m[1] : spalten.get(id) || id
   })
 }
+
+/**
+ * Was beim Verlassen des Curriculum-Editors geschieht (Hilfe-Durchsicht D, Schritt 5.3).
+ *
+ * - `null`: einfach gehen — nichts ungespeichert, schon bestätigt, oder nur ein Sprung auf derselben Seite.
+ * - `'browser'`: Tab schließen, neu laden, fremde Adresse (`leave`) — nur die Rückfrage des Browsers ist
+ *   möglich; eigener Text wird dort nicht angezeigt.
+ * - `'dialog'`: Weg innerhalb der Plattform (Link, Zurück-Taste, „Abbrechen“) — eigene Rückfrage.
+ */
+export function verlassenArt(nav, { dirty = false, bestaetigt = false } = {}) {
+  if (!dirty || bestaetigt || !nav) return null
+  if (nav.type === 'leave') return 'browser'
+  if (!nav.to) return null
+  if (nav.from && nav.to.url.pathname === nav.from.url.pathname) return null
+  return 'dialog'
+}

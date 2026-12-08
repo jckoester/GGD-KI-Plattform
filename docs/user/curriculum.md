@@ -267,10 +267,11 @@ Curriculum  (Fach + Jahrgangsstufe)
 5. **Speichern** oben rechts. Geklappt hat es, wenn „Curriculum erfolgreich gespeichert.“
    erscheint.
 
-> [!WARNING]
-> **Der Editor speichert nicht von selbst.** **Zurück** und **Abbrechen** schließen ihn ohne
-> Rückfrage — was du seit dem letzten Speichern geändert hast, ist dann weg. Speichere bei
-> längerer Arbeit zwischendurch.
+> [!NOTE]
+> **Der Editor speichert nicht von selbst.** Willst du ihn mit Ungespeichertem verlassen — über
+> **Zurück**, **Abbrechen**, die Zurück-Taste des Browsers oder einen Link —, fragt er nach, ob du die Änderungen
+> verwerfen willst. Beim Schließen des Tabs fragt der Browser. Speichere bei längerer Arbeit
+> trotzdem zwischendurch.
 
 **Kapitel** gliedern das Schuljahr, **Lernsequenzen** die Kapitel. Ein Kapitel lässt sich
 über den Pfeil im Kopf **einklappen** — bei langen Curricula die schnellste Art, den

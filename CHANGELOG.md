@@ -20,6 +20,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   zurück, nicht seine Kapitel und Lernsequenzen. Curricula, Kapitel und Lernsequenzen bleiben jetzt archiviert.
 - Curricula, Kapitel und Lernsequenzen ließen sich über die allgemeinen Wege einzeln archivieren; der Rest des
   Curriculums blieb dann aktiv. Archiviert wird ein Curriculum jetzt nur als Ganzes, mit „Archivieren“ in seiner Ansicht.
+- Curriculum-Editor: Wer ihn mit ungespeicherten Änderungen verließ („Abbrechen“, Zurück-Taste, Link), verlor sie
+  ohne Rückfrage. Jetzt fragt der Editor nach; beim Schließen des Tabs fragt der Browser.
 - Fachseite: Den Knopf „Neues Curriculum“ sahen alle Lehrkräfte, angelegt wurde aber erst mit Recht. Er erscheint
   jetzt nur noch für die, die anlegen dürfen.
 

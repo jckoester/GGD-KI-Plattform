@@ -1,6 +1,6 @@
 <script>
     import { page } from "$app/stores";
-    import { goto } from "$app/navigation";
+    import { beforeNavigate, goto } from "$app/navigation";
     import {
         getCurriculum,
         updateCurriculumMeta,
@@ -15,7 +15,8 @@
         nimmCurriculumZurueck,
     } from "$lib/api.js";
     import { kannZuruecknehmen, rueckgaengigTitel, zurueckgenommenMeldung } from "$lib/curriculum_verlauf.js";
-    import { kapitelStd, curriculumStd, ENTWURF_HINWEIS, toteVerweiseBeschriftungen, vorlageHinweis } from "$lib/curriculum.js";
+    import { kapitelStd, curriculumStd, ENTWURF_HINWEIS, toteVerweiseBeschriftungen, vorlageHinweis, verlassenArt } from "$lib/curriculum.js";
+    import Dialog from "$lib/components/Dialog.svelte";
     import { deriveRefsFromEntries } from "$lib/curriculum_kanten.js";
     import CurriculumTable from "$lib/components/CurriculumTable.svelte";
     import CurriculumRahmen from "$lib/components/CurriculumRahmen.svelte";
@@ -458,6 +459,24 @@
         goto(`/knowledge/curriculum/${$page.params.id}`);
     }
 
+    // Rückfrage beim Verlassen mit ungespeicherten Änderungen (Hilfe-Durchsicht D, Schritt 5.3).
+    // Gilt für jeden Weg hinaus: „Abbrechen“, Zurück-Taste, Links in der Seitenleiste. Beim
+    // Schließen des Tabs bleibt nur die Rückfrage des Browsers.
+    let verlassenZiel = $state(null);
+    let verlassenBestaetigt = false;
+    beforeNavigate((nav) => {
+        const art = verlassenArt(nav, { dirty, bestaetigt: verlassenBestaetigt });
+        if (!art) return;
+        nav.cancel();
+        if (art === "dialog") verlassenZiel = nav.to.url;
+    });
+    function verwerfenUndGehen() {
+        const ziel = verlassenZiel;
+        verlassenZiel = null;
+        verlassenBestaetigt = true;
+        goto(ziel);
+    }
+
     // Beschriftung der Schließen-Schaltfläche. Sie tut immer dasselbe — zurück zur
     // Leseansicht — bedeutet aber je nach Stand etwas anderes: Bei ungespeicherten
     // Änderungen gehen die verloren, das ist ein Abbruch. Ist alles gespeichert, gibt
@@ -657,6 +676,32 @@
     </div>
 
     <!-- Sticky-Footer: überlagert den Inhalt, nur sichtbar wenn obere Aktionen weggescrollt -->
+    <Dialog
+        open={!!verlassenZiel}
+        onClose={() => (verlassenZiel = null)}
+        titelId="verlassen-titel"
+        breite="max-w-md"
+    >
+        <h2 id="verlassen-titel" class="text-base font-semibold text-light-tx dark:text-dark-tx mb-2">
+            Änderungen verwerfen?
+        </h2>
+        <p class="text-sm text-light-tx dark:text-dark-tx mb-4">
+            Im Curriculum ist etwas nicht gespeichert. Gehst du jetzt, ist es verloren.
+        </p>
+        <div class="flex justify-end gap-3">
+            <button
+                onclick={() => (verlassenZiel = null)}
+                class="px-4 py-2 text-sm rounded-lg text-light-tx-2 dark:text-dark-tx-2
+                       hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
+            >Weiter bearbeiten</button>
+            <button
+                onclick={verwerfenUndGehen}
+                class="px-4 py-2 text-sm rounded-lg font-medium bg-light-re dark:bg-dark-re-fill text-on-fill
+                       hover:opacity-90 transition-opacity"
+            >Verwerfen</button>
+        </div>
+    </Dialog>
+
     {#if canEdit && showStickyFooter}
         <div
             class="absolute bottom-0 left-0 right-0 border-t border-light-ui-3 dark:border-dark-ui-3 bg-light-bg/95 dark:bg-dark-bg/95 backdrop-blur px-6 py-2 flex gap-2 items-center justify-end"

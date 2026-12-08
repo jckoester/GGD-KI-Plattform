@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { lernsequenzStd, kapitelStd, curriculumStd, ersetztHinweis, toteVerweiseBeschriftungen, entwurfHinweis, ENTWURF_HINWEIS, ENTWURF_NUR_LESEN, vorlageHinweis, quelleText, darfCurriculaAnlegen, darfCurriculaImportieren } from './curriculum.js'
+import { lernsequenzStd, kapitelStd, curriculumStd, ersetztHinweis, toteVerweiseBeschriftungen, entwurfHinweis, ENTWURF_HINWEIS, ENTWURF_NUR_LESEN, vorlageHinweis, quelleText, darfCurriculaAnlegen, darfCurriculaImportieren, verlassenArt } from './curriculum.js'
 
 describe('lernsequenzStd', () => {
     it('liest eine Zahl', () => {
@@ -142,5 +142,37 @@ describe('„Neues Curriculum“ nur mit Recht (Hilfe-Durchsicht D, 5.2)', () =>
         const davor = seite.slice(0, knopf)
         expect(davor.lastIndexOf('{#if darfAnlegen}')).toBeGreaterThan(davor.lastIndexOf('{/if}'))
         expect(seite).toMatch(/darfAnlegen = \$derived\(darfCurriculaAnlegen\(/)
+    })
+})
+
+describe('verlassenArt (Hilfe-Durchsicht D, 5.3)', () => {
+    const nav = (type, von, nach) => ({
+        type, from: von ? { url: new URL(von, 'http://x') } : null, to: nach ? { url: new URL(nach, 'http://x') } : null,
+    })
+    const editor = '/knowledge/curriculum/1/edit'
+    it('ohne Änderungen oder bestätigt: gehen', () => {
+        expect(verlassenArt(nav('goto', editor, '/knowledge/curriculum/1'), { dirty: false })).toBe(null)
+        expect(verlassenArt(nav('goto', editor, '/chat'), { dirty: true, bestaetigt: true })).toBe(null)
+    })
+    it('innerhalb der Plattform: eigene Rückfrage — auch Zurück-Taste und Links', () => {
+        for (const typ of ['goto', 'link', 'popstate']) {
+            expect(verlassenArt(nav(typ, editor, '/knowledge/curriculum/1'), { dirty: true })).toBe('dialog')
+        }
+    })
+    it('Tab schließen oder neu laden: Rückfrage des Browsers', () => {
+        expect(verlassenArt(nav('leave', editor, null), { dirty: true })).toBe('browser')
+    })
+    it('Sprung auf derselben Seite (Anker) fragt nicht', () => {
+        expect(verlassenArt(nav('link', editor, `${editor}#kapitel-2`), { dirty: true })).toBe(null)
+    })
+})
+
+describe('Curriculum-Editor fragt beim Verlassen (5.3)', () => {
+    it('hängt verlassenArt an beforeNavigate und nutzt den Dialog, kein confirm()', async () => {
+        const { readFileSync } = await import('node:fs')
+        const seite = readFileSync(new URL('../routes/(app)/knowledge/curriculum/[id]/edit/+page.svelte', import.meta.url), 'utf8')
+        expect(seite).toMatch(/beforeNavigate\(\(nav\) => \{\s*const art = verlassenArt\(nav/)
+        expect(seite).toContain('<Dialog')
+        expect(seite).not.toMatch(/\bconfirm\(/)
     })
 })
