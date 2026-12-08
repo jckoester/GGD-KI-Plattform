@@ -17,10 +17,13 @@ Inbetriebnahme-Prüfung.
 from __future__ import annotations
 
 import ipaddress
+import os
+import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import date
 from typing import Any, Optional
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlsplit
 
 ERROR = "error"
 WARNING = "warning"
@@ -53,8 +56,12 @@ def pruefe_produktion(
     auth_config: Any = None,
     schuljahr: Any = None,
     heute: Optional[date] = None,
+    umgebung: Optional[Mapping[str, str]] = None,
 ) -> list[Befund]:
-    """Gleicht die Betriebswerte ab. ``auth_config``/``schuljahr`` optional (dann übersprungen)."""
+    """Gleicht die Betriebswerte ab. ``auth_config``/``schuljahr`` optional (dann übersprungen).
+
+    ``umgebung``: die Umgebungsvariablen (Vorgabe ``os.environ``) — für die ``PUBLIC_…``-Werte des
+    Frontends, die nicht in ``settings`` stehen."""
     from app.config import _MIN_SECRET_LEN, _PLACEHOLDER_MASTER_KEYS, _PLACEHOLDER_SECRETS
 
     befunde: list[Befund] = []
@@ -227,6 +234,9 @@ def pruefe_produktion(
             "selben Postfach — technisch erlaubt, aber die Trennung der Rollen lebt davon.",
         ))
 
+    # ── Logo von einem anderen Server (Hilfe-Durchsicht D, Schritt 11) ───────
+    befunde += _pruefe_logo(settings, os.environ if umgebung is None else umgebung)
+
     # ── Betrieb (0.76): Mail bei gescheiterten Läufen und knappem Speicher ───
     if smtp_host and smtp_from and not (getattr(settings, "ops_notify_to", []) or []):
         befunde.append(Befund(
@@ -236,6 +246,31 @@ def pruefe_produktion(
             "geht nicht hinaus.",
         ))
 
+    return befunde
+
+
+_LOGO_VARIABLEN = ("PUBLIC_SCHOOL_LOGO_URL", "PUBLIC_SCHOOL_LOGO_URL_LIGHT", "PUBLIC_SCHOOL_LOGO_URL_DARK")
+
+
+def _pruefe_logo(settings: Any, umgebung: Mapping[str, str]) -> list[Befund]:
+    """Ein Logo auf einem anderen Server zeigt die Plattform nicht an: Die CSP in nginx lässt Bilder
+    nur von der eigenen Adresse zu (`img-src 'self' data: blob:`). Ohne diesen Befund fiele das erst
+    am fehlenden Logo nach einem Update auf. Eigene Adresse = Herkunft von ``frontend_origin``."""
+    eigene = urlsplit(str(getattr(settings, "frontend_origin", "") or ""))
+    befunde = []
+    for name in _LOGO_VARIABLEN:
+        wert = (umgebung.get(name) or "").strip()
+        if not re.match(r"^(?:[a-z][a-z0-9+.-]*:)?//", wert, re.I):
+            continue  # leer oder ein Pfad wie /static/logo.png
+        ziel = urlsplit(wert if "://" in wert else f"https:{wert}")
+        if eigene.netloc and ziel.netloc.lower() == eigene.netloc.lower():
+            continue
+        befunde.append(Befund(
+            WARNING,
+            f"{name} zeigt auf einen anderen Server ({ziel.netloc}). Die Content-Security-Policy "
+            "lässt Bilder nur von der eigenen Adresse zu — das Logo erscheint nicht. Datei nach "
+            "`static/` legen und `/static/…` eintragen, dann das Frontend neu bauen.",
+        ))
     return befunde
 
 

@@ -20,6 +20,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Ordner `static/` unter `/static/` aus — der dokumentierte Weg für ein lokales Logo funktionierte bisher nicht.
   **Prod: Logo nach `static/` legen, `PUBLIC_SCHOOL_LOGO_URL…` auf `/static/…` umstellen, Frontend neu bauen;**
   ein Logo auf einem anderen Server erscheint sonst nicht mehr.
+- Betriebsprüfung (`check_production.py`) warnt, wenn `PUBLIC_SCHOOL_LOGO_URL…` auf einen anderen Server zeigt.
+- `docker-compose.yml`: Das Backend bindet `./static` nicht mehr ein — es las den Ordner nie; ausgeliefert wird er
+  von nginx.
 
 - Schüler:innen sehen „Meine Fächer“ immer in der Seitenleiste, auch ohne Fach — dort steht „Einer Gruppe
   beitreten“.

@@ -16,6 +16,14 @@ import pytest
 from app.core.production_check import ERROR, INFO, WARNING, pruefe_betrieb, pruefe_produktion
 
 
+@pytest.fixture(autouse=True)
+def _ohne_logo_aus_der_umgebung(monkeypatch):
+    """Die Logo-Prüfung liest `os.environ` — eine fremde Logo-Adresse in der Shell soll die übrigen
+    Tests („meldet nichts“) nicht rot färben."""
+    for name in ("PUBLIC_SCHOOL_LOGO_URL", "PUBLIC_SCHOOL_LOGO_URL_LIGHT", "PUBLIC_SCHOOL_LOGO_URL_DARK"):
+        monkeypatch.delenv(name, raising=False)
+
+
 def _settings(**over):
     """Eine tadellose Produktionskonfiguration — jeder Test bricht genau eine Sache."""
     basis = dict(
@@ -67,7 +75,7 @@ def _texte(befunde, level=None):
 def test_saubere_konfiguration_meldet_nichts():
     """Die Gegenprobe zu allem Folgenden — sonst prüfte die Suite nur ihre eigenen Fehler."""
     befunde = pruefe_produktion(
-        _settings(), _auth(), _schuljahr(), heute=date(2026, 9, 20)
+        _settings(), _auth(), _schuljahr(), heute=date(2026, 9, 20), umgebung={}
     )
     assert befunde == [], _texte(befunde)
 
@@ -387,3 +395,25 @@ def test_ohne_statusdateien_nur_info(tmp_path):
 
 def test_zustand_nicht_ermittelbar(tmp_path):
     assert [b.level for b in pruefe_betrieb(None)] == [WARNING]
+
+
+# ── Logo auf einem anderen Server (Hilfe-Durchsicht D, Schritt 11) ───────────────
+# Ohne den Befund: Nach dem Update mit der CSP `img-src 'self'` fehlt das Logo, und niemand weiß warum.
+
+def _logo_befunde(**umgebung):
+    return [b for b in pruefe_produktion(_settings(), umgebung=umgebung) if "LOGO" in b.message]
+
+
+def test_logo_auf_anderem_server_warnt():
+    befunde = _logo_befunde(PUBLIC_SCHOOL_LOGO_URL_LIGHT="https://www.beispielschule.de/logo.png")
+    assert len(befunde) == 1 and befunde[0].level == WARNING
+    assert "www.beispielschule.de" in befunde[0].message and "/static/" in befunde[0].message
+
+
+def test_logo_protokollrelativ_warnt():
+    assert _logo_befunde(PUBLIC_SCHOOL_LOGO_URL="//cdn.example/logo.svg")
+
+
+@pytest.mark.parametrize("wert", ["", "/static/logo.png", "https://ki.beispielschule.de/static/logo.png"])
+def test_logo_lokal_oder_eigene_adresse_ist_in_ordnung(wert):
+    assert _logo_befunde(PUBLIC_SCHOOL_LOGO_URL=wert) == []

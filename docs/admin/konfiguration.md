@@ -271,7 +271,8 @@ Mehr dazu: [Datensicherung](updates-und-wartung.md#datensicherung-seit-073).
 > Content-Security-Policy lässt Bilder nur von der eigenen Adresse zu (`img-src 'self' data: blob:`).
 > Sie verhindert, dass Text eines Modells fremde Bilder nachlädt und dabei Daten an Dritte gibt.
 > Die `PUBLIC_…`-Werte werden beim Bau des Frontends eingesetzt — nach einer Änderung das
-> Frontend neu bauen.
+> Frontend neu bauen. `scripts/check_production.py` warnt, wenn eine Logo-Adresse auf einen
+> anderen Server zeigt als `FRONTEND_ORIGIN`.
 
 ### Upload-Grenzen
 

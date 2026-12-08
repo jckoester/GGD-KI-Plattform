@@ -137,7 +137,6 @@ services:
       # `budget_tiers.yaml` bzw. `school_year.yaml` (bis 0.15.0 schreibgeschützt —
       # beide scheiterten). Der Start meldet, wenn es trotzdem nicht geht.
       - ./config:/app/config
-      - ./static:/app/static:ro
       - ./data:/app/data
     depends_on:
       db:
