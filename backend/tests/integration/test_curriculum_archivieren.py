@@ -162,3 +162,60 @@ async def test_archiviertes_kommt_auf_keinem_weg_zurueck(db):
         node = await db.get(ContextNode, nid)
         await db.refresh(node)
         assert node.status == "archived"
+
+
+async def test_aus_dem_archiv_entsteht_ein_neuer_entwurf(db):
+    """Schritt 5.1b (Jan, 08.12., ersetzt E16): Ein archiviertes Curriculum kommt nicht zurück, dient
+    aber als Vorlage für einen Entwurf. Der ersetzt beim Veröffentlichen das geltende Curriculum."""
+    from datetime import datetime, timedelta, timezone
+
+    alt, _ = await import_curriculum_from_draft(db, zu_entwurf(_datei("Stoffe", "Reaktionen", "Früher")).entwurf,
+                                                "system")
+    kapitel, _ = await _baum(db, alt)
+    # Ein Kapitel, das schon vorher einzeln archiviert war, gehört nicht in die Kopie.
+    frueher = next(k for k in kapitel if k.title == "Früher")
+    frueher.status, frueher.archived_at = "archived", datetime.now(timezone.utc) - timedelta(days=30)
+    await db.flush()
+    # Das geltende Curriculum derselben Stufe (von Hand aktiv, wie oben).
+    neu_gilt, _ = await import_curriculum_from_draft(db, zu_entwurf(_datei("Stoffe")).entwurf, "zweit",
+                                                     als_entwurf=True)
+    async with _client(db) as c:
+        assert (await c.post(f"/context/curricula/{alt}/archive")).status_code == 200
+    for node in [await db.get(ContextNode, neu_gilt), *sum(await _baum(db, neu_gilt), [])]:
+        node.status = "active"
+    await db.flush()
+
+    async with _client(db, FREMD) as c:
+        assert (await c.post(f"/context/curricula/{alt}/copy")).status_code == 403
+    async with _client(db) as c:
+        r = await c.post(f"/context/curricula/{alt}/copy")
+        assert r.status_code == 201, r.text
+        entwurf = uuid.UUID(r.json()["id"])
+        zweit = await c.post(f"/context/curricula/{alt}/copy")
+        assert zweit.status_code == 409 and zweit.json()["detail"]["entwurf_id"] == str(entwurf)
+
+    e = await db.get(ContextNode, entwurf)
+    assert e.status == "draft" and e.owner_pseudonym == ADMIN.sub
+    assert e.metadata_["aus_archiv"] == str(alt) and "kopie_von" not in e.metadata_
+    e_kapitel, e_sequenzen = await _baum(db, entwurf)
+    assert sorted(k.title for k in e_kapitel) == ["Reaktionen", "Stoffe"]
+    assert len(e_sequenzen) == 2
+    assert all(k.status == "draft" and "kopie_von" not in (k.metadata_ or {}) for k in e_kapitel)
+    original = await db.get(ContextNode, alt)
+    await db.refresh(original)
+    assert original.status == "archived"
+
+    async with _client(db) as c:
+        r = await c.post(f"/context/curricula/{entwurf}/publish")
+        assert r.status_code == 409 and r.json()["detail"]["grund"] == "gleiche_stufe"
+        r = await c.post(f"/context/curricula/{entwurf}/publish", params={"ersetzen": str(neu_gilt)})
+        assert r.status_code == 200, r.text
+    gilt = await db.get(ContextNode, neu_gilt)
+    await db.refresh(gilt)
+    await db.refresh(e)
+    assert gilt.status == "archived" and e.status == "active"
+    # Das Kapitel gleichen Titels hat sein Vorbild im ersetzten Curriculum gefunden.
+    stoffe_gilt = next(k for k in (await _baum(db, neu_gilt))[0] if k.title == "Stoffe")
+    stoffe_neu = next(k for k in e_kapitel if k.title == "Stoffe")
+    await db.refresh(stoffe_neu)
+    assert stoffe_neu.metadata_["kopie_von"] == str(stoffe_gilt.id)

@@ -2,7 +2,8 @@
   import ZurueckLink from '$lib/components/ZurueckLink.svelte'
   import { bausteinPfad } from '$lib/rueckweg.js'
   import { page } from '$app/stores'
-  import { getContextNodes, deleteContextNode, reactivateContextNode } from '$lib/api.js'
+  import { goto } from '$app/navigation'
+  import { getContextNodes, deleteContextNode, reactivateContextNode, kopiereCurriculumAlsEntwurf } from '$lib/api.js'
   import { ZURUECKHOLEN_GESPERRT } from '$lib/meine_bausteine.js'
   import { CONTENT_TYPES, CATEGORY_LABELS, CONTENT_TYPE_LABELS, SCOPE_ANCHOR_CONTENT_TYPES } from '$lib/taxonomy.js'
   import NodeTypeIcon from '$lib/components/NodeTypeIcon.svelte'
@@ -89,6 +90,23 @@
         : `„${zurueck.title}" ist wieder aktiv und läuft nicht ab.`
     } catch (e) {
       error = e.message
+    }
+  }
+
+  // Ein archiviertes Curriculum kommt nicht zurück, dient aber als Vorlage für einen neuen
+  // Entwurf (Hilfe-Durchsicht D, 5.1b). Gibt es schon einen, führt der Knopf dorthin.
+  let kopiertId = $state(null)
+  async function alsEntwurfKopieren(node) {
+    error = null
+    hinweis = null
+    kopiertId = node.id
+    try {
+      const { id } = await kopiereCurriculumAlsEntwurf(node.id)
+      goto(`/knowledge/curriculum/${id}/edit`)
+    } catch (e) {
+      error = e.message
+    } finally {
+      kopiertId = null
     }
   }
 
@@ -239,10 +257,20 @@
               <td class="px-3 py-2" onclick={e => e.stopPropagation()}>
                 <div class="flex gap-2 items-center">
                   <!-- Curricula samt Kapiteln und Lernsequenzen bleiben archiviert (Hilfe-Durchsicht D,
-                       Schritt 5.1a) — einzeln zurückgeholt stünde ein Curriculum ohne Kapitel da. -->
-                  {#if ZURUECKHOLEN_GESPERRT.has(node.content_type)}
+                       Schritt 5.1a) — einzeln zurückgeholt stünde ein Curriculum ohne Kapitel da.
+                       Ein Curriculum dient stattdessen als Vorlage für einen neuen Entwurf (5.1b). -->
+                  {#if node.content_type === 'curriculum'}
+                    <button
+                      onclick={() => alsEntwurfKopieren(node)}
+                      disabled={kopiertId === node.id}
+                      title="Legt einen neuen Entwurf mit Kapiteln und Lernsequenzen an — dieses Curriculum bleibt archiviert"
+                      class="text-xs text-light-bl dark:text-dark-bl hover:underline transition-colors disabled:opacity-50"
+                    >
+                      {kopiertId === node.id ? 'Kopiere…' : 'Als Entwurf kopieren'}
+                    </button>
+                  {:else if ZURUECKHOLEN_GESPERRT.has(node.content_type)}
                     <span class="text-xs text-light-tx-3 dark:text-dark-tx-3"
-                          title="Ein archiviertes Curriculum lässt sich nicht zurückholen — für ein neues legst du einen Entwurf an.">
+                          title="Kapitel und Lernsequenzen eines archivierten Curriculums lassen sich nicht zurückholen — kopiere das Curriculum als Entwurf.">
                       bleibt archiviert
                     </span>
                   {:else}

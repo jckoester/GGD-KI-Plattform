@@ -329,22 +329,30 @@ def _clone_node(src: ContextNode, **overrides) -> ContextNode:
     return ContextNode(**data)
 
 
-async def _children(db: AsyncSession, parent_id, content_type: str) -> list[ContextNode]:
+async def _children(db: AsyncSession, parent_id, content_type: str, *, archiviert_seit=None) -> list[ContextNode]:
+    """Teile eines Curriculums oder Kapitels, die in eine Kopie gehören.
+
+    Archivierte und gelöschte Teile kamen bis 0.45 mit in die Kopie. Ausnahme `archiviert_seit`
+    (Kopie eines archivierten Curriculums, Hilfe-Durchsicht D, 5.1b): dann auch die Teile, die
+    mit dem Curriculum archiviert wurden — Archivieren und Ersetzen stempeln den ganzen Baum mit
+    derselben Zeit; früher einzeln archivierte Teile liegen davor und bleiben draußen."""
     rows = await db.execute(sa.text("""
         SELECT n.id FROM context_nodes n
         JOIN context_edges e ON e.from_node_id = n.id
         WHERE e.to_node_id = CAST(:pid AS uuid) AND e.relation = 'part_of'
           AND n.content_type = :ct
-          -- Archivierte und gelöschte Teile kamen bis 0.45 mit in die Kopie.
-          AND n.status IN ('active', 'draft')
+          AND (n.status IN ('active', 'draft')
+               OR (CAST(:seit AS timestamptz) IS NOT NULL AND n.status = 'archived'
+                   AND n.archived_at >= CAST(:seit AS timestamptz)))
         ORDER BY (n.metadata->>'reihenfolge')::int NULLS LAST
-    """), {"pid": str(parent_id), "ct": content_type})
+    """), {"pid": str(parent_id), "ct": content_type, "seit": archiviert_seit})
     ids = [r[0] for r in rows.all()]
     return [await db.get(ContextNode, nid) for nid in ids]
 
 
 async def duplicate_curriculum(
     db: AsyncSession, curriculum_id: UUID, *, owner: str | None = None, titel: str | None = None,
+    aus_archiv: bool = False,
 ) -> tuple[UUID, dict[str, str]]:
     """Tiefe Kopie des Curriculum-Baums (Curriculum + Kapitel + Lernsequenzen + Kanten).
 
@@ -355,6 +363,13 @@ async def duplicate_curriculum(
     gehört ``owner`` (wer kopiert; E12: darf den Entwurf löschen) und merkt sich am Curriculum
     und an jedem Kapitel das Original (`kopie_von`): Beim Veröffentlichen ersetzt sie den
     Vorgänger, und die Einheiten wandern auf das entsprechende Kapitel (E15).
+
+    **Aus dem Archiv** (`aus_archiv`, Hilfe-Durchsicht D, 5.1b; ersetzt E16 „Reaktivieren“):
+    Kopiert wird der mit dem Curriculum archivierte Baum. Die Kopie merkt sich das Original als
+    Vorlage (`aus_archiv`), nicht als `kopie_von` — ein archiviertes Curriculum ersetzt man nicht.
+    Beim Veröffentlichen läuft sie wie ein neuer Entwurf: Gilt für die Stufe schon ein Curriculum,
+    wählt man, dass der Entwurf es ersetzt (0.64), und die Kapitel finden ihr Vorbild dort über
+    den Titel. Ohne `kopie_von` an den Kapiteln — sonst fände dieser Abgleich sie nicht.
     """
     from app.context.curriculum_entwurf import ENTWURF
 
@@ -373,19 +388,22 @@ async def duplicate_curriculum(
     new_cur = kopie(cur, title=titel if titel is not None else f"{cur.title or ''} (Kopie)")
     # Die Kennzeichnung als eingespielte Vorlage (0.62, BH) gilt dem Import, nicht der Kopie;
     # `quelle` (woraus der Inhalt stammt) wandert mit.
-    new_cur.metadata_ = {**{k: v for k, v in (new_cur.metadata_ or {}).items() if k != "vorlage"},
-                         "kopie_von": str(cur.id)}
+    herkunft = {"aus_archiv": str(cur.id)} if aus_archiv else {"kopie_von": str(cur.id)}
+    new_cur.metadata_ = {**{k: v for k, v in (new_cur.metadata_ or {}).items()
+                            if k not in ("vorlage", "kopie_von", "aus_archiv")}, **herkunft}
     db.add(new_cur)
     await db.flush()
 
     ls_map: dict[str, str] = {}
-    for kap in await _children(db, curriculum_id, "kapitel"):
+    seit = cur.archived_at if aus_archiv else None
+    for kap in await _children(db, curriculum_id, "kapitel", archiviert_seit=seit):
         new_kap = kopie(kap)
-        new_kap.metadata_ = {**(new_kap.metadata_ or {}), "kopie_von": str(kap.id)}
+        kap_meta = {k: v for k, v in (new_kap.metadata_ or {}).items() if k != "kopie_von"}
+        new_kap.metadata_ = kap_meta if aus_archiv else {**kap_meta, "kopie_von": str(kap.id)}
         db.add(new_kap)
         await db.flush()
         db.add(ContextEdge(from_node_id=new_kap.id, to_node_id=new_cur.id, relation="part_of", metadata_={}))
-        for ls in await _children(db, kap.id, "lernsequenz"):
+        for ls in await _children(db, kap.id, "lernsequenz", archiviert_seit=seit):
             new_ls = kopie(ls)
             db.add(new_ls)
             await db.flush()

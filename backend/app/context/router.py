@@ -2197,9 +2197,16 @@ async def curriculum_als_entwurf_kopieren(
     Für die Fachschaft und Admins. Die Kopie behält den Titel, gehört der kopierenden Person und
     ersetzt beim Veröffentlichen das Original. Höchstens ein offener Entwurf je Curriculum —
     sonst 409 mit dessen Kennung (`entwurf_id`), damit die Oberfläche dorthin führt.
+
+    Auch aus einem **archivierten** Curriculum (Hilfe-Durchsicht D, 5.1b; ersetzt E16): Zurückholen
+    lässt es sich nicht, aber als Vorlage für einen neuen Entwurf dienen. Der ersetzt beim
+    Veröffentlichen das geltende Curriculum der Stufe, wenn man es wählt (0.64).
     """
     from app.context.relink import duplicate_curriculum
 
+    alt = await db.get(ContextNode, curriculum_id)
+    if alt is not None and alt.content_type == "curriculum" and alt.status == "archived":
+        return await _archiviertes_kopieren(db, alt, user)
     tree = await _entwurfsbaum(db, curriculum_id, user, "active")
     if not await darf_entwurf_bearbeiten(db, tree["subject_id"], user):
         raise HTTPException(status_code=403, detail="Kopieren darf die Fachschaft des Fachs.")
@@ -2209,6 +2216,27 @@ async def curriculum_als_entwurf_kopieren(
     neu_id, _ = await duplicate_curriculum(db, curriculum_id, owner=user.sub, titel=tree["title"])
     await db.commit()
     return {"id": neu_id}
+
+
+async def _archiviertes_kopieren(db: AsyncSession, alt: ContextNode, user: JwtPayload) -> dict:
+    """Ein archiviertes Curriculum als neuen Entwurf kopieren (5.1b). Das Recht ist dasselbe wie
+    beim Kopieren eines veröffentlichten; ein archiviertes zu lesen gibt es sonst nicht."""
+    from app.context.relink import duplicate_curriculum
+
+    if not await darf_entwurf_bearbeiten(db, alt.subject_id, user):
+        raise HTTPException(status_code=403, detail="Kopieren darf die Fachschaft des Fachs.")
+    if (offen := await _offener_entwurf_aus_archiv(db, alt.id)) is not None:
+        raise HTTPException(status_code=409, detail={
+            "message": "Aus diesem Curriculum gibt es schon einen Entwurf.", "entwurf_id": str(offen.id)})
+    neu_id, _ = await duplicate_curriculum(db, alt.id, owner=user.sub, titel=alt.title, aus_archiv=True)
+    await db.commit()
+    return {"id": neu_id}
+
+
+async def _offener_entwurf_aus_archiv(db: AsyncSession, curriculum_id) -> ContextNode | None:
+    from app.context.curriculum_entwurf import offener_entwurf
+
+    return await offener_entwurf(db, curriculum_id, schluessel="aus_archiv")
 
 
 @router.get("/curricula/by-subject/{subject_id}/pk-coverage")

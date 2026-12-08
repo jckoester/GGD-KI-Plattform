@@ -140,14 +140,15 @@ async def darf_loeschen(db: AsyncSession, node, user) -> bool:
     return await darf_veroeffentlichen(db, node.subject_id, user)
 
 
-async def offener_entwurf(db: AsyncSession, curriculum_id):
+async def offener_entwurf(db: AsyncSession, curriculum_id, schluessel: str = "kopie_von"):
     """Der offene Entwurf, der dieses Curriculum ersetzen soll (`kopie_von`) — höchstens einer
-    je Curriculum („Als Entwurf kopieren“, YAML-Import)."""
+    je Curriculum („Als Entwurf kopieren“, YAML-Import). Mit `schluessel="aus_archiv"` der offene
+    Entwurf, der aus diesem archivierten Curriculum kopiert wurde (5.1b)."""
     from app.db.models import ContextNode
 
     return (await db.execute(sa.select(ContextNode).where(
         ContextNode.content_type == "curriculum", ContextNode.status == ENTWURF,
-        ContextNode.metadata_["kopie_von"].astext == str(curriculum_id),
+        ContextNode.metadata_[schluessel].astext == str(curriculum_id),
     ).limit(1))).scalar_one_or_none()
 
 
