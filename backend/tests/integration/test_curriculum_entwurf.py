@@ -583,14 +583,16 @@ async def test_kopie_ersetzt_den_vorgaenger(db, welt, ohne_vorsitz):
     assert [e.kapitel_ersetzt for e in inhalt.einheiten] == [True]  # Banner in der Einheitenansicht
 
 
-async def test_reaktivieren_nur_mit_recht(db, welt, mit_vorsitz):
-    """E16: Ein ersetzter Vorgänger kommt nur mit dem Recht aus E13 zurück."""
+async def test_reaktivieren_gesperrt(db, welt, mit_vorsitz):
+    """Bis 08.12.2026 (E16): Ein ersetzter Vorgänger kam mit dem Recht aus E13 zurück — aber nur der
+    eine Knoten, ohne Kapitel und Lernsequenzen. Seit Hilfe-Durchsicht D, Schritt 5.1a (Jan, 08.12.:
+    „sollte gesperrt sein“) bleibt er archiviert, auch für den Fachvorsitz. Ohne Recht weiter 403."""
     aktiv, _, _ = welt["aktiv"]
     aktiv.status = "archived"
     await db.flush()
     await _abgewiesen(reaktiviere_node(aktiv.id, db=db, user=KOLLEGIN), 403)
-    await reaktiviere_node(aktiv.id, db=db, user=VORSITZ)
-    assert aktiv.status == "active"
+    await _abgewiesen(reaktiviere_node(aktiv.id, db=db, user=VORSITZ), 409)
+    assert aktiv.status == "archived"
 
 
 # ── Löschen und Lebenszyklus (Schritt 5) ─────────────────────────────────────

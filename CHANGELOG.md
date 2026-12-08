@@ -11,6 +11,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   bzw. Fachschaft und Admins). Die Rückfrage nennt Einheiten dieses Schuljahrs und Jahresverlaufspläne, die daran
   hängen; sie bleiben. Damit lässt sich auch der Fall lösen, in dem das Veröffentlichen „archiviere es zuerst“ verlangte.
 
+### Behoben
+
+- Ein archiviertes Curriculum ließ sich im Archiv der Bibliothek „wiederherstellen“ — dabei kam nur das Curriculum
+  zurück, nicht seine Kapitel und Lernsequenzen. Curricula, Kapitel und Lernsequenzen bleiben jetzt archiviert.
+
 ## [0.87.0] – 2026-12-08
 
 ### Neu

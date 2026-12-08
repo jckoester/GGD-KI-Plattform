@@ -206,8 +206,8 @@ Ein veröffentlichtes Curriculum, das nicht mehr gelten soll, archivierst du in 
   und tragen „nicht mehr im Curriculum“.
 
 Danach verschwindet das Curriculum aus der Liste, aus Suche, Chat und Jahresplanung; neue
-Einheiten lassen sich ihm nicht mehr zuordnen. Brauchst du es noch als Datei, exportiere es
-vorher. Soll ein neues an seine Stelle treten, ist **„Als Entwurf kopieren“** der bessere Weg:
+Einheiten lassen sich ihm nicht mehr zuordnen. **Zurückholen lässt es sich nicht** — auch nicht
+über das Archiv der Bibliothek. Brauchst du es noch als Datei, exportiere es vorher. Soll ein neues an seine Stelle treten, ist **„Als Entwurf kopieren“** der bessere Weg:
 Beim Veröffentlichen ersetzt die Kopie das Original, und die Einheiten wandern mit.
 
 ### Einen Entwurf löschen

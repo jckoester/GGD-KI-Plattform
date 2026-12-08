@@ -88,8 +88,9 @@ def schreibrecht(status: str, subject_id: int | None, roles, fachschaften: set[i
       Fachschaftsgruppe des Fachs — bis 0.45 prüfte `_require_curriculum_write` nur **die**
       Gruppe am Knoten und wich damit vom allgemeinen Schreibrecht ab).
     - Entwurf: diese Lehrkräfte (E7, E8).
-    - Veröffentlicht oder archiviert (ändern, archivieren, reaktivieren, veröffentlichen):
+    - Veröffentlicht oder archiviert (ändern, archivieren, veröffentlichen):
       mit zugeordneter Fachvorsitz-Gruppe nur, wer die Rolle hat (E13, E16), sonst alle.
+      Reaktivieren gibt es seit 08.12.2026 nicht mehr (`pruefe_kein_zurueckholen`).
     """
     roles = roles or ()
     if "admin" in roles:
@@ -183,6 +184,26 @@ def pruefe_statuswechsel(alt: str, neu: str | None) -> None:
             status_code=422,
             detail="Einen Entwurf veröffentlicht nur „Veröffentlichen“ im Curriculum-Editor.",
         )
+
+
+ZURUECKHOLEN_GESPERRT = (
+    "Ein archiviertes Curriculum lässt sich nicht zurückholen — samt seinen Kapiteln und Lernsequenzen. "
+    "Es bleibt im Archiv, damit Einheiten früherer Schuljahre ihr Kapitel behalten. Für ein neues "
+    "Curriculum legst du einen Entwurf an."
+)
+
+
+def pruefe_kein_zurueckholen(content_type: str | None, alt: str, neu: str | None) -> None:
+    """409, wenn ein archiviertes Curriculum, Kapitel oder eine Lernsequenz wieder aktiv werden soll
+    (Hilfe-Durchsicht D, Schritt 5.1a; Jan 08.12.2026: „sollte gesperrt sein“).
+
+    Die allgemeinen Wege zurück (`PATCH /nodes/{id}`, `/reaktivieren`, `/verwalten`) setzen nur den
+    einen Knoten: Ein zurückgeholtes Curriculum stünde ohne aktive Kapitel da, ein Kapitel ohne sein
+    Curriculum — und für dieselbe Stufe gäbe es womöglich zwei. Archiviert wird ein Curriculum als
+    Ganzes (`curriculum_archivieren`, Ersetzen beim Veröffentlichen); zurück geht es nicht.
+    """
+    if content_type in CURRICULUM_TYPEN and alt == "archived" and neu not in (None, "archived", "deleted"):
+        raise HTTPException(status_code=409, detail=ZURUECKHOLEN_GESPERRT)
 
 
 def pruefe_kante(von_status: str, zu_status: str) -> None:

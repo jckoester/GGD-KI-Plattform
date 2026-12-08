@@ -393,3 +393,15 @@ describe("gekappt", () => {
     expect(CHIPS_JE_ZEILE).toBeLessThan(ORTE_ALS_CHIPS)
   })
 })
+
+
+describe('Curricula bleiben archiviert (Hilfe-Durchsicht D, Schritt 5.1a)', () => {
+  it.each(['curriculum', 'kapitel', 'lernsequenz'])('%s: kein Zurückholen', (typ) => {
+    expect(aktionenFuer({ status: 'archived', content_type: typ }).reaktivieren).toBe(false)
+  })
+
+  it('andere Bausteine schon', () => {
+    expect(aktionenFuer({ status: 'archived', content_type: 'arbeitsblatt' }).reaktivieren).toBe(true)
+  })
+})
+

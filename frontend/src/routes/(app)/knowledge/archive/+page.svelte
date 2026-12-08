@@ -3,6 +3,7 @@
   import { bausteinPfad } from '$lib/rueckweg.js'
   import { page } from '$app/stores'
   import { getContextNodes, deleteContextNode, reactivateContextNode } from '$lib/api.js'
+  import { ZURUECKHOLEN_GESPERRT } from '$lib/meine_bausteine.js'
   import { CONTENT_TYPES, CATEGORY_LABELS, CONTENT_TYPE_LABELS, SCOPE_ANCHOR_CONTENT_TYPES } from '$lib/taxonomy.js'
   import NodeTypeIcon from '$lib/components/NodeTypeIcon.svelte'
   import ErrorBanner from '$lib/components/ErrorBanner.svelte'
@@ -237,16 +238,25 @@
               </td>
               <td class="px-3 py-2" onclick={e => e.stopPropagation()}>
                 <div class="flex gap-2 items-center">
-                  <button
-                    onclick={() => restore(node)}
-                    title={abgelaufenAm(node)
-                      ? 'Holt den Baustein zurück und setzt ein neues Ablaufdatum'
-                      : 'Holt den Baustein zurück'}
-                    class="text-xs text-light-bl dark:text-dark-bl
-                           hover:underline transition-colors"
-                  >
-                    {abgelaufenAm(node) ? 'Reaktivieren' : 'Wiederherstellen'}
-                  </button>
+                  <!-- Curricula samt Kapiteln und Lernsequenzen bleiben archiviert (Hilfe-Durchsicht D,
+                       Schritt 5.1a) — einzeln zurückgeholt stünde ein Curriculum ohne Kapitel da. -->
+                  {#if ZURUECKHOLEN_GESPERRT.has(node.content_type)}
+                    <span class="text-xs text-light-tx-3 dark:text-dark-tx-3"
+                          title="Ein archiviertes Curriculum lässt sich nicht zurückholen — für ein neues legst du einen Entwurf an.">
+                      bleibt archiviert
+                    </span>
+                  {:else}
+                    <button
+                      onclick={() => restore(node)}
+                      title={abgelaufenAm(node)
+                        ? 'Holt den Baustein zurück und setzt ein neues Ablaufdatum'
+                        : 'Holt den Baustein zurück'}
+                      class="text-xs text-light-bl dark:text-dark-bl
+                             hover:underline transition-colors"
+                    >
+                      {abgelaufenAm(node) ? 'Reaktivieren' : 'Wiederherstellen'}
+                    </button>
+                  {/if}
 
                   {#if confirmDeleteId === node.id}
                     <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">Sicher?</span>

@@ -72,7 +72,7 @@ from app.context.curriculum_entwurf import (
     CURRICULUM_TYPEN, ENTWURF, LESBARE_STATUS, darf_entwurf_bearbeiten, darf_entwurf_lesen, darf_loeschen, darf_schreiben,
     darf_veroeffentlichen, erbe_entwurf, fachvorsitz_zugeordnet, pruefe_anlegen, pruefe_entwurf_bearbeiten,
     pruefe_entwurf_lesen,
-    pruefe_kante, pruefe_statuswechsel, schreibrecht, wer_veroeffentlicht,
+    pruefe_kante, pruefe_kein_zurueckholen, pruefe_statuswechsel, schreibrecht, wer_veroeffentlicht,
 )
 
 #: 403 am Curriculum (0.45): Mit Fachvorsitz-Gruppe ändern Veröffentlichtes nur Vorsitz und Admins.
@@ -1107,6 +1107,7 @@ async def update_node(
     # Datum, und der Löschfrist-Lauf (ADR-013) hätte nie eine Frist berechnen können —
     # ein Knoten ohne `archived_at` wird von ihm bewusst nie angefasst.
     pruefe_statuswechsel(node.status, update_data.get("status"))  # 0.45: Entwurf nur über „Veröffentlichen“
+    pruefe_kein_zurueckholen(node.content_type, node.status, update_data.get("status"))
     if "status" in update_data and update_data["status"] != node.status:
         if update_data["status"] == "archived":
             node.archived_at = datetime.now(timezone.utc)
@@ -1252,6 +1253,7 @@ async def reaktiviere_node(
 
     if node.status != "archived":
         raise HTTPException(status_code=409, detail="Der Baustein ist nicht archiviert.")
+    pruefe_kein_zurueckholen(node.content_type, node.status, "active")
 
     node.status = "active"
     node.archived_at = None
@@ -1311,6 +1313,7 @@ async def verwalte_node(
         node.title_locked = True
 
     pruefe_statuswechsel(node.status, payload.status)  # 0.45: auch nicht als Eigentümerin
+    pruefe_kein_zurueckholen(node.content_type, node.status, payload.status)
     if payload.status is not None and payload.status != node.status:
         node.status = payload.status
         # `archived_at` trägt die Aufbewahrungsfrist (ADR-013). Ohne das Mitführen

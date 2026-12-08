@@ -140,3 +140,25 @@ async def test_nur_mit_recht_und_nur_veroeffentlichte(db):
     assert (await db.get(ContextNode, cid)).status == "active"
     async with _client(db) as c:
         assert (await c.post(f"/context/curricula/{entwurf}/archive")).status_code == 409
+
+
+async def test_archiviertes_kommt_auf_keinem_weg_zurueck(db):
+    """Schritt 5.1a (Jan, 08.12.): Die allgemeinen Wege setzten nur den einen Knoten zurück — ein
+    Curriculum stand danach ohne Kapitel da. Gesperrt, auch für Admins und für einzelne Kapitel."""
+    cid, _ = await import_curriculum_from_draft(db, zu_entwurf(_datei("Stoffe")).entwurf, "system")
+    kapitel, _sequenzen = await _baum(db, cid)
+    async with _client(db) as c:
+        assert (await c.post(f"/context/curricula/{cid}/archive")).status_code == 200
+        for nid in (cid, kapitel[0].id):
+            for anfrage in (
+                c.patch(f"/context/nodes/{nid}", json={"status": "active"}),
+                c.post(f"/context/nodes/{nid}/reaktivieren"),
+                c.patch(f"/context/nodes/{nid}/verwalten", json={"status": "active"}),
+            ):
+                r = await anfrage
+                assert r.status_code == 409, r.text
+                assert "nicht zurückholen" in r.json()["detail"]
+    for nid in (cid, kapitel[0].id):
+        node = await db.get(ContextNode, nid)
+        await db.refresh(node)
+        assert node.status == "archived"
