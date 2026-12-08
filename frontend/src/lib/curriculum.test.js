@@ -131,3 +131,16 @@ describe('darfCurriculaImportieren (0.62, BH)', () => {
     expect(darfCurriculaImportieren(l, 7, { gruppen: [{ type: 'subject_department', subject_id: 7 }] })).toBe(true)
   })
 })
+
+describe('„Neues Curriculum“ nur mit Recht (Hilfe-Durchsicht D, 5.2)', () => {
+    it('die Fachseite zeigt den Knopf nur mit darfCurriculaAnlegen', async () => {
+        const { readFileSync } = await import('node:fs')
+        const seite = readFileSync(new URL('../routes/(app)/subjects/[slug]/+page.svelte', import.meta.url), 'utf8')
+        const knopf = seite.indexOf('/knowledge/curriculum/new')
+        expect(knopf).toBeGreaterThan(-1)
+        // Der Link steht innerhalb von {#if darfAnlegen} … {/if}.
+        const davor = seite.slice(0, knopf)
+        expect(davor.lastIndexOf('{#if darfAnlegen}')).toBeGreaterThan(davor.lastIndexOf('{/if}'))
+        expect(seite).toMatch(/darfAnlegen = \$derived\(darfCurriculaAnlegen\(/)
+    })
+})

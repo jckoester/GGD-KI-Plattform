@@ -23,7 +23,7 @@
     import { subjects } from "$lib/stores/subjects.js";
     import { BP_CURRICULUM_CONTENT_TYPES } from "$lib/taxonomy.js";
     import { assistants } from "$lib/stores/assistants.js";
-    import { myGroups, aktuelleTeachingGroups, myGroupsGeladen } from "$lib/stores/myGroups.js";
+    import { myGroups, myTeachingGroups, aktuelleTeachingGroups, myGroupsGeladen } from "$lib/stores/myGroups.js";
     import { conversationCountsByGroup, refreshConversationCounts } from "$lib/stores/conversationCounts.js";
     import { user } from "$lib/stores/user.js";
     import { getConversations, getFormerGroups } from "$lib/api.js";
@@ -34,7 +34,7 @@
     import KnowledgeNodeList from "$lib/components/KnowledgeNodeList.svelte";
     import CurriculumList from "$lib/components/CurriculumList.svelte";
     import CurriculumYamlImportDialog from "$lib/components/CurriculumYamlImportDialog.svelte";
-    import { darfCurriculaImportieren } from "$lib/curriculum.js";
+    import { darfCurriculaAnlegen, darfCurriculaImportieren } from "$lib/curriculum.js";
     import BildungsplanTree from "$lib/components/BildungsplanTree.svelte";
     import { FileUp, Plus, Search } from "@lucide/svelte";
 
@@ -69,6 +69,9 @@
 
     // Curriculum aus YAML (0.62, BH): Fachschaft des Fachs, Admins in jedem Fach — wie im Backend.
     const darfImportieren = $derived(darfCurriculaImportieren($user, subject?.id, { gruppen: $myGroups }));
+    // „Neues Curriculum“ nur mit Recht, wie in `CurriculumList` (Hilfe-Durchsicht D, Schritt 5.2) —
+    // bis 0.87 sahen den Knopf alle, und der Editor scheiterte erst beim Anlegen.
+    const darfAnlegen = $derived(darfCurriculaAnlegen($user, subject?.id, { unterricht: $myTeachingGroups, gruppen: $myGroups }));
     let importOffen = $state(false);
 
     const myGroupsForSubject = $derived(
@@ -417,6 +420,7 @@
                         Aus YAML importieren
                     </button>
                 {/if}
+                {#if darfAnlegen}
                 <a
                     href={subject?.fach_code
                         ? `/knowledge/curriculum/new?fach_code=${encodeURIComponent(subject.fach_code)}`
@@ -427,6 +431,7 @@
                     <Plus class="w-4 h-4" />
                     Neues Curriculum
                 </a>
+                {/if}
                 </div>
             </div>
             {#if importOffen}
