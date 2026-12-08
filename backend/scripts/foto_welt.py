@@ -232,8 +232,71 @@ def _std(k: dict) -> int:
     return int((k.get("metadata") or {}).get("std") or k.get("std") or 4)
 
 
-async def _termine_8b(anna: _Sitzung, kapitel: list[dict]) -> tuple[int, list[tuple[dict, list]]]:
-    """Stundenplan und Termine der 8b; die Kapitel der Reihe nach, je nach ihren Stunden."""
+#: Klassenarbeiten der 8b (Jan, 08.12.2026) — Termine mit Kategorie „pruefung“.
+KLASSENARBEITEN = [date(2026, 12, 8), date(2027, 6, 8)]
+
+
+def _verteilen(slots: list, kapitel: list[dict], ferien: list) -> list[tuple[str, object, list]]:
+    """Die Termine in der Reihenfolge des Schuljahrs: (Art, Kapitel oder Titel, Termine).
+
+    Wie eine Lehrkraft planen würde (Jan, 08.12.2026): zwei Klassenarbeiten, der letzte Termin vor
+    allen Ferien und die beiden letzten vor den Sommerferien als Puffer; was dann noch frei ist, je
+    ein Puffer nach einer Einheit. Die Kapitel der Reihe nach, ohne Überhang (eine Doppelstunde, die
+    über das Kapitel hinausginge, gehört zum nächsten).
+    """
+    art: dict = {s.id: ("pruefung", "Klassenarbeit") for s in slots if s.date in KLASSENARBEITEN}
+    vor_ferien = []
+    for f in sorted(ferien, key=lambda f: f.von):
+        davor = [s for s in slots if s.date < f.von]
+        if davor and davor[-1].id not in art:
+            vor_ferien.append(davor[-1].id)
+    for sid in vor_ferien:
+        art[sid] = ("puffer", "Puffer vor den Ferien")
+    for s in slots[-2:]:
+        art.setdefault(s.id, ("puffer", "Puffer vor den Sommerferien"))
+
+    def bedarf(k):            # Termine je Kapitel, ohne Überhang
+        return max(1, _std(k) // max(1, slots[0].periods))
+
+    noetig = sum(bedarf(k) for k in kapitel)
+    while len(slots) - len(art) < noetig and vor_ferien:   # reicht es nicht: spätere Ferienpuffer zuerst weg
+        art.pop(vor_ferien.pop())
+    nach_einheit = len(slots) - len(art) - noetig
+
+    ablauf, offen = [], [(k, bedarf(k)) for k in kapitel]
+    puffer_faellig = False
+    for s in slots:
+        if s.id in art:
+            ablauf.append((*art[s.id], [s]))
+            continue
+        if puffer_faellig and nach_einheit > 0:
+            ablauf.append(("puffer", "Puffer nach der Einheit", [s]))
+            nach_einheit -= 1
+            puffer_faellig = False
+            continue
+        if not offen:
+            ablauf.append(("puffer", "Puffer", [s]))
+            continue
+        k, rest = offen[0]
+        ablauf.append(("kapitel", k, [s]))
+        offen[0] = (k, rest - 1)
+        if rest == 1:
+            offen.pop(0)
+            puffer_faellig = True
+    # Aufeinanderfolgende Termine gleicher Art und gleichen Inhalts zusammenfassen.
+    zusammen: list[tuple[str, object, list]] = []
+    for eintrag in ablauf:
+        if zusammen and zusammen[-1][:2] == eintrag[:2]:
+            zusammen[-1][2].extend(eintrag[2])
+        else:
+            zusammen.append((eintrag[0], eintrag[1], list(eintrag[2])))
+    return zusammen
+
+
+async def _termine_8b(anna: _Sitzung, kapitel: list[dict]) -> tuple[int, list[tuple[str, object, list]]]:
+    """Stundenplan und Termine der 8b, verteilt wie im Alltag (`_verteilen`)."""
+    from app.planning.calendar import load_school_year
+
     gid = (await _eine("SELECT id FROM groups WHERE slug = '8b-chemie'"))[0]
     for hj in (1, 2):
         await anna("PUT", f"/planning/groups/{gid}/pattern", json={"halbjahr": hj, "patterns": RASTER_8B})
@@ -242,29 +305,45 @@ async def _termine_8b(anna: _Sitzung, kapitel: list[dict]) -> tuple[int, list[tu
     await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": 2})
     slots = await _alle("SELECT id, date, periods FROM lesson_slots WHERE group_id = :g ORDER BY date, start_period",
                         g=gid)
-    zuteilung, pos = [], 0
-    for k in kapitel:
-        n, stunden = 0, 0
-        # Kein Überhang: Eine Doppelstunde, die über das Kapitel hinausginge, bleibt beim nächsten —
-        # 21 Stunden werden 20, nicht 22 (sonst zeigt jedes Foto des Planers die Überhang-Warnung).
-        while pos + n < len(slots) and (stunden == 0 or stunden + slots[pos + n].periods <= _std(k)):
-            stunden += slots[pos + n].periods
-            n += 1
-        zuteilung.append((k, slots[pos:pos + n]))
-        pos += n
-    print(f"Termine 8b: {len(slots)} ({sum(s.periods for s in slots)} Stunden), "
-          f"davon {pos} für {len(kapitel)} Kapitel")
-    return gid, zuteilung
+    ablauf = _verteilen(slots, kapitel, load_school_year().ferien)
+    zaehl = {a: sum(len(t) for x, _, t in ablauf if x == a) for a in ("kapitel", "pruefung", "puffer")}
+    print(f"Termine 8b: {len(slots)} ({sum(s.periods for s in slots)} Stunden) — {zaehl['kapitel']} Unterricht, "
+          f"{zaehl['pruefung']} Klassenarbeiten, {zaehl['puffer']} Puffer")
+    return gid, ablauf
 
 
-async def _verlaufsplan(anna: _Sitzung, zuteilung: list[tuple[dict, list]]) -> None:
-    """Der Verlaufsplan der Fachschaft nach derselben Verteilung wie der Planer — eine Doppelstunde
-    je Woche, also so viele Wochen wie Termine."""
+def _fachschaftsplan(ablauf: list[tuple[str, object, list]]) -> list[dict]:
+    """Die Abschnitte des Fachschaftsplans aus dem Ablauf der Klasse — gröber als der Planer.
+
+    Klassenarbeiten und Puffer vor den Ferien sind Sache der Lehrkraft; im Plan der Fachschaft
+    zählen sie zur Spanne des Kapitels, in das sie fallen. Ein Kapitel ist ein Abschnitt von seinem
+    ersten bis zu seinem letzten Termin; was zwischen zwei Kapiteln liegt, ein Puffer. Eine
+    Doppelstunde je Woche: so viele Wochen wie Termine — so liegt die Leiste auf dem Planer.
+    """
+    folge = [(art, inhalt, t) for art, inhalt, ts in ablauf for t in ts]
+    abschnitte: list[dict] = []
+    i = 0
+    while i < len(folge):
+        art, inhalt, _ = folge[i]
+        if art == "kapitel":
+            letzter = max(j for j, (a, x, _) in enumerate(folge) if a == "kapitel" and x is inhalt)
+            abschnitte.append({"titel": inhalt["title"], "wochen": letzter - i + 1,
+                               "kapitel_ids": [str(inhalt["id"])]})
+            i = letzter + 1
+        else:
+            j = i
+            while j < len(folge) and folge[j][0] != "kapitel":
+                j += 1
+            abschnitte.append({"titel": "Puffer", "wochen": j - i, "puffer": True})
+            i = j
+    return abschnitte
+
+
+async def _verlaufsplan(anna: _Sitzung, ablauf: list[tuple[str, object, list]]) -> None:
     from app.planning.calendar import load_school_year
 
     fach = (await _eine("SELECT id FROM subjects WHERE slug = 'chemie'"))[0]
-    abschnitte = [{"titel": k["title"], "wochen": max(1, len(termine)), "kapitel_ids": [str(k["id"])]}
-                  for k, termine in zuteilung]
+    abschnitte = _fachschaftsplan(ablauf)
     plan = await anna("POST", "/context/verlaufsplaene", json={
         "subject_id": fach, "stufe": "8", "schuljahr": load_school_year().schuljahr,
         "planungsart": "kapitel", "abschnitte": abschnitte})
@@ -272,13 +351,20 @@ async def _verlaufsplan(anna: _Sitzung, zuteilung: list[tuple[dict, list]]) -> N
     print(f"Jahresverlaufsplan Chemie 8: {len(abschnitte)} Abschnitte, beschlossen")
 
 
-async def _einheiten(anna: _Sitzung, gid: int, zuteilung: list[tuple[dict, list]]) -> None:
-    for farbe, (k, termine) in enumerate(zuteilung):
-        ue = await anna("POST", f"/planning/groups/{gid}/units",
-                        json={"titel": k["title"], "kapitel_node_id": str(k["id"]), "farbe": farbe % 8})
+async def _einheiten(anna: _Sitzung, gid: int, ablauf: list[tuple[str, object, list]]) -> None:
+    einheiten: dict = {}
+    for art, inhalt, termine in ablauf:
+        if art == "kapitel":
+            if inhalt["id"] not in einheiten:
+                einheiten[inhalt["id"]] = (await anna("POST", f"/planning/groups/{gid}/units", json={
+                    "titel": inhalt["title"], "kapitel_node_id": str(inhalt["id"]),
+                    "farbe": len(einheiten) % 8}))["id"]
+            felder = {"ue_node_id": einheiten[inhalt["id"]]}
+        else:
+            felder = {"kategorie": art, "thema": inhalt}
         for s in termine:
-            await anna("PATCH", f"/planning/slots/{s.id}", json={"ue_node_id": ue["id"]})
-    print(f"Planer 8b: {len(zuteilung)} Einheiten")
+            await anna("PATCH", f"/planning/slots/{s.id}", json=felder)
+    print(f"Planer 8b: {len(einheiten)} Einheiten")
 
 
 def _heute_aus(termin_datum: date):
@@ -414,11 +500,12 @@ async def fuellen() -> None:
     await _wie_im_alltag(sitzungen)
     await _fachbegriffe(anna)
     _cid, kapitel = await _curriculum(anna)
-    gid, zuteilung = await _termine_8b(anna, kapitel)
-    await _verlaufsplan(anna, zuteilung)
-    await _einheiten(anna, gid, zuteilung)
+    gid, ablauf = await _termine_8b(anna, kapitel)
+    await _verlaufsplan(anna, ablauf)
+    await _einheiten(anna, gid, ablauf)
 
-    redox, termine = next((k, t) for k, t in zuteilung if k["title"].startswith("Redox"))
+    redox = next(k for k in kapitel if k["title"].startswith("Redox"))
+    termine = [t for art, k, ts in ablauf if art == "kapitel" and k is redox for t in ts]
     heute = _heute_aus(termine[HEUTE_TERMIN].date)
     HEUTE_DATEI.write_text(heute.isoformat())
     print(f"Heute der Fotos: {heute:%a %d.%m.%Y %H:%M} (Einheit {redox['title']}, Termin {HEUTE_TERMIN + 1})")
