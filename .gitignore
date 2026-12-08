@@ -91,3 +91,4 @@ config/school_year_2027_28.yaml
 data/cron_status/_budget_invariante.json
 data/cron_status/betrieb_pruefen.json
 data/cron_status/cleanup_oauth.json
+data/foto/

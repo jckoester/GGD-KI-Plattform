@@ -51,6 +51,9 @@ async function anmelden(browser, basis, fenster, konto) {
       data: { username: konto.benutzer, password: passwort },
     })
     if (!r.ok()) throw new Error(`Anmeldung als ${konto.benutzer} fehlgeschlagen: ${r.status()} ${await r.text()}`)
+    // Die Begrüßung liest den Namen aus dem sessionStorage — den setzt sonst nur das Anmeldeformular.
+    const { display_name: name } = await r.json()
+    if (name) await kontext.addInitScript((n) => sessionStorage.setItem('display_name', n), name)
   }
   return kontext
 }
@@ -68,6 +71,9 @@ async function schritt(seite, s) {
 /** Seite ruhig stellen: Netz still, Schriften geladen, Schreibmarke aus. */
 async function beruhigen(seite) {
   await seite.waitForLoadState('networkidle')
+  // Ladeanzeigen (LoadingBanner, Knöpfe „…“) drehen mit `animate-spin` — warten, bis keine mehr da ist.
+  await seite.waitForFunction(() => !document.querySelector('.animate-spin'), null, { timeout: 20000 })
+    .catch(() => console.warn('  (Ladeanzeige nach 20 s noch sichtbar)'))
   await seite.evaluate(() => document.fonts.ready)
   await seite.addStyleTag({ content: '*, *::before, *::after { caret-color: transparent !important; }' })
 }

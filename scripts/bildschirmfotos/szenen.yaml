@@ -18,8 +18,11 @@ basis: http://localhost:4173
 fenster: { breite: 1280, hoehe: 800, dichte: 2 }
 
 konten:
-  # Bis zur Foto-Datenbank (Schritt 9) ein Konto der Dev-Umgebung; danach „Anna Berger“.
-  lehrerin: { benutzer: lehrer01 }
+  # Die Konten der Foto-Umgebung (umgebung.sh aufbauen), Passwort aus FOTO_PASSWORT.
+  lehrerin: { benutzer: anna.berger }
+  schuelerin6: { benutzer: mia.k }
+  schueler8: { benutzer: jonas.t }
+  verwaltung: { benutzer: admin.foto }
 
 szenen:
   - id: probe/anmeldung
@@ -36,3 +39,16 @@ szenen:
     ziel: site/seiten/bilder/probe/startseite.png
     alt: Startseite einer Lehrkraft mit den Kacheln für den Schnelleinstieg
     verwendet: Probe (Schritt 8), nicht eingecheckt
+
+  - id: probe/planer
+    konto: lehrerin
+    # Über einen Link hinein, nicht direkt über die Adresse: Direkt geöffnet bleibt der Planer
+    # bei „Jahresplanung wird geladen“ stehen (Fund 08.12.2026, gemeldet).
+    adresse: /planning
+    schritte:
+      - klick: 'a[href*="/planner"]'
+      - warte: 'text=Jahresübersicht'
+    ausschnitt: fenster
+    ziel: site/seiten/bilder/probe/planer.png
+    alt: Planer der Klasse 8b in Chemie mit den Einheiten des Schuljahrs
+    verwendet: Probe (Schritt 9), nicht eingecheckt

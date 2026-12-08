@@ -1,0 +1,703 @@
+schule: ''
+fach_code: CH
+fach: ''
+schulart: Gymnasium
+jahrgangsstufe: '8'
+fachplan_id: null
+bp_id: BP2016BW_ALLG_GYM_CH.V2
+bp_version: 2016.V2
+vorwort: ''
+kapitel:
+- titel: Chemie - eine Naturwissenschaft
+  reihenfolge: 1
+  std: 4
+  hinweis: 'Ein (kurze) Einführung in das naturwissenschaftliche Arbeiten im Fach
+    Chemie, den Fachraum, wesentliche Arbeitsgeräte und die geltenden Regeln und Sicherheitsvorschriften.
+
+    Schwerpunkte
+
+    - Sicherheitsbelehrung
+
+    - Definition der Chemie nach Pauling'
+  konkretisierung:
+  - 'Ein (kurze) Einführung in das naturwissenschaftliche Arbeiten im Fach Chemie,
+    den Fachraum, wesentliche Arbeitsgeräte und die geltenden Regeln und Sicherheitsvorschriften.
+
+    Schwerpunkte
+
+    - Sicherheitsbelehrung
+
+    - Definition der Chemie nach Pauling'
+  lernsequenzen:
+  - bp_titel: Chemie als Naturwissenschaft
+    bp_leitidee: ''
+    reihenfolge: 1
+    std: 2
+    eintraege:
+    - ik:
+      - nr: 3.2.2.1(1)
+        partiell: false
+      pk:
+      - id: 2.1.1
+      - id: 2.1.2
+      konkretisierung: '- Abgrenzung Alchemie <-> Chemie
+
+        - Definition nach Pauling
+
+        - experimenteller Zugang zur Welt
+
+        - Erklären von Beobachtungen'
+      hinweise: '@[BO 1: Fachspezifische und handlungsorientierte Zugänge zur Arbeits-
+        und Berufswelt](lpa:BO_01) '
+      material: 'LD: Schauversuche (z.B. Geheimschrift, Farben in einer Lösung, Schiffe-Versenken,
+        Vergolden von Kupfermünzen, usw.)'
+  - bp_titel: Sicheres Arbeiten im Labor
+    bp_leitidee: ''
+    reihenfolge: 2
+    std: 2
+    eintraege:
+    - ik:
+      - nr: 3.2.1.1(3)
+        partiell: false
+      pk:
+      - id: 2.1.6
+      - id: 2.3.1
+      - id: 2.3.11
+      konkretisierung: '- Laborregeln
+
+        - GHS-Symbole
+
+        - Sicherheitsbelehrung
+
+        - Brennerführerschein
+
+        - wichtige Geräte und Werkzeuge für das Experimentieren'
+      hinweise: "@[VB 2: Chancen und Risiken der Lebensführung](lpa:VB_02) \n@[PG\
+        \ 8: Sicherheit und Unfallschutz](lpa:PG_08) "
+      material: ''
+- titel: Stoffe, ihre Eigenschaften und ihr Aufbau
+  reihenfolge: 2
+  std: 21
+  hinweis: 'Die Schüler:innen beschreiben die Eigenschaften von Stoffen systematisch
+    und in angemessener Fachsprache. Sie lernen Atome, Ionen und Moleküle als Grundbausteine
+    kennen. Stoffe werden systematisch nach ihren Eigenschaften (Stoffebene) bzw.
+    ihrem Aufbau (Teilchenebene) geordnet. Gemische von Stoffen trennen sie, wobei
+    sie gezielt einzelne Eigenschaften der Gemischbestandteile ausnutzen.
+
+    Schwerpunkte
+
+    - Stoffeigenschaften
+
+    - Stoffklassen, Stoffteilchen und Atombau
+
+    - Gemische
+
+    - Protokollieren'
+  konkretisierung:
+  - 'Die Schüler:innen beschreiben die Eigenschaften von Stoffen systematisch und
+    in angemessener Fachsprache. Sie lernen Atome, Ionen und Moleküle als Grundbausteine
+    kennen. Stoffe werden systematisch nach ihren Eigenschaften (Stoffebene) bzw.
+    ihrem Aufbau (Teilchenebene) geordnet. Gemische von Stoffen trennen sie, wobei
+    sie gezielt einzelne Eigenschaften der Gemischbestandteile ausnutzen.
+
+    Schwerpunkte
+
+    - Stoffeigenschaften
+
+    - Stoffklassen, Stoffteilchen und Atombau
+
+    - Gemische
+
+    - Protokollieren'
+  lernsequenzen:
+  - bp_titel: Eigenschaften von Stoffen
+    bp_leitidee: ''
+    reihenfolge: 1
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.1.1(1)
+        partiell: false
+      - nr: 3.2.1.1(8)
+        partiell: false
+      - nr: 3.2.1.1(2)
+        partiell: false
+      - nr: 3.2.2.1(8)
+        partiell: false
+      pk:
+      - id: 2.1.1
+      - id: 2.1.2
+      - id: 2.1.3
+      - id: 2.1.5
+      - id: 2.1.6
+      - id: 2.1.7
+      - id: 2.2.10
+      - id: 2.3.1
+      konkretisierung: "- beobachtbare Eigenschaften von Stoffe (Farbe, Geruch, Kristallinität,\
+        \ Magnetisierbarkeit)\n- messbare Eigenschaften von Stoffen (Löslichkeit,\
+        \ Dichte, elektrische Leitfähigkeit, pH-Wert der Lösung)\n- Identifikation\
+        \ von Stoffen durch die Kombination ihrer Eigenschaften\n- genaues Beobachten\
+        \ \n- quantitatives experimentelles Arbeiten\n- Grundstruktur des Protokolls\
+        \ für chemische Experimente"
+      hinweise: "@[VB 6: Qualität der Konsumgüter](lpa:VB_06) \n@[PG 2: Selbstregulation\
+        \ und Lernen](lpa:PG_02) "
+      material: 'SÜ: Untersuchen von Stoffen auf ihre Eigenschaften (Zirkelpraktikum),
+        z.B. 5 weiße Pulver
+
+        SÜ: Dichte messen
+
+        SÜ: Untersuchung von Lösungen mit Indikatoren (evtl. bei 5 weiße Pulver inkludieren)
+
+        HA: Schwarztee mit Zitronensäure versetzen oder Blaukraut/Rotkraut
+
+        Teilchenbewegung'
+  - bp_titel: Teilchenbewegung und Aggregatzustände
+    bp_leitidee: ''
+    reihenfolge: 2
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.1.1(2)
+        partiell: false
+      - nr: 3.2.1.2(3)
+        partiell: false
+      pk:
+      - id: 2.1.2
+      - id: 2.1.5
+      - id: 2.1.9
+      - id: 2.2.3
+      - id: 2.2.4
+      - id: 2.2.6
+      - id: 2.2.7
+      - id: 2.2.10
+      - id: 2.3.1
+      konkretisierung: "- Stoffteilchenmodell\n  - Diffusion\n  - Brownsche Bewegung\n\
+        \  - Stoffe sind aus Stoffteilchen aufgebaut\n- Unterscheidung der Stoff-\
+        \ und Teilchenebene\n- Stoffe beim Erhitzen: Aggregatzustände und ihre Übergänge\n\
+        - Aggregatzustände im undifferenzierten Stoffteilchenmodell\n4"
+      hinweise: '@[MB 3: Information und Wissen](lpa:MB_03) '
+      material: 'LD: Diffusion mit Tinte oder Kaliumpermanganat
+
+        HA: Auflösen von Zucker in Wasser / Diffusion mit Teebeutel
+
+        LD/SÜ: Sublimieren und Resublimieren von Iod oder Sublimieren von Trockeneis
+
+        SÜ: Erstarrungskurve von Stearinsäure bzw. Cetylalkohol mit digitaler Messwerterfassung
+
+        '
+  - bp_titel: Gemische und Trennverfahren
+    bp_leitidee: ''
+    reihenfolge: 3
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.1.1(4)
+        partiell: false
+      - nr: 3.2.1.1(5)
+        partiell: true
+      - nr: 3.2.1.1(6)
+        partiell: false
+      pk:
+      - id: 2.1.4
+      - id: 2.1.5
+      - id: 2.1.6
+      - id: 2.1.7
+      - id: 2.1.10
+      - id: 2.1.11
+      - id: 2.2.4
+      - id: 2.2.6
+      - id: 2.2.10
+      - id: 2.3.1
+      - id: 2.3.3
+      konkretisierung: '- Beispiele für Gemische und Einteilung in homogene und heterogene
+        Gemische
+
+        - Anwendung des Stoffteilchenmodells auf verschiedene Gemische
+
+        - Trennverfahren'
+      hinweise: '@[VB 6: Qualität der Konsumgüter](lpa:VB_06) '
+      material: 'SÜ: Gemische trennen, evtl verschiedene Gemische in Gruppen (z.B.
+        Kohle-Eisen-Sand-Kochsalz, Rotwein, ...)'
+  - bp_titel: Atome und deren Aufbau
+    bp_leitidee: ''
+    reihenfolge: 4
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.1.2(5)
+        partiell: true
+      - nr: 3.2.1.2(6)
+        partiell: false
+      - nr: 3.2.1.2(7)
+        partiell: false
+      pk:
+      - id: 2.1.3
+      - id: 2.1.8
+      - id: 2.1.10
+      - id: 2.1.11
+      - id: 2.2.1
+      - id: 2.2.3
+      - id: 2.2.4
+      konkretisierung: '- Stoffe enthalten Elektronen
+
+        - Atommodell nach Dalton
+
+        - Elementarteilchen als Bausteine der Atome
+
+        - Streuversuch von Rutherford
+
+        - Kern-Hülle-Modell
+
+        - atomare Massenzahl
+
+        - Informationen im PSE (Protonenzahl, Atommasse, Elementsymbol)
+
+        - Isotope
+
+        NICHT: Aufbau der Elektronenhülle, Außenelektronen, usw.'
+      hinweise: "@[MB 3: Information und Wissen](lpa:MB_03) \n@[BO 1: Fachspezifische\
+        \ und handlungsorientierte Zugänge zur Arbeits- und Berufswelt](lpa:BO_01) "
+      material: 'SV: elektrostatische Auffladung einer Kunststofffolie, eines Luftballons,
+        o.ä.
+
+        M: Animation zum Streuversuch, ggf. auch Modellversuch
+
+        [Video zu Rutherford](https://www.youtube.com/watch?v=RFGFlUaiSFE)'
+  - bp_titel: Stoffklassen und ihre Grundbausteine
+    bp_leitidee: ''
+    reihenfolge: 5
+    std: 5
+    eintraege:
+    - ik:
+      - nr: 3.2.1.1(6)
+        partiell: true
+      - nr: 3.2.1.1(7)
+        partiell: false
+      - nr: 3.2.1.2(1)
+        partiell: false
+      - nr: 3.2.1.2(3)
+        partiell: false
+      - nr: 3.2.1.2(4)
+        partiell: false
+      - nr: 3.2.2.2(5)
+        partiell: false
+      pk:
+      - id: 2.1.1
+      - id: 2.1.2
+      - id: 2.1.3
+      - id: 2.1.4
+      - id: 2.1.7
+      - id: 2.1.9
+      - id: 2.1.10
+      - id: 2.1.11
+      - id: 2.2.1
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.2.6
+      - id: 2.3.1
+      - id: 2.3.2
+      konkretisierung: '- Atome als Stoffteilchen der Metalle und Edelgase
+
+        - Ionenverbände aus Metall- und Nichtmetallionen als Stoffteilchen der Salze
+
+        - Moleküle als Atomverbände aus Nichtmetalle als Stoffteilchen der molekularen
+        Stoffen, Verhältnisformeln
+
+        - Größenvergleich von Atom, Molekül, Nanopartikel und sichtbarem Objekt
+
+        - Nanoteilchen
+
+        - Stoffeigenschaften als Eigenschaften größerer Teilchenverbände'
+      hinweise: '@[MB 3: Information und Wissen](lpa:MB_03) '
+      material: 'LD: Goldchlorid
+
+        LD: Teilchen sieben'
+- titel: Die chemische Reaktion
+  reihenfolge: 3
+  std: 14
+  hinweis: 'Die Schüler:innen lernen chemische Reaktionen kennen und beschreiben diese
+    durch Eigenschaftsänderungen und Energieumsatz auf Stoffebene und als Umgruppierung
+    von Atomen auf Teilchenebene. Dabei formulieren sie die Grundgesetze des Massenerhalts
+    und des Erhalts der Massenverhältnisse und lernen formal korrekte Reaktionsgleichungen
+    aufzustellen.
+
+    Schwerpunkte
+
+    - Kennzeichen chemischer Reaktionen auf Stoffebene
+
+    - Energetische Betrachtungen
+
+    - Grundgesetze
+
+    - Reaktionsgleichungen'
+  konkretisierung:
+  - 'Die Schüler:innen lernen chemische Reaktionen kennen und beschreiben diese durch
+    Eigenschaftsänderungen und Energieumsatz auf Stoffebene und als Umgruppierung
+    von Atomen auf Teilchenebene. Dabei formulieren sie die Grundgesetze des Massenerhalts
+    und des Erhalts der Massenverhältnisse und lernen formal korrekte Reaktionsgleichungen
+    aufzustellen.
+
+    Schwerpunkte
+
+    - Kennzeichen chemischer Reaktionen auf Stoffebene
+
+    - Energetische Betrachtungen
+
+    - Grundgesetze
+
+    - Reaktionsgleichungen'
+  lernsequenzen:
+  - bp_titel: Umwandlung von Stoffen bei chemischen Reaktionen
+    bp_leitidee: ''
+    reihenfolge: 1
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.1.1(2)
+        partiell: false
+      - nr: 3.2.2.1(1)
+        partiell: false
+      - nr: 3.2.2.1(2)
+        partiell: false
+      - nr: 3.2.2.1(3)
+        partiell: false
+      - nr: 3.2.2.1(4)
+        partiell: false
+      pk:
+      - id: 2.1.1
+      - id: 2.1.2
+      - id: 2.1.4
+      - id: 2.1.5
+      - id: 2.1.6
+      - id: 2.1.8
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.2.7
+      - id: 2.3.1
+      konkretisierung: '- Reaktion von Eisen/Kupfer mit Schwefel
+
+        - Definitionen Chemische Reaktion, Reaktionsprodukte, Edukte
+
+        - Reaktionsschema
+
+        - Reaktion von Silber mit Schwefel und Zerlegung von Silbersulfid
+
+        - Edukte <-> Produkte, Analyse <-> Synthese, Element <-> Verbindung
+
+        - Übersicht: Stoffpyramide mit Stoffebene und Teilchenebene'
+      hinweise: ''
+      material: 'LD/SD: Eisensulfid/Kupfersulfidherstellung, Metalle reagieren mit
+        Schwefel; eigenständige Auswertung mit Reaktionsschema
+
+        LD/SD: Synthese und Analyse von Silbersulfid'
+  - bp_titel: Energieumwandlungen bei chemischen Reaktionen
+    bp_leitidee: ''
+    reihenfolge: 2
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.2.1(6)
+        partiell: true
+      - nr: 3.2.2.3(1)
+        partiell: false
+      - nr: 3.2.2.3(2)
+        partiell: false
+      - nr: 3.2.2.3(3)
+        partiell: false
+      - nr: 3.2.2.3(5)
+        partiell: false
+      pk:
+      - id: 2.1.1
+      - id: 2.1.4
+      - id: 2.1.5
+      - id: 2.1.6
+      - id: 2.1.7
+      - id: 2.2.3
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.3.1
+      - id: 2.3.2
+      - id: 2.3.4
+      - id: 2.3.5
+      - id: 2.3.7
+      konkretisierung: '- endo- und exotherme Reaktionen
+
+        - Aktivierunsgenergie
+
+        - Energiediagramme'
+      hinweise: '@[BNE 1: Bedeutung und Gefährdungen einer nachhaltigen Entwicklung](lpa:BNE_01) '
+      material: '- SÜ: Experimente zum Kennenlernen der Merkmale chemischer Reaktionen
+
+        - SÜ: Ammoniumthiocanat & Bariumhydroxid
+
+        - SÜ: Wasserfreies Kupfersulfat <-> Kupfersulfat-Pentahydrat'
+  - bp_titel: Grundgesetze bei chemischen Reaktionen
+    bp_leitidee: ''
+    reihenfolge: 3
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.2.1(2)
+        partiell: false
+      - nr: 3.2.2.2(1)
+        partiell: false
+      - nr: 3.2.2.2(2)
+        partiell: false
+      - nr: 3.2.2.2(5)
+        partiell: false
+      pk:
+      - id: 2.1.1
+      - id: 2.1.5
+      - id: 2.1.7
+      - id: 2.1.8
+      - id: 2.1.9
+      - id: 2.1.10
+      - id: 2.1.12
+      - id: 2.2.1
+      - id: 2.2.3
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.2.6
+      - id: 2.3.1
+      - id: 2.3.3
+      - id: 2.3.4
+      konkretisierung: '- Gesetz von der Erhaltung der Masse
+
+        - Gesetz von der Erhaltung der (Elementar-)Teilchen
+
+        - Gesetz der konstanten Massenverhältnisse
+
+        - vom Massenverhältnis zu Verhältnisformel
+
+        - Verbindungen benennen'
+      hinweise: ''
+      material: "\t\nLD: Kohle im sauerstoffgefüllten Rundkolben\nSÜ: Streichölzer\
+        \ im geschlossenen Rg\nSÜ: Kupfersulfidsynthese quantitativ\nM: evtl. geeignete\
+        \ Modelle für das Teilchenzahlverhältnis (Klemmbausteine, Magnete, ...)"
+  - bp_titel: Reaktionsgleichungen
+    bp_leitidee: ''
+    reihenfolge: 4
+    std: 2
+    eintraege:
+    - ik:
+      - nr: 3.2.2.2(3)
+        partiell: false
+      - nr: 3.2.2.2(5)
+        partiell: false
+      pk:
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.2.6
+      konkretisierung: '- Übungen zum Aufstellen und Ausgleichen von Reaktionsgleichungen
+
+        - Interpretation der Reaktionsgleichung auf Stoff- und Teilchenebenen
+
+        - Verhältnisformeln der Salze
+
+        - Reaktionen mit Hilfe von Stoffteilchen beschreiben'
+      hinweise: ''
+      material: ''
+- titel: Stoffmenge - Mol
+  reihenfolge: 4
+  std: 4
+  hinweis: 'Die Schüler:innne lernen das Mol als sinnvolle Einheit und die Stoffmenge
+    als "Zwischengröße" zwischen Stoff- und Teilchenebene kennen und berechnen ausgehend
+    von Reaktionsgleichungen Massen von Edukten und Produkten.
+
+    Schwerpunkte
+
+    - Stoffmenge
+
+    - Molare Masse'
+  konkretisierung:
+  - 'Die Schüler:innne lernen das Mol als sinnvolle Einheit und die Stoffmenge als
+    "Zwischengröße" zwischen Stoff- und Teilchenebene kennen und berechnen ausgehend
+    von Reaktionsgleichungen Massen von Edukten und Produkten.
+
+    Schwerpunkte
+
+    - Stoffmenge
+
+    - Molare Masse'
+  lernsequenzen:
+  - bp_titel: Stoffmenge
+    bp_leitidee: ''
+    reihenfolge: 1
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.2.1(1)
+        partiell: false
+      - nr: 3.2.2.1(2)
+        partiell: false
+      - nr: 3.2.2.2(1)
+        partiell: false
+      - nr: 3.2.2.2(2)
+        partiell: false
+      - nr: 3.2.2.2(3)
+        partiell: false
+      - nr: 3.2.2.2(7)
+        partiell: false
+      pk:
+      - id: 2.1.2
+      - id: 2.1.3
+      - id: 2.1.4
+      - id: 2.1.5
+      - id: 2.1.7
+      - id: 2.1.8
+      - id: 2.1.9
+      - id: 2.1.10
+      - id: 2.1.12
+      konkretisierung: '- Stoffmenge
+
+        - Stöchiometrie
+
+        - NICHT: molares Volumen, Avogadro (Klasse 9, Verbrennungen)'
+      hinweise: ''
+      material: 'SÜ: Kupferoxid oder Eisensulfid - Ansätze zur vollständigen Umsetzung
+
+        LD: Eudiometerversuch mit Knallgasgemischen'
+- titel: Redoxreaktionen
+  reihenfolge: 5
+  std: 12
+  hinweis: 'Die Schüler:innen lernen Redoxreaktionen als Sauerstoffübertragungsreaktionen
+    kennen. Dabei liegt ein besonderes Augenmerk auf dem Oxidationsbestreben verschiedener
+    Metalle und der Gewinnung der Metalle aus ihren Oxiden.
+
+    Schwerpunkte
+
+    - Oxidation
+
+    - Reduktion
+
+    - Metallgewinnung'
+  konkretisierung:
+  - 'Die Schüler:innen lernen Redoxreaktionen als Sauerstoffübertragungsreaktionen
+    kennen. Dabei liegt ein besonderes Augenmerk auf dem Oxidationsbestreben verschiedener
+    Metalle und der Gewinnung der Metalle aus ihren Oxiden.
+
+    Schwerpunkte
+
+    - Oxidation
+
+    - Reduktion
+
+    - Metallgewinnung'
+  lernsequenzen:
+  - bp_titel: Oxidationen
+    bp_leitidee: ''
+    reihenfolge: 1
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.2.1(1)
+        partiell: false
+      - nr: 3.2.2.1(2)
+        partiell: false
+      - nr: 3.2.2.1(3)
+        partiell: false
+      - nr: 3.2.2.1(7)
+        partiell: false
+      - nr: 3.2.2.2(3)
+        partiell: false
+      pk:
+      - id: 2.1.1
+      - id: 2.1.2
+      - id: 2.1.3
+      - id: 2.1.5
+      - id: 2.1.7
+      - id: 2.1.8
+      - id: 2.1.12
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.2.6
+      - id: 2.2.7
+      - id: 2.3.1
+      - id: 2.3.7
+      - id: 2.3.11
+      konkretisierung: '- Verbrennungen als Oxidationen
+
+        - Zerteilungsgrad
+
+        - Oxidationsreihe der Metalle'
+      hinweise: '@[PG 8: Sicherheit und Unfallschutz](lpa:PG_08) '
+      material: 'LV: Verbrennung von Magnesiumoxid
+
+        SV: Verbrennen von Eisennagel, -wolle, späne, -pulver
+
+        SV: Reaktionsheftigkeit von Metallpulvern in der Brennerflamme'
+  - bp_titel: Gewinnung von Metallen aus Metalloxiden
+    bp_leitidee: ''
+    reihenfolge: 2
+    std: 6
+    eintraege:
+    - ik:
+      - nr: 3.2.2.1(1)
+        partiell: false
+      - nr: 3.2.2.1(5)
+        partiell: true
+      pk:
+      - id: 2.1.5
+      - id: 2.1.6
+      - id: 2.1.7
+      - id: 2.1.8
+      - id: 2.1.9
+      - id: 2.1.10
+      - id: 2.2.3
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.2.6
+      - id: 2.2.7
+      - id: 2.3.3
+      - id: 2.3.4
+      - id: 2.3.7
+      konkretisierung: '- Begriff der Reduktion
+
+        - energetische Betrachtung der Reduktion
+
+        - Redoxreaktionen
+
+        - Donator-Akzeptor-Prinzip'
+      hinweise: ''
+      material: '- SV: Reduktion von Silberoxid
+
+        - SV: Reduktion von Kupferoxid mit Eisen
+
+        - SV: Reduktion von Kupferoxid mit Kohlenstoff
+
+        - LV: Thermit'
+  - bp_titel: Gewinnung von Eisen und Stahl, Hochofenprozess
+    bp_leitidee: ''
+    reihenfolge: 3
+    std: 2
+    eintraege:
+    - ik:
+      - nr: 3.2.2.1(2)
+        partiell: false
+      - nr: 3.2.1.1(5)
+        partiell: true
+      pk:
+      - id: 2.1.10
+      - id: 2.2.1
+      - id: 2.2.2
+      - id: 2.2.4
+      - id: 2.2.5
+      - id: 2.2.8
+      - id: 2.2.9
+      - id: 2.3.2
+      - id: 2.3.3
+      - id: 2.3.5
+      - id: 2.3.7
+      - id: 2.3.8
+      - id: 2.3.9
+      - id: 2.3.10
+      konkretisierung: '- Großtechnischer Prozesse der Eisen-und Stahlgewinnung
+
+        - Recherche des Prozesses
+
+        GFS: Eisengewinnung mit Wasserstoff statt Kohlenstoff als Reduktionsmittel'
+      hinweise: "@[BNE 1: Bedeutung und Gefährdungen einer nachhaltigen Entwicklung](lpa:BNE_01)\
+        \ \n@[BNE 4: Kriterien für nachhaltigkeitsfördernde und -hemmende Handlungen](lpa:BNE_04) "
+      material: 'Video: Rennofen als Vergleich
+
+        [Hochofen Erz zu Stahl](https://youtu.be/HlqR1PXk3Oo?feature=shared)'

@@ -1,0 +1,21 @@
+# Anmeldung der Foto-Umgebung (Päckchen BL Teil B, Schritt 9) — nur für die Bildschirmfotos.
+# Die Konten schreibt `backend/scripts/foto_welt.py aufbauen` nach data/foto/test_users.yaml,
+# mit dem Passwort aus FOTO_PASSWORT. Pfad relativ zu backend/ (dort läuft das Backend).
+adapter: yaml_test
+
+yaml_test:
+  users_file: ../data/foto/test_users.yaml
+
+group_role_map:
+  - group: ki-admins
+    role: admin
+  - group: lehrer
+    role: teacher
+  - group: schueler
+    role: student
+
+sso:
+  groups:
+    subject_department: '^FS\.(.+)$'
+    school_class: '^Klasse\.(.+)$'
+    teaching_group: '^unterricht\.(.+)$'

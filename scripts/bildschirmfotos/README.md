@@ -12,12 +12,33 @@ npm install
 npx playwright install chromium
 ```
 
-## Fotografieren
+## Foto-Umgebung (eigene Datenbank)
 
-Gegen das **gebaute** Frontend, ohne Entwickler-Einblendungen; das Backend läuft wie gewohnt auf Port 8000.
+Die Fotos zeigen nicht den Dev-Stand, sondern eine eigene Welt, von leer aufgebaut (`umgebung.sh`,
+`backend/scripts/foto_welt.py`): Datenbank `ggd_ki_foto` auf demselben PostgreSQL-Server, Konten mit
+erfundenen Namen (Anna Berger, Mia K., Jonas T., Verwaltung), Chemie 8b als roter Faden, Mathematik 6a.
+Backend auf Port **8100**, das Dev-Backend auf 8000 läuft weiter.
 
 ```bash
-cd frontend && npm run build && npx vite preview --port 4173 --strictPort   # eigenes Terminal
+export FOTO_PASSWORT=…                       # frei wählbar, gilt für alle Foto-Konten
+scripts/bildschirmfotos/umgebung.sh aufbauen # Datenbank neu (löscht eine alte Foto-DB), Bildungsplan CH/M, Assistenten
+scripts/bildschirmfotos/umgebung.sh fuellen  # Fachbegriffe, Curriculum Chemie 8, Verlaufsplan, Planer 8b, Werkstatt …
+scripts/bildschirmfotos/umgebung.sh backend  # eigenes Terminal; nach `aufbauen` neu starten
+scripts/bildschirmfotos/umgebung.sh frontend # eigenes Terminal: baut ohne Schulname und Logo, zeigt auf 4173
+```
+
+- **Keine Modellaufrufe** beim Aufbau (`EMBEDDINGS_ENABLED=false`, kein Abgleich der Hilfe). Die Anmeldung
+  legt die Konten aber im LiteLLM-Proxy der Dev-Umgebung an, wie jede Anmeldung.
+- **Datum:** Die Einheit „Redoxreaktionen“ beginnt zwei Wochen vor dem Aufbau, mit einer nachbereiteten Stunde
+  davor und einem Entwurf danach. Vor einem Fotolauf also neu aufbauen und füllen.
+- **Daten** in `daten/`: Curriculum Chemie 8 und zwei Fassungen von „Oxidation“.
+- Das Skript bricht ab, wenn die Datenbank nicht „foto“ im Namen trägt.
+
+## Fotografieren
+
+Gegen das **gebaute** Frontend der Foto-Umgebung (`umgebung.sh frontend`), ohne Entwickler-Einblendungen.
+
+```bash
 cd scripts/bildschirmfotos
 node fotografieren.mjs --pruefen                     # nur die Liste prüfen
 FOTO_PASSWORT=… node fotografieren.mjs --probe       # alle Szenen, Bilder in den Temp-Ordner

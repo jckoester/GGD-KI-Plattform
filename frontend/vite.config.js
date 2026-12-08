@@ -40,7 +40,9 @@ export default defineConfig({
     },
     proxy: {
       "/api": {
-        target: "http://localhost:8000",
+        // API_ZIEL: anderes Backend für die Bildschirmfotos (scripts/bildschirmfotos, Port 8100) —
+        // `vite preview` übernimmt diesen Proxy. Ohne Angabe das Dev-Backend.
+        target: process.env.API_ZIEL || "http://localhost:8000",
         rewrite: (path) => path.replace(/^\/api/, ""),
       },
     },
