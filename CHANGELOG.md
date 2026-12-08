@@ -5,10 +5,12 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.87.0] – 2026-12-08
+
 ### Neu
 
 - Anmeldeseite: Der Knopf nennt den Anmeldedienst aus `auth.yaml` (`sso.anzeigename`, etwa „Anmelden mit IServ“);
-  ohne Angabe heißt er „Mit Schulkonto anmelden“. **Prod: `anzeigename` in `auth.yaml` eintragen.**
+  ohne Angabe heißt er „Mit Schulkonto anmelden“.
 - Hilfe: Symbole der Oberfläche erscheinen in der Hilfe als Symbol statt als Beschreibung (`{{symbol:…}}`,
   zuerst bei der Abdeckung von Curricula und Jahresverlaufsplänen); Chat und Suche lesen das Wort.
 - Produktseite mit veröffentlichter Dokumentation (`site/`, GitHub Pages); Bau und Prüfung bei jedem Push,
@@ -18,12 +20,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Betrieb: nginx lässt Bilder nur von der eigenen Adresse zu (CSP `img-src 'self' data: blob:`) und liefert den
   Ordner `static/` unter `/static/` aus — der dokumentierte Weg für ein lokales Logo funktionierte bisher nicht.
-  **Prod: Logo nach `static/` legen, `PUBLIC_SCHOOL_LOGO_URL…` auf `/static/…` umstellen, Frontend neu bauen;**
-  ein Logo auf einem anderen Server erscheint sonst nicht mehr.
+  Ein Logo auf einem anderen Server erscheint nicht mehr.
 - Betriebsprüfung (`check_production.py`) warnt, wenn `PUBLIC_SCHOOL_LOGO_URL…` auf einen anderen Server zeigt.
 - `docker-compose.yml`: Das Backend bindet `./static` nicht mehr ein — es las den Ordner nie; ausgeliefert wird er
   von nginx.
-
 - Schüler:innen sehen „Meine Fächer“ immer in der Seitenleiste, auch ohne Fach — dort steht „Einer Gruppe
   beitreten“.
 - „Wiederherstellen“ im Verlauf des Planers fragt nach: Es setzt die ganze Planung zurück, auch spätere
@@ -94,7 +94,6 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   `image.pollinations.ai`), lud der Browser es bei jedem Öffnen — Bild-Prompt und IP-Adresse gingen an einen
   Dritten. Chat, Bausteine, Werkstatt, Hilfe und Diagramme laden jetzt nur eigene Bilder; ein fremdes erscheint als
   Link „Externes Bild — nicht geladen“. Auch der PDF-Export holt nichts mehr von fremden Servern.
-
 - Wörter aus dem Code in der Oberfläche ersetzt: „Kontextknoten“ (Lupe), „Einstiegsknoten“ und rohe Bausteinarten
   im Archiv, „Slots“ im Planer, „Engagements“ nach dem Nachbereiten, „school lesen, private bearbeiten“ im
   Sammlungs-Editor, „Edition“; ein Wächter prüft künftig auch Tooltips.
@@ -127,6 +126,16 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Nach dem Update
 
+Keine Migration.
+
+- **Logo:** Liegt es auf einem anderen Server, die Dateien nach `static/` neben `docker-compose.yml` legen,
+  `PUBLIC_SCHOOL_LOGO_URL…` in der `.env` auf `/static/…` umstellen und das Frontend neu bauen.
+  `check_production.py` warnt, solange eine Logo-Adresse auf einen anderen Server zeigt.
+- **Anmeldeknopf:** In `auth.yaml` unter `sso:` `anzeigename: "IServ"` (bzw. den Namen des Anmeldedienstes)
+  eintragen — sonst steht „Mit Schulkonto anmelden“.
+- **Container neu erzeugen** (`docker compose up -d`): nginx bekommt `./static` und die neue CSP, das Backend
+  verliert die Einbindung von `./static`.
+- Danach prüfen: Logo sichtbar, Bilder im Chat und in der Hilfe sichtbar, Anmeldeknopf beschriftet.
 - Ohne `PUBLIC_SCHOOL_NAME` zeigt die Instanz den neuen Namen; der nächste Abgleich der Hilfe bettet ihre
   Abschnitte neu ein.
 
