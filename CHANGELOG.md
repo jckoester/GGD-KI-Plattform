@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Behoben
+
+- Planer: Direkt über die Adresse geöffnet (neu laden, Lesezeichen, Link von außen), blieb er bei „Jahresplanung wird
+  geladen …“ stehen. Dieselbe Ursache konnte die Hilfe beim ersten Aufruf treffen.
+
 ## [0.88.0] – 2026-12-08
 
 ### Neu

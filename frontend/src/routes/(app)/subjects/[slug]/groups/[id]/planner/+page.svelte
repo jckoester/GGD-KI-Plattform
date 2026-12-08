@@ -1,4 +1,5 @@
 <script>
+  import { gleicheSeite } from '$lib/navigation.js'
   // `eintragFrage` und `ruecknahmeWarnung` stehen jetzt im Dialog — hier bleibt nur
   // der Satz, mit dem der Assistent den Fall übernimmt.
   import { assistentFrage } from '$lib/ausfall.js'
@@ -276,7 +277,8 @@
   // veraltete Slot↔Stunde-Verknüpfungen.
   afterNavigate((nav) => {
     // Nur die Adresse innerhalb des Planers geändert (Ansicht, Einheit) — nichts neu zu laden.
-    if (nav.from && nav.from.url.pathname === nav.to?.url.pathname) return
+    // `gleicheSeite`: beim ersten Aufruf hat `from` keine Adresse (Fund 08.12.2026).
+    if (gleicheSeite(nav)) return
     verlaufsplan = null   // Spur und Wochenthemen der vorigen Gruppe nicht stehen lassen
     lauf = null           // Rückgängig gilt nur für die Gruppe, in der angelegt wurde
     laufFehler = null

@@ -42,12 +42,8 @@ szenen:
 
   - id: probe/planer
     konto: lehrerin
-    # Über einen Link hinein, nicht direkt über die Adresse: Direkt geöffnet bleibt der Planer
-    # bei „Jahresplanung wird geladen“ stehen (Fund 08.12.2026, gemeldet).
-    adresse: /planning
-    schritte:
-      - klick: 'a[href*="/planner"]'
-      - warte: 'text=Jahresübersicht'
+    # Gruppe 1 = 8b Chemie: In der frisch aufgebauten Foto-Datenbank legt `aufbauen` sie zuerst an.
+    adresse: /subjects/chemie/groups/1/planner?ansicht=jahr
     ausschnitt: fenster
     ziel: site/seiten/bilder/probe/planer.png
     alt: Planer der Klasse 8b in Chemie mit den Einheiten des Schuljahrs

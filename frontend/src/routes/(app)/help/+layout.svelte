@@ -1,4 +1,5 @@
 <script>
+    import { gleicheSeite } from "$lib/navigation.js";
     import { page } from '$app/stores';
     import { sichtbareHilfe, inGruppen } from '$lib/help-nav.js';
     import { user } from '$lib/stores/user.js';
@@ -53,9 +54,9 @@
     // Die Hilfe scrollt in `<main>`, nicht im Fenster. SvelteKit setzt bei einem Seitenwechsel
     // nur das Fenster nach oben; ohne das hier bliebe die neue Seite auf der Höhe der alten
     // stehen. Mit Anker springt SvelteKit selbst an die Stelle (`scrollIntoView`).
-    afterNavigate(({ from, to }) => {
-        if (!hauptteil || to?.url.hash) return;
-        if (from?.url.pathname === to?.url.pathname) return;
+    afterNavigate((nav) => {
+        if (!hauptteil || nav.to?.url?.hash) return;
+        if (gleicheSeite(nav)) return;
         hauptteil.scrollTop = 0;
     });
 
