@@ -66,6 +66,7 @@ def test_die_genutzten_endpunkte_sind_vollstaendig():
         ("POST", "/context/curricula/{curriculum_id}/publish"),
         ("GET", "/context/curricula/{curriculum_id}/archive"),   # Hilfe-Durchsicht D, Schritt 5
         ("POST", "/context/curricula/{curriculum_id}/archive"),
+        ("GET", "/context/curricula/by-subject/{subject_id}/archived"),   # 5.1b: Vorlagen aus dem Archiv
         ("POST", "/context/curricula/{curriculum_id}/copy"),
         # 0.56 (BA): YAML-Import neu entworfen, wie oben verlangt — Vorschau (`pruefen`, echter
         # Import im Savepoint, verworfen), Rechte der Fachschaft, Konflikt mit vorhandenem

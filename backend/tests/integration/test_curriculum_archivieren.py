@@ -193,6 +193,13 @@ async def test_aus_dem_archiv_entsteht_ein_neuer_entwurf(db):
         entwurf = uuid.UUID(r.json()["id"])
         zweit = await c.post(f"/context/curricula/{alt}/copy")
         assert zweit.status_code == 409 and zweit.json()["detail"]["entwurf_id"] == str(entwurf)
+        # Die Liste der archivierten in der Curricula-Übersicht nennt den offenen Entwurf.
+        fach = (await db.get(ContextNode, alt)).subject_id
+        liste = (await c.get(f"/context/curricula/by-subject/{fach}/archived")).json()
+        assert [(x["id"], x["entwurf_id"]) for x in liste] == [(str(alt), str(entwurf))]
+    async with _client(db, FREMD) as c:
+        # Wer nicht kopieren darf, bekommt keine Liste — lesen lässt sich Archiviertes ohnehin nicht.
+        assert (await c.get(f"/context/curricula/by-subject/{fach}/archived")).json() == []
 
     e = await db.get(ContextNode, entwurf)
     assert e.status == "draft" and e.owner_pseudonym == ADMIN.sub

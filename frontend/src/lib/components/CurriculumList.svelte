@@ -12,8 +12,12 @@
      *   Curriculum-Neuanlage. NICHT der Slug! Fehlt der Code, wird ohne Vorbelegung verlinkt.
      * - showNewButton: boolean (Default: true) — „Neues Curriculum“ und „Aus YAML importieren“
      *   (0.56) für Fachschaft und Admins
+     *
+     * Für Fachschaft und Admins zuletzt eingeklappt „Archiviert“: archivierte Curricula mit
+     * „Als Entwurf kopieren“ (Hilfe-Durchsicht D, 5.1b).
      */
-    import { getCurriculaNachBaendern } from '$lib/api.js'
+    import { goto } from '$app/navigation'
+    import { getCurriculaNachBaendern, getArchivierteCurricula, kopiereCurriculumAlsEntwurf } from '$lib/api.js'
     import { user } from '$lib/stores/user.js'
     import { myGroups, myTeachingGroups } from '$lib/stores/myGroups.js'
     import { abdeckungsPfad, anzahlCurricula, fassungTitel, sichtbareFassungen } from '$lib/curriculum_baender.js'
@@ -22,7 +26,7 @@
     import ErrorBanner from '$lib/components/ErrorBanner.svelte'
     import ListenZeile from '$lib/components/ListenZeile.svelte'
     import { darfCurriculaAnlegen, darfCurriculaImportieren } from '$lib/curriculum.js'
-    import { FileUp, Plus } from '@lucide/svelte'
+    import { Archive, FileUp, Plus } from '@lucide/svelte'
 
     let { subjectId = null, subjectFachCode = null, showNewButton = true } = $props()
 
@@ -48,6 +52,32 @@
             .finally(() => { if (!abgebrochen) loading = false })
         return () => { abgebrochen = true }
     })
+
+    // Archivierte Curricula als Vorlagen (Hilfe-Durchsicht D, 5.1b): nur für Fachschaft und Admins,
+    // die daraus einen Entwurf kopieren dürfen. Zurückholen lassen sie sich nicht (5.1a).
+    let archiviert = $state([])
+    let kopiertId = $state(null)
+    $effect(() => {
+        if (!subjectId || !darfImport) { archiviert = []; return }
+        let abgebrochen = false
+        getArchivierteCurricula(subjectId)
+            .then((a) => { if (!abgebrochen) archiviert = a })
+            .catch(() => { if (!abgebrochen) archiviert = [] })
+        return () => { abgebrochen = true }
+    })
+
+    async function alsEntwurfKopieren(curr) {
+        error = null
+        kopiertId = curr.id
+        try {
+            const { id } = await kopiereCurriculumAlsEntwurf(curr.id)
+            goto(`/knowledge/curriculum/${id}/edit`)
+        } catch (e) {
+            error = e.message
+        } finally {
+            kopiertId = null
+        }
+    }
 
     const fassungen = $derived(sichtbareFassungen(uebersicht, { leereBaender: canEditSubject }))
     const leer = $derived(fassungen.length === 0 && !(uebersicht?.ohne_fassung?.length))
@@ -156,6 +186,42 @@
                 </div>
             </section>
         {/if}
+    {/if}
+
+    {#if archiviert.length > 0}
+        <!-- Archivierte als Vorlagen (5.1b), eingeklappt. -->
+        <details class="rounded-lg border border-light-ui-3 dark:border-dark-ui-3 p-3">
+            <summary class="cursor-pointer flex items-baseline gap-2">
+                <Archive class="w-4 h-4 self-center text-light-tx-2 dark:text-dark-tx-2" />
+                <span class="text-base font-semibold text-light-tx-2 dark:text-dark-tx-2">Archiviert</span>
+                <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">({archiviert.length})</span>
+            </summary>
+            <p class="mt-2 text-xs text-light-tx-2 dark:text-dark-tx-2">
+                Ein archiviertes Curriculum kommt nicht zurück. Als Entwurf kopiert, dient es als Vorlage für ein neues.
+            </p>
+            <ul class="mt-2 space-y-1.5">
+                {#each archiviert as curr (curr.id)}
+                    <li class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                        <span class="text-light-tx dark:text-dark-tx">
+                            {curr.title}
+                            <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">
+                                · Klasse {curr.jahrgangsstufe || '?'}{curr.archived_at
+                                    ? ` · archiviert am ${new Date(curr.archived_at).toLocaleDateString('de-DE')}` : ''}
+                            </span>
+                        </span>
+                        {#if curr.entwurf_id}
+                            <a href={`/knowledge/curriculum/${curr.entwurf_id}/edit`} class={link}>Entwurf daraus öffnen</a>
+                        {:else}
+                            <button type="button" class="{link} disabled:opacity-50" disabled={kopiertId === curr.id}
+                                    onclick={() => alsEntwurfKopieren(curr)}
+                                    title="Legt einen neuen Entwurf mit Kapiteln und Lernsequenzen an — dieses Curriculum bleibt archiviert">
+                                {kopiertId === curr.id ? 'Kopiere…' : 'Als Entwurf kopieren'}
+                            </button>
+                        {/if}
+                    </li>
+                {/each}
+            </ul>
+        </details>
     {/if}
 
     <!-- "Neues Curriculum anlegen"-Button für Fachschaftsmitglieder / Admins -->

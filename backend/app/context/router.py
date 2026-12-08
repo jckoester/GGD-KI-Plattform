@@ -2585,6 +2585,33 @@ async def curricula_nach_baendern(
     return await uebersicht(db, subject_id, await _lesbare_curricula(db, subject_id, user))
 
 
+@router.get("/curricula/by-subject/{subject_id}/archived")
+async def archivierte_curricula(
+    subject_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Archivierte Curricula eines Fachs als Vorlagen für einen neuen Entwurf (Hilfe-Durchsicht D,
+    5.1b). Nur für die, die kopieren dürfen (Fachschaft und Admins) — für alle anderen leer: Lesen
+    lässt sich ein archiviertes Curriculum nicht, und anders als zum Kopieren braucht man die Liste
+    nicht. Neueste zuerst; `entwurf_id`, wenn es aus ihm schon einen offenen Entwurf gibt."""
+    if not await darf_entwurf_bearbeiten(db, subject_id, user):
+        return []
+    alte = (await db.execute(sa.select(ContextNode).where(
+        ContextNode.content_type == "curriculum", ContextNode.status == "archived",
+        ContextNode.subject_id == subject_id,
+    ).order_by(ContextNode.archived_at.desc().nulls_last(), ContextNode.title))).scalars().all()
+    entwuerfe = {}
+    if alte:
+        entwuerfe = {meta["aus_archiv"]: eid for eid, meta in (await db.execute(sa.select(
+            ContextNode.id, ContextNode.metadata_).where(
+            ContextNode.content_type == "curriculum", ContextNode.status == ENTWURF,
+            ContextNode.metadata_["aus_archiv"].astext.in_([str(c.id) for c in alte])))).all()}
+    return [{"id": c.id, "title": c.title, "jahrgangsstufe": (c.metadata_ or {}).get("jahrgangsstufe"),
+             "bp_version": c.bp_version, "archived_at": c.archived_at,
+             "entwurf_id": entwuerfe.get(str(c.id))} for c in alte]
+
+
 @router.get("/curricula/by-subject/{subject_id}/band-coverage")
 async def band_abdeckung_route(
     subject_id: int,

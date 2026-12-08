@@ -205,10 +205,23 @@ Ein veröffentlichtes Curriculum, das nicht mehr gelten soll, archivierst du in 
 - **Jahresverlaufspläne**, die Kapitel oder Lernsequenzen daraus nennen. Ihre Abschnitte bleiben
   und tragen „nicht mehr im Curriculum“.
 
-Danach verschwindet das Curriculum aus der Liste, aus Suche, Chat und Jahresplanung; neue
-Einheiten lassen sich ihm nicht mehr zuordnen. **Zurückholen lässt es sich nicht** — auch nicht
-über das Archiv der Bibliothek. Brauchst du es noch als Datei, exportiere es vorher. Soll ein neues an seine Stelle treten, ist **„Als Entwurf kopieren“** der bessere Weg:
+Danach verschwindet das Curriculum aus Suche, Chat und Jahresplanung; neue Einheiten lassen sich
+ihm nicht mehr zuordnen. **Zurückholen lässt es sich nicht** — auch nicht über das Archiv der
+Bibliothek. Brauchst du es noch als Datei, exportiere es vorher. Soll ein neues an seine Stelle treten, ist **„Als Entwurf kopieren“** der bessere Weg:
 Beim Veröffentlichen ersetzt die Kopie das Original, und die Einheiten wandern mit.
+
+### Ein archiviertes Curriculum als Vorlage
+
+Die Fachschaft und Admins finden archivierte Curricula in der Liste der Curricula, im Fach ganz
+unten unter **Archiviert**. Mit **„Als Entwurf kopieren“** entsteht daraus ein neuer Entwurf mit
+allen Kapiteln und Lernsequenzen; das archivierte bleibt im Archiv. Gibt es schon einen Entwurf
+daraus, führt **„Entwurf daraus öffnen“** zu ihm.
+
+Gilt für dieselbe Stufe schon ein Curriculum, wählst du beim Veröffentlichen, dass der Entwurf es
+ersetzt (siehe [Entwurf und Veröffentlichen](#entwurf-und-veröffentlichen)). Kapitel gleichen Titels übernehmen dabei die
+Einheiten dieses Schuljahrs.
+
+Archivierte Curricula bleiben drei Jahre im Archiv, danach sind sie gelöscht.
 
 ### Einen Entwurf löschen
 

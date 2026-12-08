@@ -332,8 +332,8 @@ vermuten lassen:
   bleibt im Archiv, alle Verknüpfungen bleiben, und du kannst ihn jederzeit zurückholen:
   über die Kachel **Archiv** auf der Übersicht der Bibliothek → **„Wiederherstellen“**, oder
   unter **Meine Bausteine** mit **Zurückholen** in der Zeile. Ausgenommen sind Curricula mit ihren
-  Kapiteln und Lernsequenzen: Sie bleiben archiviert (siehe
-  [Ein Curriculum archivieren](curriculum.md#ein-curriculum-archivieren)).
+  Kapiteln und Lernsequenzen: Sie bleiben archiviert; ein Curriculum lässt sich aber als
+  Entwurf kopieren (siehe [Ein archiviertes Curriculum als Vorlage](curriculum.md#ein-archiviertes-curriculum-als-vorlage)).
 - **Gelöscht** heißt: endgültig fort, samt seiner Verknüpfungen.
 
 Deshalb greift eine Regel: **Verweisen aktive Bausteine anderer auf deinen, lässt er sich

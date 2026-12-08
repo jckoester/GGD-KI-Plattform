@@ -2371,6 +2371,15 @@ export async function getCurriculaNachBaendern(subjectId) {
   return _jsonOderFehler(res, 'Curricula konnten nicht geladen werden')
 }
 
+/**
+ * Archivierte Curricula eines Fachs als Vorlagen (Hilfe-Durchsicht D, 5.1b). Leer für alle, die
+ * nicht kopieren dürfen; `entwurf_id`, wenn es schon einen offenen Entwurf daraus gibt.
+ */
+export async function getArchivierteCurricula(subjectId) {
+  const res = await fetch(`${BASE}/context/curricula/by-subject/${subjectId}/archived`, { credentials: 'include' })
+  return _jsonOderFehler(res, 'Archivierte Curricula konnten nicht geladen werden')
+}
+
 /** Abdeckung der IK eines Bands über alle ihm zugeordneten Curricula (0.46). */
 export async function getBandAbdeckung(subjectId, bpVersion, band, entwuerfe = false) {
   const q = new URLSearchParams({ bp_version: bpVersion, band, entwuerfe: entwuerfe ? 'true' : 'false' })
