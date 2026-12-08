@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.0] – 2026-12-08
+
 ### Neu
 
 - Curriculum: Ein veröffentlichtes Curriculum lässt sich archivieren (Knopf „Archivieren“ in der Ansicht; Fachvorsitz
@@ -26,6 +28,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - „Neues Curriculum“ erschien auf der Fachseite für alle Lehrkräfte und in der Liste der Curricula auch für
   Lehrkräfte mit nur einer Unterrichtsgruppe im Fach; anlegen dürfen aber nur Fachschaft und Admins. Der Knopf erscheint
   jetzt nur noch für sie.
+
+### Nach dem Update
+
+- Keine Migration, keine Änderung an der Konfiguration.
+- Beim ersten Start bettet der Abgleich der Hilfe die geänderten Abschnitte (Curriculum, Bibliothek) neu ein.
 
 ## [0.87.0] – 2026-12-08
 
