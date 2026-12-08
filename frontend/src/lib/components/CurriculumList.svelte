@@ -19,7 +19,7 @@
     import { goto } from '$app/navigation'
     import { getCurriculaNachBaendern, getArchivierteCurricula, kopiereCurriculumAlsEntwurf } from '$lib/api.js'
     import { user } from '$lib/stores/user.js'
-    import { myGroups, myTeachingGroups } from '$lib/stores/myGroups.js'
+    import { myGroups } from '$lib/stores/myGroups.js'
     import { abdeckungsPfad, anzahlCurricula, fassungTitel, sichtbareFassungen } from '$lib/curriculum_baender.js'
     import LoadingBanner from '$lib/components/LoadingBanner.svelte'
     import CurriculumYamlImportDialog from '$lib/components/CurriculumYamlImportDialog.svelte'
@@ -35,8 +35,8 @@
     let loading = $state(true)
     let error = $state(null)
 
-    // Fachschaft, Unterrichtsgruppe im Fach oder Admin: darf Curricula anlegen.
-    const canEditSubject = $derived(darfCurriculaAnlegen($user, subjectId, { unterricht: $myTeachingGroups, gruppen: $myGroups }))
+    // Fachschaft oder Admin: darf Curricula anlegen — wie das Backend (seit 5.5 ohne Unterrichtsgruppe).
+    const canEditSubject = $derived(darfCurriculaAnlegen($user, subjectId, { gruppen: $myGroups }))
     // Import nur Fachschaft und Admins, wie im Backend (0.62)
     const darfImport = $derived(darfCurriculaImportieren($user, subjectId, { gruppen: $myGroups }))
     const lehrkraft = $derived(!!$user?.roles?.includes('teacher'))

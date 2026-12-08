@@ -29,22 +29,22 @@ export function entwurfHinweis(curriculum) {
 }
 
 /**
- * Ob jemand in einem Fach Curricula anlegen und importieren darf (Oberfläche; das Backend prüft
- * selbst): Admins in jedem Fach (bewusste Ausnahme, CLAUDE.md „Rollenmodell“), Lehrkräfte mit
- * einer Unterrichtsgruppe oder in der Fachschaft des Fachs.
+ * Ob jemand in einem Fach Curricula anlegen darf (Oberfläche; das Backend prüft selbst): Admins in
+ * jedem Fach (bewusste Ausnahme, CLAUDE.md „Rollenmodell“), Lehrkräfte in der **Fachschaft** des
+ * Fachs — dieselbe Regel wie beim Import und wie `curriculum_anlegen` im Backend.
+ *
+ * Bis Hilfe-Durchsicht D, Schritt 5.5 genügte hier auch eine Unterrichtsgruppe im Fach; den Knopf
+ * sahen dann Lehrkräfte, die das Backend mit 403 abwies. Den Sonderfall des Backends — ein Fach
+ * ganz ohne Fachschaftsgruppe, dann darf jede Lehrkraft — kennt die Oberfläche nicht; dort legen
+ * Admins an.
  */
-export function darfCurriculaAnlegen(nutzer, subjectId, { unterricht = [], gruppen = [] } = {}) {
-  if (!subjectId || !nutzer) return false
-  if (nutzer.roles?.includes('admin')) return true
-  if (!nutzer.roles?.includes('teacher')) return false
-  return unterricht.some((g) => g.subject_id === subjectId)
-    || gruppen.some((g) => g.type === 'subject_department' && g.subject_id === subjectId)
+export function darfCurriculaAnlegen(nutzer, subjectId, { gruppen = [] } = {}) {
+  return darfCurriculaImportieren(nutzer, subjectId, { gruppen })
 }
 
 /**
- * Ob jemand in einem Fach aus YAML importieren darf — strenger als das Anlegen, wie im Backend
- * (`darf_entwurf_bearbeiten`): Admins, oder Lehrkräfte in der **Fachschaft** des Fachs. Eine
- * Unterrichtsgruppe genügt nicht.
+ * Ob jemand in einem Fach aus YAML importieren darf, wie im Backend (`darf_entwurf_bearbeiten`):
+ * Admins, oder Lehrkräfte in der **Fachschaft** des Fachs. Eine Unterrichtsgruppe genügt nicht.
  */
 export function darfCurriculaImportieren(nutzer, subjectId, { gruppen = [] } = {}) {
   if (!subjectId || !nutzer) return false

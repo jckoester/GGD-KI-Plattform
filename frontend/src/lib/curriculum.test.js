@@ -109,15 +109,18 @@ describe('darfCurriculaAnlegen (0.62, BH)', () => {
   it('Admins in jedem Fach, auch ohne Gruppe', () => {
     expect(darfCurriculaAnlegen({ roles: ['admin', 'teacher'] }, 7)).toBe(true)
   })
-  it('Lehrkräfte nur mit Unterrichtsgruppe oder Fachschaft im Fach', () => {
+  it('Lehrkräfte nur in der Fachschaft des Fachs — wie das Backend (5.5)', () => {
     const l = { roles: ['teacher'] }
     expect(darfCurriculaAnlegen(l, 7)).toBe(false)
-    expect(darfCurriculaAnlegen(l, 7, { unterricht: [{ subject_id: 7 }] })).toBe(true)
+    // Eine Unterrichtsgruppe genügt nicht mehr: Das Backend wies sie mit 403 ab.
+    expect(darfCurriculaAnlegen(l, 7, { unterricht: [{ subject_id: 7 }] })).toBe(false)
+    expect(darfCurriculaAnlegen(l, 7, { gruppen: [{ type: 'teaching_group', subject_id: 7 }] })).toBe(false)
     expect(darfCurriculaAnlegen(l, 7, { gruppen: [{ type: 'subject_department', subject_id: 7 }] })).toBe(true)
+    expect(darfCurriculaAnlegen(l, 7, { gruppen: [{ type: 'subject_department', subject_id: 8 }] })).toBe(false)
     expect(darfCurriculaAnlegen(l, 7, { gruppen: [{ type: 'class', subject_id: 7 }] })).toBe(false)
   })
   it('Schüler:innen und ohne Fach nie', () => {
-    expect(darfCurriculaAnlegen({ roles: ['student'] }, 7, { unterricht: [{ subject_id: 7 }] })).toBe(false)
+    expect(darfCurriculaAnlegen({ roles: ['student'] }, 7, { gruppen: [{ type: 'subject_department', subject_id: 7 }] })).toBe(false)
     expect(darfCurriculaAnlegen({ roles: ['admin'] }, null)).toBe(false)
   })
 })

@@ -23,8 +23,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Curriculums blieb dann aktiv. Archiviert wird ein Curriculum jetzt nur als Ganzes, mit „Archivieren“ in seiner Ansicht.
 - Curriculum-Editor: Wer ihn mit ungespeicherten Änderungen verließ („Abbrechen“, Zurück-Taste, Link), verlor sie
   ohne Rückfrage. Jetzt fragt der Editor nach; beim Schließen des Tabs fragt der Browser.
-- Fachseite: Den Knopf „Neues Curriculum“ sahen alle Lehrkräfte, angelegt wurde aber erst mit Recht. Er erscheint
-  jetzt nur noch für die, die anlegen dürfen.
+- „Neues Curriculum“ erschien auf der Fachseite für alle Lehrkräfte und in der Liste der Curricula auch für
+  Lehrkräfte mit nur einer Unterrichtsgruppe im Fach; anlegen dürfen aber nur Fachschaft und Admins. Der Knopf erscheint
+  jetzt nur noch für sie.
 
 ## [0.87.0] – 2026-12-08
 

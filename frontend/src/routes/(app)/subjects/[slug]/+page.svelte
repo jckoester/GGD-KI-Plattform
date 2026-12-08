@@ -23,7 +23,7 @@
     import { subjects } from "$lib/stores/subjects.js";
     import { BP_CURRICULUM_CONTENT_TYPES } from "$lib/taxonomy.js";
     import { assistants } from "$lib/stores/assistants.js";
-    import { myGroups, myTeachingGroups, aktuelleTeachingGroups, myGroupsGeladen } from "$lib/stores/myGroups.js";
+    import { myGroups, aktuelleTeachingGroups, myGroupsGeladen } from "$lib/stores/myGroups.js";
     import { conversationCountsByGroup, refreshConversationCounts } from "$lib/stores/conversationCounts.js";
     import { user } from "$lib/stores/user.js";
     import { getConversations, getFormerGroups } from "$lib/api.js";
@@ -71,7 +71,7 @@
     const darfImportieren = $derived(darfCurriculaImportieren($user, subject?.id, { gruppen: $myGroups }));
     // „Neues Curriculum“ nur mit Recht, wie in `CurriculumList` (Hilfe-Durchsicht D, Schritt 5.2) —
     // bis 0.87 sahen den Knopf alle, und der Editor scheiterte erst beim Anlegen.
-    const darfAnlegen = $derived(darfCurriculaAnlegen($user, subject?.id, { unterricht: $myTeachingGroups, gruppen: $myGroups }));
+    const darfAnlegen = $derived(darfCurriculaAnlegen($user, subject?.id, { gruppen: $myGroups }));
     let importOffen = $state(false);
 
     const myGroupsForSubject = $derived(
