@@ -2105,6 +2105,41 @@ async def curriculum_veroeffentlichen(
     return ergebnis
 
 
+@router.get("/curricula/{curriculum_id}/archive")
+async def archivieren_uebersicht(
+    curriculum_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Übersicht vor dem Archivieren eines veröffentlichten Curriculums (Hilfe-Durchsicht D,
+    Schritt 5): Einheiten dieses Schuljahrs an seinen Kapiteln und Jahresverlaufspläne, die es
+    nennen — sie bleiben und zeigen danach, dass ihr Kapitel nicht mehr gilt."""
+    from app.context.curriculum_archivieren import uebersicht
+
+    tree = await _entwurfsbaum(db, curriculum_id, user, "active")
+    return {**await uebersicht(db, tree),
+            "darf_archivieren": await darf_schreiben(db, "active", tree["subject_id"], user),
+            "wer_veroeffentlicht": wer_veroeffentlicht()}
+
+
+@router.post("/curricula/{curriculum_id}/archive")
+async def curriculum_archivieren(
+    curriculum_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Archiviert ein veröffentlichtes Curriculum samt Kapiteln und Lernsequenzen. Recht wie
+    Ändern eines veröffentlichten Curriculums (Fachvorsitz bzw. Fachschaft, Admins)."""
+    from app.context.curriculum_archivieren import archivieren
+
+    tree = await _entwurfsbaum(db, curriculum_id, user, "active")
+    if not await darf_schreiben(db, "active", tree["subject_id"], user):
+        raise HTTPException(status_code=403, detail=f"Archivieren dürfen: {wer_veroeffentlicht()}.")
+    knoten = await archivieren(db, tree, user)
+    await db.commit()
+    return {"archiviert": knoten}
+
+
 @router.get("/curricula/{curriculum_id}/history")
 async def curriculum_verlauf_lesen(
     curriculum_id: UUID,

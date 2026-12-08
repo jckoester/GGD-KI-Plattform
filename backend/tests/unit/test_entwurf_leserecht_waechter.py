@@ -77,6 +77,8 @@ ERLAUBT = {
                     "pruefe_entwurf_bearbeiten"),
     "curriculum_veroeffentlichen": ("veröffentlichen erst nach dem Recht dazu", "darf_veroeffentlichen"),
     "curriculum_als_entwurf_kopieren": ("kopieren erst nach dem Bearbeitungsrecht", "darf_entwurf_bearbeiten"),
+    # Nur veröffentlichte (`_entwurfsbaum(…, "active")`), danach das Recht am veröffentlichten Curriculum.
+    "curriculum_archivieren": ("archiviert nur Veröffentlichte, erst nach dem Recht dazu", "darf_schreiben"),
 }
 
 _METHODEN = {"get", "post", "put", "patch", "delete"}

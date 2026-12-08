@@ -64,6 +64,8 @@ def test_die_genutzten_endpunkte_sind_vollstaendig():
         # kopieren“; Aufrufer Ansicht und Editor des Curriculums.
         ("GET", "/context/curricula/{curriculum_id}/publish"),
         ("POST", "/context/curricula/{curriculum_id}/publish"),
+        ("GET", "/context/curricula/{curriculum_id}/archive"),   # Hilfe-Durchsicht D, Schritt 5
+        ("POST", "/context/curricula/{curriculum_id}/archive"),
         ("POST", "/context/curricula/{curriculum_id}/copy"),
         # 0.56 (BA): YAML-Import neu entworfen, wie oben verlangt — Vorschau (`pruefen`, echter
         # Import im Savepoint, verworfen), Rechte der Fachschaft, Konflikt mit vorhandenem

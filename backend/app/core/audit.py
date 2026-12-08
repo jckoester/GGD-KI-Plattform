@@ -78,6 +78,9 @@ EREIGNISSE: dict[str, frozenset[str]] = {
         # Curriculum-Entwurf veröffentlicht (0.45, AP E9) — Akteur ist Fachvorsitz, Fachschaft
         # oder Admin; daran lässt sich ablesen, ob die Unschärfe beim Fachvorsitz (E10) stört.
         "curriculum_published",
+        # Veröffentlichtes Curriculum archiviert (Hilfe-Durchsicht D, Schritt 5) — der Weg, den die
+        # Sperre beim Veröffentlichen („archiviere es zuerst“) verlangt.
+        "curriculum_archived",
     }),
     "access": frozenset(),
     "moderation": frozenset({

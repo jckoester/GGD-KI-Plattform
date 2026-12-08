@@ -2268,6 +2268,33 @@ export async function veroeffentlicheCurriculum(curriculumId, ersetzen = null) {
   return res.json()
 }
 
+/**
+ * Was an einem veröffentlichten Curriculum hängt, bevor es archiviert wird (Hilfe-Durchsicht D,
+ * Schritt 5): `{ einheiten: [{gruppe, kapitel}], verlaufsplaene: [{id, titel, schuljahr}],
+ * darf_archivieren, wer_veroeffentlicht }`.
+ */
+export async function getArchivierenUebersicht(curriculumId) {
+  const res = await fetch(`${BASE}/context/curricula/${curriculumId}/archive`, { credentials: 'include' })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw new ApiError(res.status, data.detail ?? 'Übersicht konnte nicht geladen werden')
+  }
+  return res.json()
+}
+
+/** Archiviert ein veröffentlichtes Curriculum samt Kapiteln und Lernsequenzen. */
+export async function archiviereCurriculum(curriculumId) {
+  const res = await fetch(`${BASE}/context/curricula/${curriculumId}/archive`, {
+    method: 'POST',
+    credentials: 'include',
+  })
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}))
+    throw new ApiError(res.status, data.detail ?? 'Archivieren fehlgeschlagen')
+  }
+  return res.json()
+}
+
 /** Rückgängig im Curriculum-Editor (0.46): `{ anzahl, letzter: { zeit, grund, von_mir } | null }`. */
 export async function getCurriculumVerlauf(curriculumId) {
   const res = await fetch(`${BASE}/context/curricula/${curriculumId}/history`, { credentials: 'include' })

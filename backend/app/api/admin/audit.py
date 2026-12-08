@@ -61,6 +61,7 @@ BEZEICHNUNG: dict[str, str] = {
     "feedback_status_changed": "Feedback-Status geändert",
     "feedback_public_changed": "Bekanntes Problem gezeigt oder zurückgenommen",
     "curriculum_published": "Curriculum veröffentlicht",
+    "curriculum_archived": "Curriculum archiviert",
     "crisis_flag_created": "Krisen-Flag angelegt",
     "crisis_flag_resolved": "Krisen-Flag erledigt",
     "crisis_case_opened": "Krisenfall geöffnet",

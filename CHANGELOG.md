@@ -5,6 +5,12 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Curriculum: Ein veröffentlichtes Curriculum lässt sich archivieren (Knopf „Archivieren“ in der Ansicht; Fachvorsitz
+  bzw. Fachschaft und Admins). Die Rückfrage nennt Einheiten dieses Schuljahrs und Jahresverlaufspläne, die daran
+  hängen; sie bleiben. Damit lässt sich auch der Fall lösen, in dem das Veröffentlichen „archiviere es zuerst“ verlangte.
+
 ## [0.87.0] – 2026-12-08
 
 ### Neu

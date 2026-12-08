@@ -18,6 +18,7 @@
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
     import InfoBanner from "$lib/components/InfoBanner.svelte";
     import CurriculumFreigabe from "$lib/components/CurriculumFreigabe.svelte";
+    import CurriculumArchivieren from "$lib/components/CurriculumArchivieren.svelte";
     import { ChartGantt, FileDown, Network, Pencil, RefreshCw, Trash2, X } from "@lucide/svelte";
     import { vernetzungPfad } from "$lib/zeitachse.js";
     import { getVerlaufsplaene } from "$lib/api.js";
@@ -271,6 +272,10 @@
                             <RefreshCw class="w-4 h-4" /> Bildungsplan aktualisieren
                         </button>
                     {/if}
+                    <CurriculumArchivieren
+                        {curriculum}
+                        onarchiviert={() => goto("/knowledge/curricula")}
+                    />
                     <!-- Löschen (0.45, E12): eigenes Recht — einen Entwurf löscht nicht jedes Mitglied. -->
                     {#if curriculum.darf_loeschen}
                         <button

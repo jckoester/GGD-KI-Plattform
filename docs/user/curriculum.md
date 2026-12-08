@@ -50,6 +50,7 @@ zwischen Fächern abzustimmen. Mit dem **Veröffentlichen** gilt es für alle.
 | **Bearbeiten** | Mitglieder der Fachschaft, Admins | Fachvorsitz und Admins\* |
 | **Veröffentlichen** | Fachvorsitz und Admins\* | — |
 | **Löschen** | wer den Entwurf angelegt hat, Fachvorsitz, Admins | Fachvorsitz und Admins\* |
+| **Archivieren** | — | Fachvorsitz und Admins\* |
 | **Als Entwurf kopieren** | — | Mitglieder der Fachschaft, Admins |
 
 \* **Fachvorsitz** gibt es nur, wenn deine Schule dafür eine Gruppe eingerichtet hat. Dann
@@ -168,8 +169,8 @@ Gesperrt ist der Knopf in drei Fällen:
 - **Es gibt schon ein veröffentlichtes Curriculum** für dieses Fach, diese Stufe und Fassung.
   Wähle in der Übersicht, welches der Entwurf ersetzt (siehe unten).
 - **Es gibt außer dem Original noch ein weiteres** veröffentlichtes Curriculum für dieselbe
-  Stufe und Fassung. Die Übersicht nennt es in einem roten Kasten. Einen Knopf zum Archivieren
-  gibt es in der Oberfläche noch nicht; melde den Fall über **„Feedback geben"**.
+  Stufe und Fassung. Die Übersicht nennt es in einem roten Kasten. Archiviere es zuerst
+  (siehe [Ein Curriculum archivieren](#ein-curriculum-archivieren)), dann lässt sich veröffentlichen.
 
 **Je Fach, Klassenstufe und Bildungsplan-Fassung gilt ein Curriculum.** Gibt es schon ein
 veröffentlichtes, wählst du in der Übersicht, welches der Entwurf **ersetzt** — wie bei „Als
@@ -193,6 +194,21 @@ Wird die Kopie veröffentlicht, **ersetzt** sie das Original:
   Die Übersicht vor dem Veröffentlichen nennt Gruppe und Kapitel; in der Planung erscheint
   bei solchen Einheiten ein Hinweis, damit die Lehrkraft ein neues Kapitel wählt.
 - Einheiten früherer Schuljahre bleiben, wie sie sind.
+
+### Ein Curriculum archivieren
+
+Ein veröffentlichtes Curriculum, das nicht mehr gelten soll, archivierst du in seiner Ansicht mit
+**„Archivieren“**. Vorher nennt eine Rückfrage, was daran hängt:
+
+- **Einheiten dieses Schuljahrs** an seinen Kapiteln, mit Gruppe und Kapitel. Sie behalten ihr
+  Kapitel und zeigen „Bisheriges Kapitel (Curriculum ersetzt)“, bis die Lehrkraft ein neues wählt.
+- **Jahresverlaufspläne**, die Kapitel oder Lernsequenzen daraus nennen. Ihre Abschnitte bleiben
+  und tragen „nicht mehr im Curriculum“.
+
+Danach verschwindet das Curriculum aus der Liste, aus Suche, Chat und Jahresplanung; neue
+Einheiten lassen sich ihm nicht mehr zuordnen. Brauchst du es noch als Datei, exportiere es
+vorher. Soll ein neues an seine Stelle treten, ist **„Als Entwurf kopieren“** der bessere Weg:
+Beim Veröffentlichen ersetzt die Kopie das Original, und die Einheiten wandern mit.
 
 ### Einen Entwurf löschen
 
