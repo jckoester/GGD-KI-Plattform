@@ -398,8 +398,13 @@ class UnitBalanceItem(BaseModel):
 
 class BalanceRead(BaseModel):
     items: list[UnitBalanceItem]
+    #: Termine (eine Doppelstunde ist ein Termin) — für den Jahresplan-Assistenten.
     total_slots: int
     unzugewiesen: int
+    #: Dieselben Zahlen in Stunden (Doppelstunde = 2), wie `zugewiesen` je Einheit — für die
+    #: Legende im Planer (Hilfe-Durchsicht D, Fund 08.12.2026: dort stand „Stunden“ über Terminen).
+    stunden_gesamt: int = 0
+    stunden_unzugewiesen: int = 0
 
 
 # ── Snapshot ──────────────────────────────────────────────────────────────────

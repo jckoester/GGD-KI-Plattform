@@ -205,7 +205,11 @@ async def _build_balance(
         )
 
     unzugewiesen = total_slots - len(assigned_slot_ids)
-    return BalanceRead(items=items, total_slots=total_slots, unzugewiesen=unzugewiesen)
+    return BalanceRead(
+        items=items, total_slots=total_slots, unzugewiesen=unzugewiesen,
+        stunden_gesamt=sum(s.periods for s in aktive_slots),
+        stunden_unzugewiesen=sum(s.periods for s in aktive_slots if s.id not in assigned_slot_ids),
+    )
 
 
 async def _load_units(db: AsyncSession, group_id: int) -> list[ContextNode]:

@@ -9,6 +9,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Planer: Direkt über die Adresse geöffnet (neu laden, Lesezeichen, Link von außen), blieb er bei „Jahresplanung wird
   geladen …“ stehen. Dieselbe Ursache konnte die Hilfe beim ersten Aufruf treffen.
+- Planer: „Stunden gesamt“ und „nicht zugewiesen“ über den Einheiten zählten Termine — eine Doppelstunde als eine.
+  Jetzt zählen sie Stunden, wie die Balken der Einheiten.
 
 ## [0.88.0] – 2026-12-08
 

@@ -291,6 +291,13 @@ async def test_bilanz_doppelstunde_zaehlt_zwei_stunden(
     )
     assert ue_item is not None
     assert ue_item["zugewiesen"] == 4
+    # Gesamt und offen ebenfalls in Stunden, nicht in Terminen (Fund 08.12.2026: Die Legende schrieb
+    # „Stunden gesamt“ über die Zahl der Termine).
+    bilanz = resp.json()
+    alle = [s for s in ov.json()["slots"] if s.get("kategorie") != "ausfall"]
+    assert bilanz["total_slots"] == len(alle)
+    assert bilanz["stunden_gesamt"] == sum(s["periods"] for s in alle)
+    assert bilanz["stunden_unzugewiesen"] == bilanz["stunden_gesamt"] - 4
 
 
 @pytest.mark.asyncio

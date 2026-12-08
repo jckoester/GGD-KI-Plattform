@@ -37,11 +37,12 @@
     <div class="flex items-center gap-4 text-xs text-light-tx-2 dark:text-dark-tx-2">
       {#if balance}
         <span>
-          <span class="font-medium text-light-tx dark:text-dark-tx">{balance.total_slots}</span> Stunden gesamt
+          <span class="font-medium text-light-tx dark:text-dark-tx">{balance.stunden_gesamt}</span> Stunden gesamt
         </span>
-        {#if balance.unzugewiesen > 0}
+        <!-- In Stunden wie die Balken der Einheiten, nicht in Terminen (Doppelstunde = 2). -->
+        {#if balance.stunden_unzugewiesen > 0}
           <span class="text-light-or dark:text-dark-or">
-            <span class="font-medium">{balance.unzugewiesen}</span> nicht zugewiesen
+            <span class="font-medium">{balance.stunden_unzugewiesen}</span> nicht zugewiesen
           </span>
         {/if}
       {/if}
