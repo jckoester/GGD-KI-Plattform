@@ -274,7 +274,8 @@ async def test_schema_kennt_die_bp_version_gar_nicht():
 
     Ein mitgeschicktes `bp_version` wird von Pydantic verworfen, statt durchzurutschen.
     """
-    assert set(CurriculumMetaUpdate.model_fields) == {"title", "jahrgangsstufe"}
+    # Seit Hilfe-Durchsicht D, Schritt 5.4 auch die Quelle — ein Etikett, keine Struktur.
+    assert set(CurriculumMetaUpdate.model_fields) == {"title", "jahrgangsstufe", "quelle"}
 
 
 async def test_generischer_knoten_endpunkt_weist_editionswechsel_ab(db, curriculum_id):

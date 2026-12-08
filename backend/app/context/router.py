@@ -2395,7 +2395,7 @@ async def update_curriculum_meta(
     db: AsyncSession = Depends(get_db),
     user: JwtPayload = Depends(get_current_user),
 ):
-    """Titel und Jahrgangsband eines Curriculums ändern.
+    """Titel, Jahrgangsband und Quelle eines Curriculums ändern.
 
     Mehr geht hier bewusst nicht. Insbesondere bleibt `bp_version` unangetastet: Sie
     entscheidet, gegen welche Bildungsplan-Edition die IK-/PK-Verweise aufgelöst wurden,
@@ -2420,6 +2420,12 @@ async def update_curriculum_meta(
             # Das Band ist auch strukturell hinterlegt (Editionsauflösung, Fachfilter).
             node.min_grade, node.max_grade = parse_grade_band(neu)
             await _import_keys_umschreiben(db, node, alt, neu)
+
+    if "quelle" in aenderungen:
+        # Hilfe-Durchsicht D, Schritt 5.4: frei änderbar wie der Titel; leer entfernt sie.
+        quelle = (payload.quelle or "").strip()
+        rest = {k: v for k, v in (node.metadata_ or {}).items() if k != "quelle"}
+        node.metadata_ = {**rest, "quelle": quelle} if quelle else rest
 
     if aenderungen:
         await db.commit()

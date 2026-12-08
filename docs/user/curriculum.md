@@ -136,6 +136,8 @@ Steht in der Datei eine **Quelle** (Feld `quelle`, etwa „Beispielcurriculum Ph
 Klassen 7–8 (ZSL, Fassung V3.0)“), zeigt die Vorschau sie, und das Curriculum trägt sie unter
 seinem Titel — auch nach dem Veröffentlichen, im Export und in einer Kopie. Ein KI-Programm, das
 einen Entwurf aus einem Beispielcurriculum schreibt, füllt das Feld von sich aus.
+Im Editor steht die Quelle im Kopf neben der Jahrgangsstufe: Dort trägst du sie nach, änderst
+oder — mit einem leeren Feld — entfernst sie, mit denselben Rechten wie beim Titel.
 
 ### Entwürfe aus Vorlagen
 

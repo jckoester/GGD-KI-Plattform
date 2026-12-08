@@ -2434,13 +2434,15 @@ export async function getCurriculumBand(curriculumId) {
   return _jsonOderFehler(res, 'Band konnte nicht geladen werden')
 }
 
-export async function updateCurriculumMeta(curriculumId, { title, jahrgangsstufe } = {}) {
+export async function updateCurriculumMeta(curriculumId, { title, jahrgangsstufe, quelle } = {}) {
   // Titel und Jahrgangsband ändern. Bewusst NICHT über updateContextNode: Das Band steht
   // auch in min_grade/max_grade und in den import_keys des ganzen Baums — der eigene
   // Endpunkt zieht beides nach. Die BP-Edition ist hier nicht änderbar (→ relink).
   const body = {}
   if (title !== undefined) body.title = title
   if (jahrgangsstufe !== undefined) body.jahrgangsstufe = jahrgangsstufe
+  // Quelle (Hilfe-Durchsicht D, 5.4): leer entfernt sie.
+  if (quelle !== undefined) body.quelle = quelle
   const res = await fetch(`${BASE}/context/curricula/${curriculumId}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },

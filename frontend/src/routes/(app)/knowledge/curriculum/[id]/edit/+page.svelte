@@ -15,7 +15,7 @@
         nimmCurriculumZurueck,
     } from "$lib/api.js";
     import { kannZuruecknehmen, rueckgaengigTitel, zurueckgenommenMeldung } from "$lib/curriculum_verlauf.js";
-    import { kapitelStd, curriculumStd, ENTWURF_HINWEIS, toteVerweiseBeschriftungen, vorlageHinweis, verlassenArt } from "$lib/curriculum.js";
+    import { kapitelStd, curriculumStd, ENTWURF_HINWEIS, toteVerweiseBeschriftungen, vorlageHinweis, verlassenArt, quelleText } from "$lib/curriculum.js";
     import Dialog from "$lib/components/Dialog.svelte";
     import { deriveRefsFromEntries } from "$lib/curriculum_kanten.js";
     import CurriculumTable from "$lib/components/CurriculumTable.svelte";
@@ -165,22 +165,29 @@
         // den import_keys des ganzen Baums; nur der Curriculum-Endpunkt zieht beides nach.
         const bandAlt = original.metadata?.jahrgangsstufe ?? "";
         const bandNeu = draft.metadata?.jahrgangsstufe ?? "";
-        if (draft.title !== original.title || bandNeu !== bandAlt) {
+        // Quelle (5.4): frei wie der Titel; leer entfernt sie.
+        const quelleAlt = quelleText(original);
+        const quelleNeu = quelleText(draft);
+        if (draft.title !== original.title || bandNeu !== bandAlt || quelleNeu !== quelleAlt) {
             await updateCurriculumMeta(draft.id, {
                 ...(draft.title !== original.title ? { title: draft.title } : {}),
                 ...(bandNeu !== bandAlt ? { jahrgangsstufe: bandNeu } : {}),
+                ...(quelleNeu !== quelleAlt ? { quelle: quelleNeu } : {}),
             });
         }
 
-        // Übrige Metadaten des Curriculum-Knotens (ohne die beiden Kopfdaten, die oben
-        // schon geschrieben wurden — sonst überschriebe der generische Weg sie wieder).
+        // Übrige Metadaten des Curriculum-Knotens (ohne die Kopfdaten, die oben schon
+        // geschrieben wurden). Der generische Weg ersetzt das ganze Metadatum — er bekommt
+        // die Kopfdaten deshalb im neuen Stand mit, sonst überschriebe er sie wieder.
         const restAlt = { ...original.metadata };
         const restNeu = { ...draft.metadata };
-        delete restAlt.jahrgangsstufe;
-        delete restNeu.jahrgangsstufe;
+        for (const k of ["jahrgangsstufe", "quelle"]) {
+            delete restAlt[k];
+            delete restNeu[k];
+        }
         if (JSON.stringify(restAlt) !== JSON.stringify(restNeu)) {
             await updateContextNode(draft.id, {
-                metadata: { ...draft.metadata, jahrgangsstufe: bandNeu },
+                metadata: { ...restNeu, jahrgangsstufe: bandNeu, ...(quelleNeu ? { quelle: quelleNeu } : {}) },
             });
         }
 
@@ -525,6 +532,28 @@
                                focus:border-primary dark:focus:border-primary-dark
                                focus:outline-none transition-colors"
                     />
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
+                        <!-- Quelle (Hilfe-Durchsicht D, 5.4): woraus das Curriculum entstand, etwa ein
+                             Beispielcurriculum. Leer entfernt sie; der Export übernimmt sie. -->
+                        <label for="quelle" class="text-sm text-light-tx-2 dark:text-dark-tx-2">Quelle</label>
+                        <input
+                            id="quelle"
+                            type="text"
+                            maxlength="500"
+                            value={draft.metadata?.quelle ?? ""}
+                            oninput={(e) => {
+                                draft.metadata = { ...draft.metadata, quelle: e.currentTarget.value };
+                                dirty = true;
+                            }}
+                            placeholder="z. B. Beispielcurriculum des ZSL"
+                            class="flex-1 min-w-48 px-2 py-1 text-sm rounded border
+                                   border-light-ui-3 dark:border-dark-ui-3
+                                   bg-light-bg dark:bg-dark-bg
+                                   text-light-tx dark:text-dark-tx
+                                   focus:outline-none focus:border-primary
+                                   dark:focus:border-primary-dark"
+                        />
+                    </div>
                     <div class="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2">
                         <label
                             for="jahrgangsband"

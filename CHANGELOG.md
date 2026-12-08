@@ -13,6 +13,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Curriculum: Ein archiviertes Curriculum lässt sich als Entwurf kopieren — in der Liste der Curricula unter
   „Archiviert“ (Fachschaft und Admins) und im Archiv der Bibliothek. Beim Veröffentlichen kann der Entwurf das
   geltende Curriculum der Stufe ersetzen.
+- Curriculum-Editor: Die Quelle (etwa ein Beispielcurriculum) lässt sich im Kopf eintragen, ändern und entfernen.
 
 ### Behoben
 

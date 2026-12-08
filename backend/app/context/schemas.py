@@ -516,7 +516,7 @@ class KapitelRead(BaseModel):
 
 
 class CurriculumMetaUpdate(BaseModel):
-    """Die **einzigen** beiden Angaben eines Curriculums, die frei änderbar sind.
+    """Die **einzigen** Angaben eines Curriculums, die frei änderbar sind (seit 5.4 auch die Quelle).
 
     Bewusst ein eigenes, enges Schema statt `ContextNodeUpdate`: Dort ließe sich
     `metadata_` als Ganzes überschreiben — und damit `bp_version`, die bestimmt, gegen
@@ -529,6 +529,9 @@ class CurriculumMetaUpdate(BaseModel):
 
     title: str | None = Field(default=None, min_length=1, max_length=300)
     jahrgangsstufe: str | None = Field(default=None, min_length=1, max_length=50)
+    #: Woraus das Curriculum entstand (Hilfe-Durchsicht D, Schritt 5.4) — `metadata.quelle`.
+    #: Leer entfernt die Angabe.
+    quelle: str | None = Field(default=None, max_length=500)
 
 
 class BegriffName(BaseModel):
