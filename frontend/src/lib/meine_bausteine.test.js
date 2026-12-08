@@ -269,6 +269,12 @@ describe("aktionenFuer", () => {
   it("verträgt fehlende Angaben", () => {
     expect(aktionenFuer(null).archivieren).toBe(true)
   })
+
+  it("Curriculum, Kapitel, Lernsequenz: nur als Ganzes archivieren (5.1c)", () => {
+    for (const content_type of ["curriculum", "kapitel", "lernsequenz"]) {
+      expect(aktionenFuer({ status: "active", content_type }).archivieren).toBe(false)
+    }
+  })
 })
 
 describe("loeschHindernis", () => {

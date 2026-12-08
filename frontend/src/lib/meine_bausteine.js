@@ -214,9 +214,11 @@ export function nachEinsatzortGefiltert(daten, ortId) {
 /**
  * Bausteinarten, die archiviert bleiben (Hilfe-Durchsicht D, Schritt 5.1a): Ein Curriculum wird als
  * Ganzes archiviert; einzeln zurückgeholt stünde es ohne Kapitel da (oder ein Kapitel ohne sein
- * Curriculum). Dieselbe Liste wie `CURRICULUM_TYPEN` im Backend.
+ * Curriculum). Dieselbe Liste wie `CURRICULUM_TYPEN` im Backend. Seit 5.1c auch: Einzeln archivieren
+ * lassen sie sich nicht (`pruefe_nur_als_ganzes`) — nur das Curriculum als Ganzes in seiner Ansicht.
  */
 export const ZURUECKHOLEN_GESPERRT = new Set(['curriculum', 'kapitel', 'lernsequenz'])
+export const NUR_ALS_GANZES = ZURUECKHOLEN_GESPERRT
 
 /**
  * Was an einer Zeile angeboten wird.
@@ -234,7 +236,7 @@ export const ZURUECKHOLEN_GESPERRT = new Set(['curriculum', 'kapitel', 'lernsequ
 export function aktionenFuer(baustein) {
     const archiviert = baustein?.status === 'archived'
     return {
-        archivieren: !archiviert,
+        archivieren: !archiviert && !NUR_ALS_GANZES.has(baustein?.content_type),
         // Ein archiviertes Curriculum, Kapitel oder eine Lernsequenz kommt nicht zurück — der
         // Server sperrt es (`pruefe_kein_zurueckholen`, Hilfe-Durchsicht D, Schritt 5.1a).
         reaktivieren: archiviert && !ZURUECKHOLEN_GESPERRT.has(baustein?.content_type),

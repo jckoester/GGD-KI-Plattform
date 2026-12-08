@@ -226,3 +226,23 @@ async def test_aus_dem_archiv_entsteht_ein_neuer_entwurf(db):
     stoffe_neu = next(k for k in e_kapitel if k.title == "Stoffe")
     await db.refresh(stoffe_neu)
     assert stoffe_neu.metadata_["kopie_von"] == str(stoffe_gilt.id)
+
+
+async def test_einzeln_archivieren_ist_gesperrt(db):
+    """Schritt 5.1c (Jan, 08.12.): Die allgemeinen Wege archivierten nur den einen Knoten — der Rest
+    des Baums blieb aktiv und kam seit 5.1a nicht zurück. Einziger Weg: `POST /curricula/{id}/archive`."""
+    cid, _ = await import_curriculum_from_draft(db, zu_entwurf(_datei("Stoffe")).entwurf, "system")
+    kapitel, sequenzen = await _baum(db, cid)
+    async with _client(db) as c:
+        for nid in (cid, kapitel[0].id, sequenzen[0].id):
+            for anfrage in (
+                c.patch(f"/context/nodes/{nid}", json={"status": "archived"}),
+                c.patch(f"/context/nodes/{nid}/verwalten", json={"status": "archived"}),
+            ):
+                r = await anfrage
+                assert r.status_code == 409, r.text
+                assert "als Ganzes" in r.json()["detail"]
+        for node in [await db.get(ContextNode, cid), *kapitel, *sequenzen]:
+            await db.refresh(node)
+            assert node.status == "active"
+        assert (await c.post(f"/context/curricula/{cid}/archive")).status_code == 200

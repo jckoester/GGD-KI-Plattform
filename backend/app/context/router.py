@@ -72,7 +72,7 @@ from app.context.curriculum_entwurf import (
     CURRICULUM_TYPEN, ENTWURF, LESBARE_STATUS, darf_entwurf_bearbeiten, darf_entwurf_lesen, darf_loeschen, darf_schreiben,
     darf_veroeffentlichen, erbe_entwurf, fachvorsitz_zugeordnet, pruefe_anlegen, pruefe_entwurf_bearbeiten,
     pruefe_entwurf_lesen,
-    pruefe_kante, pruefe_kein_zurueckholen, pruefe_statuswechsel, schreibrecht, wer_veroeffentlicht,
+    pruefe_kante, pruefe_kein_zurueckholen, pruefe_nur_als_ganzes, pruefe_statuswechsel, schreibrecht, wer_veroeffentlicht,
 )
 
 #: 403 am Curriculum (0.45): Mit Fachvorsitz-Gruppe ändern Veröffentlichtes nur Vorsitz und Admins.
@@ -1108,6 +1108,7 @@ async def update_node(
     # ein Knoten ohne `archived_at` wird von ihm bewusst nie angefasst.
     pruefe_statuswechsel(node.status, update_data.get("status"))  # 0.45: Entwurf nur über „Veröffentlichen“
     pruefe_kein_zurueckholen(node.content_type, node.status, update_data.get("status"))
+    pruefe_nur_als_ganzes(node.content_type, node.status, update_data.get("status"))  # 5.1c
     if "status" in update_data and update_data["status"] != node.status:
         if update_data["status"] == "archived":
             node.archived_at = datetime.now(timezone.utc)
@@ -1314,6 +1315,7 @@ async def verwalte_node(
 
     pruefe_statuswechsel(node.status, payload.status)  # 0.45: auch nicht als Eigentümerin
     pruefe_kein_zurueckholen(node.content_type, node.status, payload.status)
+    pruefe_nur_als_ganzes(node.content_type, node.status, payload.status)  # 5.1c
     if payload.status is not None and payload.status != node.status:
         node.status = payload.status
         # `archived_at` trägt die Aufbewahrungsfrist (ADR-013). Ohne das Mitführen

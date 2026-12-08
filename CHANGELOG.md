@@ -18,6 +18,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 - Ein archiviertes Curriculum ließ sich im Archiv der Bibliothek „wiederherstellen“ — dabei kam nur das Curriculum
   zurück, nicht seine Kapitel und Lernsequenzen. Curricula, Kapitel und Lernsequenzen bleiben jetzt archiviert.
+- Curricula, Kapitel und Lernsequenzen ließen sich über die allgemeinen Wege einzeln archivieren; der Rest des
+  Curriculums blieb dann aktiv. Archiviert wird ein Curriculum jetzt nur als Ganzes, mit „Archivieren“ in seiner Ansicht.
 
 ## [0.87.0] – 2026-12-08
 

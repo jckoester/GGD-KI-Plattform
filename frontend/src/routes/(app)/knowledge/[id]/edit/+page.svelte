@@ -1,5 +1,6 @@
 <script>
     import { bausteinPfad } from "$lib/rueckweg.js";
+    import { NUR_ALS_GANZES } from "$lib/meine_bausteine.js";
     import { rueckwegAus } from "$lib/rueckweg.js";
     import { bearbeitenZiel } from "$lib/bearbeiten.js";
     import { subjectMap } from "$lib/stores/subjects.js";
@@ -1145,7 +1146,8 @@
                 <div
                     class="mt-6 pt-6 border-t border-light-ui-2 dark:border-dark-ui-2 flex flex-wrap gap-3"
                 >
-                    {#if node.status === "active"}
+                    <!-- Kapitel und Lernsequenzen archiviert nur das Curriculum als Ganzes (5.1c). -->
+                    {#if node.status === "active" && !NUR_ALS_GANZES.has(node.content_type)}
                         <button
                             onclick={() => {
                                 showArchiveConfirm = true;

@@ -207,6 +207,24 @@ def pruefe_kein_zurueckholen(content_type: str | None, alt: str, neu: str | None
         raise HTTPException(status_code=409, detail=ZURUECKHOLEN_GESPERRT)
 
 
+NUR_ALS_GANZES = (
+    "Ein Curriculum wird nur als Ganzes archiviert — mit „Archivieren“ in seiner Ansicht, samt Kapiteln "
+    "und Lernsequenzen. Einzelne Kapitel oder Lernsequenzen änderst du über einen Entwurf des Curriculums."
+)
+
+
+def pruefe_nur_als_ganzes(content_type: str | None, alt: str, neu: str | None) -> None:
+    """409, wenn ein einzelnes Curriculum, Kapitel oder eine Lernsequenz über einen allgemeinen Weg
+    archiviert werden soll (Hilfe-Durchsicht D, Schritt 5.1c; Jan 08.12.2026).
+
+    `PATCH /nodes/{id}` und `/verwalten` setzen nur den einen Knoten: Der Rest des Baums bliebe aktiv,
+    und seit 5.1a kommt der archivierte Teil nicht zurück. Einziger Weg ist
+    `POST /curricula/{id}/archive`; das Ersetzen beim Veröffentlichen setzt den Status direkt.
+    """
+    if content_type in CURRICULUM_TYPEN and alt != "archived" and neu == "archived":
+        raise HTTPException(status_code=409, detail=NUR_ALS_GANZES)
+
+
 def pruefe_kante(von_status: str, zu_status: str) -> None:
     """Auf einen Entwurf zeigen nur Teile eines Entwurfs.
 
