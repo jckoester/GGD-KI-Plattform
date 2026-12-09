@@ -50,7 +50,7 @@ andere Fächer verbindet, nimm eines davon in die Mitte.
 
 ## Übersicht
 
-<!-- bild: vernetzung/uebersicht — Tabelle Fach × Fach für eine Klassenstufe, Zellen mit A/Q/B, ein rotes Warnzeichen -->
+![Tabelle Fach × Fach für Klasse 8 mit Absprachen und Bezügen zwischen Biologie und Physik](/help-images/vernetzung/uebersicht.png)
 
 Die Übersicht ist eine Tabelle Fach × Fach für eine **Klassenstufe**. Oben wählst du die Stufe
 und das Schuljahr (laufendes oder kommendes) und, was mitzählt: Querverweise des Bildungsplans,
@@ -80,7 +80,7 @@ dabei unverändert. Leitlinien und Leitperspektiven zeigt die Übersicht nicht; 
 
 ## Die Zeitachse
 
-<!-- bild: vernetzung/zeitachse — Zeitachse mit Fach in der Mitte, Spuren links und rechts, ein Kapitel gewählt, Tafel rechts offen -->
+![Zeitachse mit Biologie in der Mitte und Physik als Spur, ein Kapitel gewählt und die Tafel mit seinen Bezügen offen](/help-images/vernetzung/zeitachse.png)
 
 **Oben** stehen die Werkzeuge:
 

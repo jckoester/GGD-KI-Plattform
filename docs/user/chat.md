@@ -12,8 +12,7 @@ Die KI antwortet direkt im Gesprächsfenster. Sie sieht dabei immer den gesamten
 
 **Letzte Nachricht bearbeiten:** Unter deiner letzten Nachricht steht **Bearbeiten**. Der Text kommt zurück ins Eingabefeld; was du dann sendest, **ersetzt** die alte Nachricht samt Antwort — im Verlauf siehst du danach nur noch die neue. Zwei Dinge bleiben dabei, wie sie sind: Hat die alte Antwort schon etwas geändert (etwa einen Stundenentwurf oder die Jahresplanung) oder ein Bild erzeugt, macht das Bearbeiten das nicht rückgängig — ein Hinweis über dem Eingabefeld sagt es dir vorher. Und Anhänge der alten Nachricht fügst du bitte neu hinzu, wenn sie wieder dabei sein sollen. Frühere Nachrichten lassen sich nicht bearbeiten.
 
-> 📷 *Screenshot folgt: Eingabefeld mit Büroklammer (Datei), Suche-Button und Modell-Auswahl.*
-<!-- Ersetzen durch: ![Chat-Eingabefeld](/help-images/chat/eingabefeld.png) -->
+![Eingabefeld des Chats mit Büroklammer für Dateien, Formel-Knopf, Bausteinsuche und der Modell-Auswahl darunter](/help-images/chat/eingabefeld.png)
 
 ## Warten und Antwort stoppen
 
@@ -25,8 +24,7 @@ Die KI antwortet direkt im Gesprächsfenster. Sie sieht dabei immer den gesamten
 
 Die Modellauswahl steht **unter dem Eingabefeld**. Bei wenig Platz — mit offener Bildschirmtastatur — ist sie ausgeblendet und kommt zurück, sobald die Tastatur zu ist. Du kannst das Modell wechseln, auch mitten in einem laufenden Gespräch. Welche Modelle verfügbar sind, hängt von der Konfiguration deiner Schule ab.
 
-> 📷 *Screenshot folgt: Geöffnete Modell-Auswahl im Chatfenster.*
-<!-- Ersetzen durch: ![Modell-Auswahl](/help-images/chat/modell-auswahl.png) -->
+![Modell-Auswahl unter dem Eingabefeld mit Name, Preis und Fähigkeiten des Modells](/help-images/chat/modell-auswahl.png)
 
 Ein gewähltes Modell bleibt für weitere Chats in diesem Browser-Tab vorausgewählt. In einem neuen Tab oder nach dem Schließen beginnst du wieder mit dem voreingestellten Modell.
 
@@ -61,7 +59,7 @@ Du kannst Dateien direkt in ein Gespräch einbinden — zum Beispiel ein PDF, ei
 2. Wähle eine Datei von deinem Gerät aus. Sie erscheint über dem Textfeld.
 3. Schreib dazu, was die KI damit tun soll, und sende die Nachricht.
 
-<!-- bild: chat/anhang — angehängte PDF über dem Eingabefeld mit dem Hinweis zu persönlichen Daten -->
+![Eine angehängte PDF über dem Eingabefeld, darunter der Hinweis zu persönlichen Daten](/help-images/chat/anhang.png)
 
 **Unterstützte Dateitypen:** PDF, Text (TXT, MD, CSV), Bilder (PNG, JPG, WebP)  
 **Höchstens:** 3 Dateien je Nachricht, 10 MB pro Datei. Sind drei angehängt, ist die Büroklammer gesperrt.
@@ -128,7 +126,7 @@ viele Tage dir bleiben.
 
 ## Kontext unter der Antwort
 
-<!-- bild: chat/kontext — „Kontext (3)“ unter einer Antwort, aufgeklappt, mit Fach und Link je Baustein -->
+![„Kontext“ unter einer Antwort aufgeklappt, mit Fach und Link je Baustein](/help-images/chat/kontext.png)
 
 Worauf stützt sich eine Antwort? Das prüfst du unter der Antwort: Dort steht oft **„Kontext (n)“**. Aufgeklappt zeigt die Zeile die Bausteine
 aus der Bibliothek der Schule, die der KI beim Antworten **vorlagen** — mit Fach und
@@ -212,7 +210,7 @@ weiterverwendest, steht unter
 
 ### Formeln eingeben
 
-<!-- bild: chat/formel-editor — Formel-Editor (Σ) mit getippter Formel und Vorschau darunter -->
+![Formel-Editor mit einer getippten Formel und der Vorschau darunter](/help-images/chat/formel-editor.png)
 
 Mit dem Knopf **Σ** neben dem Eingabefeld öffnest du den **Formel-Editor**. Du tippst die
 Formel ungefähr so wie in einen Taschenrechner und siehst darunter sofort, wie sie im Chat

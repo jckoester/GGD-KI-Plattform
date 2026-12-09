@@ -5,12 +5,24 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.2] – 2026-12-09
+
+### Neu
+
+- Hilfe: Bildschirmfotos an 59 Stellen — Chat, Assistenten, Werkstatt, Bibliothek, Curriculum, Planung, Profil und
+  mehr. Sie entstehen aus einem Skript mit erfundenen Daten und lassen sich nach jeder Änderung neu erzeugen.
+
 ### Behoben
 
 - Gruppenseite: Ein Assistent, den eine Lehrkraft für ihre Unterrichtsgruppe freigegeben hat, erschien dort nicht —
   weder für die Schüler:innen noch für die Lehrkraft. Im Chat und in der Assistentenliste war er da.
 - Werkstatt: Der Titel eines aus dem Chat gespeicherten Textes zeigte Formeln als LaTeX („$\frac{3}{4}$“); jetzt
-  als Klartext („3/4“), ohne Fett- und Code-Zeichen.
+  als Klartext („3/4“), ohne Fett- und Code-Zeichen, und gekürzt am Wortende.
+
+### Nach dem Update
+
+- Keine Migration, keine Änderung an der Konfiguration.
+- Beim ersten Start bettet der Abgleich der Hilfe die Seiten mit neuen Bildern neu ein.
 
 ## [0.88.1] – 2026-12-09
 

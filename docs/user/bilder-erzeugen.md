@@ -16,7 +16,7 @@ Werkzeug startet einen Chat damit.
 
 ## Wie erzeuge ich ein Bild?
 
-<!-- bild: bilder-erzeugen/bild — erzeugtes Bild in der Antwort mit Leiste oben rechts (Speichern, Herunterladen, Neu erzeugen) -->
+![Ein erzeugtes Bild in der Antwort mit der Leiste oben rechts — Speichern, Herunterladen, Neu erzeugen](/help-images/bilder-erzeugen/bild.png)
 
 1. In der Assistentenliste den Filter **Bilder** wählen und einen Bild-Assistenten öffnen.
 2. Im Chat **beschreiben**, was das Bild zeigen soll — je genauer, desto besser

@@ -18,7 +18,7 @@ Der Assistent schreibt die Grafik als kurzen Text in einer Zeichensprache (Code)
 Plattform zeigt daraus das Bild. Fährst du mit der Maus über die Grafik, erscheint oben rechts
 dieselbe Leiste wie an Bildern und Texten (auf dem Tablet steht sie immer da):
 
-<!-- bild: diagramme/diagramm — Diagramm in der Antwort mit Leiste (Speichern, Herunterladen, Code kopieren) und Vergrößern -->
+![Ein Diagramm in der Antwort mit der Leiste zum Speichern, Herunterladen und Code kopieren](/help-images/diagramme/diagramm.png)
 
 - **„Speichern"** — legt die Grafik dauerhaft in der [Werkstatt](werkstatt.md) ab; sonst
   verschwindet sie mit dem Chat. Geklappt hat es, wenn darunter **„In der Werkstatt ✓“** steht.
@@ -59,7 +59,7 @@ Ob der Assistent an deiner Schule für Schüler:innen freigeschaltet ist, entsch
 
 ## Strukturformeln
 
-<!-- bild: diagramme/strukturformel — Valenzstrichformel mit freien Elektronenpaaren auf heller Karte im Dunkelmodus -->
+![Valenzstrichformel von Wasser mit freien Elektronenpaaren auf heller Karte im Dunkelmodus](/help-images/diagramme/strukturformel.png)
 
 Fragst du nach einer Strukturformel, zeichnet der Chat sie als Bild:
 

@@ -22,7 +22,7 @@ und wo eine Schüler:in ihn findet* und mit welchem Unterrichtsbezug er arbeitet
 
 ## Was du siehst
 
-<!-- bild: vorschau/leiste — Leiste der Vorschau oben mit Gruppe, Klassenstufe und „Vorschau beenden“ -->
+![Leiste der Vorschau oben mit Gruppe, Klassenstufe und „Vorschau beenden“](/help-images/vorschau/leiste.png)
 
 
 Oben steht ein gelbes Band: „Du siehst die App als Schüler:in — Klasse 9, Gruppe M9c“, dazu die

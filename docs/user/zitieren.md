@@ -24,7 +24,7 @@ Text: gpt-oss-120b
 Erzeugt am 29.08.2026, 07:31
 ```
 
-<!-- bild: zitieren/herkunft — „Herkunft“ unter einer Antwort aufgeklappt mit Modell, Datum und „Angaben zum Zitieren kopieren“ -->
+![„Herkunft“ unter einer Antwort aufgeklappt, mit Modell, Datum und „Angaben zum Zitieren kopieren“](/help-images/zitieren/herkunft.png)
 
 Darunter liegt **„Angaben zum Zitieren kopieren"**. Das legt einen fertigen Textbaustein in
 die Zwischenablage:

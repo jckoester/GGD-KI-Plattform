@@ -10,7 +10,7 @@ Jedes Fach hat eine Übersicht, die eine einzige Frage beantworten soll: **Wo wa
 stehengeblieben?** Du erreichst sie über **Meine Fächer** in der Seitenleiste. Als Lehrkraft siehst du
 den Eintrag ab der Stufe „Eigene Assistenten und Material“ ([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)).
 
-<!-- bild: faecher/uebersicht — Fachübersicht einer Schülerin mit Weiterarbeiten, Assistenten, Nachschlagen -->
+![Fachseite einer Schülerin mit Weiterarbeiten, Assistenten und Nachschlagen](/help-images/faecher/uebersicht.png)
 
 Die Seite ist für Schüler:innen und Lehrkräfte dieselbe — sie zeigt beiden dieselbe
 Unterrichtsgruppe, nur aus zwei Richtungen.
@@ -98,7 +98,7 @@ führt in die [Unterrichtsplanung](unterrichtsplanung.md)), **Curriculum**, **Bi
 
 ### Der Block „Jetzt"
 
-<!-- bild: faecher/jetzt — Block „Jetzt“ der Lehrkraft mit laufender Einheit und den Stunden ringsum -->
+![Block „Jetzt“ der Lehrkraft mit der laufenden Einheit und den Stunden davor und danach](/help-images/faecher/jetzt.png)
 
 Er liest deinen Jahresplan und zeigt, wo die Gruppe steht:
 
@@ -263,7 +263,7 @@ Geh die Punkte der Reihe nach durch:
    Gruppen. Dann sehen Schüler:innen das Fach, sobald du es anhakst — und nur dann; Punkt 3 entfällt.
    Fehlt das Kästchen, gilt Punkt 3.
 
-   <!-- bild: faecher/schueler-sichtbar — Eintrag einer Gruppe unter „Unterricht“ mit dem Kästchen „Für Schüler:innen sichtbar“, Ausschnitt -->
+   ![Eintrag einer Unterrichtsgruppe mit dem Kästchen „Für Schüler:innen sichtbar“](/help-images/faecher/schueler-sichtbar.png)
 3. **Im Fach ist nichts zu tun?** Ein Fach erscheint bei Schüler:innen erst, wenn es dort einen
    Assistenten für sie gibt oder sie schon einen Chat darin haben
    ([Ein Fach fehlt](#ein-fach-fehlt)). Abhilfe: einen Assistenten für die Gruppe freigeben, bei dem im
@@ -288,7 +288,7 @@ Nachzügler kommen später dazu. Für all das gibt es den **Beitrittscode**.
 > jemanden ein- oder austragen wollte, müsste raten. Der Code ist der Weg, der ohne
 > Namen auskommt.
 
-<!-- bild: faecher/beitrittscode — Kasten „Beitrittscode“ mit Code, Gültigkeit und Zahl der Beitritte -->
+![Kasten „Beitrittscode“ mit Code, Gültigkeit und der Zahl der Beitritte](/help-images/faecher/beitrittscode.png)
 
 Den Code findest du auf der Seite deiner Unterrichtsgruppe, Reiter **Übersicht**, ganz unten
 im Kasten **Beitrittscode**.

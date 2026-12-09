@@ -94,3 +94,12 @@ def test_fachschaftsplan_grob_und_deckungsgleich():
     assert [a["titel"] for a in plan if not a.get("puffer")] == ["A", "B"]   # je Kapitel ein Abschnitt
     assert sum(a["wochen"] for a in plan) == len(slots)                      # liegt auf dem Planer
     assert all(not (x.get("puffer") and y.get("puffer")) for x, y in zip(plan, plan[1:]))  # Puffer zusammengefasst
+
+
+def test_zeitstempel_nur_in_der_foto_datenbank(monkeypatch):
+    """`zeitstempel` schreibt in jede Tabelle — wie `aufbauen` nur, wenn die Datenbank „foto“ heißt."""
+    import asyncio
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql+asyncpg://u:p@localhost:5432/ggd_ki")
+    with pytest.raises(SystemExit):
+        asyncio.run(_modul().zeitstempel())

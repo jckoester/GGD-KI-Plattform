@@ -186,6 +186,12 @@ async function beruhigen(seite) {
   // Ladeanzeigen (LoadingBanner, Knöpfe „…“) drehen mit `animate-spin` — warten, bis keine mehr da ist.
   await seite.waitForFunction(() => !document.querySelector('.animate-spin'), null, { timeout: 20000 })
     .catch(() => console.warn('  (Ladeanzeige nach 20 s noch sichtbar)'))
+  // Schriften, die eine Seite erst nach einem Klick braucht (KaTeX in der Werkstatt-Vorschau), laden spät;
+  // bis dahin blendet der Browser den Text aus — auf dem Foto stand ein Bruch nur als Strich (09.12.2026).
+  // Darum kurz warten und dann, bis keine Schrift mehr lädt.
+  await seite.waitForTimeout(300)
+  await seite.waitForFunction(() => document.fonts.status === 'loaded', null, { timeout: 10000 })
+    .catch(() => console.warn('  (Schriften nach 10 s noch nicht geladen)'))
   await seite.evaluate(() => document.fonts.ready)
   await seite.addStyleTag({ content: '*, *::before, *::after { caret-color: transparent !important; }' })
 }

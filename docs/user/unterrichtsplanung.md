@@ -26,8 +26,7 @@ Die Jahresübersicht zeigt jede Unterrichtsstunde des Schuljahres als Zeile,
 gruppiert nach Kalenderwochen. Ferien, Feiertage und unterrichtsfreie Tage
 erscheinen als eigene, schraffierte Zeilen.
 
-> 📷 *Screenshot folgt: Jahresübersicht mit Wochenzeilen, UE-Farbbalken und Stundenbilanz in der Leiste.*
-<!-- Ersetzen durch: ![Jahresübersicht](/help-images/unterrichtsplanung/jahresuebersicht.png) -->
+![Jahresübersicht mit Wochenzeilen, den Farben der Einheiten und der Stundenbilanz](/help-images/unterrichtsplanung/jahresuebersicht.png)
 
 **Von der leeren Übersicht zum Plan:**
 
@@ -94,7 +93,7 @@ ist, mit einem Punkt in seiner Farbe; ein Puffer steht kursiv. Die Leiste lässt
 Klick auf ihre Überschrift einklappen; die Plattform merkt sich das. Ein Klick auf einen Block
 oder auf **Plan öffnen** führt zum Plan, **Zurück** wieder in den Planer.
 
-<!-- bild: unterrichtsplanung/verlaufsplan — Ablaufleiste des Jahresverlaufsplans der Fachschaft über der Jahresübersicht, mit Linie „heute“ -->
+![Ablaufleiste des Jahresverlaufsplans der Fachschaft über der Jahresübersicht, mit der Linie „heute“](/help-images/unterrichtsplanung/verlaufsplan.png)
 
 Gibt es keinen Plan, sagt eine Zeile das und verweist auf die Pläne des Fachs. Ist die
 Klassenstufe der Gruppe nicht bekannt, legst du sie unter [Unterricht](#der-jahrgang-einer-unterrichtsgruppe)
@@ -173,7 +172,7 @@ zeigt die zweite Ansicht des Planers: Oben rechts schaltest du zwischen **Jahres
 und **Einheiten** um. Die Plattform merkt sich deine Wahl — die Kachel auf der Übersicht
 „Planung“ und die Gruppen im Menü öffnen dann gleich diese Ansicht.
 
-<!-- bild: unterrichtsplanung/einheiten — Ansicht „Einheiten“: Liste der Einheiten, eine aufgeklappt mit ihren Stunden und „ohne Termin“ -->
+![Ansicht „Einheiten“ mit der Liste der Einheiten, eine aufgeklappt mit ihren Stunden](/help-images/unterrichtsplanung/einheiten.png)
 
 Unter **Einheiten** stehen die Einheiten der Gruppe als Liste oder Kacheln, mit der Zahl
 ihrer Stunden („5 Stunden · 1 ohne Termin“). Hat das Kapitel einer Einheit Absprachen mit
@@ -345,8 +344,7 @@ einer Stunde in den Entwurf und legt ihn an, wenn es noch keinen gibt; eine Unte
 braucht es dafür nicht. Er besteht aus dem **Verlaufsplan** (Phasen) und der Leiste **„Kompetenzen und
 Fachbegriffe“**.
 
-> 📷 *Screenshot folgt: Stundenentwurf mit Phasentabelle, Zeitbudget-Balken und der Leiste „Kompetenzen und Fachbegriffe“.*
-<!-- Ersetzen durch: ![Stundenentwurf](/help-images/unterrichtsplanung/stundenentwurf.png) -->
+![Stundenentwurf mit Phasentabelle, Zeitbalken und der Leiste „Kompetenzen und Fachbegriffe“](/help-images/unterrichtsplanung/stundenentwurf.png)
 
 ### Von Stunde zu Stunde
 
@@ -401,8 +399,7 @@ Eine *offene* Phase zählt dagegen mit.
   beschreibt, wie die Phase abläuft (Sozialform, Arrangement), das Methodenblatt das fachliche
   Verfahren, das die Schüler:innen anwenden.
 
-> 📷 *Screenshot folgt: Methodenspalte mit gestapelter Sozialform/Methode und der Vorschlagsliste.*
-<!-- Ersetzen durch: ![Sozialform und Methode](/help-images/unterrichtsplanung/methode-sozialform.png) -->
+![Spalte Sozialform und Methode einer Phase mit der Vorschlagsliste](/help-images/unterrichtsplanung/methode-sozialform.png)
 
 ### Kompetenzen und Fachbegriffe
 
@@ -539,7 +536,7 @@ Nach einer Stunde hältst du fest, was davon gelaufen ist:
 5. Geklappt hat es, wenn **„✓ Stunde nachbereitet“** erscheint. **↩︎ Rückgängig** darunter öffnet
    die Nachbereitung wieder.
 
-<!-- bild: unterrichtsplanung/nachbereiten — Phasentabelle im Nachbereiten mit ✓/⏸/✕ je Phase und Kurzreflexion darunter -->
+![Phasentabelle beim Nachbereiten mit erledigt, verschoben oder gestrichen je Phase und der Kurzreflexion darunter](/help-images/unterrichtsplanung/nachbereiten.png)
 
 Die behandelten Kompetenzen und Fachbegriffe fließen damit in den Lernstand der Klasse ein (das
 nutzen die Schüler-Assistenten als „Vorwissen"). Die übrigen zählen zum Umfang der nächsten
@@ -586,8 +583,7 @@ Anliegen schon im Eingabefeld steht; abgeschickt wird es erst, wenn du auf Sende
   Vorschlag gleich anzuwenden: Schickst du das ab, ändert er den Plan **ohne weitere
   Rückfrage**. Das ✕ blendet den Hinweis aus.
 
-> 📷 *Screenshot folgt: Überhang-Hinweisleiste am unteren Rand der Jahresübersicht.*
-<!-- Ersetzen durch: ![Hinweisleiste](/help-images/unterrichtsplanung/hinweisleiste.png) -->
+![Hinweisleiste am unteren Rand der Jahresübersicht — eine Einheit hat Überhang bis zur Klassenarbeit, mit „Vorschlag zeigen“ und „Übernehmen“](/help-images/unterrichtsplanung/hinweisleiste.png)
 
 Jede vom Assistenten übernommene Änderung landet im **Verlauf** und lässt sich dort
 oder per „Mach das rückgängig" im Chat **rückgängig** machen.
@@ -633,7 +629,7 @@ Stunde etwas geplant war, bietet die Zeile deshalb drei Wege an:
 | **verschieben** | Die Inhalte wandern mit dem Assistenten auf die folgenden Stunden |
 | **umplanen** | Die Einheit wird neu zugeschnitten — kürzen oder zusammenlegen |
 
-<!-- bild: unterrichtsplanung/ausfall — ausgefallene Zeile in der Jahresübersicht mit „Ausfall (Fortbildung)“ und „Geplante Inhalte: entfallen lassen · verschieben · umplanen“ -->
+![Eine ausgefallene Stunde in der Jahresübersicht mit „Ausfall (Fortbildung)“ und den Wegen für die geplanten Inhalte](/help-images/unterrichtsplanung/ausfall.png)
 
 Der Hinweis steht **an der betroffenen Stunde** und bleibt dort, bis du entschieden
 hast — auch nach dem Neuladen. War an der Stunde nichts geplant, fragt die Plattform

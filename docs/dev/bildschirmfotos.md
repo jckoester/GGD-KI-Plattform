@@ -132,9 +132,16 @@ node einsetzen.mjs             # ersetzt jede Stelle mit Foto durch ![Alternativ
 
 Stellen ohne Foto bleiben stehen; ein zweiter Lauf setzt den Rest ein.
 
-**Ablauf für eine Bildrunde** (wie zum Freeze am 18.12.2026): Datenbank aufbauen und füllen, einbetten,
-Mitschnitte aufnehmen, alle Szenen mit `--probe` ansehen, dann ins Repository fotografieren, einsetzen, den
-Prüflauf laufen lassen.
+**Zeitstempel richten:** Die Uhr der Fotos (`time-machine`) reicht nur in den Python-Prozess. Was der
+PostgreSQL-Server selbst stempelt (`now()` als Vorgabe: Chats und Nachrichten der Aufnahme, Bausteine, Gruppen …),
+trägt das echte Datum — auf den Fotos stünde „09.12.2026“ neben dem „heute“ im Juni.
+`umgebung.sh zeitstempel` rückt alle Zeitpunkte, die auf den echten heutigen Tag fallen, um den Abstand bis
+„heute“ der Fotos; Kalenderdaten (der Tag einer Stunde) bleiben, das Audit-Log ist ausgenommen (nur anhängbar).
+Der Befehl lässt sich wiederholen — er fasst nur an, was noch das echte Datum trägt.
+
+**Ablauf für eine Bildrunde** (zuerst am 09.12.2026): Datenbank aufbauen und füllen, einbetten, Mitschnitte
+aufnehmen (`--probe --aufnehmen`), alle Szenen ansehen, `zeitstempel`, dann ins Repository fotografieren
+(`node fotografieren.mjs`), `einsetzen.mjs`, den Prüflauf laufen lassen.
 
 ## Eine Szene ergänzen
 
@@ -185,6 +192,9 @@ Die Prüfung der Szenenliste selbst (`szenen.mjs`) testet `scripts/bildschirmfot
 - **Native Bedienelemente** zeichnet Chromium ohne Kopf nicht wie ein Browser mit Oberfläche: Die Dateiauswahl
   heißt „Choose Files“, ein geöffnetes `<select>` erscheint gar nicht auf dem Foto. Dort einen anderen
   Ausschnitt wählen.
+- **Spät geladene Schriften:** Die KaTeX-Schrift lädt erst, wenn eine Formel gebraucht wird; bis dahin blendet
+  der Browser die Ziffern aus, ein Bruch erschien nur als Strich. Das Werkzeug wartet deshalb nach jedem Schritt,
+  bis keine Schrift mehr lädt.
 - **Die Vorschau** („Als Schüler:in ansehen“) setzt ein Vorschau-Token in die Sitzung. Sie läuft deshalb mit dem
   Konto `lehrerin_vorschau` — derselben Lehrerin in einem eigenen Browserkontext.
 - **Daten ändern andere Bilder.** Eine weitere Gruppe erscheint in Seitenleiste, Startseite und Unterricht; ein

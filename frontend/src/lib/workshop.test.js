@@ -3,7 +3,7 @@ import { deriveDocTitle, nurTextHinweis } from './workshop.js'
 
 describe('deriveDocTitle', () => {
     it('schreibt Formeln und Auszeichnung als Klartext', () => {
-        expect(deriveDocTitle('Das ist nicht richtig: $\\frac{3}{4}\\mathrm{l}$ und $\\frac{1}{3}$ sind nicht einfach zu addieren.'))
+        expect(deriveDocTitle('Das ist nicht richtig: $\\frac{3}{4}\\,\\mathrm{l}$ und $\\frac{1}{3}$ sind nicht einfach zu addieren.'))
             .toBe('Das ist nicht richtig: 3/4 l und 1/3 sind nicht einfach zu addieren.');
         expect(deriveDocTitle('# Kupfer: \\(\\ce{2Cu + O2 -> 2CuO}\\)')).toBe('Kupfer: 2Cu + O2 -> 2CuO');
         expect(deriveDocTitle('**Wichtig:** `Oxidation` erklärt')).toBe('Wichtig: Oxidation erklärt');
@@ -28,6 +28,12 @@ describe('deriveDocTitle', () => {
     it('kürzt auf 80 Zeichen', () => {
         const long = '# ' + 'a'.repeat(200);
         expect(deriveDocTitle(long).length).toBe(80);
+    });
+
+    it('kürzt am Wortende, mit Auslassungszeichen', () => {
+        const t = deriveDocTitle('Das ist nicht richtig: 3/4 l und 1/3 sind nicht einfach zusammenzuzählen, weil sie sich beziehen.');
+        expect(t).toBe('Das ist nicht richtig: 3/4 l und 1/3 sind nicht einfach zusammenzuzählen, weil…');
+        expect(t.length).toBeLessThanOrEqual(80);
     });
 });
 

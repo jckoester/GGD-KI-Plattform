@@ -7,6 +7,8 @@ Datenbank „foto“ im Namen trägt. Die Dev-Datenbank bleibt unberührt.
     aufbauen   Datenbank von leer: Migrationen, Fächer, Bildungsplan Chemie und Mathematik,
                Methodik, Assistenten, Konten (data/foto/test_users.yaml), Unterrichtsgruppen.
     backend    das Backend der Foto-Umgebung, die Uhr auf „heute“ der Fotos (time-machine).
+    zeitstempel  rückt, was die Datenbank selbst mit dem echten Datum gestempelt hat, in die Zeit der
+               Fotos — nach der Aufnahme, vor dem Fotografieren.
     fuellen    Szenen-Daten über die echten Schnittstellen, mit echter Anmeldung (im Prozess,
                ohne laufenden Server): Fachbegriffe, Curriculum Chemie 8 (veröffentlicht, dazu ein
                Entwurf), Jahresverlaufsplan, Planer der 8b mit Einheiten, Parallelklasse 8c ohne
@@ -758,6 +760,41 @@ async def fuellen() -> None:
     print("Gefüllt.")
 
 
+#: Tabellen, die `zeitstempel` nicht anfasst: Das Audit-Log ist nur anhängbar (Trigger), mit Absicht.
+ZEITSTEMPEL_AUSGENOMMEN = frozenset({"audit_log", "alembic_version"})
+
+
+async def zeitstempel() -> None:
+    """Was die Datenbank selbst gestempelt hat (`now()` als Vorgabe), in die Zeit der Fotos rücken.
+
+    Die Uhr von `time-machine` reicht nur in den Python-Prozess. Zeilen, deren Zeitpunkt der
+    PostgreSQL-Server setzt — Chats und Nachrichten der Aufnahme, Bausteine, Gruppen … —, tragen
+    das echte Datum; auf den Fotos stünde dann „09.12.2026“ neben dem „heute“ im Juni. Verschoben
+    werden alle Zeitpunkte (keine Kalenderdaten wie der Tag einer Stunde), die auf den echten heutigen
+    Tag fallen, um den Abstand bis „heute“ der Fotos. Nach der Aufnahme und vor dem Fotografieren.
+    """
+    url = _pruefe_umgebung(passwort=False)
+    ziel = gemerktes_heute()
+    if ziel is None:
+        sys.exit("Kein „heute“ bekannt — erst umgebung.sh fuellen.")
+    engine = create_async_engine(url)
+    gesamt = 0
+    async with engine.begin() as c:
+        spalten = (await c.execute(sa.text(
+            "SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'public' "
+            "AND data_type IN ('timestamp with time zone', 'timestamp without time zone') ORDER BY 1, 2"))).all()
+        abstand = ziel - (await c.execute(sa.text("SELECT now()"))).scalar_one()
+        for tabelle, spalte in spalten:
+            if tabelle in ZEITSTEMPEL_AUSGENOMMEN:
+                continue
+            r = await c.execute(sa.text(
+                f'UPDATE "{tabelle}" SET "{spalte}" = "{spalte}" + :d WHERE "{spalte}"::date = current_date'),
+                {"d": abstand})
+            gesamt += r.rowcount or 0
+    await engine.dispose()
+    print(f"Zeitstempel: {gesamt} Werte um {abstand.days} Tage auf „heute“ der Fotos ({ziel:%d.%m.%Y}) gerückt")
+
+
 def backend() -> None:
     """Das Foto-Backend mit der Uhr auf „heute“ der Fotos (Port FOTO_PORT, Vorgabe 8100)."""
     import uvicorn
@@ -777,6 +814,8 @@ if __name__ == "__main__":
         asyncio.run(aufbauen())
     elif was == "fuellen":
         asyncio.run(fuellen())
+    elif was == "zeitstempel":
+        asyncio.run(zeitstempel())
     elif was == "backend":
         _pruefe_umgebung(passwort=False)
         backend()

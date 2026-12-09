@@ -4,6 +4,7 @@
 #
 #   FOTO_PASSWORT=… scripts/bildschirmfotos/umgebung.sh aufbauen   Datenbank von leer aufbauen (löscht eine alte Foto-DB)
 #   FOTO_PASSWORT=… scripts/bildschirmfotos/umgebung.sh fuellen    Szenen-Daten anlegen (Curriculum, Planer, Werkstatt …)
+#   scripts/bildschirmfotos/umgebung.sh zeitstempel                Zeitpunkte der Datenbank in die Zeit der Fotos (nach der Aufnahme)
 #   scripts/bildschirmfotos/umgebung.sh einbetten                  Einbettungen der Bausteine (kostet einige Cent; für die Chat-Aufnahme)
 #   scripts/bildschirmfotos/umgebung.sh backend                    Backend der Foto-Umgebung (Port 8100), Uhr auf „heute“ der Fotos
 #                                                                  (für die Chat-Aufnahme mit FOTO_EMBEDDINGS=true)
@@ -41,7 +42,7 @@ export WEBUNTIS_SERVER="foto"
 export FOTO_DATEN WURZEL
 
 case "${1:-}" in
-  aufbauen|fuellen)
+  aufbauen|fuellen|zeitstempel)
     mkdir -p "$FOTO_DATEN"
     cd "$WURZEL/backend"
     exec venv/bin/python scripts/foto_welt.py "$1" ;;
@@ -60,5 +61,5 @@ case "${1:-}" in
       npm run --silent build
     API_ZIEL="http://localhost:$FOTO_PORT" exec npx vite preview --port 4173 --strictPort ;;
   *)
-    sed -n '2,14p' "$0"; exit 1 ;;
+    sed -n '2,15p' "$0"; exit 1 ;;
 esac

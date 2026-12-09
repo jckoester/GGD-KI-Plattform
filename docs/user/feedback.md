@@ -22,7 +22,7 @@ wenn sie Werkzeuge betreffen, die es nur für sie gibt.
 gerade in einem Chat, steht oben rechts zusätzlich eine **Sprechblase mit Ausrufezeichen**
 („Feedback zu diesem Chat“). Sie öffnet dasselbe Formular — mit dem Chat schon vorausgewählt.
 
-<!-- bild: feedback/formular — Formular „Feedback geben“ mit „Aktuellen Chat anhängen“ -->
+![Formular „Feedback geben“ mit dem Kästchen „Aktuellen Chat anhängen“](/help-images/feedback/formular.png)
 
 Im Formular:
 

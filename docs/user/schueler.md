@@ -54,7 +54,7 @@ Hinweis aus. Noch einmal ansehen kannst du die Einrichtung jederzeit über den K
 
 ## Deine Startseite
 
-<!-- bild: schueler/startseite — Startseite einer Schülerin mit Eingabefeld und Fach-Kacheln von heute und vom nächsten Schultag -->
+![Startseite einer Schülerin mit Eingabefeld und den Fächern von heute und vom nächsten Schultag](/help-images/schueler/startseite.png)
 
 
 Nach der Anmeldung landest du auf der Startseite: oben das Eingabefeld für einen neuen Chat,

@@ -14,8 +14,7 @@ Assistenten werden von Lehrkräften oder Administratoren angelegt und für besti
 2. Du siehst eine Liste der verfügbaren Assistenten mit einer kurzen Beschreibung.
 3. Klick auf einen Assistenten, um einen neuen Chat mit ihm zu starten.
 
-> 📷 *Screenshot folgt: Assistenten-Liste mit Namen und Kurzbeschreibungen.*
-<!-- Ersetzen durch: ![Assistenten-Liste](/help-images/assistenten/assistenten-liste.png) -->
+![Liste der Assistenten mit Namen und Kurzbeschreibungen](/help-images/assistenten/assistenten-liste.png)
 
 Du kannst auch **`/`** in das **leere** Chat-Eingabefeld tippen: Dann öffnet sich die Auswahl der Assistenten — vor dem ersten Senden ebenso wie mitten in einem Gespräch. Steht schon Text im Feld, ist `/` ein gewöhnliches Zeichen.
 
@@ -139,7 +138,7 @@ kannst du mit **`/`** im Eingabefeld, ohne den Chat zu verlieren.
 *Nur für Schüler:innen. Lehrkräften macht der Chat keine Vorschläge; wie ein Vorschlag aussieht,
 siehst du in der [Vorschau](vorschau.md).*
 
-<!-- bild: assistenten/vorschlag — Kasten „Für diese Aufgabe gibt es einen Assistenten …“ unter einer Antwort, zwei Assistenten zur Wahl -->
+![Unter einer Antwort der Kasten „Für diese Aufgabe gibt es einen Assistenten …“ mit dem Vorschlag](/help-images/assistenten/vorschlag.png)
 
 Schreibst du eine Aufgabe in den normalen Chat, für die es einen passenden Assistenten gibt,
 erscheint unter der Antwort ein kleiner Kasten: *„Für diese Aufgabe gibt es einen Assistenten,
@@ -162,7 +161,7 @@ Weiterschreiben kannst du jederzeit; der Kasten verschwindet dann. Fragen nach e
 „Eigene Assistenten und Material“, siehe [Umfang der Oberfläche](profil.md#umfang-der-oberfläche)) mit
 **„Neuer Assistent“** an:
 
-<!-- bild: assistenten/editor — Editor mit Zielgruppe und „Freigabe für“ links, Testchat rechts -->
+![Editor eines eigenen Assistenten mit Zielgruppe und „Freigabe für“ links und dem Testchat rechts](/help-images/assistenten/editor.png)
 
 1. Gib im Editor einen **Namen**, eine kurze **Beschreibung** und den **System-Prompt** ein, also
    den Text, der dem Assistenten sagt, wie er arbeiten soll.
@@ -209,7 +208,7 @@ Gruppe oder Fachschaft geteilt, gilt sie damit sofort auch dort. Mit **Als Schü
 daneben siehst du ihn so, wie eine Schüler:in ihn findet und benutzt — siehe
 [Als Schüler:in ansehen](vorschau.md).
 
-<!-- bild: assistenten/bewertungen — Abschnitt „So kommt er an“ mit Daumen nach Schüler:innen und Lehrkräften -->
+![Abschnitt „So kommt er an“ mit den Bewertungen von Schüler:innen und Lehrkräften](/help-images/assistenten/bewertungen.png)
 
 **Wie kommt er an?** Im Editor steht unter **„So kommt er an"**, wie die Daumen unter den
 Antworten deines Assistenten ausfallen — getrennt nach Schüler:innen und Lehrkräften, gesamt,

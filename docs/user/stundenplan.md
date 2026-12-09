@@ -24,7 +24,7 @@ Tipparbeit abnehmen:
 Damit die Plattform weiß, welcher Plan deiner ist, trägst du unter **Unterricht** (Nutzermenü unten links, auf deinem Namen) bei
 „Stundenplan" dein Lehrkraft-Kürzel ein — dasselbe, das im Vertretungsplan steht (z. B. `AK`).
 
-<!-- bild: stundenplan/kuerzel — Seite „Unterricht“, Abschnitt Stundenplan mit gewähltem Kürzel und darunter „Abgleich“ -->
+![Seite „Unterricht“, Abschnitt Stundenplan mit dem gewählten Kürzel und darunter „Abgleich“](/help-images/stundenplan/kuerzel.png)
 
 Du wählst es aus einer Liste; freies Tippen ist nicht nötig und ein Vertipper damit
 ausgeschlossen. Geklappt hat es, wenn darunter **„Kürzel gespeichert.“** erscheint; außerdem steht dann
@@ -100,7 +100,7 @@ gleich, denn mit der Gruppe verschwindet auch, was du darin schon geplant hast.
 In der Jahresübersicht einer Gruppe öffnest du **Wochenmuster** in der Kopfzeile und wählst
 dort **„Aus Stundenplan übernehmen"**.
 
-<!-- bild: stundenplan/wochenmuster — Dialog Wochenmuster mit Vorschlag aus dem Stundenplan, eine 14-tägige Zeile mit „findet statt am …“ -->
+![Dialog Wochenmuster mit dem Vorschlag aus dem Stundenplan und einer 14-täglichen Stunde](/help-images/stundenplan/wochenmuster.png)
 
 Die Plattform sieht sich vier aufeinanderfolgende Unterrichtswochen an — die laufende und
 die kommenden — und schlägt vor, was sie darin regelmäßig findet: Wochentag, Stunde, Länge
@@ -194,7 +194,7 @@ anderen Gruppen siehst du darunter, denn übernommen wird für alle. Erst mit **
 ändert sich deine Planung — danach zeigt der Dialog, was tatsächlich geändert wurde. Gibt es
 nichts zu übernehmen, kommt kein Dialog, nur die Meldung.
 
-<!-- bild: stundenplan/abgleich — Vorschau des Handabgleichs: entfällt, Vertretung, „verlegt auf …“, nicht angefasst -->
+![Vorschau des Abgleichs mit dem Stundenplan — Ausfall, Vertretung, Verlegung und was unverändert bleibt](/help-images/stundenplan/abgleich.png)
 
 Darunter steht, wann zuletzt abgeglichen wurde. War der letzte automatische Lauf gestört,
 siehst du auch das.

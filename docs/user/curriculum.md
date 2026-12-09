@@ -256,7 +256,7 @@ Curriculum  (Fach + Jahrgangsstufe)
         └── Eintrag    Kompetenzen + Konkretisierung + Begriffe + Fachmethoden + Hinweise + Material
 ```
 
-<!-- bild: curriculum/aufbau — Curriculum-Tabelle mit zwei Kapiteln, Lernsequenzen und Stundenansätzen -->
+![Curriculum als Tabelle mit Kapiteln, Lernsequenzen und Stundenansätzen](/help-images/curriculum/aufbau.png)
 
 **So füllst du ein Curriculum:**
 
@@ -319,7 +319,7 @@ In jedem Eintrag verknüpfst du Kompetenzen des Bildungsplans:
 - **IK** — inhaltsbezogene Kompetenzen (was inhaltlich behandelt wird)
 - **PK** — prozessbezogene Kompetenzen (welche Arbeitsweisen geübt werden)
 
-<!-- bild: curriculum/kompetenzen — Eintrag im Editor mit IK-Suche, Trefferliste und Kästchen „partiell“ -->
+![Ein Eintrag im Editor mit der Suche nach Kompetenzen, der Trefferliste und dem Kästchen „partiell“](/help-images/curriculum/kompetenzen.png)
 
 Im Editor tippst du in **„IK-Nummer suchen“** bzw. **„PK suchen“** eine Nummer oder ein
 Stichwort und wählst aus der Liste. Beide Felder durchsuchen den Bildungsplan **deines Fachs in
@@ -361,7 +361,7 @@ Kürzel des Fachs in seiner Farbe, etwa **PH** oder **BNT**. Ein Klick klappt di
   solche gekennzeichnet. Steht dort „in keinem Curriculum … verknüpft“, hat die andere
   Fachschaft die Stelle noch nicht eingeplant — ein guter Anlass für eine Absprache.
 
-<!-- bild: curriculum/querverweis — Kompetenz mit Fachmarken (PH, BNT), eine aufgeklappt mit Fundstelle im anderen Curriculum -->
+![Kompetenz im Curriculum Biologie mit der Marke PH, aufgeklappt mit der Fundstelle im Curriculum Physik](/help-images/curriculum/querverweis.png)
 
 Die Verweise kommen aus dem Bildungsplan und lassen sich nicht bearbeiten. Du siehst sie in
 beide Richtungen: auch, wenn nur das andere Fach auf deins verweist. Gilt die Fassung des
@@ -451,7 +451,7 @@ PK-Felder. Zwei Wege für dieselbe Verknüpfung wären nur verwirrend.
 
 ### Abdeckung
 
-<!-- bild: curriculum/abdeckung — Abdeckung aufgeklappt mit Symbolen verknüpft, partiell, über den Bereich, fehlt -->
+![Die Abdeckung aufgeklappt mit den Zeichen für verknüpft, partiell, über den Bereich und fehlt](/help-images/curriculum/abdeckung.png)
 
 **Wozu:** Lücken finden. Klapp die Abdeckung auf, such die Kompetenzen mit {{symbol:fehlt}}
 („fehlt“), verknüpf sie im Editor an einem passenden Eintrag und speichere — danach zählt die

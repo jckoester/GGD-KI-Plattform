@@ -157,7 +157,7 @@ sind Luft" wirkt, „Aggregatzustandsänderung wird häufig fehlinterpretiert" n
 Assistent spricht die vermerkten Irrtümer an, wenn sie zur Frage passen — er zählt sie
 nicht auf.
 
-<!-- bild: fachbegriffe-pflegen/zwei-fassungen — Fachbegriff „Oxidation“ in zwei Fassungen (Kl. 8 Sauerstoffaufnahme, Kl. 10 Elektronenabgabe) mit „vertieft in“ -->
+![Fachbegriff „Oxidation“ in der Fassung für Klasse 8 mit dem Verweis auf die Fassung für Klasse 10](/help-images/fachbegriffe-pflegen/zwei-fassungen.png)
 
 **4. Zwei Fassungen statt eines Kompromisses.** Bedeutet ein Begriff in Klasse 8 etwas
 anderes als in Klasse 10, leg **zwei** Einträge an, unterscheide sie über
@@ -229,7 +229,7 @@ er sieht die Zeichnung nicht — und das, was ein Screenreader vorliest.
 4. **„Einspielen“**. Geklappt hat es, wenn **„Eingespielt: …“** mit den Zahlen erscheint.
 5. **„Schließen“.**
 
-<!-- bild: fachbegriffe-pflegen/vorschau — Vorschau vor dem Einspielen: Gruppen Neu, Wird aktualisiert, In der Oberfläche bearbeitet, Hinweise -->
+![Vorschau vor dem Einspielen mit den Gruppen „Neu“, „Wird aktualisiert“ und den Hinweisen](/help-images/fachbegriffe-pflegen/vorschau.png)
 
 Die Vorschau zeigt je Datei, was geschähe:
 

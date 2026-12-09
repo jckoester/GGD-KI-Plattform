@@ -22,7 +22,7 @@ belegt; lösch erst ältere Produkte (siehe [Gut zu wissen](#gut-zu-wissen)).
 
 ## Die Werkstatt öffnen
 
-<!-- bild: werkstatt/uebersicht — Werkstatt mit Suche, Filtern, Speicherbalken und Karten -->
+![Werkstatt mit Suche, Filtern, Speicherbalken und den Produkten als Karten](/help-images/werkstatt/uebersicht.png)
 
 Über den Eintrag **„Werkstatt"** in der Seitenleiste. Du siehst dort alle gespeicherten
 Produkte mit Vorschau, dazu oben einen Balken, wie viel Speicherplatz du schon belegst.
@@ -54,7 +54,7 @@ Gruppierung merkt sich die Werkstatt.
 
 ## Die Ansicht eines Produkts
 
-<!-- bild: werkstatt/ansicht — Ansicht eines Dokuments mit Kopfangaben und den Knöpfen oben -->
+![Ansicht eines Dokuments mit den Angaben im Kopf und den Knöpfen darunter](/help-images/werkstatt/ansicht.png)
 
 Ein Klick auf Titel oder Vorschaubild öffnet das Produkt. Oben stehen Titel, Art, Fach, Thema,
 woher es stammt (Assistent, Modell und — solange es ihn gibt — ein Link zum Chat), wann es
@@ -123,7 +123,7 @@ Zwei Wege:
 
 ## Bearbeiten
 
-<!-- bild: werkstatt/editor — Dokument-Editor: links Markdown, rechts Vorschau mit Formel und Tabelle -->
+![Dokument-Editor mit dem Markdown links und der Vorschau mit Tabelle und Formel rechts](/help-images/werkstatt/editor.png)
 
 Der Editor ist zweigeteilt: links schreibst du in **Markdown**, rechts siehst du sofort die
 **Vorschau**. Markdown ist eine einfache Textauszeichnung:
@@ -144,7 +144,7 @@ Diagramme, Schaltpläne und Funktionsgraphen funktionieren wie im Chat (Codeblö
 
 ## Exportieren
 
-<!-- bild: werkstatt/export — Export-Leiste mit PDF, Word, ODT und Kästchen „In der Werkstatt behalten“ -->
+![Leiste über dem Editor mit Speichern, Export als PDF, Word oder ODT und dem Kästchen „In der Werkstatt behalten“](/help-images/werkstatt/export.png)
 
 Über die **Export**-Leiste: **PDF**, **Word** oder **ODT**. Das Kästchen **„In der Werkstatt
 behalten"** daneben entscheidet, wohin die Datei geht:

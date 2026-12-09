@@ -42,8 +42,7 @@ Auf der Profilseite siehst du:
 
 Balken und nächste Aufbuchung stehen verkürzt auch unten in der Seitenleiste, damit du nicht extra ins Profil wechseln musst.
 
-> 📷 *Screenshot folgt: Budget-Anzeige mit Fortschrittsbalken auf der Profilseite.*
-<!-- Ersetzen durch: ![Budget-Anzeige](/help-images/profil/budget.png) -->
+![Budget im Profil mit dem Balken des verfügbaren Guthabens und der nächsten Aufbuchung](/help-images/profil/budget.png)
 
 **Was passiert, wenn das Budget aufgebraucht ist?**
 Neue Nachrichten werden abgelehnt. Ältere Gespräche kannst du weiterhin lesen. Zu Beginn der nächsten Unterrichtswoche kommt wieder Guthaben dazu — die Anzeige nennt den Termin. Ein Ausweichen auf ein anderes Modell gibt es nicht. Wenn es aber noch geht, bietet dir die Meldung im Chat einen **Nachschlag** an (siehe unten).
@@ -128,7 +127,7 @@ Du kannst zwischen drei Darstellungsmodi wählen:
 
 ### Umfang der Oberfläche
 
-<!-- bild: profil/umfang — Abschnitt „Umfang der Oberfläche“ mit den Stufen zur Auswahl -->
+![Abschnitt „Umfang der Oberfläche“ mit den Stufen zur Auswahl](/help-images/profil/umfang.png)
 
 
 Die Plattform kann viel — und zeigt deshalb anfangs bewusst wenig. Sie beginnt mit
@@ -259,7 +258,7 @@ Behandle den Tokentext wie ein Passwort: nicht per Mail verschicken, nicht in ge
 
 ### KI-Programme verbinden
 
-<!-- bild: profil/verbundene-programme — „Verbundene Programme“ mit einem verbundenen Programm und seinen Rechten -->
+![„Verbundene Programme“ mit einem verbundenen KI-Programm und seinen Berechtigungen](/help-images/profil/verbundene-programme.png)
 
 
 Hat deine Schule ein KI-Abo, etwa für Claude, kann das Programm Curricula, Jahresverlaufspläne, Bildungspläne und Leitlinien direkt aus der Plattform lesen. Dann kannst du dort zum Beispiel fragen: „Wo kommt BNE in unseren Curricula der Klassen 7 und 8 vor, und wo fehlt es?“ oder „Vergleiche die Curricula Mathematik und Physik in Klasse 9.“

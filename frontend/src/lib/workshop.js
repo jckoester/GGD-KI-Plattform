@@ -8,12 +8,20 @@ export function deriveDocTitle(markdown) {
     const lines = (markdown || '').split('\n');
     const heading = lines.find((l) => /^#{1,6}\s+/.test(l));
     if (heading) {
-        return klartext(heading.replace(/^#{1,6}\s+/, '')).slice(0, 80) || 'Arbeitsblatt';
+        return kuerzen(klartext(heading.replace(/^#{1,6}\s+/, ''))) || 'Arbeitsblatt';
     }
     const first = lines.find((l) => l.trim());
     if (!first) return 'Arbeitsblatt';
     // Führendes Listen-/Zitat-Markup entfernen für einen sauberen Titel.
-    return klartext(first.replace(/^\s*([-*+>]|\d+\.)\s+/, '')).slice(0, 80) || 'Arbeitsblatt';
+    return kuerzen(klartext(first.replace(/^\s*([-*+>]|\d+\.)\s+/, ''))) || 'Arbeitsblatt';
+}
+
+/** Auf 80 Zeichen, am Wortende: „… weil s“ wird „… weil …“ (09.12.2026). */
+function kuerzen(text, max = 80) {
+    if (text.length <= max) return text;
+    const schnitt = text.slice(0, max - 1);
+    const leer = schnitt.lastIndexOf(' ');
+    return `${(leer > max / 2 ? schnitt.slice(0, leer) : schnitt).replace(/[\s,;:–-]+$/, '')}…`;
 }
 
 /** Eine Formel als Klartext: `\frac{3}{4}\mathrm{l}` → „3/4 l“, `\ce{CuO}` → „CuO“. */
@@ -25,6 +33,7 @@ function formelText(tex) {
     return t
         .replace(/\\(?:mathrm|text|textrm|ce|mathbf|operatorname)\{([^{}]*)\}/g, ' $1')
         .replace(/\\(?:cdot|times)/g, '·')
+        .replace(/\\[,;:! ]/g, ' ')
         .replace(/\\[a-zA-Z]+/g, '')
         .replace(/[{}^_]/g, '')
         .replace(/\s+/g, ' ')

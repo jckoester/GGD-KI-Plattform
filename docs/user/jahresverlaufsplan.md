@@ -71,7 +71,7 @@ wieder her.
 4. Weitere Abschnitte ebenso. Gespeichert wird von selbst („Gespeichert“ oben).
 5. **Fertig** schließt den Editor.
 
-<!-- bild: jahresverlaufsplan/abschnitt — ein Abschnitt im Editor: Wo., Thema, Sequenzauswahl, „bis zu den Ferien“, Pfeile -->
+![Abschnitte im Editor des Jahresverlaufsplans mit Wochen, Thema, Kapitelwahl und den Pfeilen](/help-images/jahresverlaufsplan/abschnitt.png)
 
 Ein Plan ist eine Folge von **Abschnitten**. Jeder hat eine **Dauer in Unterrichtswochen**, ein
 Thema, die Sequenzen oder Kapitel, die er behandelt, und eine Notiz. Wann ein Abschnitt liegt,
@@ -114,7 +114,7 @@ Für Pläne des laufenden Schuljahrs steht dabei, ob sie zu den Plänen beider F
 
 ## Die Ablaufleiste
 
-<!-- bild: jahresverlaufsplan/ablaufleiste — Ablaufleiste mit farbigen Abschnitten, Puffer, Ferien und Linie „heute“ -->
+![Ablaufleiste mit farbigen Abschnitten, Puffern, Ferien und der Linie „heute“](/help-images/jahresverlaufsplan/ablaufleiste.png)
 
 Über den Abschnitten zeigt die **Ablaufleiste** das ganze Schuljahr als Zeitstrahl:
 
@@ -134,7 +134,7 @@ Wochen, ohne Daten und Ferien.
 
 ## Stunden je Kapitel
 
-<!-- bild: jahresverlaufsplan/bilanz — Stunden je Kapitel mit Soll, Geplant und den drei Symbolen -->
+![Stunden je Kapitel mit Soll, Geplant und den drei Zeichen](/help-images/jahresverlaufsplan/bilanz.png)
 
 Die **Bilanz** unter dem Plan vergleicht je Kapitel die Stunden aus dem Curriculum (**Soll**) mit
 den geplanten (**Geplant** = Wochen × Wochenstunden). Ein Abschnitt mit mehreren Kapiteln teilt

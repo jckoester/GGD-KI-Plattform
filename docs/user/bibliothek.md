@@ -8,7 +8,7 @@ mitgeben. Deine eigenen Bilder, Diagramme und Dokumente liegen dagegen in der
 
 ## Die Übersicht
 
-<!-- bild: bibliothek/uebersicht — Übersicht der Bibliothek mit Suchformular, Kacheln und Block Sammlungen -->
+![Übersicht der Bibliothek mit Suchformular, Kacheln und den Sammlungen](/help-images/bibliothek/uebersicht.png)
 
 Ein Klick auf **Bibliothek** in der Seitenleiste öffnet die Übersicht. Fehlt der Eintrag, schalte im Profil unter
 [Umfang der Oberfläche](profil.md#umfang-der-oberfläche) eine Stufe höher: Lehrkräfte brauchen „Wissen strukturieren“, Schüler:innen
@@ -146,12 +146,11 @@ Neben dem Textfeld im Chat gibt es einen **Suche-Button** (Lupensymbol). Er ist 
 3. Eine Auswahlliste erscheint über dem Eingabefeld, nach Abschnitten geordnet: **Bausteine mit diesem Namen**, **Ähnlich benannte Bausteine** und **Nächstliegende Bausteine**. Vorausgewählt sind höchstens fünf je Abschnitt, ähnlich benannte keine — du kannst einzeln zu- und abwählen oder oben rechts **„Alle"** klicken.
 4. Klick **„Hinzufügen"** — die gewählten Bausteine werden als Chips über dem Textfeld angeheftet.
 
-<!-- bild: bibliothek/trefferliste — Auswahlliste der Lupe über dem Eingabefeld mit drei Abschnitten, Vorauswahl und „Alle“ -->
+![Auswahlliste der Bausteinsuche über dem Eingabefeld mit Abschnitten, Vorauswahl und „Alle“](/help-images/bibliothek/trefferliste.png)
 
 Warum nicht alles vorausgewählt ist: Ein Name kann vielen Bausteinen gehören — „nennen" etwa steht als Operator in jedem Fach und in mehreren Bildungsplan-Fassungen. Jeder angeheftete Baustein geht als Text an das Sprachmodell; vorausgewählt ist deshalb nur, was oben steht. Wurde die Liste gekürzt, führt ein Verweis am Abschnittsende zur Suchseite (Menüpunkt **Bibliothek**), die alle Treffer zeigt.
 
-> 📷 *Screenshot folgt: Angeheftete Bausteine als Chips über dem Eingabefeld.*
-<!-- Ersetzen durch: ![Kontext-Chips](/help-images/kontext/kontext-chips.png) -->
+![Angeheftete Bausteine als Chips über dem Eingabefeld](/help-images/kontext/kontext-chips.png)
 
 Die Suche achtet auf die Bedeutung, nicht nur auf Wörter: Du musst nicht exakte Schlagwörter treffen — auch eine ganz ausformulierte Frage liefert passende Treffer.
 
@@ -207,7 +206,7 @@ Jahrespläne, Einheiten und Stunden stehen hier nicht: Sie haben ihren eigenen O
 **Planung** in der Seitenleiste, mit Planer und Archiv (siehe
 [Unterrichtsplanung](unterrichtsplanung.md#archiv-und-kopieren)).
 
-<!-- bild: bibliothek/meine-bausteine — Meine Bausteine mit Hinweis „Nur diese anzeigen“ und den Symbolen am Zeilenende -->
+![„Meine Bausteine“ mit dem Hinweis „Nur diese anzeigen“ und den Zeichen am Zeilenende](/help-images/bibliothek/meine-bausteine.png)
 
 **Wonach die Seite sortiert:** nach Fach, innerhalb nach zuletzt geändert. Bausteine
 ohne Fach stehen am Ende. Über der Liste filterst du nach Bausteinart.

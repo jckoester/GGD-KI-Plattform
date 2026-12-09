@@ -23,7 +23,7 @@ Seite; hier geht es um die **Reihenfolge**. Zum Nachschlagen stehen außerdem hi
 Meldest du dich als Lehrkraft zum ersten Mal an, öffnet sich die **Einrichtung**: ein Dialog
 mit sechs kurzen Seiten, etwa fünf Minuten.
 
-<!-- bild: erste-30-minuten/einrichtung — Dialog „Einrichtung“, Schritt „Umfang der Oberfläche“ -->
+![Dialog „Einrichtung“ beim Schritt „Umfang der Oberfläche“](/help-images/erste-30-minuten/einrichtung.png)
 
 1. **Willkommen** — Erscheinungsbild: Hell, Dunkel oder wie dein Gerät.
 2. **Gut zu wissen** — keine echten Namen in den Chat, wann Chats und Konten gelöscht werden,
@@ -139,7 +139,7 @@ Ab jetzt zeigt dir die Startseite, was heute und am nächsten Schultag ansteht �
 Weg in den jeweiligen Stundenentwurf. Oben steht das Eingabefeld für einen neuen Chat,
 darunter die Kacheln:
 
-<!-- bild: erste-30-minuten/startseite — Startseite einer Lehrkraft mit den Kacheln „Heute“, „Nächster Schultag“, „Meine Unterrichtsgruppen“ -->
+![Startseite einer Lehrkraft mit den Kacheln „Heute“, „Nächster Schultag“ und „Meine Unterrichtsgruppen“](/help-images/erste-30-minuten/startseite.png)
 
 | Kachel | Was darin steht |
 |---|---|

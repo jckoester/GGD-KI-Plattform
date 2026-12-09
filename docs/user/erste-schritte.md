@@ -39,8 +39,7 @@ Kachel ebenfalls stehen — mit dem Weg zum Einrichten.
 
 Nach der Anmeldung siehst du die Hauptansicht der Plattform:
 
-> 📷 *Screenshot folgt: Hauptansicht mit Seitenleiste, Chat-Bereich und Nutzermenü.*
-<!-- Ersetzen durch: ![Hauptansicht](/help-images/erste-schritte/oberflaeche.png) -->
+![Hauptansicht mit der Seitenleiste links, dem Chat in der Mitte und dem Nutzermenü unten links](/help-images/erste-schritte/oberflaeche.png)
 
 **Seitenleiste (links)** — anfangs, in der Stufe „Chatten“:
 - **Startseite** — zurück zur Startseite mit den Kacheln

@@ -73,8 +73,7 @@ prüfen.
 > **Ehrlich gesagt:** Die Erkennung findet vieles, aber nicht alles — verlass dich
 > nicht allein darauf. Die Entscheidung, welche Daten du teilst, bleibt bei dir.
 
-> 📷 *Screenshot folgt: Hinweis auf persönliche Daten vor dem Senden.*
-<!-- Ersetzen durch: ![PII-Warnung](/help-images/datenschutz/pii-warnung.png) -->
+![Hinweis vor dem Senden, dass die Nachricht persönliche Daten wie eine Telefonnummer enthält](/help-images/datenschutz/pii-warnung.png)
 
 ## Hinweis auf Hilfsangebote
 
@@ -95,8 +94,7 @@ Erkennt die Plattform einen solchen Hinweis, geschieht dreierlei:
 Dein Gespräch wird dabei **nicht** unterbrochen. Weitere Inhalte als die Konversation selbst
 werden nicht gespeichert.
 
-> 📷 *Screenshot folgt: Hilfe-Banner mit Anlaufstellen im Chat.*
-<!-- Ersetzen durch: ![Hilfe-Banner](/help-images/datenschutz/hilfe-banner.png) -->
+![Hinweis mit Anlaufstellen in der Schule über der Antwort im Chat](/help-images/datenschutz/hilfe-banner.png)
 
 ## Wer kann meine Chats lesen?
 
@@ -159,7 +157,7 @@ Planungen anderer. Der Baustein bleibt, die Verbindung zu dir wird entfernt.
 
 ## Deine Daten ansehen, herunterladen, löschen
 
-<!-- bild: datenschutz/meine-daten — Seite „Meine Daten“ mit Aufstellung je Art, Kopie herunterladen, Inhalte löschen -->
+![Seite „Meine Daten“ mit der Aufstellung je Art, der Kopie zum Herunterladen und dem Löschen eigener Inhalte](/help-images/datenschutz/meine-daten.png)
 
 Unter **Profil → Meine Daten** siehst du alles, was {{plattform}} zu dir speichert: je Art, wie
 viele Einträge es gibt, aus welcher Zeit und wann sie gelöscht werden. Die Liste ist
