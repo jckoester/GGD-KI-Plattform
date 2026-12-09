@@ -27,6 +27,9 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Meine Assistenten: Der Filter „Status“ zeigte beim Öffnen nichts an statt „Alle“.
 - Chat: Unter Textantworten fehlte „Herkunft“ (Modell, Datum, Angaben zum Zitieren) — beim Neuladen und direkt nach
   der Antwort. Nur Bilder hatten sie.
+- Planer: Die Hinweisleiste zum Überhang endete mit zwei Punkten („… am 1.7..“).
+- Jahresverlaufsplan: Die Ablaufleiste passt bei 1280 px Fensterbreite wieder ganz ins Bild; bisher fehlten die
+  letzten Wochen, sichtbar erst nach seitlichem Scrollen.
 
 ## [0.88.0] – 2026-12-08
 

@@ -28,11 +28,16 @@
     } = $props()
 
     const r = $derived(raster(lage))
-    const vorlage = $derived(r.spalten.map((s) => (s.art === 'woche' ? 'minmax(1.5rem, 1fr)' : '1.25rem')).join(' '))
+    // Mindestbreiten: Ein ganzes Schuljahr (≈ 38 Wochen + Ferien) passt so bei 1280 px Fenster neben die
+    // Seitenleiste (≈ 900 px). Mit 1,5/1,25 rem brauchte es 1100 px und schnitt die letzten Wochen ab
+    // (Fund der Bildschirmfotos, 09.12.2026). Schmaler scrollt die Leiste weiter, breiter wächst sie mit.
+    const WOCHE_REM = 1.25
+    const FERIEN_REM = 0.75
+    const vorlage = $derived(r.spalten.map((s) => (s.art === 'woche' ? `minmax(${WOCHE_REM}rem, 1fr)` : `${FERIEN_REM}rem`)).join(' '))
     const mindestbreite = $derived.by(() => {
         const w = r.spalten.filter((s) => s.art === 'woche').length
         const f = r.spalten.length - w
-        return `calc(${w * 1.5 + f * 1.25}rem + ${(r.spalten.length - 1) * 2}px)`
+        return `calc(${w * WOCHE_REM + f * FERIEN_REM}rem + ${(r.spalten.length - 1) * 2}px)`
     })
     const bl = $derived(bloecke(lage, r))
     const frei = $derived(freiStuecke(lage, r))

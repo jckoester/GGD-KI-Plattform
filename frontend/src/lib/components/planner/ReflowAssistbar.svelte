@@ -6,23 +6,13 @@
    */
   import { goto } from '$app/navigation'
   import { neuerChatPfad } from '$lib/chatziel.js'
+  import { befundText } from '$lib/ueberhang_hinweis.js'
 
   let { findings = [], groupId } = $props()
 
   let dismissed = $state(new Set())
   const visible = $derived(findings.filter((f) => !dismissed.has(f.ue_node_id)))
 
-  function fmtDate(iso) {
-    if (!iso) return ''
-    const [, m, d] = iso.split('-')
-    return `${+d}.${+m}.`
-  }
-
-  function befundText(f) {
-    const ka = f.fixpunkt_datum ? ` bis zur Klassenarbeit am ${fmtDate(f.fixpunkt_datum)}` : ''
-    const std = `${f.ueberhang} Stunde${f.ueberhang === 1 ? '' : 'n'} Überhang`
-    return `UE „${f.titel}" hat ${std}${ka}.`
-  }
 
   function open(f, apply) {
     let p = `${befundText(f)} Bitte schlage vor, wie ich kürzen oder umverteilen kann.`
