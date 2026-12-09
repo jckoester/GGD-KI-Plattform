@@ -467,9 +467,11 @@
         <div class="mb-2"><WarningBanner message={ersetztHinweis([lesson.ue.titel])} /></div>
       {/if}
 
-      <!-- Titel + Slot-Info -->
+      <!-- Titel + Slot-Info. Der Titel hat eine Mindestbreite: Reicht der Platz neben der
+           Knopfleiste nicht, rutscht sie in die nächste Zeile — sonst drückte sie den Titel auf
+           null zusammen (Fund der Bildschirmfotos, 09.12.2026: „Metalle re…“). -->
       <div class="flex items-start gap-3 flex-wrap">
-        <div class="flex-1 min-w-0">
+        <div class="flex-1 min-w-[20rem]">
           <!-- UE-Flag -->
           {#if lesson.ue}
             <div class="flex items-center gap-1.5 mb-1">

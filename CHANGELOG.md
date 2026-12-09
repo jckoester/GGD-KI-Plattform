@@ -20,6 +20,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Statistik, Fachvorsitz) statt als `teacher` oder `student`; der Rollen-Filter kennt jetzt alle Rollen.
 - Audit-Log: Ziele, Angaben und Rollen stehen in den Worten der Oberfläche („Chat …“ statt „conversation …“, „schwere:
   Warnung“ statt „warning“); „Seitentext geändert“ und „Krisenmeldung angelegt“ statt „Site-Text“ und „Krisen-Flag“.
+- Stundenentwurf: Bei schmalerem Fenster drückte die Knopfleiste den Titel zusammen („Metalle re…“); sie rutscht jetzt
+  unter den Titel.
 
 ## [0.88.0] – 2026-12-08
 
