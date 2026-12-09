@@ -1481,6 +1481,8 @@ async def get_lesson(
             start_period=slot.start_period,
             periods=slot.periods,
             verfuegbare_min=slot.periods * 45,
+            nachbereitet_at=slot.nachbereitet_at,
+            nachbereitet_auto=slot.nachbereitet_auto,
         )
 
     nav = await _build_lesson_nav(

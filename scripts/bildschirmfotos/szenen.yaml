@@ -289,8 +289,6 @@ szenen:
   - id: U1-3
     konto: lehrerin
     adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner/lessons/{id:stunde_vorher}
-    schritte:
-      - klick: button:has-text("Nachbereiten")
     ziel: site/seiten/bilder/unterrichten/u1-3-nachbereiten.png
     alt: Nach der Stunde hält die Lehrkraft fest, welche Phasen erledigt sind und was in die nächste Stunde wandert
     verwendet: Unterrichten, U1

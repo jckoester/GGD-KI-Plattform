@@ -291,6 +291,9 @@ class LessonSlotContext(BaseModel):
     start_period: Optional[int]
     periods: int
     verfuegbare_min: int
+    # Nachbereitung des Termins — der Stundenentwurf zeigt danach „✓ nachbereitet“ statt des Knopfs.
+    nachbereitet_at: Optional[datetime] = None
+    nachbereitet_auto: bool = False
 
 
 class LessonUeContext(BaseModel):

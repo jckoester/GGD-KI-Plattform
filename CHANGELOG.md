@@ -12,6 +12,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   geladen …“ stehen. Dieselbe Ursache konnte die Hilfe beim ersten Aufruf treffen.
 - Planer: „Stunden gesamt“ und „nicht zugewiesen“ über den Einheiten zählten Termine — eine Doppelstunde als eine.
   Jetzt zählen sie Stunden, wie die Balken der Einheiten.
+- Stundenentwurf: Nach der Nachbereitung stand weiter „Nachbereiten“ statt „✓ nachbereitet“ mit „Rückgängig“.
 
 ## [0.88.0] – 2026-12-08
 

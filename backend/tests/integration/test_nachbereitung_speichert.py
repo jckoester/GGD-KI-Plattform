@@ -168,3 +168,25 @@ async def test_ausdruecklicher_status_geht_vor(test_client, auth_headers, gruppe
                                   json={"phasen_status": {sicherung: "erledigt"}})
     assert resp.status_code == 200, resp.text
     assert await _stati(test_client, h, stunde) == ["erledigt", "erledigt", "erledigt"]
+
+
+@pytest.mark.asyncio
+async def test_stundenentwurf_kennt_die_nachbereitung(test_client, auth_headers, gruppe):
+    """Der Stundenentwurf liest `slot.nachbereitet_at` — bis 0.88 fehlte das Feld in der Antwort,
+    die Seite bot auch nach der Nachbereitung „Nachbereiten“ an (Fund der Bildschirmfotos, 09.12.2026)."""
+    h = auth_headers
+    slot = (await _slots(test_client, h))[1]["id"]
+    stunde = await _stunde(test_client, h, slot)
+
+    vorher = (await test_client.get(f"/planning/lessons/{stunde}", headers=h)).json()["slot"]
+    assert vorher["nachbereitet_at"] is None and vorher["nachbereitet_auto"] is False
+
+    resp = await test_client.post(f"/planning/slots/{slot}/review", headers=h, json={"phasen_status": {}})
+    assert resp.status_code == 200, resp.text
+    nachher = (await test_client.get(f"/planning/lessons/{stunde}", headers=h)).json()["slot"]
+    assert nachher["nachbereitet_at"] is not None
+    assert nachher["nachbereitet_auto"] is False
+
+    await test_client.delete(f"/planning/slots/{slot}/review", headers=h)
+    zurueck = (await test_client.get(f"/planning/lessons/{stunde}", headers=h)).json()["slot"]
+    assert zurueck["nachbereitet_at"] is None
