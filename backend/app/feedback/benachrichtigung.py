@@ -41,7 +41,7 @@ BETREFF = "KI-Client: neue Rückmeldung(en)"
 VORSCHAU = 200
 
 _KATEGORIEN = {"bug": "Fehler", "suggestion": "Vorschlag", "other": "Sonstiges"}
-_ROLLEN = {"teacher": "Lehrkraft", "student": "Schüler:in", "admin": "Admin"}
+_ROLLEN = {"teacher": "Lehrkraft", "student": "Schüler:in", "admin": "Administration"}  # wie `frontend/src/lib/rollen.js`
 
 
 class Eintrag(NamedTuple):

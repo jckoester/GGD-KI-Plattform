@@ -16,6 +16,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Statistik: Die Übersicht hieß „Statistics“, die Kachel der Kosten „Costs“.
 - Fehlende Leerzeichen an 18 Stellen, etwa im Hinweis zum Budget („dazu.In den Ferien …“), im Trenner bei einem
   Modell- oder Assistentenwechsel im Chat („chat-standard·Assistent“) und auf der Zustimmungsseite für KI-Programme.
+- Nutzer & Sitzungen, Rückmeldungen: Rollen stehen deutsch da (Schüler:in, Lehrkraft, Administration, Krisenteam, Budget,
+  Statistik, Fachvorsitz) statt als `teacher` oder `student`; der Rollen-Filter kennt jetzt alle Rollen.
 
 ## [0.88.0] – 2026-12-08
 

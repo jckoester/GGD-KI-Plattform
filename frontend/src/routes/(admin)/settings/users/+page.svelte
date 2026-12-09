@@ -1,4 +1,5 @@
 <script>
+    import { ROLLEN, rolleText } from "$lib/rollen.js";
     import PageBody from "$lib/components/PageBody.svelte";
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
     import { onMount } from "svelte";
@@ -77,7 +78,7 @@
     </div>
 
     <InfoBanner
-        message="Wurde einer Person im Schulkonto eine Rolle entzogen (z. B. Admin), wirkt das erst beim nächsten Login. Über „Sitzungen beenden“ werden alle aktiven Sitzungen sofort ungültig — die Person muss sich neu anmelden, wobei die Rollen neu bewertet werden."
+        message="Wurde einer Person im Schulkonto eine Rolle entzogen (z. B. Administration), wirkt das erst beim nächsten Login. Über „Sitzungen beenden“ werden alle aktiven Sitzungen sofort ungültig — die Person muss sich neu anmelden, wobei die Rollen neu bewertet werden."
     />
 
     {#if actionError}<ErrorBanner message={actionError} />{/if}
@@ -97,10 +98,9 @@
                     class="auswahl bg-light-bg-2 dark:bg-dark-bg-2 px-2 py-1"
                 >
                     <option value="">alle</option>
-                    <option value="admin">admin</option>
-                    <option value="review">review</option>
-                    <option value="teacher">teacher</option>
-                    <option value="student">student</option>
+                    {#each ROLLEN as [schluessel, name] (schluessel)}
+                        <option value={schluessel}>{name}</option>
+                    {/each}
                 </select>
             </label>
             <div class="flex items-center gap-2 text-sm">
@@ -157,7 +157,7 @@
                                                     ? 'border-primary dark:border-primary-dark text-light-bl dark:text-dark-bl bg-primary/10 dark:bg-primary-dark/10'
                                                     : 'border-light-ui-3 dark:border-dark-ui-3 text-light-tx-2 dark:text-dark-tx-2'}"
                                             >
-                                                {r}
+                                                {rolleText(r)}
                                             </span>
                                         {/each}
                                     </div>
