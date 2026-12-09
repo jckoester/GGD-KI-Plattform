@@ -713,6 +713,7 @@ async def fuellen() -> None:
     for s in sitzungen.values():
         await s.anmelden()        # legt Konten an und gleicht die Gruppen ab
     anna = sitzungen["anna.berger"]
+    jonas = sitzungen["jonas.t"]
     await _wie_im_alltag(sitzungen)
     # Das Kürzel im Stundenplan (Hilfe „Stundenplan“): Anna Berger ist BER.
     await anna("PATCH", "/preferences", json={"webuntis_kuerzel": "BER"})
@@ -731,7 +732,6 @@ async def fuellen() -> None:
     kennungen["gruppe_8c"] = await _termine_8c(anna)
     await _ueberhang_8c(anna, kennungen["gruppe_8c"], kapitel)
     await _termine_6a(anna)
-    kennungen["gruppe_ag"] = await _chemie_ag(anna, sitzungen["jonas.t"])
     kennungen["curriculum_entwurf"] = await _entwurf(anna, cid)
 
     redox = next(k for k in kapitel if k["title"].startswith("Redox"))
@@ -747,6 +747,9 @@ async def fuellen() -> None:
         await _bausteine(anna, kennungen["fach_chemie"])
         kennungen["assistent_redox"] = await _eigener_assistent(anna)
         kennungen["oauth_client"] = await _ki_programm(anna)
+        # In der Zeit der Fotos: Der Code gilt drei Tage ab „heute“, nicht ab dem Tag des Aufbaus.
+        await jonas.anmelden()
+        kennungen["gruppe_ag"] = await _chemie_ag(anna, jonas)
         # Der übernächste Termin der Einheit (der nächste ist die Klassenarbeit am 08.06.).
         await _ausfall(anna, gid, termine[HEUTE_TERMIN + 1])
     kennungen["kapitel_redox"] = str(redox["id"])

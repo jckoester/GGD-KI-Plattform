@@ -5,6 +5,13 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Behoben
+
+- Gruppenseite: Ein Assistent, den eine Lehrkraft für ihre Unterrichtsgruppe freigegeben hat, erschien dort nicht —
+  weder für die Schüler:innen noch für die Lehrkraft. Im Chat und in der Assistentenliste war er da.
+- Werkstatt: Der Titel eines aus dem Chat gespeicherten Textes zeigte Formeln als LaTeX („$\frac{3}{4}$“); jetzt
+  als Klartext („3/4“), ohne Fett- und Code-Zeichen.
+
 ## [0.88.1] – 2026-12-09
 
 ### Behoben

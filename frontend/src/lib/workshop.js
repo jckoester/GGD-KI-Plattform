@@ -8,12 +8,41 @@ export function deriveDocTitle(markdown) {
     const lines = (markdown || '').split('\n');
     const heading = lines.find((l) => /^#{1,6}\s+/.test(l));
     if (heading) {
-        return heading.replace(/^#{1,6}\s+/, '').trim().slice(0, 80) || 'Arbeitsblatt';
+        return klartext(heading.replace(/^#{1,6}\s+/, '')).slice(0, 80) || 'Arbeitsblatt';
     }
     const first = lines.find((l) => l.trim());
     if (!first) return 'Arbeitsblatt';
     // Führendes Listen-/Zitat-Markup entfernen für einen sauberen Titel.
-    return first.replace(/^\s*([-*+>]|\d+\.)\s+/, '').trim().slice(0, 80) || 'Arbeitsblatt';
+    return klartext(first.replace(/^\s*([-*+>]|\d+\.)\s+/, '')).slice(0, 80) || 'Arbeitsblatt';
+}
+
+/** Eine Formel als Klartext: `\frac{3}{4}\mathrm{l}` → „3/4 l“, `\ce{CuO}` → „CuO“. */
+function formelText(tex) {
+    let t = tex;
+    for (let i = 0; i < 5 && /\\frac\{/.test(t); i++) {
+        t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, '$1/$2');
+    }
+    return t
+        .replace(/\\(?:mathrm|text|textrm|ce|mathbf|operatorname)\{([^{}]*)\}/g, ' $1')
+        .replace(/\\(?:cdot|times)/g, '·')
+        .replace(/\\[a-zA-Z]+/g, '')
+        .replace(/[{}^_]/g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/(\S)\s+(\/)/g, '$1$2')
+        .trim();
+}
+
+/**
+ * Was im Titel steht, ohne Auszeichnung: Formeln (`$…$`, `\(…\)`) als Klartext, kein `**`, `__`,
+ * `` ` ``. Bis 09.12.2026 stand im Titel einer aus dem Chat gespeicherten Antwort rohes LaTeX
+ * („$\frac{3}{4}\mathrm{l}$“) — Fund der Bildschirmfotos.
+ */
+function klartext(zeile) {
+    return zeile
+        .replace(/\$\$([^$]+)\$\$|\$([^$]+)\$|\\\(([\s\S]+?)\\\)/g, (_, a, b, c) => formelText(a ?? b ?? c))
+        .replace(/\*\*|__|`/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 }
 
 /**

@@ -51,9 +51,10 @@ szenen:
 
   - id: L7-2
     konto: verwaltung
-    adresse: /statistics/costs
+    # Antwortbewertung statt Kosten: Die Kosten kämen aus dem LiteLLM-Proxy, den Dev und Foto-Umgebung teilen.
+    adresse: /statistics/ratings
     ziel: site/seiten/bilder/lernen/l7-2-statistik.png
-    alt: Kostenstatistik der Verwaltung mit Zahlen je Zeitraum und Jahrgang, ohne Inhalte und ohne Namen
+    alt: Statistik der Verwaltung — Bewertungen je Assistent als Zahlen, ohne Inhalte und ohne Namen
     verwendet: Lernen, L7
 
   # L1 · Üben, ohne dass die Lösung verraten wird — Mathematik 6a, eine Bruch-Textaufgabe. Vorgeschlagen
@@ -105,7 +106,8 @@ szenen:
   # L2 · Der Chat kennt den Unterricht — Chemie 8b, der Begriff Oxidation.
   - id: L2-1
     konto: schueler8
-    adresse: /subjects/chemie
+    # Direkt die Gruppe: Jonas ist auch in der Chemie-AG — /subjects/chemie fragte sonst „Welche meinst du?“.
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}
     ziel: site/seiten/bilder/lernen/l2-1-fach.png
     alt: Die Seite des Fachs Chemie für einen Schüler der 8b mit den Assistenten der Gruppe und dem Knopf für einen neuen Chat
     verwendet: Lernen, L2
@@ -314,7 +316,8 @@ szenen:
 
   - id: U3-2
     konto: schueler8
-    adresse: /subjects/chemie
+    # Direkt die Gruppe: Jonas ist auch in der Chemie-AG — /subjects/chemie fragte sonst „Welche meinst du?“.
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}
     ausschnitt: seite
     ziel: site/seiten/bilder/unterrichten/u3-2-assistent-der-gruppe.png
     alt: Bei ihrem Fach finden die Schülerinnen und Schüler der 8b den Assistenten ihrer Lehrkraft, über den allgemeinen Assistenten

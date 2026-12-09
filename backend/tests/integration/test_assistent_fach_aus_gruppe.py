@@ -9,7 +9,7 @@ import pytest_asyncio
 import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models import Assistant, Group, Subject
+from app.db.models import Assistant, Group, GroupMembership, Subject
 
 pytestmark = pytest.mark.asyncio
 
@@ -32,6 +32,7 @@ async def bestand(async_engine):
     yield werte
     async with fabrik() as db:
         await db.execute(sa.delete(Assistant).where(Assistant.name.like(f"{PRAEFIX}%")))
+        await db.execute(sa.delete(GroupMembership).where(GroupMembership.group_id.in_([werte["gruppe"], werte["ag"]])))
         await db.execute(sa.delete(Group).where(Group.slug.like("fag-%")))
         await db.execute(sa.delete(Subject).where(Subject.slug.like("fag-%")))
         await db.commit()
@@ -66,3 +67,21 @@ async def test_gruppe_ohne_fach_laesst_die_eingabe_stehen(test_client, auth_head
     a = await _anlegen(test_client, auth_headers, scope="activity_group",
                        scope_group_id=bestand["ag"], subject_id=bestand["deutsch"])
     assert a["subject_id"] == bestand["deutsch"]
+
+
+async def test_liste_nennt_die_gruppe(test_client, auth_headers, bestand, async_engine):
+    """Die Gruppenseite zeigt nur Assistenten, deren `scope_group_id` die Gruppe ist
+    (`assistentenDerGruppe`, `lib/gruppenseite.js`). Bis 09.12.2026 fehlte das Feld in der Liste
+    `GET /assistants` — ein Assistent für eine Unterrichtsgruppe erschien auf ihrer Seite nie."""
+    a = await _anlegen(test_client, auth_headers, scope="teaching_group", scope_group_id=bestand["gruppe"])
+    # Sichtbar ist er Mitgliedern der Gruppe, und erst, wenn er aktiv ist.
+    fabrik = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
+    async with fabrik() as db:
+        db.add(GroupMembership(group_id=bestand["gruppe"], pseudonym="teacher1-pseudo", role_in_group="teacher",
+                               herkunft="eigen"))
+        await db.execute(sa.update(Assistant).where(Assistant.id == a["id"]).values(status="active"))
+        await db.commit()
+    resp = await test_client.get("/assistants", headers=auth_headers)
+    assert resp.status_code == 200, resp.text
+    eintrag = next(x for x in resp.json()["items"] if x["id"] == a["id"])
+    assert eintrag["scope_group_id"] == bestand["gruppe"]

@@ -66,6 +66,9 @@ class AssistantSummary(BaseModel):
     audience: str
     scope: str
     visibility: str
+    #: Die Gruppe eines Gruppen-Scopes — die Gruppenseite zeigt genau diese Assistenten
+    #: (`assistentenDerGruppe`). Fehlte bis 09.12.2026: Gruppen-Assistenten erschienen dort nie.
+    scope_group_id: Optional[int] = None
     icon: Optional[str]
     tags: Optional[list[str]]
     min_grade: Optional[int]

@@ -2,6 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { deriveDocTitle, nurTextHinweis } from './workshop.js'
 
 describe('deriveDocTitle', () => {
+    it('schreibt Formeln und Auszeichnung als Klartext', () => {
+        expect(deriveDocTitle('Das ist nicht richtig: $\\frac{3}{4}\\mathrm{l}$ und $\\frac{1}{3}$ sind nicht einfach zu addieren.'))
+            .toBe('Das ist nicht richtig: 3/4 l und 1/3 sind nicht einfach zu addieren.');
+        expect(deriveDocTitle('# Kupfer: \\(\\ce{2Cu + O2 -> 2CuO}\\)')).toBe('Kupfer: 2Cu + O2 -> 2CuO');
+        expect(deriveDocTitle('**Wichtig:** `Oxidation` erklärt')).toBe('Wichtig: Oxidation erklärt');
+    });
+
     it('nimmt die erste Überschrift', () => {
         expect(deriveDocTitle('Intro\n\n# Arbeitsblatt Bruchrechnung\n\nText')).toBe('Arbeitsblatt Bruchrechnung');
         expect(deriveDocTitle('## Aufgabe 1')).toBe('Aufgabe 1');
