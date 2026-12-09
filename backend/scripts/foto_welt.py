@@ -11,7 +11,10 @@ Datenbank „foto“ im Namen trägt. Die Dev-Datenbank bleibt unberührt.
                ohne laufenden Server): Fachbegriffe, Curriculum Chemie 8 (veröffentlicht, dazu ein
                Entwurf), Jahresverlaufsplan, Planer der 8b mit Einheiten, Parallelklasse 8c ohne
                Einheiten, Stundenentwurf und Nachbereitung, Werkstatt, eigener Assistent mit
-               Bewertungen, ein verbundenes KI-Programm. Die Kennungen für die Adressen der Szenen
+               Bewertungen, ein verbundenes KI-Programm; für die Hilfe außerdem eigene Bausteine,
+               ein Ausfall, Termine der 6a, Überhang in der 8c, die Chemie-AG mit Beitrittscode,
+               ein Bild-Assistent, Curricula Physik und Biologie Klasse 8.
+    Stundenplan: ohne WebUntis, aus scripts/foto_stundenplan.py (nur in diesem Prozess). Die Kennungen für die Adressen der Szenen
                schreibt es nach data/foto/kennungen.json.
 
 Inhalt nach F18–F21 (Jan, 08.12.2026): Chemie 8b als roter Faden, Mathematik 6a für die Schüler-
@@ -128,7 +131,9 @@ async def aufbauen() -> None:
     _lauf([str(BACKEND / "venv/bin/alembic"), "upgrade", "head"], BACKEND)
     _lauf([PY, "scripts/seed_subjects.py"], BACKEND)
     _lauf([PY, "scripts/seed_exchange_rate.py", "--rate", "1.08"], BACKEND)
-    for fach in ("CH", "M"):
+    # Physik und Biologie für Querverweise und Vernetzung (Hilfe). Die Reihenfolge zählt: Ein
+    # Querverweis wird nur angelegt, wenn sein Ziel schon eingespielt ist.
+    for fach in ("M", "PH", "BIO", "CH"):
         _lauf([PY, "scripts/import_bildungsplan.py", "--fach", fach], WURZEL)  # Datenbank aus DATABASE_URL
     _lauf([PY, "scripts/seed_methodik.py"], BACKEND)
     # Die mitgelieferten Assistenten, wie bei einer neuen Schule (nicht die Dev-Auswahl).
@@ -142,6 +147,9 @@ async def aufbauen() -> None:
 
 #: Stundenplan der 8b (F18, Jan 08.12.): Chemie hat zwei Stunden, als Doppelstunde dienstags 3./4.
 RASTER_8B = [{"weekday": 1, "start_period": 3, "periods": 2}]
+#: Die 6a Mathematik: montags 1./2., mittwochs 3. — wie der Foto-Stundenplan (ohne die 14-tägliche
+#: Freitagsstunde, die zeigt das Wochenmuster als Vorschlag).
+RASTER_6A = [{"weekday": 0, "start_period": 1, "periods": 2}, {"weekday": 2, "start_period": 3, "periods": 1}]
 #: Die Parallelklasse 8c: donnerstags 5./6., Termine ohne Einheiten.
 RASTER_8C = [{"weekday": 3, "start_period": 5, "periods": 2}]
 #: „Heute“ der Fotos: der wievielte Termin der Einheit Redoxreaktionen. Davor liegt eine
@@ -248,6 +256,20 @@ async def _entwurf(anna: _Sitzung, cid: str) -> str:
     return str(kopie["id"])
 
 
+async def _weitere_curricula(verwaltung: _Sitzung) -> dict:
+    """Physik und Biologie Klasse 8 (Hilfe: Querverweis, Vernetzung). Anna ist in keiner der beiden
+    Fachschaften; anlegen und veröffentlichen darf die Verwaltung. Physik zuerst — die Absprache
+    der Biologie zeigt auf ein Physik-Kapitel."""
+    ids = {}
+    for name, datei in (("curriculum_ph", "curriculum_PH_8.yaml"), ("curriculum_bio", "curriculum_BIO_8.yaml")):
+        ids[name] = cid = (await verwaltung("POST", "/context/curricula/import",
+                                json={"yaml": (DATEN / datei).read_text(encoding="utf-8")}))["id"]
+        await verwaltung("PATCH", f"/context/curricula/{cid}", json={"quelle": "Beispiel der Foto-Welt"})
+        await verwaltung("POST", f"/context/curricula/{cid}/publish")
+    print("Curricula Physik und Biologie Klasse 8 veröffentlicht")
+    return ids
+
+
 def _std(k: dict) -> int:
     return int((k.get("metadata") or {}).get("std") or k.get("std") or 4)
 
@@ -330,6 +352,53 @@ async def _termine_8b(anna: _Sitzung, kapitel: list[dict]) -> tuple[int, list[tu
     print(f"Termine 8b: {len(slots)} ({sum(s.periods for s in slots)} Stunden) — {zaehl['kapitel']} Unterricht, "
           f"{zaehl['pruefung']} Klassenarbeiten, {zaehl['puffer']} Puffer")
     return gid, ablauf
+
+
+#: Hilfe „Überhang“: In der 8c bekommt „Stoffmenge - Mol“ (4 Std. laut Curriculum) drei Doppelstunden,
+#: danach eine Klassenarbeit — die Hinweisleiste meldet 2 Stunden Überhang. Die 8b bleibt ohne.
+UEBERHANG_8C = [date(2027, 6, 10), date(2027, 6, 17), date(2027, 6, 24)]
+KLASSENARBEIT_8C = date(2027, 7, 1)
+
+
+async def _ueberhang_8c(anna: _Sitzung, gid: int, kapitel: list[dict]) -> None:
+    mol = next(k for k in kapitel if k["title"].startswith("Stoffmenge"))
+    ue = (await anna("POST", f"/planning/groups/{gid}/units", json={
+        "titel": mol["title"], "kapitel_node_id": str(mol["id"]), "farbe": 3}))["id"]
+    slots = {s.date: s.id for s in await _alle("SELECT id, date FROM lesson_slots WHERE group_id = :g", g=gid)}
+    for tag in UEBERHANG_8C:
+        await anna("PATCH", f"/planning/slots/{slots[tag]}", json={"ue_node_id": ue})
+    await anna("PATCH", f"/planning/slots/{slots[KLASSENARBEIT_8C]}",
+               json={"kategorie": "pruefung", "thema": "Klassenarbeit"})
+    print("8c: Einheit mit Überhang vor der Klassenarbeit")
+
+
+async def _chemie_ag(anna: _Sitzung, jonas: _Sitzung) -> int:
+    """Hilfe „Beitrittscode“: eine Gruppe, die nicht aus dem Schulkonto kommt — die Chemie-AG der
+    Klassen 7–9. Die Lehrerin legt einen Code an, Jonas tritt damit bei. Angelegt wie eine von der
+    Lehrkraft geführte Gruppe (ohne Schulkonto, Mitgliedschaft `eigen`) — die Oberfläche hat dafür
+    nur den Weg über eine Klasse oder den Stundenplan."""
+    fach = (await _eine("SELECT id FROM subjects WHERE slug = 'chemie'"))[0]
+    pseudonym = (await _eine("SELECT pseudonym FROM group_memberships m JOIN groups g ON g.id = m.group_id "
+                             "WHERE g.slug = '8b-chemie' AND m.role_in_group = 'teacher'"))[0]
+    await _schreibe("INSERT INTO groups (name, slug, type, subject_id, student_visible) "
+                    "VALUES ('Chemie-AG', 'chemie-ag', 'teaching_group', :f, true)", f=fach)
+    gid = (await _eine("SELECT id FROM groups WHERE slug = 'chemie-ag'"))[0]
+    await _schreibe("INSERT INTO group_memberships (group_id, pseudonym, role_in_group, herkunft) "
+                    "VALUES (:g, :p, 'teacher', 'eigen')", g=gid, p=pseudonym)
+    code = (await anna("POST", f"/groups/{gid}/join-code"))["code"]
+    await jonas("POST", "/groups/join", json={"code": code})
+    print("Chemie-AG mit Beitrittscode, ein Beitritt")
+    return gid
+
+
+async def _termine_6a(anna: _Sitzung) -> int:
+    """Termine der 6a — sonst zeigt der Abgleich (Hilfe „Stundenplan“) für sie nur „keine Planung“."""
+    gid = (await _eine("SELECT id FROM groups WHERE slug = '6a-mathematik'"))[0]
+    for hj in (1, 2):
+        await anna("PUT", f"/planning/groups/{gid}/pattern", json={"halbjahr": hj, "patterns": RASTER_6A})
+        await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": hj})
+    print("Termine 6a: Stundenplan")
+    return gid
 
 
 async def _termine_8c(anna: _Sitzung) -> int:
@@ -541,6 +610,53 @@ async def _ki_programm(anna: _Sitzung) -> str:
     return client
 
 
+#: Eigene Bausteine der Lehrerin (Hilfe „Meine Bausteine“): (Kategorie, Typ, Titel, Inhalt).
+BAUSTEINE = [
+    ("document", "methodenblatt", "Versuchsprotokoll schreiben",
+     "Ein Versuchsprotokoll hat fünf Teile: Frage, Material, Durchführung, Beobachtung, Auswertung.\n\n"
+     "Beobachtung und Auswertung stehen getrennt: Erst wird notiert, was zu sehen war, dann gedeutet."),
+    ("artifact", "aufgabe", "Aufgabe: Magnesium verbrennt",
+     "Magnesiumband verbrennt mit grellem Licht zu einem weißen Pulver.\n\n"
+     "1. Stelle die Wortgleichung und die Reaktionsgleichung auf.\n2. Begründe, warum das Produkt schwerer ist als das Band."),
+]
+
+
+async def _bausteine(anna: _Sitzung, fach: int) -> None:
+    for kategorie, typ, titel, inhalt in BAUSTEINE:
+        await anna("POST", "/context/nodes", json={"category": kategorie, "content_type": typ, "title": titel,
+                                                   "content": inhalt, "subject_id": fach, "min_grade": 8,
+                                                   "max_grade": 8})
+    print(f"Eigene Bausteine: {len(BAUSTEINE)}")
+
+
+async def _ausfall(anna: _Sitzung, gid: int, termin) -> None:
+    """Hilfe „Ausfall“: eine Fortbildung auf einem Termin mit geplanten Inhalten — die Zeile zeigt
+    dann „entfallen lassen · verschieben · umplanen“."""
+    await anna("POST", "/planning/absences", json={"datum": termin.date.isoformat(), "reichweite": "gruppe",
+                                                   "group_id": gid, "notiz": "Fortbildung"})
+    print(f"Ausfall am {termin.date:%d.%m.}: Fortbildung")
+
+
+#: Hilfe „Bilder erzeugen“: ein Werkzeug der Schule für Lehrkräfte, mit der Bildart „Standard“.
+BILD_ASSISTENT = {
+    "name": "Bilder für den Unterricht",
+    "description": "Erzeugt Bilder für Arbeitsblätter und Folien — Versuchsaufbauten, Alltagsszenen, Illustrationen.",
+    "system_prompt": "Du erzeugst auf Wunsch Bilder für den Unterricht. Frage nach, wenn unklar ist, wofür das "
+                     "Bild gebraucht wird. Keine Personen, die echt wirken, keine Logos.",
+    "audience": "teacher", "scope": "teachers", "tool_groups": ["image_generation"],
+    "image_kinds": ["standard"], "produces": ["image"],
+}
+
+
+async def _bild_assistent(verwaltung: _Sitzung) -> int:
+    a = await verwaltung("POST", "/assistants", json=BILD_ASSISTENT)
+    # Schulweit heißt: einreichen und freigeben — die Verwaltung tut beides.
+    await verwaltung("POST", f"/assistants/{a['id']}/submit")
+    await verwaltung("POST", f"/admin/assistants/{a['id']}/approve")
+    print(f"Bild-Assistent: {BILD_ASSISTENT['name']}")
+    return a["id"]
+
+
 async def _nutzungsvereinbarung(verwaltung: _Sitzung) -> None:
     await verwaltung("PUT", "/admin/site-texts/nutzungsvereinbarung_mcp", json={"content": NUTZUNGSVEREINBARUNG})
     print("Nutzungsvereinbarung für KI-Programme hinterlegt")
@@ -580,8 +696,17 @@ async def _wie_im_alltag(sitzungen: dict[str, _Sitzung]) -> None:
           "Gruppen freigegeben")
 
 
+def _stundenplan_einhaengen() -> None:
+    """Den Foto-Stundenplan statt WebUntis (scripts/foto_stundenplan.py) — für Kürzel, Wochenmuster,
+    Abgleich. Ohne `WEBUNTIS_SERVER` (umgebung.sh setzt `foto`) bliebe er unbenutzt."""
+    from foto_stundenplan import einhaengen
+
+    einhaengen()
+
+
 async def fuellen() -> None:
     _pruefe_umgebung()
+    _stundenplan_einhaengen()
     from app.main import app
 
     sitzungen = {k["username"]: _Sitzung(app, k["username"]) for k in KONTEN}
@@ -589,16 +714,24 @@ async def fuellen() -> None:
         await s.anmelden()        # legt Konten an und gleicht die Gruppen ab
     anna = sitzungen["anna.berger"]
     await _wie_im_alltag(sitzungen)
+    # Das Kürzel im Stundenplan (Hilfe „Stundenplan“): Anna Berger ist BER.
+    await anna("PATCH", "/preferences", json={"webuntis_kuerzel": "BER"})
     await _nutzungsvereinbarung(sitzungen["admin.foto"])
+    assistent_bild = await _bild_assistent(sitzungen["admin.foto"])
     await _fachbegriffe(anna)
     cid, kapitel = await _curriculum(anna)
+    weitere = await _weitere_curricula(sitzungen["admin.foto"]) | {"assistent_bild": assistent_bild}
     gid, ablauf = await _termine_8b(anna, kapitel)
     kennungen = {"curriculum": cid, "gruppe_8b": gid,
                  "fach_chemie": (await _eine("SELECT id FROM subjects WHERE slug = 'chemie'"))[0],
+                 "fach_biologie": (await _eine("SELECT id FROM subjects WHERE slug = 'biologie'"))[0],
                  "gruppe_6a": (await _eine("SELECT id FROM groups WHERE slug = '6a-mathematik'"))[0],
-                 "verlaufsplan": await _verlaufsplan(anna, ablauf)}
+                 "verlaufsplan": await _verlaufsplan(anna, ablauf), **weitere}
     await _einheiten(anna, gid, ablauf)
     kennungen["gruppe_8c"] = await _termine_8c(anna)
+    await _ueberhang_8c(anna, kennungen["gruppe_8c"], kapitel)
+    await _termine_6a(anna)
+    kennungen["gruppe_ag"] = await _chemie_ag(anna, sitzungen["jonas.t"])
     kennungen["curriculum_entwurf"] = await _entwurf(anna, cid)
 
     redox = next(k for k in kapitel if k["title"].startswith("Redox"))
@@ -611,8 +744,11 @@ async def fuellen() -> None:
         await anna.anmelden()     # die Sitzung von eben ist in der Zeit der Fotos abgelaufen
         kennungen |= await _stunden(anna, gid, redox, termine[:HEUTE_TERMIN], termine[HEUTE_TERMIN:])
         kennungen["arbeitsblatt"] = await _werkstatt(anna)
+        await _bausteine(anna, kennungen["fach_chemie"])
         kennungen["assistent_redox"] = await _eigener_assistent(anna)
         kennungen["oauth_client"] = await _ki_programm(anna)
+        # Der übernächste Termin der Einheit (der nächste ist die Klassenarbeit am 08.06.).
+        await _ausfall(anna, gid, termine[HEUTE_TERMIN + 1])
     kennungen["kapitel_redox"] = str(redox["id"])
     KENNUNGEN_DATEI.write_text(json.dumps(kennungen, indent=2), encoding="utf-8")
     print(f"Kennungen für die Szenen: {KENNUNGEN_DATEI.name} ({', '.join(kennungen)})")
@@ -627,6 +763,7 @@ def backend() -> None:
     if zeitpunkt is None:
         sys.exit("Kein „heute“ bekannt — erst umgebung.sh fuellen (oder FOTO_HEUTE setzen).")
     print(f"Foto-Backend: heute = {zeitpunkt:%a %d.%m.%Y %H:%M}")
+    _stundenplan_einhaengen()
     with uhr(zeitpunkt):
         uvicorn.run("app.main:app", port=int(os.environ.get("FOTO_PORT", "8100")), timeout_graceful_shutdown=3)
 

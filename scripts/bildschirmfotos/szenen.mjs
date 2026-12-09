@@ -10,7 +10,7 @@ import path from 'node:path'
 export const ZIELORDNER = ['frontend/static/help-images/', 'site/seiten/bilder/']
 
 /** Was ein Schritt tun kann — je Schritt genau einer dieser Schlüssel. */
-export const SCHRITTE = ['klick', 'tippe', 'warte', 'warte_ms', 'druecke', 'zeige', 'scrolle', 'waehle', 'warte_chat']
+export const SCHRITTE = ['klick', 'tippe', 'warte', 'warte_ms', 'druecke', 'zeige', 'scrolle', 'waehle', 'warte_chat', 'datei', 'tastatur']
 
 const KENNUNG = /^[a-z0-9][a-z0-9_\-/.]*$/i
 /** Name eines Chat-Mitschnitts (`chat:` an der Szene); die Dateien heißen `<name>-<n>.json`. */
@@ -58,6 +58,7 @@ export function pruefeSzenen(liste) {
     if (!(a === 'fenster' || a === 'seite' || (typeof a === 'object' && typeof a.element === 'string'))) {
       fehler.push(`${wo}: \`ausschnitt\` ist „fenster“, „seite“ oder { element: <Selektor> }.`)
     }
+    if (s?.dunkel != null && typeof s.dunkel !== 'boolean') fehler.push(`${wo}: \`dunkel\` ist true oder false.`)
     if (s?.chat != null && !MITSCHNITT.test(String(s.chat))) {
       fehler.push(`${wo}: \`chat\` ist ein Name aus Buchstaben, Ziffern, - und _.`)
     }
@@ -114,4 +115,42 @@ export function setzeEin(adresse, wert) {
     if (w == null || w === '') throw new Error(FEHLT[art](name))
     return encodeURIComponent(String(w))
   })
+}
+
+// ── Bilder in die Hilfe einsetzen (Schritt 20) ───────────────────────────────────────────────────
+
+/** Ordner der Hilfe-Bilder und die Adresse, unter der die Hilfe sie lädt. */
+export const HILFE_ORDNER = 'frontend/static/help-images/'
+const HILFE_URL = '/help-images/'
+
+/** Unsichtbare Marke aus der Durchsicht: `<!-- bild: chat/kontext — Beschreibung -->`. */
+const MARKE = /^([ \t]*)<!-- bild: ([a-z0-9/_-]+) — [^\n]*?-->[ \t]*$/gm
+/** Alter Platzhalter: Zitatzeile „📷 Screenshot folgt“ und darunter der Kommentar mit dem Ziel. */
+const PLATZHALTER_BILD = /^([ \t]*)> 📷 \*Screenshot folgt:[^\n]*\n[ \t]*<!-- Ersetzen durch: !\[[^\]]*\]\(\/help-images\/([^)]+)\.png\) -->[ \t]*$/gm
+
+/** Alle Bildstellen eines Hilfetexts als Pfad unter help-images ohne Endung (`chat/kontext`). */
+export function bildStellen(text) {
+  return [...text.matchAll(MARKE)].map((m) => m[2]).concat([...text.matchAll(PLATZHALTER_BILD)].map((m) => m[2]))
+}
+
+/**
+ * Setzt für jede Bildstelle, zu der es ein Bild gibt, `![Alternativtext](/help-images/….png)` ein.
+ * `bild(pfad)` liefert den Alternativtext oder null (keine Szene, noch kein Foto) — dann bleibt die
+ * Stelle, wie sie ist. Gibt den neuen Text und die eingesetzten Pfade zurück.
+ */
+export function setzeBilderEin(text, bild) {
+  const eingesetzt = []
+  const ersetze = (ganz, einzug, pfad) => {
+    const alt = bild(pfad)
+    if (!alt) return ganz
+    eingesetzt.push(pfad)
+    return `${einzug}![${alt.replace(/[[\]]/g, '')}](${HILFE_URL}${pfad}.png)`
+  }
+  const neu = text.replace(PLATZHALTER_BILD, ersetze).replace(MARKE, ersetze)
+  return { text: neu, eingesetzt }
+}
+
+/** Pfad unter help-images ohne Endung für das Ziel einer Szene — oder null, wenn es kein Hilfe-Bild ist. */
+export function hilfePfad(ziel) {
+  return ziel?.startsWith(HILFE_ORDNER) && ziel.endsWith('.png') ? ziel.slice(HILFE_ORDNER.length, -4) : null
 }

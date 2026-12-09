@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { mitschnittDatei, pruefeSzenen, setzeEin, waehleSzenen, zielPfad } from '../szenen.mjs'
+import { bildStellen, hilfePfad, mitschnittDatei, pruefeSzenen, setzeBilderEin, setzeEin, waehleSzenen, zielPfad } from '../szenen.mjs'
 
 const gut = () => ({
   konten: { lehrerin: { benutzer: 'x' } },
@@ -83,4 +83,44 @@ test('Platzhalter werden zu Konversation und Kennung; fehlt einer, ein lesbarer 
 
 test('Mitschnitt-Dateien je Aufruf gezählt ab 1', () => {
   assert.equal(mitschnittDatei('/a', 'L1', 2), '/a/L1-2.json')
+})
+
+const HILFETEXT = `# Chat
+
+Text davor.
+
+<!-- bild: chat/kontext — „Kontext (3)“ unter einer Antwort, aufgeklappt -->
+
+> 📷 *Screenshot folgt: Eingabefeld mit Büroklammer.*
+<!-- Ersetzen durch: ![Chat-Eingabefeld](/help-images/chat/eingabefeld.png) -->
+
+1. Schritt
+   <!-- bild: faecher/schueler-sichtbar — eingerückt in einer Liste -->
+`
+
+test('Bildstellen: Marken und alte Platzhalter', () => {
+  assert.deepEqual(bildStellen(HILFETEXT).sort(), ['chat/eingabefeld', 'chat/kontext', 'faecher/schueler-sichtbar'])
+})
+
+test('Einsetzen ersetzt nur Stellen mit Foto, mit dem Alternativtext der Szene, Einzug bleibt', () => {
+  const alt = { 'chat/kontext': 'Kontext unter der Antwort', 'faecher/schueler-sichtbar': 'Kästchen [sichtbar]' }
+  const { text, eingesetzt } = setzeBilderEin(HILFETEXT, (p) => alt[p] ?? null)
+  assert.deepEqual(eingesetzt.sort(), ['chat/kontext', 'faecher/schueler-sichtbar'])
+  assert.match(text, /^!\[Kontext unter der Antwort\]\(\/help-images\/chat\/kontext\.png\)$/m)
+  assert.match(text, /^ {3}!\[Kästchen sichtbar\]\(\/help-images\/faecher\/schueler-sichtbar\.png\)$/m)
+  assert.match(text, /Screenshot folgt/)                      // ohne Foto bleibt der Platzhalter
+  const zweiter = setzeBilderEin(text, () => 'x')
+  assert.deepEqual(zweiter.eingesetzt, ['chat/eingabefeld'])   // ein zweiter Lauf setzt den Rest ein
+  assert.doesNotMatch(zweiter.text, /Screenshot folgt|Ersetzen durch/)
+})
+
+test('Hilfe-Pfad nur für PNG unter help-images', () => {
+  assert.equal(hilfePfad('frontend/static/help-images/chat/kontext.png'), 'chat/kontext')
+  assert.equal(hilfePfad('site/seiten/bilder/l1.png'), null)
+})
+
+test('dunkel ist ein Wahrheitswert', () => {
+  const l = gut()
+  l.szenen[0].dunkel = 'ja'
+  assert.match(pruefeSzenen(l).join(), /dunkel/)
 })

@@ -1,0 +1,57 @@
+# Curriculum Biologie Klasse 8 der Foto-Welt (Hilfe: Querverweis, Vernetzung) — erfunden, klein.
+schule: ''
+fach_code: BIO
+fach: ''
+schulart: Gymnasium
+jahrgangsstufe: '8'
+bp_id: BP2016BW_ALLG_GYM_BIO.V3
+bp_version: 2016.V3
+vorwort: ''
+kapitel:
+- titel: Ernährung und Verdauung
+  reihenfolge: 1
+  std: 14
+  hinweis: Nährstoffe, Verdauung und Energiebedarf des Menschen.
+  absprachen:
+  - fach_code: PH
+    kapitel: Energie effizient nutzen
+    art: gleichzeitig
+    text: Energiebegriff gemeinsam einführen.
+  lernsequenzen:
+  - bp_titel: Nährstoffe und Verdauung
+    reihenfolge: 1
+    std: 8
+    eintraege:
+    - ik:
+      - nr: 3.2.2(1)
+      - nr: 3.2.2(3)
+      - nr: 3.2.2(4)
+      konkretisierung: '- Stärkenachweis, Weg der Nahrung'
+  - bp_titel: Energiebedarf und Ernährung
+    reihenfolge: 2
+    std: 6
+    eintraege:
+    - ik:
+      - nr: 3.2.2(5)
+      - nr: 3.2.2(6)
+      konkretisierung: '- Grund- und Leistungsumsatz, ausgewogene Mahlzeiten'
+- titel: Fotosynthese und Kohlenstoffkreislauf
+  reihenfolge: 2
+  std: 10
+  hinweis: Licht als Grundlage für Lebensprozesse.
+  lernsequenzen:
+  - bp_titel: Fotosynthese
+    reihenfolge: 1
+    std: 6
+    eintraege:
+    - ik:
+      - nr: 3.2.3(1)
+      - nr: 3.2.3(2)
+      konkretisierung: '- Experimente zur Fotosynthese'
+  - bp_titel: Kohlenstoffkreislauf
+    reihenfolge: 2
+    std: 4
+    eintraege:
+    - ik:
+      - nr: 3.2.3(6)
+      konkretisierung: '- Kohlenstoffkreislauf und Treibhauseffekt'

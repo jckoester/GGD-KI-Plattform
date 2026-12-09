@@ -160,8 +160,10 @@ async function schritt(seite, s, chat) {
   else if (art === 'warte_ms') await seite.waitForTimeout(wert)
   else if (art === 'druecke') await seite.keyboard.press(wert)
   else if (art === 'zeige') await seite.locator(wert).first().hover()
+  else if (art === 'tastatur') await seite.keyboard.type(String(wert), { delay: 30 })
+  else if (art === 'datei') await seite.locator(wert.in).first().setInputFiles(path.join(HIER, wert.pfad))
   else if (art === 'scrolle') await seite.locator(wert).first().scrollIntoViewIfNeeded()
-  else if (art === 'waehle') await seite.locator(wert.in).first().selectOption({ label: wert.wert })
+  else if (art === 'waehle') await seite.locator(wert.in).first().selectOption(String(wert.wert))   // Wert oder Beschriftung
   else if (art === 'warte_chat') {
     // Bis jede Chat-Antwort der Szene da ist — eine Aufnahme dauert so lange wie die echte Antwort.
     // Erst warten, bis der nächste Aufruf überhaupt abgeschickt ist (der Klick löst ihn nur aus).
@@ -222,7 +224,8 @@ async function main() {
   const { chromium } = await import('playwright')
   const basis = (process.env.FOTO_BASIS ?? liste.basis ?? 'http://localhost:4173').replace(/\/$/, '')
   const fenster = { breite: 1280, hoehe: 800, dichte: 2, ...(liste.fenster ?? {}) }
-  const browser = await chromium.launch()
+  // Deutsche Browser-Oberfläche: Dateiauswahl („Datei auswählen“), Datumsfelder (TT.MM.JJJJ).
+  const browser = await chromium.launch({ args: ['--lang=de-DE'] })
   const kontexte = new Map()
   let fehlgeschlagen = 0
   try {
@@ -235,6 +238,8 @@ async function main() {
         }
         const seite = await kontexte.get(schluessel).newPage()
         try {
+          // Dunkel nur, wo das Bild sonst grell aus der dunklen Seite fiele (Plan Schritt 20).
+          if (szene.dunkel) await seite.emulateMedia({ colorScheme: 'dark' })
           const chat = szene.chat ? await chatUmleiten(seite, szene.chat, arg.aufnehmen) : null
           const ids = kennungen()
           const oauth = platzhalter(szene.adresse).some(([art]) => art === 'oauth')

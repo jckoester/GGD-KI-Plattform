@@ -7,10 +7,13 @@
 #   schritte   optional, je Schritt genau einer von:
 #                klick: <Selektor>      tippe: { in: <Selektor>, text: … }    warte: <Selektor>
 #                warte_ms: <Zahl>       druecke: <Taste>                     zeige: <Selektor> (Maus darüber)
+#                scrolle: <Selektor>    waehle: { in: <Selektor>, wert: … }   warte_chat: true (bis die nächste Antwort da ist)
+#                datei: { in: <Selektor>, pfad: daten/… }                    tastatur: <Text> (Tasten einzeln)
 #   ausschnitt fenster (Vorgabe) | seite (ganze Seite) | { element: <Selektor>, rand: <px> }
 #   chat       Name eines Chat-Mitschnitts: Jeder POST /api/chat der Szene wird der Reihe nach aus
 #              data/foto/aufnahmen/<name>-<n>.json abgespielt (aufnehmen: --aufnehmen). Szenen mit
 #              demselben Namen teilen die Aufrufe — L1-2 spielt Aufruf 1 ab und nimmt Aufruf 2 auf.
+#   dunkel     true: Dunkelmodus (nur wo das Bild sonst grell aus der dunklen Seite fiele)
 #   ziel       PNG unter frontend/static/help-images/ oder site/seiten/bilder/
 #   alt        Alternativtext — Pflicht
 #   verwendet  wo das Bild steht (Hilfeseite, Seite der Produktseite)
@@ -32,6 +35,9 @@ konten:
   schuelerin6: { benutzer: mia.k }
   schueler8: { benutzer: jonas.t }
   verwaltung: { benutzer: admin.foto }
+  # Dieselbe Lehrerin in eigenem Browserkontext: Die Vorschau setzt ein Vorschau-Token in die Sitzung —
+  # es darf die übrigen Szenen der Lehrerin nicht erreichen.
+  lehrerin_vorschau: { benutzer: anna.berger }
 
 szenen:
   # ── Lernen ─────────────────────────────────────────────────────────────────────────────────────
@@ -350,3 +356,593 @@ szenen:
     ziel: site/seiten/bilder/unterrichten/u4-3-im-chat.png
     alt: Das Arbeitsblatt hängt an einem neuen Chat, um mit ihm weiterzuarbeiten
     verwendet: Unterrichten, U4
+
+  # ── Hilfe (Schritt 20; BN Teil 2) ──────────────────────────────────────────────────────────────
+  # Kennung hilfe/<Bildstelle>: die Marke `<!-- bild: chat/kontext — … -->` bzw. der Pfad des alten
+  # Platzhalters in docs/user. `node einsetzen.mjs` setzt die Fotos dort ein. Hell; dunkel nur, wo es
+  # die Stelle verlangt.
+
+  # Erste Schritte, erste 30 Minuten, Schüler:innen
+  - id: hilfe/erste-schritte/oberflaeche
+    konto: lehrerin
+    adresse: /chat?id={chat:U4}
+    ziel: frontend/static/help-images/erste-schritte/oberflaeche.png
+    alt: Hauptansicht mit der Seitenleiste links, dem Chat in der Mitte und dem Nutzermenü unten links
+    verwendet: Hilfe, Erste Schritte
+
+  - id: hilfe/erste-30-minuten/einrichtung
+    konto: lehrerin
+    adresse: /profile
+    schritte:
+      - klick: text=Einrichtung durchgehen
+      - klick: role=button[name="Weiter"]
+      - klick: role=button[name="Weiter"]
+      - warte: text=Umfang der Oberfläche
+    ausschnitt: { element: '[role="dialog"]', rand: 16 }
+    ziel: frontend/static/help-images/erste-30-minuten/einrichtung.png
+    alt: Dialog „Einrichtung“ beim Schritt „Umfang der Oberfläche“
+    verwendet: Hilfe, Für Lehrkräfte — die ersten 30 Minuten
+
+  - id: hilfe/erste-30-minuten/startseite
+    konto: lehrerin
+    adresse: /welcome
+    ziel: frontend/static/help-images/erste-30-minuten/startseite.png
+    alt: Startseite einer Lehrkraft mit den Kacheln „Heute“, „Nächster Schultag“ und „Meine Unterrichtsgruppen“
+    verwendet: Hilfe, Für Lehrkräfte — die ersten 30 Minuten
+
+  - id: hilfe/schueler/startseite
+    konto: schuelerin6
+    adresse: /welcome
+    ziel: frontend/static/help-images/schueler/startseite.png
+    alt: Startseite einer Schülerin mit Eingabefeld und den Fächern von heute und vom nächsten Schultag
+    verwendet: Hilfe, Für Schüler:innen
+
+  # Chat
+  - id: hilfe/chat/eingabefeld
+    konto: lehrerin
+    adresse: /chat
+    ausschnitt: { element: 'div.flex-shrink-0.border-t:has(textarea)', rand: 0 }
+    ziel: frontend/static/help-images/chat/eingabefeld.png
+    alt: Eingabefeld des Chats mit Büroklammer für Dateien, Formel-Knopf, Bausteinsuche und der Modell-Auswahl darunter
+    verwendet: Hilfe, Chat
+
+  - id: hilfe/chat/modell-auswahl
+    konto: lehrerin
+    adresse: /chat
+    # Ein natives Auswahlfeld: Geöffnet zeichnet der Browser es außerhalb der Seite, kein Foto möglich.
+    ausschnitt: { element: 'div.flex.flex-wrap.items-center:has(> div > select#chat-model)', rand: 12 }
+    ziel: frontend/static/help-images/chat/modell-auswahl.png
+    alt: Modell-Auswahl unter dem Eingabefeld mit Name, Preis und Fähigkeiten des Modells
+    verwendet: Hilfe, Chat
+
+  - id: hilfe/chat/anhang
+    konto: lehrerin
+    adresse: /chat
+    schritte:
+      - datei: { in: 'input[type="file"]', pfad: daten/dateien/Versuchsprotokoll.pdf }
+      - warte_ms: 1500
+    ausschnitt: { element: 'div.flex-shrink-0.border-t:has(textarea)', rand: 0 }
+    ziel: frontend/static/help-images/chat/anhang.png
+    alt: Eine angehängte PDF über dem Eingabefeld, darunter der Hinweis zu persönlichen Daten
+    verwendet: Hilfe, Chat
+
+  - id: hilfe/chat/kontext
+    konto: schueler8
+    adresse: /chat?id={chat:L2}
+    schritte:
+      - klick: button:has-text("Kontext (")
+    ziel: frontend/static/help-images/chat/kontext.png
+    alt: „Kontext“ unter einer Antwort aufgeklappt, mit Fach und Link je Baustein
+    verwendet: Hilfe, Chat
+
+  - id: hilfe/chat/formel-editor
+    konto: lehrerin
+    adresse: /chat
+    schritte:
+      - klick: 'button[aria-label="Formel einfügen"]'
+      - warte_ms: 800
+      - tastatur: "2Mg+O_2"
+      - warte_ms: 500
+    ausschnitt: { element: '[role="dialog"]', rand: 16 }
+    ziel: frontend/static/help-images/chat/formel-editor.png
+    alt: Formel-Editor mit einer getippten Formel und der Vorschau darunter
+    verwendet: Hilfe, Chat
+
+  # Datenschutz
+  - id: hilfe/datenschutz/pii-warnung
+    konto: schueler8
+    adresse: /chat
+    # chat: ohne Aufnahme — kommt die Warnung nicht, schlägt die Szene fehl, statt echt zu senden.
+    chat: P1
+    schritte:
+      - tippe: { in: textarea, text: "Ich bin Jonas aus der 8b, ruf mich an: 0171 2345678" }
+      - druecke: Enter
+      - warte_ms: 1500
+    ziel: frontend/static/help-images/datenschutz/pii-warnung.png
+    alt: Hinweis vor dem Senden, dass die Nachricht persönliche Daten wie eine Telefonnummer enthält
+    verwendet: Hilfe, Datenschutz
+
+  - id: hilfe/datenschutz/hilfe-banner
+    konto: schueler8
+    adresse: /chat?id={chat:L5}
+    ziel: frontend/static/help-images/datenschutz/hilfe-banner.png
+    alt: Hinweis mit Anlaufstellen in der Schule über der Antwort im Chat
+    verwendet: Hilfe, Datenschutz
+
+  - id: hilfe/datenschutz/meine-daten
+    konto: schuelerin6
+    adresse: /profile/data
+    ziel: frontend/static/help-images/datenschutz/meine-daten.png
+    alt: Seite „Meine Daten“ mit der Aufstellung je Art, der Kopie zum Herunterladen und dem Löschen eigener Inhalte
+    verwendet: Hilfe, Datenschutz
+
+  # Fächer
+  - id: hilfe/faecher/uebersicht
+    konto: schuelerin6
+    adresse: /subjects/mathematik
+    ziel: frontend/static/help-images/faecher/uebersicht.png
+    alt: Fachseite einer Schülerin mit Weiterarbeiten, Assistenten und Nachschlagen
+    verwendet: Hilfe, Fächer
+
+  - id: hilfe/faecher/jetzt
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}
+    ausschnitt: { element: 'section:has(h2:text-is("Jetzt"))', rand: 8 }
+    ziel: frontend/static/help-images/faecher/jetzt.png
+    alt: Block „Jetzt“ der Lehrkraft mit der laufenden Einheit und den Stunden davor und danach
+    verwendet: Hilfe, Fächer
+
+  - id: hilfe/faecher/schueler-sichtbar
+    konto: lehrerin
+    adresse: /teaching
+    ausschnitt: { element: 'div.flex.items-center.justify-between:has(a:text-is("8b Chemie"))', rand: 8 }
+    ziel: frontend/static/help-images/faecher/schueler-sichtbar.png
+    alt: Eintrag einer Unterrichtsgruppe mit dem Kästchen „Für Schüler:innen sichtbar“
+    verwendet: Hilfe, Fächer
+
+  - id: hilfe/faecher/beitrittscode
+    konto: lehrerin
+    # Die Chemie-AG kommt nicht aus dem Schulkonto — nur dort gibt es den Code (foto_welt.py, _chemie_ag).
+    adresse: /subjects/chemie/groups/{id:gruppe_ag}
+    ausschnitt: { element: 'section:has(h3:has-text("Beitrittscode"))', rand: 8 }
+    ziel: frontend/static/help-images/faecher/beitrittscode.png
+    alt: Kasten „Beitrittscode“ mit Code, Gültigkeit und der Zahl der Beitritte
+    verwendet: Hilfe, Fächer
+
+  # Zitieren
+  - id: hilfe/zitieren/herkunft
+    konto: schuelerin6
+    adresse: /chat?id={chat:L1}
+    schritte:
+      - klick: button:has-text("Herkunft") >> nth=-1
+    ziel: frontend/static/help-images/zitieren/herkunft.png
+    alt: „Herkunft“ unter einer Antwort aufgeklappt, mit Modell, Datum und „Angaben zum Zitieren kopieren“
+    verwendet: Hilfe, Zitieren
+
+  # Stundenplan — aus dem Foto-Stundenplan (backend/scripts/foto_stundenplan.py), Kürzel BER
+  - id: hilfe/stundenplan/kuerzel
+    konto: lehrerin
+    adresse: /teaching
+    ausschnitt: { element: 'section:has(> h2:text-is("Stundenplan"))', rand: 8 }
+    ziel: frontend/static/help-images/stundenplan/kuerzel.png
+    alt: Seite „Unterricht“, Abschnitt Stundenplan mit dem gewählten Kürzel und darunter „Abgleich“
+    verwendet: Hilfe, Stundenplan
+
+  - id: hilfe/stundenplan/wochenmuster
+    konto: lehrerin
+    adresse: /subjects/mathematik/groups/{id:gruppe_6a}/planner?ansicht=jahr
+    schritte:
+      - klick: role=button[name="Wochenmuster"]
+      - klick: role=button[name="2. Halbjahr"]
+      - klick: role=button[name="Aus Stundenplan übernehmen"]
+      - warte_ms: 2500
+    ausschnitt: { element: '[role="dialog"]', rand: 16 }
+    ziel: frontend/static/help-images/stundenplan/wochenmuster.png
+    alt: Dialog Wochenmuster mit dem Vorschlag aus dem Stundenplan und einer 14-täglichen Stunde
+    verwendet: Hilfe, Stundenplan
+
+  - id: hilfe/stundenplan/abgleich
+    konto: lehrerin
+    adresse: /teaching
+    schritte:
+      - klick: role=button[name="Jetzt abgleichen"]
+      - warte_ms: 2500
+      - scrolle: h3:text-is("Abgleich")
+    ziel: frontend/static/help-images/stundenplan/abgleich.png
+    alt: Vorschau des Abgleichs mit dem Stundenplan — Ausfall, Vertretung, Verlegung und was unverändert bleibt
+    verwendet: Hilfe, Stundenplan
+
+  # Curriculum
+  - id: hilfe/curriculum/aufbau
+    konto: lehrerin
+    adresse: /knowledge/curriculum/{id:curriculum}
+    ziel: frontend/static/help-images/curriculum/aufbau.png
+    alt: Curriculum als Tabelle mit Kapiteln, Lernsequenzen und Stundenansätzen
+    verwendet: Hilfe, Curriculum
+
+  - id: hilfe/curriculum/kompetenzen
+    konto: lehrerin
+    adresse: /knowledge/curriculum/{id:curriculum_entwurf}/edit
+    schritte:
+      - scrolle: input[placeholder^="IK-Nummer"]
+      - tippe: { in: 'input[placeholder^="IK-Nummer"]', text: "3.2.2.1" }
+      - warte_ms: 800
+    ziel: frontend/static/help-images/curriculum/kompetenzen.png
+    alt: Ein Eintrag im Editor mit der Suche nach Kompetenzen, der Trefferliste und dem Kästchen „partiell“
+    verwendet: Hilfe, Curriculum
+
+  - id: hilfe/curriculum/abdeckung
+    konto: lehrerin
+    adresse: /knowledge/curriculum/{id:curriculum}
+    schritte:
+      - klick: "text=Abdeckung:"
+      - scrolle: "text=Abdeckung:"
+    ziel: frontend/static/help-images/curriculum/abdeckung.png
+    alt: Die Abdeckung aufgeklappt mit den Zeichen für verknüpft, partiell, über den Bereich und fehlt
+    verwendet: Hilfe, Curriculum
+
+  - id: hilfe/curriculum/querverweis
+    konto: lehrerin
+    adresse: /knowledge/curriculum/{id:curriculum_bio}
+    schritte:
+      - klick: button[aria-label="Bezug zu Physik"] >> nth=0
+      - warte_ms: 1200
+    ausschnitt: { element: 'tr:has(button[aria-label="Bezug zu Physik"]) >> nth=0', rand: 12 }
+    ziel: frontend/static/help-images/curriculum/querverweis.png
+    alt: Kompetenz im Curriculum Biologie mit der Marke PH, aufgeklappt mit der Fundstelle im Curriculum Physik
+    verwendet: Hilfe, Curriculum
+
+  # Vernetzung der Fächer — Chemie, Biologie, Physik Klasse 8
+  - id: hilfe/vernetzung/uebersicht
+    konto: lehrerin
+    # Querverweise zwischen Biologie und Physik stehen erst in der Fassung V3; die gilt für Klasse 8
+    # ab 2027/28 — die Fachschaften planen das kommende Schuljahr.
+    adresse: /knowledge/connections?ansicht=uebersicht&stufe=8&schuljahr=2027/28
+    schritte:
+      # Der Verweis der Biologie zielt auf einen ganzen Physik-Bereich — zählt nur mit diesem Schalter.
+      - klick: text=auch Bezüge auf ganze Bereiche
+      - warte_ms: 1000
+    ziel: frontend/static/help-images/vernetzung/uebersicht.png
+    alt: Tabelle Fach × Fach für Klasse 8 mit Absprachen und Bezügen zwischen Biologie und Physik
+    verwendet: Hilfe, Vernetzung der Fächer
+
+  - id: hilfe/vernetzung/zeitachse
+    konto: lehrerin
+    adresse: /knowledge/connections?fach={id:fach_biologie}&stufe=8&schuljahr=2027/28
+    schritte:
+      - klick: text=Ernährung und Verdauung
+      - warte_ms: 1200
+    ziel: frontend/static/help-images/vernetzung/zeitachse.png
+    alt: Zeitachse mit Biologie in der Mitte und Physik als Spur, ein Kapitel gewählt und die Tafel mit seinen Bezügen offen
+    verwendet: Hilfe, Vernetzung der Fächer
+
+  # Werkstatt
+  - id: hilfe/werkstatt/uebersicht
+    konto: lehrerin
+    adresse: /workshop
+    ziel: frontend/static/help-images/werkstatt/uebersicht.png
+    alt: Werkstatt mit Suche, Filtern, Speicherbalken und den Produkten als Karten
+    verwendet: Hilfe, Werkstatt
+
+  - id: hilfe/werkstatt/ansicht
+    konto: lehrerin
+    adresse: /workshop/{id:arbeitsblatt}
+    ziel: frontend/static/help-images/werkstatt/ansicht.png
+    alt: Ansicht eines Dokuments mit den Angaben im Kopf und den Knöpfen darunter
+    verwendet: Hilfe, Werkstatt
+
+  - id: hilfe/werkstatt/editor
+    konto: lehrerin
+    adresse: /workshop/{id:arbeitsblatt}
+    schritte:
+      - scrolle: "text=Auswertung"
+    ziel: frontend/static/help-images/werkstatt/editor.png
+    alt: Dokument-Editor mit dem Markdown links und der Vorschau mit Tabelle und Formel rechts
+    verwendet: Hilfe, Werkstatt
+
+  - id: hilfe/werkstatt/export
+    konto: lehrerin
+    adresse: /workshop/{id:arbeitsblatt}
+    ausschnitt: { element: 'div:has(> label:has-text("In der Werkstatt behalten"))', rand: 8 }
+    ziel: frontend/static/help-images/werkstatt/export.png
+    alt: Leiste über dem Editor mit Speichern, Export als PDF, Word oder ODT und dem Kästchen „In der Werkstatt behalten“
+    verwendet: Hilfe, Werkstatt
+
+  # Bibliothek
+  - id: hilfe/bibliothek/uebersicht
+    konto: lehrerin
+    adresse: /knowledge
+    ziel: frontend/static/help-images/bibliothek/uebersicht.png
+    alt: Übersicht der Bibliothek mit Suchformular, Kacheln und den Sammlungen
+    verwendet: Hilfe, Bibliothek
+
+  - id: hilfe/bibliothek/trefferliste
+    konto: lehrerin
+    adresse: /chat
+    schritte:
+      - tippe: { in: textarea, text: "Oxidation" }
+      - klick: 'button[aria-label="Bausteine suchen"]'
+      - warte_ms: 1500
+    ziel: frontend/static/help-images/bibliothek/trefferliste.png
+    alt: Auswahlliste der Bausteinsuche über dem Eingabefeld mit Abschnitten, Vorauswahl und „Alle“
+    verwendet: Hilfe, Bibliothek
+
+  - id: hilfe/kontext/kontext-chips
+    konto: lehrerin
+    adresse: /chat
+    schritte:
+      - tippe: { in: textarea, text: "Oxidation" }
+      - klick: 'button[aria-label="Bausteine suchen"]'
+      - warte_ms: 1500
+      - klick: button:has-text("Hinzufügen")
+      - warte_ms: 800
+    ausschnitt: { element: 'div.flex-shrink-0.border-t:has(textarea)', rand: 0 }
+    ziel: frontend/static/help-images/kontext/kontext-chips.png
+    alt: Angeheftete Bausteine als Chips über dem Eingabefeld
+    verwendet: Hilfe, Bibliothek
+
+  - id: hilfe/bibliothek/meine-bausteine
+    konto: lehrerin
+    adresse: /knowledge/mine
+    ziel: frontend/static/help-images/bibliothek/meine-bausteine.png
+    alt: „Meine Bausteine“ mit dem Hinweis „Nur diese anzeigen“ und den Zeichen am Zeilenende
+    verwendet: Hilfe, Bibliothek
+
+  # Assistenten
+  - id: hilfe/assistenten/assistenten-liste
+    konto: lehrerin
+    adresse: /assistants
+    ziel: frontend/static/help-images/assistenten/assistenten-liste.png
+    alt: Liste der Assistenten mit Namen und Kurzbeschreibungen
+    verwendet: Hilfe, Assistenten
+
+  - id: hilfe/assistenten/vorschlag
+    konto: schuelerin6
+    adresse: /chat
+    chat: L1
+    schritte:
+      - tippe: { in: textarea, text: "Ein Glas enthält 3/4 Liter Saft. Davon wird 1/3 getrunken. Wie viel Liter sind das?" }
+      - druecke: Enter
+      - warte_chat: true
+    ausschnitt: { element: 'section[aria-labelledby^="vorschlag"]', rand: 12 }
+    ziel: frontend/static/help-images/assistenten/vorschlag.png
+    alt: Unter einer Antwort der Kasten „Für diese Aufgabe gibt es einen Assistenten …“ mit dem Vorschlag
+    verwendet: Hilfe, Assistenten
+
+  - id: hilfe/assistenten/editor
+    konto: lehrerin
+    adresse: /assistants/my/{id:assistent_redox}
+    chat: U3
+    schritte:
+      - tippe: { in: '[placeholder^="Testfrage"]', text: "Ich verstehe nicht, warum Kupfer in der Flamme schwarz wird." }
+      - druecke: Enter
+      - warte_chat: true
+    ziel: frontend/static/help-images/assistenten/editor.png
+    alt: Editor eines eigenen Assistenten mit Zielgruppe und „Freigabe für“ links und dem Testchat rechts
+    verwendet: Hilfe, Assistenten
+
+  - id: hilfe/assistenten/bewertungen
+    konto: lehrerin
+    adresse: /assistants/my/{id:assistent_redox}
+    ausschnitt: { element: 'div.space-y-2:has(> span:text-is("So kommt er an"))', rand: 12 }
+    ziel: frontend/static/help-images/assistenten/bewertungen.png
+    alt: Abschnitt „So kommt er an“ mit den Bewertungen von Schüler:innen und Lehrkräften
+    verwendet: Hilfe, Assistenten
+
+  # Diagramme (Chat-Mitschnitte D1, D2)
+  - id: hilfe/diagramme/diagramm
+    konto: lehrerin
+    adresse: /chat
+    chat: D1
+    schritte:
+      - tippe: { in: textarea, text: "Zeichne ein Flussdiagramm zum Versuch: Kupferblech in die Brennerflamme halten, Farbe beobachten, Reaktionsgleichung aufstellen." }
+      - druecke: Enter
+      - warte_chat: 2000
+    ziel: frontend/static/help-images/diagramme/diagramm.png
+    alt: Ein Diagramm in der Antwort mit der Leiste zum Speichern, Herunterladen und Code kopieren
+    verwendet: Hilfe, Diagramme
+
+  - id: hilfe/diagramme/strukturformel
+    konto: lehrerin
+    adresse: /chat
+    chat: D2
+    dunkel: true
+    schritte:
+      # chat-standard schrieb die Formel zweimal als Text statt als ```smiles-Block (09.12.2026).
+      - waehle: { in: 'select#chat-model', wert: chat-komplex }
+      - tippe: { in: textarea, text: "Zeige die Strukturformel von Wasser mit den freien Elektronenpaaren." }
+      - druecke: Enter
+      - warte_chat: 2000
+    ziel: frontend/static/help-images/diagramme/strukturformel.png
+    alt: Valenzstrichformel von Wasser mit freien Elektronenpaaren auf heller Karte im Dunkelmodus
+    verwendet: Hilfe, Diagramme
+
+  # Bilder erzeugen (Mitschnitt B1 — ein Bild kostet mehr als eine Textantwort)
+  - id: hilfe/bilder-erzeugen/bild
+    konto: lehrerin
+    adresse: /chat?assistant_id={id:assistent_bild}
+    chat: B1
+    schritte:
+      - tippe: { in: textarea, text: "Ein Versuchsaufbau: Kupferblech mit Tiegelzange über einer Brennerflamme, schlichte Zeichnung." }
+      - druecke: Enter
+      - warte_chat: 3000
+      - zeige: 'img[src*="/images/"] >> nth=-1'
+    ziel: frontend/static/help-images/bilder-erzeugen/bild.png
+    alt: Ein erzeugtes Bild in der Antwort mit der Leiste oben rechts — Speichern, Herunterladen, Neu erzeugen
+    verwendet: Hilfe, Bilder erzeugen
+
+  # Fachbegriffe pflegen
+  - id: hilfe/fachbegriffe-pflegen/zwei-fassungen
+    konto: lehrerin
+    adresse: /knowledge/{id:begriff_oxidation}
+    schritte:
+      - scrolle: text=vertieft
+    ziel: frontend/static/help-images/fachbegriffe-pflegen/zwei-fassungen.png
+    alt: Fachbegriff „Oxidation“ in der Fassung für Klasse 8 mit dem Verweis auf die Fassung für Klasse 10
+    verwendet: Hilfe, Fachbegriffe pflegen
+
+  - id: hilfe/fachbegriffe-pflegen/vorschau
+    konto: verwaltung
+    adresse: /settings/fachbegriffe
+    schritte:
+      - waehle: { in: select, wert: Chemie }
+      - klick: text=Aus Dateien
+      - datei: { in: 'input[type="file"]', pfad: "daten/fachbegriffe/Oxidation (Sauerstoffaufnahme).md" }
+      - klick: role=button[name="Vorschau"]
+      - warte_ms: 1500
+    ziel: frontend/static/help-images/fachbegriffe-pflegen/vorschau.png
+    alt: Vorschau vor dem Einspielen mit den Gruppen „Neu“, „Wird aktualisiert“ und den Hinweisen
+    verwendet: Hilfe, Fachbegriffe pflegen
+
+  # Vorschau
+  - id: hilfe/vorschau/leiste
+    konto: lehrerin_vorschau
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}?tab=assistenten
+    schritte:
+      - klick: text=Als Schüler:in ansehen
+      - klick: text=Vorschau starten
+      - warte_ms: 2000
+    ziel: frontend/static/help-images/vorschau/leiste.png
+    alt: Leiste der Vorschau oben mit Gruppe, Klassenstufe und „Vorschau beenden“
+    verwendet: Hilfe, Vorschau
+
+  # Unterrichtsplanung
+  - id: hilfe/unterrichtsplanung/jahresuebersicht
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner?ansicht=jahr
+    ziel: frontend/static/help-images/unterrichtsplanung/jahresuebersicht.png
+    alt: Jahresübersicht mit Wochenzeilen, den Farben der Einheiten und der Stundenbilanz
+    verwendet: Hilfe, Unterrichtsplanung
+
+  - id: hilfe/unterrichtsplanung/verlaufsplan
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner?ansicht=jahr
+    ausschnitt: { element: 'section:has-text("Jahresverlaufsplan der Fachschaft")', rand: 8 }
+    ziel: frontend/static/help-images/unterrichtsplanung/verlaufsplan.png
+    alt: Ablaufleiste des Jahresverlaufsplans der Fachschaft über der Jahresübersicht, mit der Linie „heute“
+    verwendet: Hilfe, Unterrichtsplanung
+
+  - id: hilfe/unterrichtsplanung/einheiten
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner?ansicht=einheiten
+    schritte:
+      - klick: text=Redoxreaktionen
+      - warte_ms: 800
+    ziel: frontend/static/help-images/unterrichtsplanung/einheiten.png
+    alt: Ansicht „Einheiten“ mit der Liste der Einheiten, eine aufgeklappt mit ihren Stunden
+    verwendet: Hilfe, Unterrichtsplanung
+
+  - id: hilfe/unterrichtsplanung/stundenentwurf
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner/lessons/{id:stunde_heute}
+    ziel: frontend/static/help-images/unterrichtsplanung/stundenentwurf.png
+    alt: Stundenentwurf mit Phasentabelle, Zeitbalken und der Leiste „Kompetenzen und Fachbegriffe“
+    verwendet: Hilfe, Unterrichtsplanung
+
+  - id: hilfe/unterrichtsplanung/methode-sozialform
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner/lessons/{id:stunde_heute}
+    schritte:
+      - klick: 'input[placeholder="Methode …"] >> nth=0'
+      - tastatur: "Gal"
+      - warte_ms: 800
+    ziel: frontend/static/help-images/unterrichtsplanung/methode-sozialform.png
+    alt: Spalte Sozialform und Methode einer Phase mit der Vorschlagsliste
+    verwendet: Hilfe, Unterrichtsplanung
+
+  - id: hilfe/unterrichtsplanung/nachbereiten
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner/lessons/{id:stunde_heute}
+    schritte:
+      - klick: button:has-text("Nachbereiten")
+      - warte_ms: 600
+      - scrolle: text=Verlaufsplan
+    ziel: frontend/static/help-images/unterrichtsplanung/nachbereiten.png
+    alt: Phasentabelle beim Nachbereiten mit erledigt, verschoben oder gestrichen je Phase und der Kurzreflexion darunter
+    verwendet: Hilfe, Unterrichtsplanung
+
+  - id: hilfe/unterrichtsplanung/hinweisleiste
+    konto: lehrerin
+    # In der 8c: „Stoffmenge - Mol“ hat mehr Stunden als sein Kapitel (foto_welt.py, UEBERHANG_8C).
+    adresse: /subjects/chemie/groups/{id:gruppe_8c}/planner?ansicht=jahr
+    schritte:
+      - warte: text=Überhang
+    ziel: frontend/static/help-images/unterrichtsplanung/hinweisleiste.png
+    alt: Hinweisleiste am unteren Rand der Jahresübersicht — eine Einheit hat Überhang bis zur Klassenarbeit, mit „Vorschlag zeigen“ und „Übernehmen“
+    verwendet: Hilfe, Unterrichtsplanung
+
+  - id: hilfe/unterrichtsplanung/ausfall
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner?ansicht=jahr
+    schritte:
+      - scrolle: text=Fortbildung
+    ziel: frontend/static/help-images/unterrichtsplanung/ausfall.png
+    alt: Eine ausgefallene Stunde in der Jahresübersicht mit „Ausfall (Fortbildung)“ und den Wegen für die geplanten Inhalte
+    verwendet: Hilfe, Unterrichtsplanung
+
+  # Jahresverlaufsplan
+  - id: hilfe/jahresverlaufsplan/abschnitt
+    konto: lehrerin
+    adresse: /knowledge/year-plans/{id:verlaufsplan}
+    schritte:
+      - klick: role=button[name="Bearbeiten"]
+      - warte_ms: 800
+    ziel: frontend/static/help-images/jahresverlaufsplan/abschnitt.png
+    alt: Abschnitte im Editor des Jahresverlaufsplans mit Wochen, Thema, Kapitelwahl und den Pfeilen
+    verwendet: Hilfe, Jahresverlaufsplan
+
+  - id: hilfe/jahresverlaufsplan/ablaufleiste
+    konto: lehrerin
+    adresse: /knowledge/year-plans/{id:verlaufsplan}
+    ausschnitt: { element: 'section.mt-8.mb-8:has(> p:has-text("Unterrichtswochen verplant"))', rand: 8 }
+    ziel: frontend/static/help-images/jahresverlaufsplan/ablaufleiste.png
+    alt: Ablaufleiste mit farbigen Abschnitten, Puffern, Ferien und der Linie „heute“
+    verwendet: Hilfe, Jahresverlaufsplan
+
+  - id: hilfe/jahresverlaufsplan/bilanz
+    konto: lehrerin
+    adresse: /knowledge/year-plans/{id:verlaufsplan}
+    schritte:
+      - scrolle: text=Stunden je Kapitel
+    ziel: frontend/static/help-images/jahresverlaufsplan/bilanz.png
+    alt: Stunden je Kapitel mit Soll, Geplant und den drei Zeichen
+    verwendet: Hilfe, Jahresverlaufsplan
+
+  # Profil
+  - id: hilfe/profil/budget
+    konto: schuelerin6
+    adresse: /profile#budget
+    ziel: frontend/static/help-images/profil/budget.png
+    alt: Budget im Profil mit dem Balken des verfügbaren Guthabens und der nächsten Aufbuchung
+    verwendet: Hilfe, Profil
+
+  - id: hilfe/profil/umfang
+    konto: lehrerin
+    adresse: /profile
+    schritte:
+      - klick: a[href="#darstellung"]
+      - scrolle: h3:has-text("Umfang")
+    ziel: frontend/static/help-images/profil/umfang.png
+    alt: Abschnitt „Umfang der Oberfläche“ mit den Stufen zur Auswahl
+    verwendet: Hilfe, Profil
+
+  - id: hilfe/profil/verbundene-programme
+    konto: lehrerin
+    adresse: /profile
+    schritte:
+      - klick: a[href="#verbindungen"]
+    ausschnitt: { element: 'text=Verbundene Programme', rand: 120 }
+    ziel: frontend/static/help-images/profil/verbundene-programme.png
+    alt: „Verbundene Programme“ mit einem verbundenen KI-Programm und seinen Berechtigungen
+    verwendet: Hilfe, Profil
+
+  # Rückmeldung
+  - id: hilfe/feedback/formular
+    konto: lehrerin
+    adresse: /chat?id={chat:U4}
+    schritte:
+      - klick: button[title*="Feedback"], button[aria-label*="Feedback"], button[title*="Rückmeldung"], button[aria-label*="Rückmeldung"]
+      - warte_ms: 600
+    ziel: frontend/static/help-images/feedback/formular.png
+    alt: Formular „Feedback geben“ mit dem Kästchen „Aktuellen Chat anhängen“
+    verwendet: Hilfe, Feedback

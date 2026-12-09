@@ -35,7 +35,9 @@ export HILFE_ABGLEICH=false
 export MCP_AKTIV=true
 export MCP_OEFFENTLICHE_URL="http://localhost:4173/api/mcp"
 export FRONTEND_ORIGIN="http://localhost:4173"
-export WEBUNTIS_SERVER=""
+# Stundenplan ohne WebUntis: Das Backend der Foto-Umgebung setzt einen eigenen Adapter ein
+# (backend/scripts/foto_stundenplan.py); der Servername sagt der Plattform nur „eingerichtet“.
+export WEBUNTIS_SERVER="foto"
 export FOTO_DATEN WURZEL
 
 case "${1:-}" in

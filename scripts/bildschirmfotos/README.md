@@ -36,7 +36,16 @@ scripts/bildschirmfotos/umgebung.sh frontend # eigenes Terminal: baut ohne Schul
   Stunde, heute ein Entwurf. `fuellen` merkt das Datum in `data/foto/heute.txt`; das Foto-Backend läuft mit dieser
   Uhr (`time-machine`, die Uhr läuft von dort weiter), der Browser bekommt dieselbe (`clock.setFixedTime`).
   `FOTO_HEUTE` (ISO-Zeitpunkt) überschreibt beides.
-- **Daten** in `daten/`: Curriculum Chemie 8 und zwei Fassungen von „Oxidation“.
+- **Daten** in `daten/`: Curriculum Chemie 8, zwei Fassungen von „Oxidation“, eine kleine PDF für „Anhang“.
+- **Für die Hilfe** legt `fuellen` außerdem an: zwei eigene Bausteine der Lehrerin, einen Ausfall (Fortbildung),
+  Termine der 6a, in der 8c eine Einheit mit Überhang vor einer Klassenarbeit, die Chemie-AG (nicht aus dem
+  Schulkonto, mit Beitrittscode und einem Beitritt), einen Bild-Assistenten der Schule und die Curricula Physik
+  und Biologie Klasse 8 (Querverweise, Absprache, Vernetzung). `aufbauen` spielt dafür auch die Bildungspläne
+  PH und BIO ein, vor CH — ein Querverweis entsteht nur, wenn sein Ziel schon da ist.
+- **Stundenplan ohne WebUntis:** `backend/scripts/foto_stundenplan.py` ersetzt im Foto-Backend den WebUntis-Adapter
+  (`WEBUNTIS_SERVER=foto` sagt der Plattform nur „eingerichtet“). Plan der Lehrerin (Kürzel BER) mit 8b, 8c, 6a,
+  einer 14-täglichen Stunde und in der Woche von „heute“ Ausfall, Vertretung und Verlegung. Dev und Prod berührt
+  das nicht.
 - **Kennungen:** `fuellen` schreibt die Kennungen der Datenbank (Curriculum, Gruppen, Stunden, Arbeitsblatt …)
   nach `data/foto/kennungen.json`; Szenen setzen sie mit `{id:<name>}` in ihre Adresse ein.
 - **KI-Programm (U2):** `fuellen` verbindet „Mein KI-Programm“ über den ganzen OAuth-Weg. Die Zustimmungsseite
@@ -54,7 +63,11 @@ FOTO_PASSWORT=… node fotografieren.mjs --probe       # alle Szenen, Bilder in 
 FOTO_PASSWORT=… node fotografieren.mjs --szene hilfe/chat   # nur diese Kennung oder dieses Präfix, ins Repository
 ```
 
-- **Darstellung:** 1280 × 800, doppelte Pixeldichte, hell, „Bewegung reduzieren“, deutsch, Europe/Berlin.
+- **Darstellung:** 1280 × 800, doppelte Pixeldichte, hell (`dunkel: true` je Szene), „Bewegung reduzieren“,
+  deutsch, Europe/Berlin. Native Bedienelemente des Browsers (Dateiauswahl, geöffnetes Auswahlfeld) zeichnet
+  Chromium ohne Kopf englisch bzw. gar nicht — dort einen anderen Ausschnitt wählen.
+- **Vorschau:** Das Konto `lehrerin_vorschau` ist dieselbe Lehrerin in eigenem Browserkontext — das
+  Vorschau-Token bleibt so aus den übrigen Szenen draußen.
 - **Anmeldung** über `POST /api/auth/login` des Testadapters, einmal je Konto. Das Passwort kommt aus
   `FOTO_PASSWORT` (oder der Variablen in `passwort_env` am Konto).
 - **Adresse** der Plattform: `basis` in `szenen.yaml`, überschreibbar mit `FOTO_BASIS`.
@@ -80,6 +93,19 @@ Die Mitschnitte gehören zur Datenbank, in der sie entstanden (Konversation, Nac
 wiederholen: ihre Datei löschen und `--aufnehmen` erneut laufen lassen. Fehlt ein Mitschnitt ohne
 `--aufnehmen`, schlägt die Szene mit diesem Hinweis fehl. Was der Klassifikator vorschlägt, entscheidet die
 Aufnahme (L1 am 09.12.: „Rechnen mit Größen und Einheiten“); die Szene klickt den ersten Vorschlag.
+
+## Bilder in die Hilfe einsetzen (Schritt 20)
+
+Die Hilfe trägt an jeder Stelle, die ein Bild bekommen soll, eine unsichtbare Marke
+`<!-- bild: chat/kontext — Beschreibung -->` oder noch den alten Platzhalter „📷 Screenshot folgt“. Die Szene
+dazu heißt `hilfe/<Stelle>` und schreibt nach `frontend/static/help-images/<Stelle>.png`.
+
+```bash
+node einsetzen.mjs --pruefen   # je Stelle: keine Szene, noch kein Foto, Foto da
+node einsetzen.mjs             # ersetzt jede Stelle mit Foto durch ![Alternativtext](/help-images/….png)
+```
+
+Stellen ohne Foto bleiben stehen; ein zweiter Lauf setzt den Rest ein. Der Alternativtext kommt aus der Szene.
 
 ## Eine Szene ergänzen
 
