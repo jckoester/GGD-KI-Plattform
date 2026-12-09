@@ -515,6 +515,7 @@ szenen:
     adresse: /chat?id={chat:L1}
     schritte:
       - klick: button:has-text("Herkunft") >> nth=-1
+      - scrolle: text=Angaben zum Zitieren kopieren
     ziel: frontend/static/help-images/zitieren/herkunft.png
     alt: „Herkunft“ unter einer Antwort aufgeklappt, mit Modell, Datum und „Angaben zum Zitieren kopieren“
     verwendet: Hilfe, Zitieren

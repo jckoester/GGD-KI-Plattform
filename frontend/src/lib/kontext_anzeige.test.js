@@ -139,6 +139,18 @@ async function alles(gen) {
 
 afterEach(() => vi.restoreAllMocks());
 
+describe("streamChat: Ereignis „message“", () => {
+    it("reicht das Anbietermodell für „Herkunft“ weiter", async () => {
+        global.fetch = vi.fn().mockResolvedValue(sseAntwort([
+            'data: {"choices":[{"delta":{"content":"Hallo"}}]}\n\n',
+            'event: message\ndata: {"message_id":"m1","provider_model":"mistral/mistral-small-2603"}\n\n',
+            "data: [DONE]\n\n",
+        ]));
+        const ereignisse = await alles(streamChat([{ role: "user", content: "x" }]));
+        expect(ereignisse.at(-1)).toEqual({ type: "message", message_id: "m1", provider_model: "mistral/mistral-small-2603" });
+    });
+});
+
 describe("streamChat: Ereignis „kontext“", () => {
     it("liefert die Bausteine als eigenes Ereignis, nicht im Antworttext", async () => {
         const nutzlast = JSON.stringify({ bausteine: [OXIDATION] });
@@ -156,6 +168,6 @@ describe("streamChat: Ereignis „kontext“", () => {
         expect(ereignisse).toContainEqual({ type: "kontext", bausteine: [OXIDATION] });
         const text = ereignisse.filter((e) => typeof e === "string").join("");
         expect(text).toBe("Hallo");
-        expect(ereignisse.at(-1)).toEqual({ type: "message", message_id: "m1" });
+        expect(ereignisse.at(-1)).toEqual({ type: "message", message_id: "m1", provider_model: null });
     });
 });

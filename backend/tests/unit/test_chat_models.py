@@ -1,3 +1,4 @@
+import json
 import os
 from uuid import uuid4
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -336,6 +337,9 @@ async def test_stream_meldet_die_nachrichten_id_vor_done():
     assert ausgabe.index("event: message") < ausgabe.index("[DONE]")
     # Das aufgelöste Anbietermodell muss beim Schreiben ankommen.
     assert persist.await_args.kwargs["provider_model"] == "openai/openai/gpt-oss-120b"
+    # … und im Ereignis `message`: Ohne es fehlte „Herkunft“ unter der frischen Antwort (09.12.2026).
+    zeile = next(z for z in ausgabe.split("\n\n") if z.startswith("event: message"))
+    assert json.loads(zeile.split("data: ", 1)[1])["provider_model"] == "openai/openai/gpt-oss-120b"
 
 
 @pytest.mark.asyncio

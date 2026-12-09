@@ -590,8 +590,9 @@ export async function* streamChat(
       // dieser Antwort gespeicherten Diagramms oder Dokuments.
       if (currentEventType === "message") {
         try {
-          const { message_id } = JSON.parse(payload);
-          yield { type: "message", message_id };
+          // `provider_model` (09.12.2026): das Anbietermodell für „Herkunft“ unter der Antwort.
+          const { message_id, provider_model } = JSON.parse(payload);
+          yield { type: "message", message_id, provider_model: provider_model ?? null };
         } catch {}
         currentEventType = null;
         continue;

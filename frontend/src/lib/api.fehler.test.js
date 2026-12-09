@@ -42,7 +42,7 @@ describe("streamChat: Ereignis „fehler“ (abgerissener Strom, 0.15)", () => {
         }
 
         expect(erhalten).toContain("Ein Teil");
-        expect(erhalten).toContainEqual({ type: "message", message_id: "m-1" });
+        expect(erhalten).toContainEqual({ type: "message", message_id: "m-1", provider_model: null });
         expect(fehler).toBeInstanceOf(ApiError);
         expect(fehler.status).toBe(504);
         // In der Fehlerblase steht der Satz des Backends, kein fester Ersatz.

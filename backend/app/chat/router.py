@@ -3179,6 +3179,13 @@ async def chat(
 
         _nachricht_id = None
         _bausteine = vereinige(kontext.bausteine, _werkzeug_bausteine)
+        # Einmal aufgelöst: fürs Speichern und für das Ereignis `message` — die Oberfläche zeigt
+        # damit gleich „Herkunft“ (Modell, Datum, Zitierangaben), nicht erst nach dem Neuladen.
+        _anbietermodell = None
+        try:
+            _anbietermodell = await anbietermodell(_deployment_id, model_used)
+        except Exception:
+            logger.exception("Anbietermodell für %s nicht auflösbar", model_used)
         try:
             _nachricht_id = await _persist(
                 db, conversation_id, user_message, last_attachments,
@@ -3188,7 +3195,7 @@ async def chat(
                 conv_assistant_update=conv_assistant_update,
                 skip_user_message=crisis_record is not None,
                 generated_image_ids=_generated_image_ids,
-                provider_model=await anbietermodell(_deployment_id, model_used),
+                provider_model=_anbietermodell,
                 bausteine=_bausteine,
                 ersetze_ids=ersetze_ids,
                 ruheregel_leeren=ruheregel_leeren,
@@ -3229,7 +3236,7 @@ async def chat(
         if _nachricht_id is not None:
             yield (
                 "event: message\n"
-                f"data: {json.dumps({'message_id': str(_nachricht_id)})}\n\n"
+                f"data: {json.dumps({'message_id': str(_nachricht_id), 'provider_model': _anbietermodell})}\n\n"
             )
 
             # Kosten nachtragen — **nach** dem Schreiben, weil die Aufgabe die

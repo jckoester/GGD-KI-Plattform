@@ -1015,6 +1015,9 @@
                     messages[assistantIndex] = {
                         ...messages[assistantIndex],
                         id: item.message_id,
+                        // „Herkunft“ unter der Antwort: Modell und Zeitpunkt (Datum der Antwort).
+                        provider_model: item.provider_model,
+                        created_at: new Date().toISOString(),
                         // Der Betrag steht beim Streamende nicht fest — er wird
                         // im Hintergrund nachgetragen. Ohne diesen Zustand sähe
                         // die Blase aus, als hätte die Antwort nichts gekostet.
@@ -1436,6 +1439,10 @@
                           }))
                         : undefined,
                     model: m.model ?? null,
+                    // „Herkunft“ unter der Antwort (bis 09.12.2026 fehlten beide — die Anzeige
+                    // blieb unter jeder Textantwort aus).
+                    provider_model: m.provider_model ?? null,
+                    created_at: m.created_at ?? null,
                     weitergeleitetVon: m.weitergeleitet_von ?? null,
                     assistantId: m.assistant_id ?? null,
                     assistantName: m.assistant_name ?? null,
