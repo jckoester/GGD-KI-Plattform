@@ -473,7 +473,7 @@
                                     </td>
                                     <td class="py-3 pr-4 text-light-tx dark:text-dark-tx">
                                         {AUDIENCE_LABELS[assistant.audience] ||
-                                            assistant.audience}{#if stufenText(assistant)} · <span class="whitespace-nowrap">{stufenText(assistant)}</span>{/if}
+                                            assistant.audience}{#if stufenText(assistant)}{" · "}<span class="whitespace-nowrap">{stufenText(assistant)}</span>{/if}
                                     </td>
                                     <td class="py-3 pr-4">
                                         <span

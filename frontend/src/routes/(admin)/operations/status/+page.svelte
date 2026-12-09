@@ -153,7 +153,7 @@
                                 {#if lauf.ausgabe.length && lauf.zustand !== "ok"}
                                     <details class="mt-1">
                                         <summary class="text-xs cursor-pointer text-light-bl dark:text-dark-bl">
-                                            Letzte Zeilen der Ausgabe{#if lauf.exit_code != null} (Exit-Code {lauf.exit_code}){/if}
+                                            Letzte Zeilen der Ausgabe{#if lauf.exit_code != null}{" (Exit-Code "}{lauf.exit_code}){/if}
                                         </summary>
                                         <pre
                                             class="mt-1 p-2 text-xs whitespace-pre-wrap rounded bg-light-bg-2 dark:bg-dark-bg-2 border border-light-ui-3 dark:border-dark-ui-3">{lauf.ausgabe.join("\n")}</pre>

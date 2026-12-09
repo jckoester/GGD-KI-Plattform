@@ -73,6 +73,10 @@ export default [
             // Verlangt SvelteMap/SvelteSet/SvelteDate statt Map/Set/Date. Nur relevant,
             // wenn der Wert reaktiv sein *soll* — die Treffer hier sind lokale Helfer.
             'svelte/prefer-svelte-reactivity': 'off',
+            // Hält `{" · "}` für überflüssig. Svelte 5 streicht aber Leerraum am Rand eines
+            // Blocks — auch `&#32;` —, gewollter Leerraum muss als Ausdruck dastehen
+            // (Wächter `lib/leerraum_bloecke.test.js`, Fund vom 09.12.2026).
+            'svelte/no-useless-mustaches': 'off',
 
             // WARNUNG statt Fehler — real, aber je ein eigenes Vorhaben:
             //

@@ -50,7 +50,7 @@
                     <h3>{g.gruppe}</h3>
                     <ul>
                         {#each g.eintraege as e (e.path)}
-                            <li><a href={e.path}>{e.label}</a>{#if e.kurz} — {e.kurz}{/if}</li>
+                            <li><a href={e.path}>{e.label}</a>{#if e.kurz}{" — "}{e.kurz}{/if}</li>
                         {/each}
                     </ul>
                 {/each}

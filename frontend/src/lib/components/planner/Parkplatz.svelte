@@ -81,7 +81,7 @@
                 {e.thema || e.stunde_titel || 'Ohne Thema'}
               </span>
               <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">
-                war für den {datum(e.herkunft_datum)} geplant{#if e.ue_titel} · {e.ue_titel}{/if}
+                war für den {datum(e.herkunft_datum)} geplant{#if e.ue_titel}{" · "}{e.ue_titel}{/if}
                 {#if bilanz.has(e.ue_node_id)}
                   · diese Einheit liegt {bilanz.get(e.ue_node_id).ueberhang} Stunden über Soll
                 {/if}

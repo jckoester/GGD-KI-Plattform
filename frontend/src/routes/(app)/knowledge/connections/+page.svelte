@@ -618,7 +618,7 @@
             {#each tipp.k.lage as l, i (i)}
                 {i ? ' und ' : ''}Kl. {l.stufe}{stufenJe[l.stufe]?.kalenderwochen ? `, KW ${stufenJe[l.stufe].kalenderwochen[l.von_woche - 1]}–${stufenJe[l.stufe].kalenderwochen[l.bis_woche - 1]}` : `, Woche ${l.von_woche}–${l.bis_woche}`}
             {/each}
-            {#if tipp.k.lage.some((l) => l.quelle === 'geschaetzt')} (geschätzt){:else if tipp.k.lage.some((l) => l.quelle === 'entwurf')} (Plan-Entwurf){/if}
+            {#if tipp.k.lage.some((l) => l.quelle === 'geschaetzt')}{" (geschätzt)"}{:else if tipp.k.lage.some((l) => l.quelle === 'entwurf')}{" (Plan-Entwurf)"}{/if}
         </div>
     </div>
 {/if}

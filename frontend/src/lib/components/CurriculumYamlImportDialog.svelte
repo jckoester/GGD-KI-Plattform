@@ -154,7 +154,7 @@
                         <label class="flex items-start gap-2 text-sm text-light-tx dark:text-dark-tx">
                             <input type="radio" name="ersetzen" value={k.id} bind:group={ersetzen} class="mt-1" />
                             <span>
-                                Ersetzt beim Veröffentlichen „{k.titel}“{#if k.band} ({k.band}){/if}
+                                Ersetzt beim Veröffentlichen „{k.titel}“{#if k.band}{" ("}{k.band}){/if}
                                 <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">
                                     Einheiten an gleichnamigen Kapiteln wandern mit.
                                 </span>

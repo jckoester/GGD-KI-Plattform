@@ -204,14 +204,16 @@
                         <Info class="w-4 h-4 mt-0.5 shrink-0" aria-hidden="true" />
                         <div class="space-y-1">
                         <p>
-                            {#if regel}{regel} {/if}In den Ferien kommt nichts dazu.
+                            <!-- Sätze im Skript verbinden: Svelte 5 streicht Leerraum am Rand eines
+                                 if-Blocks, so wurde aus zwei Sätzen „dazu.In den Ferien“. -->
+                            {[regel, "In den Ferien kommt nichts dazu."].filter(Boolean).join(" ")}
                         </p>
                         {#if uebertrag}
                             <p>{uebertrag}</p>
                         {/if}
                         {#if nachschlag}
                             <p>
-                                {nachschlag.regel}{#if nachschlag.topf} {nachschlag.topf}{/if}
+                                {[nachschlag.regel, nachschlag.topf].filter(Boolean).join(" ")}
                             </p>
                         {/if}
                         <!-- Der Kurs gehört sichtbar in die Oberfläche: Die Einheit ist

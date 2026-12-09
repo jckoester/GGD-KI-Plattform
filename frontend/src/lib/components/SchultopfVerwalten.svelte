@@ -88,7 +88,7 @@
         Aus dem Schultopf holen sich Schüler:innen und Lehrkräfte Nachschläge. Er füllt sich mit
         dem, was über den Vorsprung hinaus verfällt; eine <strong>Reserve</strong> gibt ihm zu
         Beginn des Schuljahres Liquidität. Mit einer <strong>Korrektur</strong> lässt sich ein
-        Betrag auch abziehen. Der Topf gilt je Schuljahr{#if daten} ({daten.schuljahr}){/if}.
+        Betrag auch abziehen. Der Topf gilt je Schuljahr{#if daten}{" ("}{daten.schuljahr}){/if}.
     </p>
 
     {#if fehler}
@@ -179,7 +179,7 @@
                 {#each daten.buchungen as b, i (i)}
                     <li>
                         {datum(b.erstellt_am)} · {TOPF_NAME[b.topf]} · {b.art === "reserve" ? "Reserve" : "Korrektur"}
-                        {betrag(b.betrag_eur)}{#if b.grund} — {b.grund}{/if}
+                        {betrag(b.betrag_eur)}{#if b.grund}{" — "}{b.grund}{/if}
                     </li>
                 {/each}
             </ul>

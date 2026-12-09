@@ -120,7 +120,7 @@
             </span>
             {#if marke || s.anpassung_noetig}
               <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">
-                {#if marke}{marke}{/if}{#if marke && s.anpassung_noetig} · {/if}{#if s.anpassung_noetig}anzupassen{/if}
+                {#if marke}{marke}{/if}{#if marke && s.anpassung_noetig}{" · "}{/if}{#if s.anpassung_noetig}anzupassen{/if}
               </span>
             {/if}
           </span>

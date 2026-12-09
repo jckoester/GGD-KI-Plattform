@@ -139,7 +139,7 @@
 
             <div class="mt-1 ml-14 text-xs text-light-tx-2 dark:text-dark-tx-2">
                 {#if l}
-                    {wochenText(l)}{#if zeitraumText(l)} · {zeitraumText(l)}{/if}
+                    {wochenText(l)}{#if zeitraumText(l)}{" · "}{zeitraumText(l)}{/if}
                     {#each hinweise(l) as h (h)} · <span class={h.startsWith('länger') || h.includes('nach Schuljahresende') ? 'text-light-or dark:text-dark-or' : ''}>{h}</span>{/each}
                 {/if}
             </div>

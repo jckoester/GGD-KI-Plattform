@@ -334,7 +334,7 @@
                         Bei diesem Tempo endet das Schuljahr bei
                         <strong>{eur(hr.erwartet_eur)}</strong>{#if hr.zugeteilt_eur}
                             von {eur(hr.zugeteilt_eur)} zugeteilt<!--
-                        -->{#if auslastung != null} ({auslastung} %){/if}{/if}.
+                        -->{#if auslastung != null}{" ("}{auslastung} %){/if}{/if}.
                     </p>
                     {#if !hr.belastbar}
                         <p class="text-sm mt-2 text-light-tx-2 dark:text-dark-tx-2">

@@ -144,7 +144,7 @@
                                         {item.description ?? ''}
                                     </td>
                                     <td class="py-3 pr-4 text-light-tx-2 dark:text-dark-tx-2">
-                                        {AUDIENCE_LABELS[item.audience] ?? item.audience ?? ''}{#if stufenText(item)} · <span class="whitespace-nowrap">{stufenText(item)}</span>{/if}
+                                        {AUDIENCE_LABELS[item.audience] ?? item.audience ?? ''}{#if stufenText(item)}{" · "}<span class="whitespace-nowrap">{stufenText(item)}</span>{/if}
                                     </td>
                                     <td class="py-3 pr-4">
                                         <span class="px-2 py-1 rounded-full text-xs {STATUS_CLASS[item.status] ?? STATUS_CLASS.draft}">

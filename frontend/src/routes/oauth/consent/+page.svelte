@@ -92,7 +92,7 @@
                                     onchange={() => (wahl = umschalten(wahl, b.scope, info.berechtigungen))}
                                 />
                                 <span>
-                                    {b.beschriftung}{#if b.pflicht} — immer, nur lesen{/if}
+                                    {b.beschriftung}{#if b.pflicht}{" — immer, nur lesen"}{/if}
                                     {#if ERKLAERUNG[b.scope]}
                                         <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">{ERKLAERUNG[b.scope]}</span>
                                     {/if}

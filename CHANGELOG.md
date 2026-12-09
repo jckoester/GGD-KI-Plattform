@@ -14,6 +14,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Jetzt zählen sie Stunden, wie die Balken der Einheiten.
 - Stundenentwurf: Nach der Nachbereitung stand weiter „Nachbereiten“ statt „✓ nachbereitet“ mit „Rückgängig“.
 - Statistik: Die Übersicht hieß „Statistics“, die Kachel der Kosten „Costs“.
+- Fehlende Leerzeichen an 18 Stellen, etwa im Hinweis zum Budget („dazu.In den Ferien …“), im Trenner bei einem
+  Modell- oder Assistentenwechsel im Chat („chat-standard·Assistent“) und auf der Zustimmungsseite für KI-Programme.
 
 ## [0.88.0] – 2026-12-08
 

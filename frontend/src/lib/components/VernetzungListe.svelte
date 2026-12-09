@@ -19,7 +19,7 @@
             <h2 id="liste-stufe-{s.stufe}" class="font-semibold text-light-tx dark:text-dark-tx">
                 Klasse {s.stufe}
                 <span class="font-normal text-xs text-light-tx-2 dark:text-dark-tx-2">
-                    {s.schuljahr}{#if s.fassung} · Bildungsplan {fassungKurz(s.fassung)}{/if} · {lageQuelleText(s)}
+                    {s.schuljahr}{#if s.fassung}{" · Bildungsplan "}{fassungKurz(s.fassung)}{/if} · {lageQuelleText(s)}
                 </span>
             </h2>
             <ol class="mt-2 space-y-2">
