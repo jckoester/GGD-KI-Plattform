@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.1] – 2026-12-09
+
 ### Behoben
 
 - Planer: Klassenarbeiten zählen über den Einheiten nicht mehr als „nicht zugewiesen“; Puffer weiterhin.
@@ -28,8 +30,13 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Chat: Unter Textantworten fehlte „Herkunft“ (Modell, Datum, Angaben zum Zitieren) — beim Neuladen und direkt nach
   der Antwort. Nur Bilder hatten sie.
 - Planer: Die Hinweisleiste zum Überhang endete mit zwei Punkten („… am 1.7..“).
-- Jahresverlaufsplan: Die Ablaufleiste passt bei 1280 px Fensterbreite wieder ganz ins Bild; bisher fehlten die
-  letzten Wochen, sichtbar erst nach seitlichem Scrollen.
+- Jahresverlaufsplan: Die Ablaufleiste passt bei 1280 px Fensterbreite ganz ins Bild; bisher fehlten die letzten
+  Wochen, sichtbar erst nach seitlichem Scrollen.
+
+### Nach dem Update
+
+- Keine Migration, keine Änderung an der Konfiguration.
+- Beim ersten Start bettet der Abgleich der Hilfe den geänderten Abschnitt im Profil (Verbundene Programme) neu ein.
 
 ## [0.88.0] – 2026-12-08
 
