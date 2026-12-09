@@ -14,6 +14,7 @@
     import CurriculumRahmen from "$lib/components/CurriculumRahmen.svelte";
     import CurriculumBandWahl from "$lib/components/CurriculumBandWahl.svelte";
     import CurriculumAssistentKnopf from "$lib/components/CurriculumAssistentKnopf.svelte";
+    import HilfeLink from "$lib/components/HilfeLink.svelte";
     import LoadingBanner from "$lib/components/LoadingBanner.svelte";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
     import InfoBanner from "$lib/components/InfoBanner.svelte";
@@ -210,9 +211,10 @@
                 <div>
                     <ZurueckLink href={rueckwegAus($page.url.searchParams) ?? "/knowledge/curricula"} label={rueckwegAus($page.url.searchParams) ? undefined : "Curricula"} />
                     <h1
-                        class="text-2xl font-semibold text-light-tx dark:text-dark-tx"
+                        class="flex items-center gap-2 text-2xl font-semibold text-light-tx dark:text-dark-tx"
                     >
                         {curriculum.title}
+                        <HilfeLink ziel="kurzanleitung-curriculum" titel="Kurzanleitung: Curriculum in 4 Schritten" />
                     </h1>
                     <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
                         {curriculum.metadata?.schule} ·

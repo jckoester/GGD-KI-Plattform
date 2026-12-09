@@ -5,6 +5,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Neu
+
+- Hilfe: Kurzanleitung „Curriculum in 4 Schritten“ für Lehrkräfte — Entwurf öffnen, anpassen, Abdeckung ansehen,
+  veröffentlichen. Das „?“ in Ansicht und Editor eines Curriculums führt dorthin.
+
 ## [0.88.2] – 2026-12-09
 
 ### Neu

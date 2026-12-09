@@ -22,6 +22,7 @@
     import CurriculumRahmen from "$lib/components/CurriculumRahmen.svelte";
     import CurriculumBandWahl from "$lib/components/CurriculumBandWahl.svelte";
     import CurriculumAssistentKnopf from "$lib/components/CurriculumAssistentKnopf.svelte";
+    import HilfeLink from "$lib/components/HilfeLink.svelte";
     import SuccessBanner from "$lib/components/SuccessBanner.svelte";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
     import InfoBanner from "$lib/components/InfoBanner.svelte";
@@ -600,6 +601,8 @@
                     </div>
                 </div>
                 <div bind:this={topActionsEl} class="flex gap-2 items-center">
+                    <!-- Der Titel ist hier ein Eingabefeld — das „?“ steht deshalb vor den Knöpfen (BM) -->
+                    <HilfeLink ziel="kurzanleitung-curriculum" titel="Kurzanleitung: Curriculum in 4 Schritten" />
                     {#if curriculum?.status === "draft"}
                         <CurriculumAssistentKnopf {curriculum} gesperrt={dirty || saving} />
                         <CurriculumFreigabe {curriculum} gesperrt={dirty} />

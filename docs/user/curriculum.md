@@ -11,6 +11,11 @@ eines Fachs unterrichtet werden.
 > und lässt sich hier nicht ändern. Das **Curriculum** ist eure Fachschaftsarbeit darauf:
 > Kapitel, Lernsequenzen, Konkretisierungen, Material.
 
+> [!TIP]
+> **Zum ersten Mal hier?** Den Weg von der Vorlage zum veröffentlichten Curriculum in vier
+> Schritten zeigt die [Kurzanleitung](kurzanleitung-curriculum.md). Diese Seite ist zum
+> Nachschlagen.
+
 Du erreichst Curricula über **Bibliothek → Curricula** oder auf der Fachseite (**Meine Fächer** → Fach) im Reiter **Curriculum**. Oben
 verlinkt ein Curriculum den [Jahresverlaufsplan](jahresverlaufsplan.md) seiner Stufe.
 

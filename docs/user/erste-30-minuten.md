@@ -131,6 +131,9 @@ Einen **Stundenentwurf** — Thema, Verlauf, Material — legst du über das Sti
 der Zeile an (es erscheint, wenn du mit der Maus darüberfährst; auf dem Tablet steht es immer da); danach führt auch das Thema der
 Stunde hinein. Er ist kein Pflichtprogramm: Auch eine Planung ohne Entwürfe ist eine Planung.
 
+Steht das Curriculum deiner Fachschaft noch nicht in der Plattform, zeigt die
+[Kurzanleitung Curriculum](kurzanleitung-curriculum.md), wie ihr es in vier Schritten anlegt.
+
 Mehr dazu: [Unterrichtsplanung](unterrichtsplanung.md) · [Schulcurriculum](curriculum.md)
 
 ## 6. Den Tag auf der Startseite beginnen *(2 Minuten)*
