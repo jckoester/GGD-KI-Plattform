@@ -5,7 +5,7 @@
 <PageBody>
     <div class="flex items-center gap-2 mb-6 text-light-tx dark:text-dark-tx">
         <ChartNoAxesCombined class="w-6 h-6" />
-        <h1 class="text-2xl font-semibold">Statistics</h1>
+        <h1 class="text-2xl font-semibold">Statistiken</h1>
     </div>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <a
@@ -27,7 +27,7 @@
                     block no-underline"
         >
             <ReceiptEuro class="w-6 h-6 mb-2 text-light-tx-2 dark:text-dark-tx-2" />
-            <div class="font-medium text-light-tx dark:text-dark-tx">Costs</div>
+            <div class="font-medium text-light-tx dark:text-dark-tx">Kosten</div>
             <div class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
                 Budgetverbrauch nach Zeitraum und Jahrgang
             </div>

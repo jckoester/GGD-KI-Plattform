@@ -7,7 +7,7 @@ export async function load() {
     redirect(302, "/");
   }
   return {
-    title: "Statistics",
+    title: "Statistiken",
     headerColor: "bg-light-gr dark:bg-dark-gr",
     headerTextColor: "text-dark-tx dark:text-light-tx-1",
     sidebarSection: "statistics",

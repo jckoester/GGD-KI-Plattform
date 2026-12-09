@@ -91,3 +91,28 @@ describe("Wörter, die die Oberfläche nicht mehr benutzt", () => {
         expect(fundstellen(/(?<![A-Za-zäöüß])Baustein/).length).toBeGreaterThan(20)
     })
 })
+
+/**
+ * Seitentitel und Überschriften sind deutsch (Fund der Bildschirmfotos, 09.12.2026: Die Übersicht der
+ * Statistik hieß „Statistics“, die Kachel „Costs“). Geprüft werden die Titel aus `+page.js`
+ * (`title:`), die `<h1>` und die Kachelüberschriften der Übersichtsseiten — gegen englische Wörter,
+ * die als Titel naheliegen. „Prompts“ bleibt: So heißt der Menüpunkt, das Wort ist eingeführt.
+ */
+const ENGLISCHE_TITEL = /(?<![A-Za-z])(Statistics|Costs|Settings|Users|Overview|Dashboard|Models|Ratings|Operations|Texts|Holidays|Status Page)(?![A-Za-z])/
+
+describe("Seitentitel deutsch", () => {
+    it("keine englischen Titel in +page.js und <h1>", () => {
+        const routen = dateien(join(SRC, "routes"))
+        const treffer = []
+        for (const pfad of routen) {
+            const quelle = lesbar(readFileSync(pfad, "utf8"))
+            const titel = [
+                ...quelle.matchAll(/title:\s*["']([^"']+)["']/g),
+                ...quelle.matchAll(/<h1[^>]*>([^<{]+)</g),
+                ...quelle.matchAll(/font-medium[^"]*">([^<{]+)<\/div>/g),
+            ].map((m) => m[1].trim())
+            for (const t of titel) if (ENGLISCHE_TITEL.test(t)) treffer.push(`${relative(SRC, pfad)}: ${t}`)
+        }
+        expect(treffer).toEqual([])
+    })
+})
