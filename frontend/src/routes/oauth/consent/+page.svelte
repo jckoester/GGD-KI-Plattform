@@ -92,7 +92,10 @@
                                     onchange={() => (wahl = umschalten(wahl, b.scope, info.berechtigungen))}
                                 />
                                 <span>
-                                    {b.beschriftung}{#if b.pflicht}{" — immer, nur lesen"}{/if}
+                                    {b.beschriftung}
+                                    {#if b.pflicht}
+                                        <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">Immer dabei, nur lesend.</span>
+                                    {/if}
                                     {#if ERKLAERUNG[b.scope]}
                                         <span class="block text-xs text-light-tx-2 dark:text-dark-tx-2">{ERKLAERUNG[b.scope]}</span>
                                     {/if}
@@ -111,7 +114,7 @@
                 <div>
                     <dt class="text-light-tx-2 dark:text-dark-tx-2">Dauer</dt>
                     <dd class="text-light-tx dark:text-dark-tx">
-                        {info.tage} Tage; beenden kannst du die Verbindung jederzeit im Profil unter „Zugangstoken“.
+                        {info.tage} Tage; beenden kannst du die Verbindung jederzeit im Profil unter „Verbindungen“ → „Verbundene Programme“.
                     </dd>
                 </div>
             </dl>

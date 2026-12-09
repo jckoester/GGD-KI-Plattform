@@ -22,6 +22,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   Warnung“ statt „warning“); „Seitentext geändert“ und „Krisenmeldung angelegt“ statt „Site-Text“ und „Krisen-Flag“.
 - Stundenentwurf: Bei schmalerem Fenster drückte die Knopfleiste den Titel zusammen („Metalle re…“); sie rutscht jetzt
   unter den Titel.
+- Zustimmungsseite für KI-Programme: nennt, wo die Verbindung im Profil steht („Verbindungen“ → „Verbundene Programme“);
+  die feste Berechtigung trägt den Zusatz „Immer dabei, nur lesend“ in einer eigenen Zeile.
 
 ## [0.88.0] – 2026-12-08
 

@@ -305,7 +305,7 @@ Lass nur zu, wenn du die Verbindung gerade selbst angestoßen hast. Kommt die Se
 
 Andere Programme, die das Verbinden auf diese Weise beherrschen (etwa ChatGPT oder Microsoft 365 Copilot), nutzen dieselbe Adresse. Wie man sie dort einträgt, hängt vom Programm und vom Abo ab.
 
-**Verbundene Programme** stehen im Profil unter „Zugangstoken“, mit dem Datum der Verbindung, ihren Berechtigungen, dem Datum, an dem du die Nutzungsvereinbarung bestätigt hast, und wann sie zuletzt benutzt wurden. Dort beendest du eine Verbindung; das wirkt sofort. Nach 90 Tagen endet sie von selbst, dann verbindest du neu.
+**Verbundene Programme** stehen im Profil unter „Verbindungen“, im Abschnitt „Zugangstoken“, mit dem Datum der Verbindung, ihren Berechtigungen, dem Datum, an dem du die Nutzungsvereinbarung bestätigt hast, und wann sie zuletzt benutzt wurden. Dort beendest du eine Verbindung; das wirkt sofort. Nach 90 Tagen endet sie von selbst, dann verbindest du neu.
 
 #### Unterrichtsplanung freigeben
 
