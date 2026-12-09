@@ -12,6 +12,7 @@
     import { ChevronLeft, ChevronRight, ScrollText } from "@lucide/svelte";
     import { getAuditKatalog, getAuditLog } from "$lib/api.js";
     import { datenText, zielText } from "$lib/auditanzeige.js";
+    import { rolleText } from "$lib/rollen.js";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
     import InfoBanner from "$lib/components/InfoBanner.svelte";
     import LoadingBanner from "$lib/components/LoadingBanner.svelte";
@@ -111,7 +112,7 @@
     </div>
 
     <InfoBanner
-        message={"Sicherheitsrelevante Ereignisse: gescheiterte Anmeldungen, Änderungen in der Verwaltung, Krisen-Flags, Löschläufe. Ohne Inhalte — kein Chat- oder Meldungstext. Personen erscheinen als Pseudonym; aufgelöst wird hier nichts. Die Einträge lassen sich nicht ändern oder löschen; sie verfallen nach Frist" +
+        message={"Sicherheitsrelevante Ereignisse: gescheiterte Anmeldungen, Änderungen in der Verwaltung, Krisenmeldungen, Löschläufe. Ohne Inhalte — kein Chat- oder Meldungstext. Personen erscheinen als Pseudonym; aufgelöst wird hier nichts. Die Einträge lassen sich nicht ändern oder löschen; sie verfallen nach Frist" +
             (kategorien.length ? ` (${kategorien.map(fristText).join(", ")}).` : ".")}
     />
 
@@ -242,14 +243,14 @@
                                         <span class="text-light-tx-2 dark:text-dark-tx-2">—</span>
                                     {/if}
                                     {#if e.actor_role}
-                                        <div class="text-xs text-light-tx-2 dark:text-dark-tx-2">{e.actor_role}</div>
+                                        <div class="text-xs text-light-tx-2 dark:text-dark-tx-2">{rolleText(e.actor_role)}</div>
                                     {/if}
                                 </td>
                                 <td class="px-3 py-2 text-light-tx-2 dark:text-dark-tx-2 font-mono text-xs">
                                     {zielText(e.target_type, e.target_id) || "—"}
                                 </td>
                                 <td class="px-3 py-2 text-light-tx-2 dark:text-dark-tx-2 text-xs break-words">
-                                    {datenText(e.payload) || "—"}
+                                    {datenText(e.payload, e.event_type) || "—"}
                                 </td>
                             </tr>
                         {/each}

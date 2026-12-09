@@ -479,7 +479,7 @@ ausgenommen der Aufräum-Lauf und die Kontolöschung).
 |---|---|---|
 | Anmeldung (`auth`) | gescheiterte Anmeldungen (mit Grund, **ohne** Benutzernamen), abgelehnte Bestätigungen der Anmeldung (Step-up), Sperren der Drossel (höchstens ein Eintrag je Person, Bereich und Viertelstunde), abgewiesene Rückmeldungen gesperrter Personen, Beginn und Ende des Vorschaumodus (Klasse, Gruppe) | 180 Tage |
 | Verwaltung (`admin`) | Assistenten freigegeben, abgelehnt, aktiviert, deaktiviert, gelöscht; Modell-Freischaltung; Wochenbeträge und Zuschläge; Guardrail-Prompt; Site-Texte; Ferienkalender; beendete Sitzungen; Statuswechsel von Rückmeldungen | 2 Jahre |
-| Moderation (`moderation`) | Krisen-Flag angelegt (Kategorie und Schwere), Krisen-Flag erledigt | 1 Jahr |
+| Moderation (`moderation`) | Krisenmeldung angelegt (Kategorie und Schwere), Krisenmeldung erledigt | 1 Jahr |
 | System (`system`) | Ergebnisse der Löschläufe für Konten, Chats und Audit-Log sowie des Lebenszyklus der Bibliothek (Anzahlen) | 90 Tage |
 
 Den Aufräum-Lauf `cleanup_audit_log` zeigt die Tabelle der [automatischen Läufe](#automatische-läufe-cron-jobs).
