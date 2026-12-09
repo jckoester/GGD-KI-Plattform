@@ -110,3 +110,4 @@ cd frontend && npm install && npm run dev
 - [Hinweise auf Neuerungen](neuigkeiten.md) — Hinweise auf der Startseite schreiben, wer sie sieht
 - [Einrichtung beim ersten Login](einrichtung.md) — wann der Dialog aufgeht, was er speichert, wie eine Seite dazukommt; seit 0.47 auch für Schüler:innen (Stichtag je Rolle, Vorschau)
 - [Produktseite](produktseite.md) — öffentliche Seite auf GitHub Pages: Vorbau, Wächter gegen fremde Server, Name der Software, Veröffentlichen (seit 0.87)
+- [Bildschirmfotos](bildschirmfotos.md) — Bilder für Hilfe und Produktseite aus einem Skript: Foto-Datenbank, Stundenplan ohne WebUntis, Chat-Mitschnitte, Szenen, Einsetzen, Wächter

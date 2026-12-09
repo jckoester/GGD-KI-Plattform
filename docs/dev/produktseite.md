@@ -142,6 +142,8 @@ und `backend/app/context/hilfe.py`, dazu `frontend/Dockerfile`, `docker-compose.
 - **Baustein eines Einstiegs:** Aufbau wie in der Szenarien-Matrix — Ausgangslage, Ablauf in drei
   Bildern, was dahinter geschieht, Kernbotschaft, Grenze. Die Produktseite **siezt**; die Nummer des
   Bausteins (L7, U5 …) steht nur als Kommentar darüber.
+- **Bilder** liegen unter `site/seiten/bilder/` und entstehen aus der Szenenliste (Kennung = Nummer des
+  Bausteins, `L1-1`, `U5-2` …), mit Alternativtext: [Bildschirmfotos](bildschirmfotos.md).
 
 ## Veröffentlichen
 

@@ -73,6 +73,10 @@ Darüber steht der Kasten „Von deiner Schule“ aus dem Site-Text `hilfe` (Ein
   Suchtreffern steht das Wort, ebenso im Hilfe-Kontext für das Modell (`ohne_symbole` in
   `app/context/hilfe.py`). Ein neues Symbol trägt man in beiden Listen ein; `test_hilfe_symbole.py`
   vergleicht sie, `lib/hilfe_symbole.test.js` meldet unbekannte Namen in `docs/user`.
+- **Bilder** liegen unter `frontend/static/help-images/<Stelle>.png` und entstehen aus einem Skript; eine
+  Stelle, die ein Bild bekommen soll, trägt bis dahin die Marke `<!-- bild: <Stelle> — Beschreibung -->`.
+  Wie man fotografiert und einsetzt: [Bildschirmfotos](bildschirmfotos.md). Wächter
+  `lib/bilder_waechter.test.js`.
 
 ## Suche
 
