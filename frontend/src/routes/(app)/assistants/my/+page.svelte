@@ -57,7 +57,8 @@
   let loading = $state(true);
   let error = $state(null);
   let success = $state(null);
-  let statusFilter = $state(null);
+  // "" wie die Option „Alle“ — mit null zeigte das Auswahlfeld nichts an (Fund vom 09.12.2026).
+  let statusFilter = $state("");
   let deleteTarget = $state(null);
   let deleteLoading = $state(false);
   let submitTarget = $state(null);

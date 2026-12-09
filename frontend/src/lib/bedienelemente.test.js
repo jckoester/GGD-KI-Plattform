@@ -155,3 +155,22 @@ describe("⚠️ Wächter: Bedienelemente", () => {
         expect(istSekundaererKnopf("px-3 py-1 rounded border border-light-ui-3 dark:border-dark-ui-3 {a ? 'x' : 'y'}")).toBe(false);
     });
 });
+
+/**
+ * Ein Auswahlfeld, das mit `null` startet, zeigt nichts an, wenn die Option für „alle“ den Wert ""
+ * hat — kein `<option>` passt (Fund der Bildschirmfotos, 09.12.2026: „Meine Assistenten“).
+ */
+describe("Auswahlfeld mit leerer Option startet mit \"\"", () => {
+    it("kein $state(null) an einem <select> mit <option value=\"\">", () => {
+        const treffer = []
+        for (const pfad of svelteDateien(join(import.meta.dirname, ".."))) {
+            const quelle = readFileSync(pfad, "utf8")
+            for (const m of quelle.matchAll(/<select[^>]*bind:value=\{([A-Za-z_$][\w$]*)\}[^>]*>([\s\S]*?)<\/select>/g)) {
+                if (!/<option value=""/.test(m[2])) continue
+                const start = quelle.match(new RegExp(`let\\s+${m[1].replace("$", "\\$")}\\s*=\\s*\\$state\\(\\s*(null|undefined)?\\s*\\)`))
+                if (start) treffer.push(`${pfad}: ${m[1]}`)
+            }
+        }
+        expect(treffer).toEqual([])
+    })
+})

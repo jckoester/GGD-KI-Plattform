@@ -24,6 +24,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
   unter den Titel.
 - Zustimmungsseite für KI-Programme: nennt, wo die Verbindung im Profil steht („Verbindungen“ → „Verbundene Programme“);
   die feste Berechtigung trägt den Zusatz „Immer dabei, nur lesend“ in einer eigenen Zeile.
+- Meine Assistenten: Der Filter „Status“ zeigte beim Öffnen nichts an statt „Alle“.
 
 ## [0.88.0] – 2026-12-08
 
