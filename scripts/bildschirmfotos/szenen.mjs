@@ -10,9 +10,18 @@ import path from 'node:path'
 export const ZIELORDNER = ['frontend/static/help-images/', 'site/seiten/bilder/']
 
 /** Was ein Schritt tun kann — je Schritt genau einer dieser Schlüssel. */
-export const SCHRITTE = ['klick', 'tippe', 'warte', 'warte_ms', 'druecke', 'zeige']
+export const SCHRITTE = ['klick', 'tippe', 'warte', 'warte_ms', 'druecke', 'zeige', 'scrolle', 'waehle', 'warte_chat']
 
 const KENNUNG = /^[a-z0-9][a-z0-9_\-/.]*$/i
+/** Name eines Chat-Mitschnitts (`chat:` an der Szene); die Dateien heißen `<name>-<n>.json`. */
+const MITSCHNITT = /^[a-z0-9][a-z0-9_-]*$/i
+/**
+ * Platzhalter in der Adresse: `{chat:L2}` wird zur Konversation des Mitschnitts L2, `{id:curriculum}`
+ * zu einer Kennung der Foto-Datenbank (data/foto/kennungen.json aus `umgebung.sh fuellen`),
+ * `{oauth:anfrage}` zu einer frischen Anfrage eines KI-Programms (gilt zehn Minuten).
+ */
+const PLATZHALTER = /\{(chat|id|oauth):([^}]+)\}/g
+export const PLATZHALTER_ARTEN = ['chat', 'id', 'oauth']
 
 export async function ladeSzenen(datei) {
   const { readFile } = await import('node:fs/promises')
@@ -49,6 +58,14 @@ export function pruefeSzenen(liste) {
     if (!(a === 'fenster' || a === 'seite' || (typeof a === 'object' && typeof a.element === 'string'))) {
       fehler.push(`${wo}: \`ausschnitt\` ist „fenster“, „seite“ oder { element: <Selektor> }.`)
     }
+    if (s?.chat != null && !MITSCHNITT.test(String(s.chat))) {
+      fehler.push(`${wo}: \`chat\` ist ein Name aus Buchstaben, Ziffern, - und _.`)
+    }
+    for (const [, art, name] of String(s?.adresse ?? '').matchAll(PLATZHALTER)) {
+      if (art === 'chat' && !(liste.szenen ?? []).some((x) => x?.chat === name)) {
+        fehler.push(`${wo}: \`{chat:${name}}\` — keine Szene nimmt den Mitschnitt „${name}“ auf.`)
+      }
+    }
     for (const [j, schritt] of (s?.schritte ?? []).entries()) {
       const art = Object.keys(schritt ?? {})
       if (art.length !== 1 || !SCHRITTE.includes(art[0])) {
@@ -69,4 +86,32 @@ export function waehleSzenen(szenen, auswahl = []) {
 /** Zielpfad: im Repository, oder bei `--probe` unter einem Ordner außerhalb (nichts wird eingecheckt). */
 export function zielPfad(szene, { wurzel, probe = null }) {
   return path.join(probe ?? wurzel, szene.ziel)
+}
+
+/** Datei des n-ten Chat-Aufrufs (ab 1) eines Mitschnitts. */
+export function mitschnittDatei(ordner, name, n) {
+  return path.join(ordner, `${name}-${n}.json`)
+}
+
+/** Die Platzhalter einer Adresse als [Art, Name]. */
+export function platzhalter(adresse) {
+  return [...String(adresse).matchAll(PLATZHALTER)].map(([, art, name]) => [art, name])
+}
+
+const FEHLT = {
+  chat: (n) => `Mitschnitt „${n}“ fehlt — erst mit --aufnehmen aufnehmen.`,
+  id: (n) => `Kennung „${n}“ fehlt in data/foto/kennungen.json — erst umgebung.sh fuellen.`,
+  oauth: (n) => `OAuth-Platzhalter „${n}“ unbekannt.`,
+}
+
+/**
+ * Setzt die Platzhalter ein. `wert(art, name)` liefert den Wert oder null; ein fehlender Wert ist
+ * ein Fehler mit dem Weg, ihn zu beschaffen.
+ */
+export function setzeEin(adresse, wert) {
+  return adresse.replace(PLATZHALTER, (_, art, name) => {
+    const w = wert(art, name)
+    if (w == null || w === '') throw new Error(FEHLT[art](name))
+    return encodeURIComponent(String(w))
+  })
 }

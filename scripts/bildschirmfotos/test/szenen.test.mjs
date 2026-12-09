@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import { pruefeSzenen, waehleSzenen, zielPfad } from '../szenen.mjs'
+import { mitschnittDatei, pruefeSzenen, setzeEin, waehleSzenen, zielPfad } from '../szenen.mjs'
 
 const gut = () => ({
   konten: { lehrerin: { benutzer: 'x' } },
@@ -58,4 +58,29 @@ test('Probe schreibt außerhalb des Repositorys', () => {
   const s = gut().szenen[0]
   assert.equal(zielPfad(s, { wurzel: '/repo', probe: '/tmp/b' }), '/tmp/b/frontend/static/help-images/chat/eingabefeld.png')
   assert.equal(zielPfad(s, { wurzel: '/repo' }), '/repo/frontend/static/help-images/chat/eingabefeld.png')
+})
+
+test('Mitschnitt: Name ohne Sonderzeichen, Platzhalter nur für aufgenommene Mitschnitte', () => {
+  const l = gut()
+  l.szenen[0].chat = 'L2'
+  l.szenen.push({ ...l.szenen[0], id: 'L2-3', chat: undefined, adresse: '/chat?id={chat:L2}', ziel: 'site/seiten/bilder/l2-3.png' })
+  assert.deepEqual(pruefeSzenen(l), [])
+  l.szenen[1].adresse = '/chat?id={chat:L9}'
+  assert.match(pruefeSzenen(l).join(), /Mitschnitt „L9“/)
+  l.szenen[0].chat = 'L 2'
+  assert.match(pruefeSzenen(l).join(), /`chat`/)
+})
+
+test('Platzhalter werden zu Konversation und Kennung; fehlt einer, ein lesbarer Fehler', () => {
+  const werte = { chat: { L2: 'abc-123' }, id: { gruppe_8b: 1 } }
+  const wert = (art, name) => werte[art]?.[name] ?? null
+  assert.equal(setzeEin('/chat?id={chat:L2}', wert), '/chat?id=abc-123')
+  assert.equal(setzeEin('/subjects/chemie/groups/{id:gruppe_8b}/planner', wert), '/subjects/chemie/groups/1/planner')
+  assert.equal(setzeEin('/workshop', () => null), '/workshop')
+  assert.throws(() => setzeEin('/chat?id={chat:L1}', wert), /--aufnehmen/)
+  assert.throws(() => setzeEin('/x/{id:fehlt}', wert), /fuellen/)
+})
+
+test('Mitschnitt-Dateien je Aufruf gezählt ab 1', () => {
+  assert.equal(mitschnittDatei('/a', 'L1', 2), '/a/L1-2.json')
 })

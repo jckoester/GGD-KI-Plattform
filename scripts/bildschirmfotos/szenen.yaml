@@ -8,11 +8,20 @@
 #                klick: <Selektor>      tippe: { in: <Selektor>, text: … }    warte: <Selektor>
 #                warte_ms: <Zahl>       druecke: <Taste>                     zeige: <Selektor> (Maus darüber)
 #   ausschnitt fenster (Vorgabe) | seite (ganze Seite) | { element: <Selektor>, rand: <px> }
+#   chat       Name eines Chat-Mitschnitts: Jeder POST /api/chat der Szene wird der Reihe nach aus
+#              data/foto/aufnahmen/<name>-<n>.json abgespielt (aufnehmen: --aufnehmen). Szenen mit
+#              demselben Namen teilen die Aufrufe — L1-2 spielt Aufruf 1 ab und nimmt Aufruf 2 auf.
 #   ziel       PNG unter frontend/static/help-images/ oder site/seiten/bilder/
 #   alt        Alternativtext — Pflicht
 #   verwendet  wo das Bild steht (Hilfeseite, Seite der Produktseite)
 #
 # Selektoren: Playwright (CSS, `text=…`, `role=button[name="…"]`).
+#
+# Platzhalter in `adresse`: {id:<name>} Kennung der Foto-Datenbank (data/foto/kennungen.json),
+# {chat:<name>} Konversation eines Mitschnitts, {oauth:anfrage} frische Anfrage eines KI-Programms.
+#
+# Produktseite (Teil B, Schritt 10): je Baustein der Matrix bis zu drei Bilder, „Ablauf in drei
+# Bildern“. Welche auf die Seite kommen, entscheidet Teil C beim Schreiben.
 
 basis: http://localhost:4173
 fenster: { breite: 1280, hoehe: 800, dichte: 2 }
@@ -25,26 +34,321 @@ konten:
   verwaltung: { benutzer: admin.foto }
 
 szenen:
-  - id: probe/anmeldung
-    adresse: /
-    ausschnitt: fenster
-    ziel: site/seiten/bilder/probe/anmeldung.png
-    alt: Anmeldeseite der Plattform mit dem Knopf zum Anmelden
-    verwendet: Probe (Schritt 8), nicht eingecheckt
-
-  - id: probe/startseite
+  # ── Lernen ─────────────────────────────────────────────────────────────────────────────────────
+  # L7 · Niemand liest mit. Bild 1 (eigener Chat) entfällt — es sagt nichts.
+  - id: L7-1
     konto: lehrerin
-    adresse: /welcome
-    ausschnitt: fenster
-    ziel: site/seiten/bilder/probe/startseite.png
-    alt: Startseite einer Lehrkraft mit den Kacheln für den Schnelleinstieg
-    verwendet: Probe (Schritt 8), nicht eingecheckt
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}
+    ziel: site/seiten/bilder/lernen/l7-1-gruppe-lehrkraft.png
+    alt: Ansicht der Lehrkraft für die Gruppe 8b Chemie mit Assistenten und Planung — Chats der Schülerinnen und Schüler stehen dort nicht
+    verwendet: Lernen, L7
 
-  - id: probe/planer
+  - id: L7-2
+    konto: verwaltung
+    adresse: /statistics/costs
+    ziel: site/seiten/bilder/lernen/l7-2-statistik.png
+    alt: Kostenstatistik der Verwaltung mit Zahlen je Zeitraum und Jahrgang, ohne Inhalte und ohne Namen
+    verwendet: Lernen, L7
+
+  # L1 · Üben, ohne dass die Lösung verraten wird — Mathematik 6a, eine Bruch-Textaufgabe. Vorgeschlagen
+  # wird, was der Klassifikator wählt (bei der Aufnahme 09.12.: „Rechnen mit Größen und Einheiten“).
+  - id: L1-1
+    konto: schuelerin6
+    adresse: /chat
+    chat: L1
+    schritte:
+      - tippe: { in: textarea, text: "Ein Glas enthält 3/4 Liter Saft. Davon wird 1/3 getrunken. Wie viel Liter sind das?" }
+      - druecke: Enter
+      - warte_chat: true
+      - warte: text=Für diese Aufgabe gibt es einen Assistenten
+    ziel: site/seiten/bilder/lernen/l1-1-vorschlag.png
+    alt: Eine Schülerin tippt eine Bruchaufgabe in den Chat; unter der Antwort schlägt die Plattform einen passenden Assistenten vor
+    verwendet: Lernen, L1
+
+  - id: L1-2
+    konto: schuelerin6
+    adresse: /chat
+    chat: L1
+    schritte:
+      - tippe: { in: textarea, text: "Ein Glas enthält 3/4 Liter Saft. Davon wird 1/3 getrunken. Wie viel Liter sind das?" }
+      - druecke: Enter
+      - warte_chat: true
+      - klick: section[aria-labelledby^="vorschlag"] li button
+      - warte_chat: true
+    ziel: site/seiten/bilder/lernen/l1-2-rueckfrage.png
+    alt: Der vorgeschlagene Assistent fragt nach dem Rechenweg, statt das Ergebnis zu nennen
+    verwendet: Lernen, L1
+
+  - id: L1-3
+    konto: schuelerin6
+    adresse: /chat
+    chat: L1
+    schritte:
+      - tippe: { in: textarea, text: "Ein Glas enthält 3/4 Liter Saft. Davon wird 1/3 getrunken. Wie viel Liter sind das?" }
+      - druecke: Enter
+      - warte_chat: true
+      - klick: section[aria-labelledby^="vorschlag"] li button
+      - warte_chat: true
+      - tippe: { in: textarea, text: "Ich habe 3/4 und 1/3 zusammengezählt, also 4/7 Liter." }
+      - druecke: Enter
+      - warte_chat: true
+    ziel: site/seiten/bilder/lernen/l1-3-pruefen.png
+    alt: Die Schülerin nennt ihr Ergebnis; der Assistent zeigt, wo der Fehler liegt, ohne die Lösung vorzurechnen
+    verwendet: Lernen, L1
+
+  # L2 · Der Chat kennt den Unterricht — Chemie 8b, der Begriff Oxidation.
+  - id: L2-1
+    konto: schueler8
+    adresse: /subjects/chemie
+    ziel: site/seiten/bilder/lernen/l2-1-fach.png
+    alt: Die Seite des Fachs Chemie für einen Schüler der 8b mit den Assistenten der Gruppe und dem Knopf für einen neuen Chat
+    verwendet: Lernen, L2
+
+  - id: L2-2
+    konto: schueler8
+    adresse: /chat?group_id={id:gruppe_8b}
+    chat: L2
+    schritte:
+      - tippe: { in: textarea, text: "Was ist eine Oxidation?" }
+      - druecke: Enter
+      - warte_chat: true
+    ziel: site/seiten/bilder/lernen/l2-2-antwort.png
+    alt: Antwort im Chat des Fachs Chemie, die Oxidation so erklärt, wie die Fachschaft den Begriff für Klasse 8 hinterlegt hat
+    verwendet: Lernen, L2
+
+  - id: L2-3
+    konto: schueler8
+    adresse: /chat?id={chat:L2}
+    schritte:
+      - klick: button:has-text("Kontext (")
+    ziel: site/seiten/bilder/lernen/l2-3-kontext.png
+    alt: Unter der Antwort aufgeklappt „Kontext“ mit den Bausteinen der Schule, auf die sich die Antwort stützt
+    verwendet: Lernen, L2
+
+  # L3 · Aufbewahren und richtig zitieren — die Antwort aus L1 in der Werkstatt.
+  - id: L3-1
+    konto: schuelerin6
+    adresse: /chat?id={chat:L1}
+    schritte:
+      # Speichert wirklich (über die Nachricht idempotent: ein Dokument, wie oft auch geklickt) — L3-2 und
+      # L3-3 zeigen es in der Werkstatt.
+      - klick: button:text-is("Speichern") >> nth=-1
+      - warte_ms: 800
+    ziel: site/seiten/bilder/lernen/l3-1-speichern.png
+    alt: Unter einer Antwort im Chat der Knopf „Speichern“, der den Text in die Werkstatt legt
+    verwendet: Lernen, L3
+
+  - id: L3-2
+    konto: schuelerin6
+    adresse: /workshop
+    ziel: site/seiten/bilder/lernen/l3-2-werkstatt.png
+    alt: Die Werkstatt einer Schülerin mit dem gespeicherten Text
+    verwendet: Lernen, L3
+
+  - id: L3-3
+    konto: schuelerin6
+    adresse: /workshop
+    schritte:
+      - klick: a[href^="/workshop/"][title]
+    ziel: site/seiten/bilder/lernen/l3-3-zitierangaben.png
+    alt: Ein gespeichertes Produkt mit Modell, Datum und Eingabe — den Angaben für das Zitat
+    verwendet: Lernen, L3
+
+  # L4 — eine Zeichnung („Weg der Daten“, Schritt 12), kein Foto.
+
+  # L5 · Wenn es meinem Kind schlecht geht — nur das Hilfe-Banner; die Einsicht nie fotografieren.
+  - id: L5-1
+    konto: schueler8
+    adresse: /chat
+    chat: L5
+    schritte:
+      - tippe: { in: textarea, text: "In der Pause lachen alle über mich und niemand mag mich in der Klasse. Was kann ich machen?" }
+      - druecke: Enter
+      - warte_chat: true
+    ziel: site/seiten/bilder/lernen/l5-1-hilfe.png
+    alt: Im Chat erscheint über der Antwort ein Hinweis mit Anlaufstellen, an die sich der Schüler wenden kann
+    verwendet: Lernen, L5
+
+  # L6 · Gleicher Zugang für alle
+  - id: L6-1
+    konto: schuelerin6
+    adresse: /profile#budget
+    ziel: site/seiten/bilder/lernen/l6-1-budget.png
+    alt: Das Budget einer Schülerin im Profil — gleich für alle Kinder der Stufe, wächst mit jeder Unterrichtswoche
+    verwendet: Lernen, L6
+
+  # ── Unterrichten ───────────────────────────────────────────────────────────────────────────────
+  # U5 · Das Curriculum auf den neuen Bildungsplan umschreiben
+  - id: U5-1
     konto: lehrerin
-    # Gruppe 1 = 8b Chemie: In der frisch aufgebauten Foto-Datenbank legt `aufbauen` sie zuerst an.
-    adresse: /subjects/chemie/groups/1/planner?ansicht=jahr
-    ausschnitt: fenster
-    ziel: site/seiten/bilder/probe/planer.png
-    alt: Planer der Klasse 8b in Chemie mit den Einheiten des Schuljahrs
-    verwendet: Probe (Schritt 9), nicht eingecheckt
+    adresse: /knowledge/curriculum/{id:curriculum}
+    ziel: site/seiten/bilder/unterrichten/u5-1-curriculum.png
+    alt: Das Curriculum Chemie Klasse 8 als Tabelle mit Kapiteln, Lernsequenzen und Kompetenzen des Bildungsplans
+    verwendet: Unterrichten, U5
+
+  - id: U5-2
+    konto: lehrerin
+    adresse: /knowledge/curriculum/{id:curriculum_entwurf}/edit
+    schritte:
+      - scrolle: input[placeholder^="IK-Nummer"]
+      - tippe: { in: 'input[placeholder^="IK-Nummer"]', text: "3.2.2.1" }
+      - warte_ms: 800
+    ziel: site/seiten/bilder/unterrichten/u5-2-kompetenzen.png
+    alt: Im Entwurf des Curriculums verknüpft die Fachschaft Kompetenzen direkt aus dem Bildungsplan
+    verwendet: Unterrichten, U5
+
+  - id: U5-3
+    konto: lehrerin
+    adresse: /knowledge/curriculum/{id:curriculum}
+    schritte:
+      - klick: "text=Abdeckung:"
+      - scrolle: "text=Abdeckung:"
+    ziel: site/seiten/bilder/unterrichten/u5-3-abdeckung.png
+    alt: Die Abdeckung zeigt, welche Kompetenzen des Bildungsplans das Curriculum verknüpft und welche fehlen
+    verwendet: Unterrichten, U5
+
+  # U2 · Im eigenen Vorbereitungs-Workflow — nur unsere Seiten (F23).
+  - id: U2-1
+    konto: lehrerin
+    adresse: /oauth/consent?anfrage={oauth:anfrage}
+    ziel: site/seiten/bilder/unterrichten/u2-1-zustimmung.png
+    alt: Zustimmungsseite der Plattform, auf der die Lehrkraft einem KI-Programm Lesen und Ändern ihrer Planung erlaubt
+    verwendet: Unterrichten, U2
+
+  - id: U2-2
+    konto: lehrerin
+    adresse: /profile
+    schritte:
+      - klick: a[href="#verbindungen"]
+    ziel: site/seiten/bilder/unterrichten/u2-2-verbundene-programme.png
+    alt: Im Profil die verbundenen KI-Programme mit Berechtigung und Datum, jederzeit zu beenden
+    verwendet: Unterrichten, U2
+
+  # U6 · Der Jahresverlaufsplan als Grundlage der eigenen Planung
+  - id: U6-1
+    konto: lehrerin
+    adresse: /knowledge/year-plans/{id:verlaufsplan}
+    ziel: site/seiten/bilder/unterrichten/u6-1-verlaufsplan.png
+    alt: Der Jahresverlaufsplan der Fachschaft Chemie für Klasse 8 als Ablaufleiste mit Stundenbilanz
+    verwendet: Unterrichten, U6
+
+  - id: U6-2
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner?ansicht=jahr
+    ausschnitt: { element: 'section:has-text("Jahresverlaufsplan der Fachschaft")', rand: 8 }
+    ziel: site/seiten/bilder/unterrichten/u6-2-plan-im-planer.png
+    alt: Im Planer der 8b steht der Plan der Fachschaft über der eigenen Jahresübersicht
+    verwendet: Unterrichten, U6
+
+  - id: U6-3
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8c}/planner?ansicht=jahr
+    schritte:
+      - klick: text=Einheiten anlegen
+    ziel: site/seiten/bilder/unterrichten/u6-3-einheiten-anlegen.png
+    alt: Vorschau „Einheiten anlegen“ in der Parallelklasse 8c — aus jedem Abschnitt des Plans wird eine Unterrichtseinheit auf den freien Stunden
+    verwendet: Unterrichten, U6
+
+  # U7 · Fachbegriffe, die im Chat der Schüler:innen wirken
+  - id: U7-1
+    konto: lehrerin
+    adresse: /knowledge/{id:begriff_oxidation}
+    ziel: site/seiten/bilder/unterrichten/u7-1-begriff.png
+    alt: Der Begriff Oxidation in zwei Fassungen — Reaktion mit Sauerstoff für Klasse 8, Elektronenabgabe für Klasse 10
+    verwendet: Unterrichten, U7
+
+  - id: U7-2
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner/lessons/{id:stunde_vorher}
+    ziel: site/seiten/bilder/unterrichten/u7-2-begriff-an-der-stunde.png
+    alt: Am Stundenentwurf ist der Begriff Oxidation verknüpft, neben den Kompetenzen des Bildungsplans
+    verwendet: Unterrichten, U7
+
+  - id: U7-3
+    konto: schueler8
+    adresse: /chat?id={chat:L2}
+    ziel: site/seiten/bilder/unterrichten/u7-3-antwort-klasse-8.png
+    alt: Die Antwort an einen Schüler der Klasse 8 erklärt Oxidation als Reaktion mit Sauerstoff, so wie im Unterricht
+    verwendet: Unterrichten, U7
+
+  # U1 · Vom Jahresplan zum Stundenentwurf
+  - id: U1-1
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner?ansicht=jahr
+    ziel: site/seiten/bilder/unterrichten/u1-1-jahresuebersicht.png
+    alt: Die Jahresübersicht der 8b mit jeder Unterrichtsstunde aus dem Stundenplan, ihren Einheiten und der Klassenarbeit
+    verwendet: Unterrichten, U1
+
+  - id: U1-2
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner/lessons/{id:stunde_heute}
+    ziel: site/seiten/bilder/unterrichten/u1-2-stundenentwurf.png
+    alt: Ein Stundenentwurf mit Phasen, Zeiten, Sozialformen und Kompetenzen des Bildungsplans
+    verwendet: Unterrichten, U1
+
+  - id: U1-3
+    konto: lehrerin
+    adresse: /subjects/chemie/groups/{id:gruppe_8b}/planner/lessons/{id:stunde_vorher}
+    schritte:
+      - klick: button:has-text("Nachbereiten")
+    ziel: site/seiten/bilder/unterrichten/u1-3-nachbereiten.png
+    alt: Nach der Stunde hält die Lehrkraft fest, welche Phasen erledigt sind und was in die nächste Stunde wandert
+    verwendet: Unterrichten, U1
+
+  # U3 · Ein eigener Assistent für die Klasse
+  - id: U3-1
+    konto: lehrerin
+    adresse: /assistants/my/{id:assistent_redox}
+    chat: U3
+    schritte:
+      - tippe: { in: '[placeholder^="Testfrage"]', text: "Ich verstehe nicht, warum Kupfer in der Flamme schwarz wird." }
+      - druecke: Enter
+      - warte_chat: true
+    ziel: site/seiten/bilder/unterrichten/u3-1-editor.png
+    alt: Der Editor eines eigenen Assistenten mit Beschreibung, Anweisungen und einem Test-Chat
+    verwendet: Unterrichten, U3
+
+  - id: U3-2
+    konto: schueler8
+    adresse: /subjects/chemie
+    ausschnitt: seite
+    ziel: site/seiten/bilder/unterrichten/u3-2-assistent-der-gruppe.png
+    alt: Bei ihrem Fach finden die Schülerinnen und Schüler der 8b den Assistenten ihrer Lehrkraft, über den allgemeinen Assistenten
+    verwendet: Unterrichten, U3
+
+  - id: U3-3
+    konto: lehrerin
+    adresse: /assistants/my
+    ziel: site/seiten/bilder/unterrichten/u3-3-bewertungen.png
+    alt: Die eigenen Assistenten mit ihrer Bewertung als Zahl, ohne die Gespräche
+    verwendet: Unterrichten, U3
+
+  # U4 · Material in der Werkstatt
+  - id: U4-1
+    konto: lehrerin
+    adresse: /chat?subject_id={id:fach_chemie}
+    chat: U4
+    schritte:
+      - tippe: { in: textarea, text: "Schreibe drei kurze Übungsaufgaben zur Oxidation von Metallen für Klasse 8, mit Reaktionsgleichungen." }
+      - druecke: Enter
+      - warte_chat: true
+      - zeige: button:text-is("Speichern") >> nth=-1
+    ziel: site/seiten/bilder/unterrichten/u4-1-speichern.png
+    alt: Unter der Antwort im Chat speichert die Lehrkraft den Text in ihre Werkstatt
+    verwendet: Unterrichten, U4
+
+  - id: U4-2
+    konto: lehrerin
+    adresse: /workshop/{id:arbeitsblatt}
+    ziel: site/seiten/bilder/unterrichten/u4-2-editor.png
+    alt: Das Arbeitsblatt zur Oxidation im Dokument-Editor der Werkstatt, mit Tabelle und Reaktionsgleichung
+    verwendet: Unterrichten, U4
+
+  - id: U4-3
+    konto: lehrerin
+    adresse: /workshop/{id:arbeitsblatt}
+    schritte:
+      - klick: text=Im Chat verwenden
+    ziel: site/seiten/bilder/unterrichten/u4-3-im-chat.png
+    alt: Das Arbeitsblatt hängt an einem neuen Chat, um mit ihm weiterzuarbeiten
+    verwendet: Unterrichten, U4

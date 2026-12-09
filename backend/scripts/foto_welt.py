@@ -8,16 +8,20 @@ Datenbank „foto“ im Namen trägt. Die Dev-Datenbank bleibt unberührt.
                Methodik, Assistenten, Konten (data/foto/test_users.yaml), Unterrichtsgruppen.
     backend    das Backend der Foto-Umgebung, die Uhr auf „heute“ der Fotos (time-machine).
     fuellen    Szenen-Daten über die echten Schnittstellen, mit echter Anmeldung (im Prozess,
-               ohne laufenden Server): Fachbegriffe, Curriculum Chemie 8 (veröffentlicht),
-               Jahresverlaufsplan, Planer der 8b mit Einheiten, Stundenentwurf und Nachbereitung,
-               Werkstatt, eigener Assistent mit Bewertungen.
+               ohne laufenden Server): Fachbegriffe, Curriculum Chemie 8 (veröffentlicht, dazu ein
+               Entwurf), Jahresverlaufsplan, Planer der 8b mit Einheiten, Parallelklasse 8c ohne
+               Einheiten, Stundenentwurf und Nachbereitung, Werkstatt, eigener Assistent mit
+               Bewertungen, ein verbundenes KI-Programm. Die Kennungen für die Adressen der Szenen
+               schreibt es nach data/foto/kennungen.json.
 
 Inhalt nach F18–F21 (Jan, 08.12.2026): Chemie 8b als roter Faden, Mathematik 6a für die Schüler-
-Szene, erfundene Namen. Die Chat-Antworten werden später einmal aufgenommen (kostet, vorher fragen).
+Szene, erfundene Namen. Die Chat-Antworten nimmt das Foto-Werkzeug auf (`fotografieren.mjs
+--aufnehmen`, F20), nicht dieses Skript.
 """
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -40,8 +44,8 @@ PY = sys.executable
 #: Die Personen der Fotos (F21) — erfunden. `gruppen` wie vom Schulkonto.
 KONTEN = [
     {"username": "anna.berger", "display_name": "Anna Berger", "roles": ["teacher"], "grade": None,
-     "sso_groups": ["FS.Chemie", "FS.Mathematik", "unterricht.8b.Chemie", "unterricht.6a.Mathematik",
-                    "Klasse.8b", "Klasse.6a"]},
+     "sso_groups": ["FS.Chemie", "FS.Mathematik", "unterricht.8b.Chemie", "unterricht.8c.Chemie",
+                    "unterricht.6a.Mathematik", "Klasse.8b", "Klasse.8c", "Klasse.6a"]},
     {"username": "mia.k", "display_name": "Mia K.", "roles": ["student"], "grade": "6",
      "sso_groups": ["Klasse.6a", "unterricht.6a.Mathematik"]},
     {"username": "jonas.t", "display_name": "Jonas T.", "roles": ["student"], "grade": "8",
@@ -53,6 +57,8 @@ KONTEN = [
 #: Unterrichtsgruppen entstehen beim Login nicht von selbst (seit 0071 nur angeboten) — vorher anlegen.
 GRUPPEN = [
     {"name": "8b Chemie", "slug": "8b-chemie", "fach": "chemie", "sso": "unterricht.8b.chemie", "jahrgang": 8},
+    # 8c: Parallelklasse ohne Einheiten — für „Einheiten anlegen“ aus dem Plan der Fachschaft (U6).
+    {"name": "8c Chemie", "slug": "8c-chemie", "fach": "chemie", "sso": "unterricht.8c.chemie", "jahrgang": 8},
     {"name": "6a Mathematik", "slug": "6a-mathematik", "fach": "mathematik", "sso": "unterricht.6a.mathematik",
      "jahrgang": 6},
 ]
@@ -136,6 +142,8 @@ async def aufbauen() -> None:
 
 #: Stundenplan der 8b (F18, Jan 08.12.): Chemie hat zwei Stunden, als Doppelstunde dienstags 3./4.
 RASTER_8B = [{"weekday": 1, "start_period": 3, "periods": 2}]
+#: Die Parallelklasse 8c: donnerstags 5./6., Termine ohne Einheiten.
+RASTER_8C = [{"weekday": 3, "start_period": 5, "periods": 2}]
 #: „Heute“ der Fotos: der wievielte Termin der Einheit Redoxreaktionen. Davor liegt eine
 #: nachbereitete Stunde, heute steht ein Entwurf (Jan, 08.12.: Reihenfolge realistisch, das Datum
 #: passend — die Uhr des Foto-Backends stellt `time-machine`, nicht der Plan).
@@ -143,6 +151,11 @@ HEUTE_TERMIN = 1
 #: Uhrzeit von „heute“ — vor der Stunde, damit „Heute“ auf der Startseite die Doppelstunde zeigt.
 HEUTE_UHRZEIT = (7, 45)
 HEUTE_DATEI = FOTO_DATEN / "heute.txt"
+#: Kennungen der Datenbank für die Adressen der Szenen (`{id:curriculum}` in szenen.yaml).
+KENNUNGEN_DATEI = FOTO_DATEN / "kennungen.json"
+#: Nutzungsvereinbarung für die Schnittstelle (U2): Ohne sie bietet die Zustimmung die Planung nicht an.
+NUTZUNGSVEREINBARUNG = ("Mit der Verbindung liest dein KI-Programm deine Unterrichtsplanung und darf sie, wenn du "
+                        "es erlaubst, ändern. Trage keine Namen von Schülerinnen und Schülern in die Planung ein.")
 
 ARBEITSBLATT = """# Oxidation von Metallen
 
@@ -226,6 +239,13 @@ async def _curriculum(anna: _Sitzung) -> tuple[str, list[dict]]:
     kapitel = (await anna("GET", f"/context/curricula/{cid}"))["kapitel"]
     print(f"Curriculum Chemie 8 veröffentlicht: {len(kapitel)} Kapitel")
     return cid, kapitel
+
+
+async def _entwurf(anna: _Sitzung, cid: str) -> str:
+    """U5: der Entwurf, an dem die Fachschaft arbeitet — eine Kopie des geltenden Curriculums."""
+    kopie = await anna("POST", f"/context/curricula/{cid}/copy")
+    print("Curriculum Chemie 8: Entwurf als Kopie")
+    return str(kopie["id"])
 
 
 def _std(k: dict) -> int:
@@ -312,6 +332,15 @@ async def _termine_8b(anna: _Sitzung, kapitel: list[dict]) -> tuple[int, list[tu
     return gid, ablauf
 
 
+async def _termine_8c(anna: _Sitzung) -> int:
+    gid = (await _eine("SELECT id FROM groups WHERE slug = '8c-chemie'"))[0]
+    for hj in (1, 2):
+        await anna("PUT", f"/planning/groups/{gid}/pattern", json={"halbjahr": hj, "patterns": RASTER_8C})
+        await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": hj})
+    print("Termine 8c: Stundenplan, noch ohne Einheiten")
+    return gid
+
+
 def _fachschaftsplan(ablauf: list[tuple[str, object, list]]) -> list[dict]:
     """Die Abschnitte des Fachschaftsplans aus dem Ablauf der Klasse — gröber als der Planer.
 
@@ -339,7 +368,7 @@ def _fachschaftsplan(ablauf: list[tuple[str, object, list]]) -> list[dict]:
     return abschnitte
 
 
-async def _verlaufsplan(anna: _Sitzung, ablauf: list[tuple[str, object, list]]) -> None:
+async def _verlaufsplan(anna: _Sitzung, ablauf: list[tuple[str, object, list]]) -> str:
     from app.planning.calendar import load_school_year
 
     fach = (await _eine("SELECT id FROM subjects WHERE slug = 'chemie'"))[0]
@@ -349,6 +378,7 @@ async def _verlaufsplan(anna: _Sitzung, ablauf: list[tuple[str, object, list]]) 
         "planungsart": "kapitel", "abschnitte": abschnitte})
     await anna("POST", f"/context/verlaufsplaene/{plan['id']}/beschliessen")
     print(f"Jahresverlaufsplan Chemie 8: {len(abschnitte)} Abschnitte, beschlossen")
+    return str(plan["id"])
 
 
 async def _einheiten(anna: _Sitzung, gid: int, ablauf: list[tuple[str, object, list]]) -> None:
@@ -392,7 +422,7 @@ def uhr(zeitpunkt):
     return time_machine.travel(zeitpunkt, tick=True)
 
 
-async def _stunden(anna: _Sitzung, gid: int, redox: dict, vergangen: list, kommend: list) -> None:
+async def _stunden(anna: _Sitzung, gid: int, redox: dict, vergangen: list, kommend: list) -> dict:
     oxidation = await _eine("SELECT id, title FROM context_nodes WHERE content_type = 'begriff' "
                             "AND title = 'Oxidation' AND metadata->>'ab_klasse' = '8'")
     iks = await _alle(
@@ -416,6 +446,9 @@ async def _stunden(anna: _Sitzung, gid: int, redox: dict, vergangen: list, komme
         {"id": "p4", "name": "Übung", "dauer_min": 15, "prio": "uebung",
          "beschreibung": "Weitere Metalle: Magnesium und Eisen — Wortgleichung und Formelgleichung."},
     ]
+    ids: dict = {}
+    if oxidation:
+        ids["begriff_oxidation"] = str(oxidation.id)
     if vergangen:
         s = vergangen[-1]
         stunde = await anna("POST", f"/planning/slots/{s.id}/lesson", json={})
@@ -425,6 +458,7 @@ async def _stunden(anna: _Sitzung, gid: int, redox: dict, vergangen: list, komme
         await anna("POST", f"/planning/slots/{s.id}/review", json={
             "phasen_status": {"p1": "erledigt", "p2": "erledigt", "p3": "erledigt", "p4": "offen"},
             "reflexion": "Versuch hat gut geklappt; Übung zu Eisen in die nächste Stunde."})
+        ids["stunde_vorher"] = str(stunde["id"])
         print(f"Stunde am {s.date:%d.%m.}: Entwurf und Nachbereitung")
     if kommend:
         s = kommend[0]
@@ -433,16 +467,19 @@ async def _stunden(anna: _Sitzung, gid: int, redox: dict, vergangen: list, komme
             "titel": "Reduktion — der Sauerstoff wird abgegeben", "stundenziel": "Reduktion als Umkehrung der "
             "Oxidation erkennen; Redoxreaktion als Sauerstoffübertragung beschreiben.",
             "phasen": [{**p, "id": f"n{i}"} for i, p in enumerate(phasen[:3], 1)], "refs": refs})
+        ids["stunde_heute"] = str(stunde["id"])
         print(f"Stunde am {s.date:%d.%m.}: Entwurf")
+    return ids
 
 
-async def _werkstatt(anna: _Sitzung) -> None:
-    await anna("POST", "/artifacts/document", json={"title": "Arbeitsblatt: Oxidation von Metallen",
-                                                    "markdown": ARBEITSBLATT})
+async def _werkstatt(anna: _Sitzung) -> str:
+    blatt = await anna("POST", "/artifacts/document", json={"title": "Arbeitsblatt: Oxidation von Metallen",
+                                                            "markdown": ARBEITSBLATT})
     print("Werkstatt: Arbeitsblatt")
+    return str(blatt["id"])
 
 
-async def _eigener_assistent(anna: _Sitzung) -> None:
+async def _eigener_assistent(anna: _Sitzung) -> int:
     gid = (await _eine("SELECT id FROM groups WHERE slug = '8b-chemie'"))[0]
     fach = (await _eine("SELECT id FROM subjects WHERE slug = 'chemie'"))[0]
     a = await anna("POST", "/assistants", json={
@@ -458,6 +495,55 @@ async def _eigener_assistent(anna: _Sitzung) -> None:
                         "VALUES (:w, :a, NULL, 'student', :p, :m)",
                         w=montag - timedelta(weeks=w), a=a["id"], p=plus, m=minus)
     print("Eigener Assistent: Redox-Trainer 8b mit Bewertungen")
+    return a["id"]
+
+
+#: Das KI-Programm der Lehrkraft (U2, F23): neutraler Name, kein fremdes Programm auf den Fotos.
+KI_PROGRAMM = "Mein KI-Programm"
+KI_RUECKSPRUNG = "http://localhost:33418/callback"
+KI_SCOPES = ["curriculum:read", "planning:read", "planning:write"]
+
+
+async def _ki_programm(anna: _Sitzung) -> str:
+    """U2: ein verbundenes KI-Programm — der ganze OAuth-Weg wie mit einem echten Programm
+    (Registrierung, Anfrage, Zustimmung, Code gegen Token). Gibt die Client-Kennung zurück; mit
+    ihr erzeugt das Foto-Werkzeug die frische Anfrage für die Zustimmungsseite (gilt 10 Minuten)."""
+    import base64
+    import hashlib
+    import secrets
+    from urllib.parse import parse_qs, urlsplit
+
+    from app.config import settings
+
+    pruefer = secrets.token_urlsafe(48)
+    challenge = base64.urlsafe_b64encode(hashlib.sha256(pruefer.encode()).digest()).rstrip(b"=").decode()
+    r = await anna.c.post("/register", json={
+        "client_name": KI_PROGRAMM, "redirect_uris": [KI_RUECKSPRUNG], "token_endpoint_auth_method": "none",
+        "grant_types": ["authorization_code", "refresh_token"], "response_types": ["code"],
+        "scope": " ".join(KI_SCOPES)})
+    r.raise_for_status()
+    client = r.json()["client_id"]
+    r = await anna.c.get("/authorize", params={
+        "response_type": "code", "client_id": client, "redirect_uri": KI_RUECKSPRUNG, "state": "foto",
+        "code_challenge": challenge, "code_challenge_method": "S256", "scope": " ".join(KI_SCOPES),
+        "resource": settings.mcp_oeffentliche_url})
+    anfrage = parse_qs(urlsplit(r.headers["location"]).query)["anfrage"][0]
+    info = await anna("GET", "/oauth/anfrage", params={"anfrage": anfrage})
+    weiter = (await anna("POST", "/oauth/entscheidung", json={
+        "anfrage": anfrage, "zulassen": True, "scopes": KI_SCOPES,
+        "nutzungsvereinbarung": (info.get("nutzungsvereinbarung") or {}).get("fassung")}))["weiter"]
+    r = await anna.c.post("/token", data={
+        "grant_type": "authorization_code", "code": parse_qs(urlsplit(weiter).query)["code"][0],
+        "redirect_uri": KI_RUECKSPRUNG, "client_id": client, "code_verifier": pruefer,
+        "resource": settings.mcp_oeffentliche_url})
+    r.raise_for_status()
+    print(f"KI-Programm verbunden: {KI_PROGRAMM}")
+    return client
+
+
+async def _nutzungsvereinbarung(verwaltung: _Sitzung) -> None:
+    await verwaltung("PUT", "/admin/site-texts/nutzungsvereinbarung_mcp", json={"content": NUTZUNGSVEREINBARUNG})
+    print("Nutzungsvereinbarung für KI-Programme hinterlegt")
 
 
 async def _wie_im_alltag(sitzungen: dict[str, _Sitzung]) -> None:
@@ -478,15 +564,20 @@ async def _wie_im_alltag(sitzungen: dict[str, _Sitzung]) -> None:
     # 6a × Chemie) hat die Lehrkraft abgelehnt — so bleibt die Startseite ohne offene Entscheidung.
     pseudonym = (await _eine("SELECT pseudonym FROM group_memberships m JOIN groups g ON g.id = m.group_id "
                              "WHERE g.slug = '8b-chemie' AND m.role_in_group = 'teacher'"))[0]
-    for tg, klasse in (("8b-chemie", "klasse.8b"), ("6a-mathematik", "klasse.6a")):
+    for tg, klasse in (("8b-chemie", "klasse.8b"), ("8c-chemie", "klasse.8c"), ("6a-mathematik", "klasse.6a")):
         await _schreibe("INSERT INTO group_source_classes (group_id, class_group_id) "
                         "SELECT g.id, k.id FROM groups g, groups k WHERE g.slug = :tg AND k.sso_group_id = :kl",
                         tg=tg, kl=klasse)
-    for klasse, fach in (("klasse.8b", "mathematik"), ("klasse.6a", "chemie")):
+    for klasse, fach in (("klasse.8b", "mathematik"), ("klasse.8c", "mathematik"), ("klasse.6a", "chemie")):
         await _schreibe("INSERT INTO teacher_group_exclusions (pseudonym, class_group_id, subject_id) "
                         "SELECT :p, k.id, s.id FROM groups k, subjects s WHERE k.sso_group_id = :kl AND s.slug = :f",
                         p=pseudonym, kl=klasse, f=fach)
-    print(f"Wie im Alltag: Einrichtung erledigt, {len(kennungen)} Neuigkeiten gelesen, keine offenen Gruppen")
+    # Freigegeben für die Schüler:innen — sonst fehlen ihnen Gruppe und Assistenten der Lehrkraft.
+    for (gid,) in await _alle("SELECT id FROM groups WHERE type = 'teaching_group'"):
+        await sitzungen["anna.berger"]("PATCH", f"/groups/teaching/{gid}/student-visible",
+                                       json={"student_visible": True})
+    print(f"Wie im Alltag: Einrichtung erledigt, {len(kennungen)} Neuigkeiten gelesen, keine offenen Gruppen, "
+          "Gruppen freigegeben")
 
 
 async def fuellen() -> None:
@@ -498,11 +589,17 @@ async def fuellen() -> None:
         await s.anmelden()        # legt Konten an und gleicht die Gruppen ab
     anna = sitzungen["anna.berger"]
     await _wie_im_alltag(sitzungen)
+    await _nutzungsvereinbarung(sitzungen["admin.foto"])
     await _fachbegriffe(anna)
-    _cid, kapitel = await _curriculum(anna)
+    cid, kapitel = await _curriculum(anna)
     gid, ablauf = await _termine_8b(anna, kapitel)
-    await _verlaufsplan(anna, ablauf)
+    kennungen = {"curriculum": cid, "gruppe_8b": gid,
+                 "fach_chemie": (await _eine("SELECT id FROM subjects WHERE slug = 'chemie'"))[0],
+                 "gruppe_6a": (await _eine("SELECT id FROM groups WHERE slug = '6a-mathematik'"))[0],
+                 "verlaufsplan": await _verlaufsplan(anna, ablauf)}
     await _einheiten(anna, gid, ablauf)
+    kennungen["gruppe_8c"] = await _termine_8c(anna)
+    kennungen["curriculum_entwurf"] = await _entwurf(anna, cid)
 
     redox = next(k for k in kapitel if k["title"].startswith("Redox"))
     termine = [t for art, k, ts in ablauf if art == "kapitel" and k is redox for t in ts]
@@ -512,9 +609,13 @@ async def fuellen() -> None:
     # Was ein Datum trägt (Nachbereitung, Bewertungswochen), entsteht schon in der Zeit der Fotos.
     with uhr(heute):
         await anna.anmelden()     # die Sitzung von eben ist in der Zeit der Fotos abgelaufen
-        await _stunden(anna, gid, redox, termine[:HEUTE_TERMIN], termine[HEUTE_TERMIN:])
-        await _werkstatt(anna)
-        await _eigener_assistent(anna)
+        kennungen |= await _stunden(anna, gid, redox, termine[:HEUTE_TERMIN], termine[HEUTE_TERMIN:])
+        kennungen["arbeitsblatt"] = await _werkstatt(anna)
+        kennungen["assistent_redox"] = await _eigener_assistent(anna)
+        kennungen["oauth_client"] = await _ki_programm(anna)
+    kennungen["kapitel_redox"] = str(redox["id"])
+    KENNUNGEN_DATEI.write_text(json.dumps(kennungen, indent=2), encoding="utf-8")
+    print(f"Kennungen für die Szenen: {KENNUNGEN_DATEI.name} ({', '.join(kennungen)})")
     print("Gefüllt.")
 
 

@@ -23,7 +23,7 @@ Backend auf Port **8100**, das Dev-Backend auf 8000 läuft weiter.
 ../../backend/venv/bin/pip install -r requirements.txt   # einmal: time-machine, nur für die Foto-Umgebung
 export FOTO_PASSWORT=…                       # frei wählbar, gilt für alle Foto-Konten
 scripts/bildschirmfotos/umgebung.sh aufbauen # Datenbank neu (löscht eine alte Foto-DB), Bildungsplan CH/M, Assistenten
-scripts/bildschirmfotos/umgebung.sh fuellen  # Fachbegriffe, Curriculum Chemie 8, Verlaufsplan, Planer 8b, Werkstatt …
+scripts/bildschirmfotos/umgebung.sh fuellen  # Fachbegriffe, Curriculum Chemie 8, Verlaufsplan, Planer 8b/8c, Werkstatt …
 scripts/bildschirmfotos/umgebung.sh backend  # eigenes Terminal; nach `aufbauen` neu starten
 scripts/bildschirmfotos/umgebung.sh frontend # eigenes Terminal: baut ohne Schulname und Logo, zeigt auf 4173
 ```
@@ -37,6 +37,10 @@ scripts/bildschirmfotos/umgebung.sh frontend # eigenes Terminal: baut ohne Schul
   Uhr (`time-machine`, die Uhr läuft von dort weiter), der Browser bekommt dieselbe (`clock.setFixedTime`).
   `FOTO_HEUTE` (ISO-Zeitpunkt) überschreibt beides.
 - **Daten** in `daten/`: Curriculum Chemie 8 und zwei Fassungen von „Oxidation“.
+- **Kennungen:** `fuellen` schreibt die Kennungen der Datenbank (Curriculum, Gruppen, Stunden, Arbeitsblatt …)
+  nach `data/foto/kennungen.json`; Szenen setzen sie mit `{id:<name>}` in ihre Adresse ein.
+- **KI-Programm (U2):** `fuellen` verbindet „Mein KI-Programm“ über den ganzen OAuth-Weg. Die Zustimmungsseite
+  braucht eine frische Anfrage (gilt zehn Minuten); die holt das Foto-Werkzeug selbst (`{oauth:anfrage}`).
 - Das Skript bricht ab, wenn die Datenbank nicht „foto“ im Namen trägt.
 
 ## Fotografieren
@@ -54,6 +58,28 @@ FOTO_PASSWORT=… node fotografieren.mjs --szene hilfe/chat   # nur diese Kennun
 - **Anmeldung** über `POST /api/auth/login` des Testadapters, einmal je Konto. Das Passwort kommt aus
   `FOTO_PASSWORT` (oder der Variablen in `passwort_env` am Konto).
 - **Adresse** der Plattform: `basis` in `szenen.yaml`, überschreibbar mit `FOTO_BASIS`.
+
+## Chat-Antworten aufnehmen und abspielen (F20)
+
+Chat-Szenen tragen `chat: <name>`. Beim Fotografieren fängt das Werkzeug jeden `POST /api/chat` der Szene ab und
+spielt der Reihe nach `data/foto/aufnahmen/<name>-<n>.json` ab — derselbe SSE-Strom mit allem, was nur live
+erscheint (Vorschlag eines Assistenten, „Kontext“, Hilfe-Banner). Jedes Foto zeigt dieselbe Antwort und kostet
+nichts. Szenen mit demselben Namen teilen die Aufrufe: L1-2 spielt Aufruf 1 ab und braucht Aufruf 2.
+
+Aufgenommen wird einmal, echt gegen das Foto-Backend — **das kostet** (Einbettungen einige Cent, sieben
+Antworten am 09.12.2026 zusammen wenige Cent):
+
+```bash
+scripts/bildschirmfotos/umgebung.sh einbetten                # einmal nach `aufbauen`
+FOTO_EMBEDDINGS=true scripts/bildschirmfotos/umgebung.sh backend
+FOTO_PASSWORT=… node fotografieren.mjs --probe --aufnehmen   # nimmt nur auf, was fehlt
+```
+
+Die Mitschnitte gehören zur Datenbank, in der sie entstanden (Konversation, Nachrichten, Bausteine) — nach
+`aufbauen` neu aufnehmen; darum liegen sie unter `data/foto/`, nicht im Repository. Eine einzelne Aufnahme
+wiederholen: ihre Datei löschen und `--aufnehmen` erneut laufen lassen. Fehlt ein Mitschnitt ohne
+`--aufnehmen`, schlägt die Szene mit diesem Hinweis fehl. Was der Klassifikator vorschlägt, entscheidet die
+Aufnahme (L1 am 09.12.: „Rechnen mit Größen und Einheiten“); die Szene klickt den ersten Vorschlag.
 
 ## Eine Szene ergänzen
 
