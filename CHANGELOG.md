@@ -5,15 +5,34 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.3] – 2026-12-10
+
 ### Neu
 
 - Hilfe: Kurzanleitung „Curriculum in 4 Schritten“ für Lehrkräfte — Entwurf öffnen, anpassen, Abdeckung ansehen,
   veröffentlichen. Das „?“ in Ansicht und Editor eines Curriculums führt dorthin.
+- Betrieb: Gehen Buchungen der Systemkosten verloren, erscheint das als Problem im System-Status, in der Zahl an
+  „Betrieb“, in der täglichen Mail und in `check_production.py`.
+- Lastprobe für Entwickler und Schul-IT (`backend/scripts/lastprobe.py`, `docs/dev/lastprobe.md`): misst viele
+  gleichzeitige Chats, die Datenbankverbindungen und die Anfragen je Anbieter.
 
 ### Geändert
 
+- Datenbank: Das Backend hält bis zu 30 Verbindungen statt 15, einstellbar mit `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`
+  und `DB_POOL_TIMEOUT`; dazu zwei für die Buchung der Systemkosten.
 - Admin-Doku, Probelauf der Datensicherung: spielt jetzt beide Auszüge ein (Plattform und Proxy), prüft den
   Migrationsstand und holt die Löschungen trocken nach.
+
+### Behoben
+
+- Chat: Viele gleichzeitige Chats (ab etwa 15) scheiterten mit einem Serverfehler oder warteten über 30 Sekunden
+  auf das erste Wort; dabei gingen Buchungen der Systemkosten verloren. Ein Chat hält jetzt keine
+  Datenbankverbindung mehr, während er auf das Modell, die Einbettung oder einen Klassifikator wartet.
+- Chat: Scheitert der Modellaufruf vor dem ersten Wort, bleibt keine leere neue Konversation zurück.
+
+### Nach dem Update
+
+- Keine Migration. Die neuen Variablen sind optional; die Vorgaben passen zu PostgreSQL mit `max_connections` 100.
 
 ## [0.88.2] – 2026-12-09
 

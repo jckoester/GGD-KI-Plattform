@@ -49,6 +49,24 @@ venv/bin/python scripts/lastprobe.py entfernen
   bis 200 je Rolle); eine Liste braucht es nicht. Was bleibt, sind die Kostenzeilen des Proxys
   (`LiteLLM_SpendLogs`) — wie bei jeder Kontolöschung, bis zu ihrer Aufbewahrungsfrist.
 
+## Anfragen je Anbieter
+
+Die Grenzen der Anbieter gelten je Sekunde, nicht je Chat. Nach jedem Lauf wartet `lauf` 20 s und
+liest dann das Kostenprotokoll des Proxys im Zeitfenster des Laufs (`/spend/logs`, alle Anfragen,
+auch die der Systemmodelle). Es zählt je Modell und ordnet die Modelle über `ANBIETER` einem
+Anbieter zu; `GRENZEN` nennt Dauergrenze und kurzzeitige Spitze in Anfragen je Sekunde. Beides
+steht oben im Skript und muss zur eigenen Proxy-Config passen — ein Modell ohne Eintrag erscheint
+als „nicht zugeordnet“.
+
+Ausgegeben wird je Anbieter die Zahl der Anfragen und die höchste Rate in einem gleitenden Fenster
+von 1, 10 und 60 Sekunden, mit ⚠️, wenn sie über der Grenze liegt.
+
+- **Der Jugendschutz ist geschätzt.** Der Guardrail fragt sein Modell direkt beim Anbieter, nicht
+  über den Proxy, und steht deshalb nicht im Kostenprotokoll. Gezählt wird eine Anfrage am Ende
+  jeder gestreamten Antwort der Modelle in `MIT_JUGENDSCHUTZ`.
+- Mit der Attrappe sind die Zahlen die der echten Last, nur ohne Ablehnungen: Die Attrappe kennt
+  keine Grenzen. Ob ein Anbieter ablehnt, zeigt erst der Lauf auf dem Server (`429` im Proxy-Log).
+
 ## Lokal mit Attrappe
 
 Ohne Anbieter und ohne Kosten: ein zweiter Proxy, in dem jedes Chat-Modell nach einer festen

@@ -58,6 +58,39 @@ POST /chat
        zuletzt `[DONE]`
 ```
 
+### Datenbankverbindungen: keine über ein Warten (seit 0.88.3)
+
+Eine `AsyncSession` hält ihre Verbindung vom ersten Lesen bis `commit`/`rollback`. Ein Chat wartet
+oft Sekunden — auf das Modell, die Einbettung der Frage, einen Klassifikator, ein Werkzeug. Hält er
+dabei seine Verbindung, ist der Pool bei vielen gleichzeitigen Chats erschöpft: Anfragen warten bis
+zum Pool-Timeout und enden mit HTTP 500 (Lastprobe 10.12.2026: ab dem 16. gleichzeitigen Chat).
+
+**Regel: Vor jedem Warten auf etwas außerhalb der Datenbank wird die Verbindung abgegeben** —
+mit `app.db.session.freigeben(db)` (committet eine offene Transaktion; ohne offene tut es nichts).
+Die Sitzung holt sich beim nächsten Zugriff von selbst eine neue.
+
+| Wo | Worauf gewartet wird |
+|---|---|
+| `_vor_dem_warten()` in `_chat` | Einbettung der Frage (über `kontext_fuer_frage(vor_dem_warten=…)`), Klassifikator der Aufgaben-Weiterleitung, erstes Wort des Modells |
+| Anfang von `_folgeanfrage` | nächste Runde nach einer Funktionsrunde |
+| vor `aiter_lines` | der Strom des Modells |
+| vor Titel und Vorschlag | die beiden Hintergrundaufgaben am Ende |
+| `assistants/vorschlag.py` | der Klassifikator des Assistenten-Vorschlags (eigene Sitzung) |
+
+- **Neue Konversation:** Sie wird beim ersten `_vor_dem_warten()` gespeichert und gilt als „zu
+  verwerfen“ (`_NeueKonversation`), bis der Strom beginnt. Scheitert der Aufruf vorher, löscht der
+  Chat sie wieder — sonst bliebe eine leere Konversation stehen. Hat die Krisen-Erkennung sie
+  schon gespeichert, bleibt sie mit ihrem Flag.
+- **Buchungen aus eigenem Pool.** `systemkonto.verbuche` bucht die Kosten der Systemmodelle aus
+  `BuchungSessionLocal` (2 Verbindungen, kein Überlauf). Käme die Buchung aus dem Pool der
+  Anfragen, wartete unter Last jede Anfrage, die selbst eine Verbindung hält, auf eine zweite —
+  eine Selbstblockade bis zum Timeout, und die Buchung ginge verloren. Wer eine weitere Sitzung
+  innerhalb einer Anfrage öffnet, prüft dieselbe Frage.
+- **Wächter:** `tests/integration/test_chat_haelt_keine_verbindung.py` prüft an der echten Sitzung,
+  dass beim Absenden, im Strom, nach einer Funktionsrunde und beim Warten auf die Einbettung keine
+  Transaktion offen ist; `test_assistent_vorschlag.py::test_klassifikator_ohne_verbindung` dasselbe
+  für den Vorschlag. Messen: [Lastprobe](lastprobe.md).
+
 Drei Response-Header begleiten den Stream:
 
 | Header | Inhalt |
