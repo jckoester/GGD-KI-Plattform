@@ -211,6 +211,7 @@ Ereignisgrenze ist die Leerzeile: Ein Block ohne `event:`-Zeile ist ein Token.
 | `message` | `{"message_id": "uuid"}` | nach dem Speichern — belegt später die Herkunft gespeicherter Diagramme |
 | `fehler` | `{"detail": "Der KI-Dienst hat zu lange …"}` | Strom abgerissen oder Folgeanfrage abgelehnt (s. u.) |
 | *(kein Event-Typ)* | `[DONE]` | Stream beendet; alles ist gespeichert |
+| *(Kommentar)* | `: lebenszeichen` | nach je 15 s Stille (seit 0.88.4, s. u.); jeder SSE-Leser übergeht es |
 
 Ein Ereignis `cost` sendet das Backend nicht mehr (seit 09/2026, s. „Kosten").
 
@@ -293,6 +294,16 @@ bei denkenden Modellen — das Denken kommt gestreamt. Die Argumente eines Funkt
 dagegen kommen in einem Stück, und bis dahin steht der Strom: gemessen 42 s für rund
 1 500 Tokens (`chat-komplex`, 16.11.2026). Bis 0.45 lag die Grenze bei 60 s; große Stapel des
 Curriculum-Assistenten rissen sie.
+
+**Lebenszeichen (seit 0.88.4).** Solange der Strom steht — Argumente eines Funktionsaufrufs,
+ein laufendes Werkzeug, ein Bild —, kommt beim Browser nichts an. Jeder Proxy dazwischen
+kann eine solche Verbindung schließen; ein nginx tut es nach 60 s (`proxy_read_timeout`).
+Am 10.12.2026 brach ein äußerer nginx so zwei Antworten nach je 98 s ab, die Oberfläche
+zeigte nur „network error“. Deshalb geht nach je 15 s Stille ein SSE-Kommentar
+`: lebenszeichen` hinaus (`app/chat/lebenszeichen.py`). `generate()` läuft dafür in einer
+eigenen Aufgabe und reicht seine Teile über eine Warteschlange an `mit_lebenszeichen`; schließt
+der Browser, bricht der Leser die Aufgabe ab, und der Abbruch kommt dort wie bisher als
+`CancelledError` an (s. u.). Wächter: `tests/unit/test_lebenszeichen.py`.
 
 **Abbruch.** Reißt der Strom (Timeout, Verbindungsabbruch) oder lehnt LiteLLM eine
 Folgeanfrage ab (etwa Budget mitten im Zug erschöpft), endet der Zug mit dem, was bis dahin

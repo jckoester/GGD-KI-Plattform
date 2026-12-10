@@ -43,6 +43,7 @@ from app.chat.image_models import (
     standard_unter,
 )
 from app.chat import aufgabe, kosten_nachtrag
+from app.chat.lebenszeichen import mit_lebenszeichen
 from app.chat.phase import DENKT, WERKZEUG_LAEUFT, WERKZEUG_VORBEREITET, Phasen
 from app.chat.zeiten import Zeitmarken, denkt as _denkt
 from app.core.hintergrund import im_hintergrund
@@ -3373,7 +3374,9 @@ async def _chat(request: ChatRequest, current_user: JwtPayload, db: AsyncSession
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(
-        generate(),
+        # Lebenszeichen alle 15 s Stille: Sonst schließt ein Proxy davor die Verbindung, während
+        # das Modell einen langen Funktionsaufruf schreibt (`app/chat/lebenszeichen.py`).
+        mit_lebenszeichen(generate()),
         media_type="text/event-stream",
         headers={
             "X-Conversation-Id": str(conversation_id),

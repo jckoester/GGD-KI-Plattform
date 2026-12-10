@@ -320,6 +320,14 @@ Wie groß muss es sein? Gemessen an der Chemie-Pilotsammlung: 36 Begriffe mit 31
 Abbildungen sind rund 400 KB. Die Vorgabe trägt also ein Vielfaches davon; nach oben
 kostet sie nur Arbeitsspeicher und Zeit je Anfrage.
 
+### Eigener Reverse-Proxy und der Chat
+
+Ein eigener Reverse-Proxy braucht für den Chat nichts Besonderes: Die Antwort kommt als
+Strom (Server-Sent Events), und das Backend schickt in Pausen alle 15 s ein Lebenszeichen
+(seit 0.88.4) — ein Lese-Timeout ab 30 s genügt, der nginx-Standard von 60 s also auch.
+Empfohlen sind für den Pfad der Plattform trotzdem `proxy_http_version 1.1;` und
+`proxy_buffering off;`, damit die Antwort Wort für Wort ankommt und nicht in Blöcken.
+
 ### Rückmeldungen (optional)
 
 | Variable | Beschreibung | Beispiel |

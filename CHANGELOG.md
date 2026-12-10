@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.4] – 2026-12-10
+
+### Behoben
+
+- Chat: Hinter einem weiteren Reverse-Proxy brachen lange Werkzeugaufrufe mit „network error“ ab. Das Backend
+  schickt in Pausen des Antwortstroms jetzt alle 15 Sekunden ein Lebenszeichen.
+
+### Nach dem Update
+
+- Keine Migration.
+
 ## [0.88.3] – 2026-12-10
 
 ### Neu

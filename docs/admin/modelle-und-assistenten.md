@@ -639,9 +639,9 @@ Entwurfs (Knopf **Assistent**) oder aus der Assistentenliste.
   Lehrkräfte — Anlegen, Ändern und Import weisen anderes ab.
 - **Antwortzeit:** Bei großen Vorschlägen erzeugt das Modell einen langen Funktionsaufruf, und
   der Datenstrom steht so lange (gemessen 42 s für rund 1 500 Tokens). Das Backend wartet dafür
-  bis zu 180 s. Ein Reverse-Proxy davor muss mindestens so lange warten: Die mitgelieferte
-  nginx-Vorlage setzt `proxy_read_timeout 300s`; ein eigener nginx mit dem Standard von 60 s
-  bricht solche Antworten ab.
+  bis zu 180 s. Zum Browser schickt das Backend währenddessen alle 15 s ein Lebenszeichen
+  (seit 0.88.4); ein Reverse-Proxy davor schließt die Verbindung deshalb auch mit dem
+  nginx-Standard von 60 s nicht mehr.
 - **Kosten:** Ein Gespräch, das ein Gerüst und ein Kapitel schreibt, kostete in der Messung mit
   `chat-komplex` etwa 0,05–0,10 $.
 - **Absprachen (seit 0.65):** Der Assistent liest die Absprachen mit anderen Fächern, legt sie
