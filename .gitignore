@@ -67,9 +67,11 @@ config/artifact_limits.yaml
 data/artifacts/*
 # Löschprotokoll (0.73) — Pseudonyme und Kennungen gelöschter Daten
 data/loeschprotokoll/
+data/lastprobe/
 # Laufzeitstand des Jugendschutz-Guardrails (Zähler), vom LiteLLM-Proxy geschrieben
 data/guardrail_health.json
 infra/litellm_config.dev.yaml
+infra/litellm_config.attrappe.yaml
 # Produktiv-Config des Proxys (aus litellm_config.example.yaml kopiert) — enthält die
 # Modellauswahl der Schule und wird als Datei in den litellm-Container eingehängt.
 infra/litellm_config.yaml

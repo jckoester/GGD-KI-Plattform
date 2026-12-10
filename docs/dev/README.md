@@ -59,6 +59,7 @@ cd frontend && npm install && npm run dev
 
 - [Lokales Dev-Setup](dev-setup.md) — Entwicklungsumgebung ohne Docker
 - [Backend-Entwicklung](backend-entwicklung.md) — Migrationen, Tests, Skripte
+- [Zweige und Releases](zweige-und-releases.md) — `main` für die Entwicklung, `betrieb` für Fixes im Betrieb (ab Produktivstart), Migrationen, Tags
 - [Frontend-Konventionen](frontend-konventionen.md) — CSS-Tokens, Svelte 5, Routing; seit 0.48 zwei Seitenbreiten, Zurück und Rückweg `?back=`, Pfade der Verwaltung
 - [Systemarchitektur](architektur.md) — Komponenten, Datenfluss, Privacy-Invariante
 
@@ -70,6 +71,7 @@ cd frontend && npm install && npm run dev
 - [Vorschaumodus](vorschau.md) — Token mit Schülerrolle, Mitgliedschaften, Schreibsperre, Vorschau-Chats; was eine neue Route beachten muss
 - [Audit-Log](audit-log.md) — Audit-Log oder Logger, Ereignisse schreiben, was nie hineingehört, nur anhängen
 - [Betrieb überwachen](betrieb.md) — Statusdateien der automatischen Läufe, Bewertung, Mail, einen neuen Lauf einführen (seit 0.76)
+- [Lastprobe](lastprobe.md) — viele gleichzeitige Chats messen: Messkonten, Szenarien Klassensatz und Curricula-Tag, Attrappe ohne Anbieter, Auswertung
 
 ### Bibliothek und Kontext
 

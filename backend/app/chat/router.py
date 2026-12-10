@@ -58,7 +58,7 @@ from app.chat.image_store import (
     unlink_paths,
 )
 from app.db.models import NACHRICHTEN_FOLGE, Conversation, Message, ConversationFlag, PseudonymAudit, Assistant, Subject, Group, GroupMembership, AssistantDocument, SiteConfig, ContextNode
-from app.db.session import get_db, AsyncSessionLocal
+from app.db.session import get_db, AsyncSessionLocal, freigeben
 from app.assistants.sichtbarkeit import darf_nutzen, lade_zugang, modell_des_assistenten
 from app.assistants import vorschlag as vorschlag_dienst
 from app.context.bausteine import (
@@ -2565,6 +2565,10 @@ async def chat(
         for msg in request.messages
     )
     if _aufgabe_task is not None:
+        # Keine Verbindung über ein Warten halten (Plan Chat-DB-Verbindungen, Lastprobe 10.12.2026).
+        # Eine neue Konversation ist hier erst `flush`t — sie bleibt bis zum Kopf der Antwort offen.
+        if not is_new:
+            await freigeben(db)
         _aufgabe_urteil = await _aufgabe_task      # wirft nie; die Zeitgrenze steckt im Task
     if _aufgabe_urteil is not None:
         # Nur Ergebnis, Grund und Dauer ins Log — nie die Nachricht oder den `bezug`.
@@ -2619,6 +2623,8 @@ async def chat(
             json=litellm_payload,
         )
         _zeiten.setze("vorarbeit")
+        if not is_new:
+            await freigeben(db)   # bis zum ersten Wort wird gewartet, oft Sekunden
         response = await client.send(req, stream=True)
         _zeiten.setze("litellm_kopf")
     except httpx.HTTPError as exc:
@@ -2766,6 +2772,7 @@ async def chat(
             Folgerunde ab (etwa Budget mitten im Zug erschöpft), las die Schleife den
             Fehlerkörper als Strom — die Antwort blieb leer, ohne Meldung.
             """
+            await freigeben(db)   # die Werkzeuge der Runde haben gelesen oder geschrieben
             antwort = await client.send(
                 client.build_request(
                     "POST",
@@ -2814,6 +2821,8 @@ async def chat(
                 _runden_id: str | None = None
                 _runde_hat_text = False
 
+                # Der Strom dauert Sekunden bis Minuten — ohne Verbindung (Plan Chat-DB-Verbindungen).
+                await freigeben(db)
                 async for line in current_response.aiter_lines():
                     if not line:
                         continue
@@ -3069,6 +3078,7 @@ async def chat(
 
             # -- Title-Task abwarten --
             if title_task:
+                await freigeben(db)
                 try:
                     titel_ergebnis = await asyncio.wait_for(
                         asyncio.shield(title_task), timeout=3.0
@@ -3272,6 +3282,7 @@ async def chat(
             _vorschlag_debug = {"abgebrochen": "Antwort abgebrochen"}
         elif _vorschlag_task is not None:
             _vorschlag_zeiten["message"] = round(time.monotonic() - _vorschlag_t0, 2)
+            await freigeben(db)   # bis zu VORSCHLAG_NACHLAUF Sekunden
             try:
                 _vorschlag = await asyncio.wait_for(_vorschlag_task, timeout=VORSCHLAG_NACHLAUF)
                 _vorschlag_debug = _vorschlag.debug if _vorschlag else {"optionen": []}
