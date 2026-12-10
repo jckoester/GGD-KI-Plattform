@@ -35,6 +35,12 @@ class Settings(BaseSettings):
     )
 
     database_url: str
+    # Pool der Datenbankverbindungen je Prozess (Plan Chat-DB-Verbindungen, 10.12.2026). Bis dahin
+    # die SQLAlchemy-Vorgabe 5 + 10; unter Last (Lastprobe) war er nach 15 gleichzeitigen Chats
+    # erschöpft. Die Summe aller Dienste muss unter `max_connections` von PostgreSQL bleiben (100).
+    db_pool_size: int = 10
+    db_max_overflow: int = 20
+    db_pool_timeout: float = 30.0
     school_secret: str
     jwt_secret: str
     litellm_proxy_url: str = "http://localhost:4000"

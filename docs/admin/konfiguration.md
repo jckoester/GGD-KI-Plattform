@@ -143,6 +143,9 @@ Zwingend sind nur die im Abschnitt *Basis*. Die vollständige, kommentierte Fass
 | `POSTGRES_PASSWORD` | Datenbankpasswort | `openssl rand -base64 32` |
 | `DATABASE_URL` | Vollständige Datenbank-URL der Anwendung | `postgresql+asyncpg://postgres:<PW>@db:5432/ggd_ki` |
 | `TEST_DATABASE_URL` | Separate Test-DB mit pgvector — nur für Integrationstests | `…/ggd_ki_test` |
+| `DB_POOL_SIZE` | Datenbankverbindungen, die das Backend offen hält | `10` (Vorgabe) |
+| `DB_MAX_OVERFLOW` | Zusätzliche Verbindungen unter Last | `20` (Vorgabe) |
+| `DB_POOL_TIMEOUT` | Sekunden, die eine Anfrage auf eine freie Verbindung wartet, bevor sie scheitert | `30` (Vorgabe) |
 | `SCHOOL_SECRET` | HMAC-Schlüssel für Pseudonymisierung — **niemals nach Inbetriebnahme ändern** | `openssl rand -base64 32` |
 | `JWT_SECRET` | Schlüssel für JWT-Session-Tokens | `openssl rand -base64 32` |
 | `ENVIRONMENT` | `development` oder `production`. In Produktion werden schwache Secrets beim Start abgelehnt | `production` |
@@ -150,6 +153,19 @@ Zwingend sind nur die im Abschnitt *Basis*. Die vollständige, kommentierte Fass
 | `ALLOWED_HOSTS` | Erlaubte `Host`-Header als JSON-Array | `["ki.beispielschule.de"]` |
 | `TRUSTED_PROXIES` | Reverse-Proxys, deren `X-Forwarded-For` vertraut wird | `["127.0.0.1","::1"]` |
 | `NGINX_PORT` | Host-Port, auf dem nginx lauscht | `8080` |
+
+**Datenbankverbindungen.** Das Backend hält höchstens `DB_POOL_SIZE` + `DB_MAX_OVERFLOW`
+Verbindungen (Vorgabe 30). Dazu kommen der Proxy, die Cron-Läufe und die Hintergrundprozesse von
+PostgreSQL. Die Summe muss unter `max_connections` bleiben (Vorgabe 100). Nachsehen:
+
+```bash
+docker compose exec db psql -U postgres -c "SHOW max_connections;"
+docker compose exec db psql -U postgres -c "SELECT datname, count(*) FROM pg_stat_activity GROUP BY 1;"
+```
+
+Erhöhen ist nur nötig, wenn unter Last Anfragen mit `QueuePool limit … reached` scheitern (Log des
+Backends). Der Chat hält eine Verbindung nur, solange er mit der Datenbank spricht, nicht während er
+auf das Modell wartet.
 
 ### LiteLLM-Proxy und Anbieter-Zugänge
 
