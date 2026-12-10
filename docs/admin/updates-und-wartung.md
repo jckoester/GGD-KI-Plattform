@@ -701,23 +701,43 @@ lag: Er holt nach, was das Protokoll noch kennt.
 
 ### Probelauf
 
-Einmal nach der Einrichtung und danach gelegentlich, ohne den Betrieb zu stören — in eine eigene
-Datenbank neben der echten:
+Einmal nach der Einrichtung und danach gelegentlich, ohne den Betrieb zu stören. Beide Auszüge
+der letzten Nacht kommen in eigene Datenbanken neben den echten; der Betrieb läuft weiter.
 
 ```bash
+# 1. Beide Auszüge der letzten Nacht in Probedatenbanken einspielen (Dauer notieren)
+time docker compose exec backup sh -c '
+  createdb ggd_ki_probe && createdb litellm_probe &&
+  pg_restore --no-owner --dbname ggd_ki_probe  "$(ls -1 /backups/ggd_ki-*.dump  | tail -1)" &&
+  pg_restore --no-owner --dbname litellm_probe "$(ls -1 /backups/litellm-*.dump | tail -1)"'
+ls -lh backups/*"$(date +%F)"*      # Größe der Auszüge notieren
+
+# 2. Zählen: echte Datenbank gegen Probe
 docker compose exec backup sh -c '
-  createdb ggd_ki_probe &&
-  pg_restore --no-owner --dbname ggd_ki_probe "$(ls -1 /backups/ggd_ki-*.dump | tail -1)" &&
-  for db in ggd_ki ggd_ki_probe; do
-    echo "== $db: Konten, Chats, Bausteine"
-    psql -At -d "$db" -c "SELECT count(*) FROM pseudonym_audit" \
-         -c "SELECT count(*) FROM conversations" -c "SELECT count(*) FROM context_nodes"
-  done;
-  dropdb ggd_ki_probe'
+  for db in ggd_ki ggd_ki_probe; do echo "== $db: Konten, Chats, Bausteine, Migration"; psql -At -d $db \
+    -c "SELECT count(*) FROM pseudonym_audit" -c "SELECT count(*) FROM conversations" \
+    -c "SELECT count(*) FROM context_nodes" -c "SELECT version_num FROM alembic_version"; done
+  for db in litellm litellm_probe; do echo "== $db: Schlüssel, Nutzer:innen"; psql -At -d $db \
+    -c "SELECT count(*) FROM \"LiteLLM_VerificationToken\"" -c "SELECT count(*) FROM \"LiteLLM_EndUserTable\""; done'
+
+# 3. Passt der Code zum Auszug? Löschungen nachholen — nur trocken
+docker compose run --rm --no-deps cron sh -c '
+  export DATABASE_URL="${DATABASE_URL%/*}/ggd_ki_probe"
+  cd /app && alembic current &&
+  python scripts/loeschungen_nachholen.py --seit 2026-11-29_0130 --trocken --ohne-aufraeumlaeufe'
+
+# 4. Aufräumen
+docker compose exec backup sh -c 'dropdb ggd_ki_probe && dropdb litellm_probe'
 ```
 
-Die Zahlen beider Zeilen sollten nahe beieinanderliegen (die echte Datenbank hat seit dem Auszug
-weitergearbeitet). Dauer und Größe notieren: Sie sagen, wie lange ein echtes Zurückspielen dauert.
+- **Schritt 2:** Die Zahlen sollten nahe beieinanderliegen; die echte Datenbank hat seit dem
+  Auszug weitergearbeitet. Der Migrationsstand muss gleich sein.
+- **Schritt 3:** `alembic current` muss `(head)` nennen. Sonst passt der Auszug nicht zum
+  laufenden Code (siehe [Zurückspielen](#zurückspielen), Schritt 3). `--seit` ist der Zeitpunkt
+  aus dem Dateinamen des Auszugs.
+- ⚠️ **In Schritt 3 nur `--trocken` und `--ohne-aufraeumlaeufe`.** Die Aufräumläufe löschen
+  auch Dateien unter `./data` (Bilder, Produkte). Die teilt sich die Probe mit dem echten Betrieb.
+- Dauer und Größe notieren: Sie sagen, wie lange ein echtes Zurückspielen dauert.
 
 ---
 
