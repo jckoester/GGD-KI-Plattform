@@ -122,6 +122,10 @@ async def verbuche(antwort, *, zweck: str, sitzungen=None) -> None:
             await db.commit()
     except Exception:
         logger.exception("Systemkosten nicht verbucht (%s)", betrag)
+        # Sonst stünde der Verlust nur im Log (F4, Plan Chat-DB-Verbindungen): Der Betrieb zählt ihn.
+        from app.betrieb import buchungen
+
+        buchungen.vermerke(betrag)
 
 
 async def summe(db: AsyncSession, von: date, bis: date | None = None) -> tuple[float, int]:

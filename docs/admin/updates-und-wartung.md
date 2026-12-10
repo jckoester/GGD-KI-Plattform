@@ -111,6 +111,11 @@ Seit 0.76 hinterlässt jeder Lauf eine Spur, und Probleme melden sich.
   ein veralteter Bericht oder ein gestörter Filter zählt als Problem, „kein Bericht“ nicht.
   Seit 0.86 dazu der letzte Stand des **Budget-Wächters** aus dem Montagslauf: Übersteigen die
   Zusagen den Haushaltsansatz, zählt das als Problem (siehe [Budget → Wächter](budget.md#wächter)).
+  Seit 10.12.2026 auch **verlorene Buchungen der Systemkosten**: Die Kosten von Einbettungen und
+  Klassifikatoren werden je Tag gebucht; scheitert eine Buchung, meist unter Überlast der
+  Datenbank, fehlt der Betrag in Statistik und Budget. Das zählt als Problem, bis sieben Tage
+  nach dem letzten Verlust (`data/cron_status/_systemkosten_verloren.json`, nur Anzahl, Summe,
+  Zeitpunkte).
 - **Audit-Log** (`/operations/audit`, bis 0.75 unter Einstellungen).
 - Gibt es Probleme, steht ihre Zahl gelb an „Betrieb“ in der Seitenleiste und im Nutzermenü.
 
@@ -136,7 +141,8 @@ OPS_NOTIFY_TO=["it@schule.de"]
 
 - **sofort**, wenn ein Lauf scheitert: Lauf, Zeitpunkt, Exit-Code, die letzten 20 Zeilen;
 - **täglich um 06:30** (Lauf `betrieb_pruefen`) für überfällige Läufe, knappen Speicherplatz,
-  einen veralteten oder gestörten Jugendschutz-Filter und eine verletzte Budget-Invariante;
+  einen veralteten oder gestörten Jugendschutz-Filter, eine verletzte Budget-Invariante und
+  verlorene Buchungen der Systemkosten;
 - **sofort aus dem Montagslauf**, wenn der Budget-Wächter eine Verletzung findet (seit 0.86);
 - je Befund **höchstens einmal in 24 Stunden** (vermerkt in `data/cron_status/_gemeldet.json`).
   Ein Lauf, der jede Nacht scheitert, meldet sich also jeden Morgen.
@@ -150,8 +156,8 @@ enthalten, nie einen Klarnamen. Bleibt die Liste leer, geht keine Mail hinaus;
 > („überfällig“). Nach einem Update deshalb am nächsten Morgen einmal in den System-Status sehen.
 
 **Auf der Konsole.** `docker compose exec backend python scripts/check_production.py` meldet
-gescheiterte und überfällige Läufe sowie einen veralteten oder gestörten Jugendschutz-Filter als
-Warnung, knappen Speicherplatz als Fehler.
+gescheiterte und überfällige Läufe, einen veralteten oder gestörten Jugendschutz-Filter und
+verlorene Buchungen der Systemkosten als Warnung, knappen Speicherplatz als Fehler.
 
 **Wo die Daten liegen.** Je Lauf eine Datei `data/cron_status/<lauf>.json` mit Beginn, Ende,
 Exit-Code und den letzten Zeilen der Ausgabe. Geschrieben werden sie vom Wrapper

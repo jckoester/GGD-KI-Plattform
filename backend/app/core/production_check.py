@@ -300,6 +300,14 @@ def pruefe_betrieb(zustand: Any) -> list[Befund]:
                                        f"{g.failure_rate * 100:.1f} % der geprüften Antworten ohne Urteil."))
     elif g is not None and g.zustand == "kein_bericht":
         befunde.append(Befund(INFO, f"Jugendschutz-Filter: {g.hinweis}"))
+    v = getattr(zustand, "buchungen", None)
+    if v is not None and v.problem:
+        befunde.append(Befund(
+            WARNING,
+            f"Systemkosten: {v.anzahl} Buchung(en) seit {v.erster.astimezone():%d.%m.%Y} verloren, zusammen "
+            + f"{v.betrag_usd:.4f}".replace(".", ",") + " USD. Meist war die Datenbank überlastet "
+            "(Log des Backends: „Systemkosten nicht verbucht“).",
+        ))
     if zustand.verzeichnis_fehlt:
         befunde.append(Befund(
             INFO,

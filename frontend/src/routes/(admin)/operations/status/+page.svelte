@@ -13,10 +13,10 @@
     import SuccessBanner from "$lib/components/SuccessBanner.svelte";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
     import { onMount } from "svelte";
-    import { Activity, HardDrive, PiggyBank, ShieldCheck } from "@lucide/svelte";
+    import { Activity, HardDrive, PiggyBank, ReceiptText, ShieldCheck } from "@lucide/svelte";
     import GuardrailZustand from "$lib/components/GuardrailZustand.svelte";
     import { getBetrieb } from "$lib/api.js";
-    import { dauer, gesamtstatus, groesse, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
+    import { buchungenText, dauer, gesamtstatus, groesse, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
     import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
     import { POSTEN_NAME, waechterText } from "$lib/haushaltsansatz.js";
     import { betrag } from "$lib/kostendiagramm.js";
@@ -119,6 +119,25 @@
                 Der Montagslauf prüft, ob Verbrauch, offene Guthaben, künftige Wochenbeträge und
                 Schultopf in den Haushaltsansatz passen. Einzelheiten unter
                 <a href="/budget" class="text-light-bl dark:text-dark-bl hover:underline">Budget</a>.
+            </p>
+        </section>
+    {/if}
+
+    {#if daten.buchungen}
+        <section class="mb-8">
+            <h2 class="flex items-center gap-2 text-lg font-semibold mb-1 text-light-tx dark:text-dark-tx">
+                <ReceiptText class="w-5 h-5" /> Systemkosten
+            </h2>
+            <p class="text-sm text-light-re dark:text-dark-re">
+                {buchungenText(daten.buchungen).replace(/^./, (c) => c.toUpperCase())}, zusammen
+                {daten.buchungen.betrag_usd.toLocaleString("de-DE", { maximumFractionDigits: 4 })} USD
+                ({zeitpunkt(daten.buchungen.erster)} bis {zeitpunkt(daten.buchungen.letzter)}).
+            </p>
+            <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-2">
+                Die Kosten von Einbettungen und Klassifikatoren werden je Tag gebucht. Scheitert eine
+                Buchung — meist, weil die Datenbank überlastet war —, fehlt der Betrag in Statistik
+                und Budget. Im Log des Backends steht dazu „Systemkosten nicht verbucht“. Der Hinweis
+                verschwindet sieben Tage nach dem letzten Verlust.
             </p>
         </section>
     {/if}

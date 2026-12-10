@@ -43,6 +43,13 @@ export function zeitpunkt(iso) {
   });
 }
 
+/** Verlorene Buchungen der Systemkosten (seit 10.12.2026): „3 Buchungen von Systemkosten gingen verloren“. */
+export function buchungenText(b) {
+  return b.anzahl === 1
+    ? "eine Buchung von Systemkosten ging verloren"
+    : `${b.anzahl} Buchungen von Systemkosten gingen verloren`;
+}
+
 /** Dauer zwischen zwei ISO-Zeitpunkten → „3 s“, „4 min“, „1 h 5 min“. */
 export function dauer(beginn, ende) {
   if (!beginn || !ende) return "–";
@@ -80,6 +87,7 @@ export function hinweis(betrieb) {
   if (g === "veraltet") teile.push("der Jugendschutz-Filter meldet sich nicht mehr");
   if (betrieb.budget?.eingetragen && betrieb.budget?.verletzt)
     teile.push("die Budget-Zusagen übersteigen den Haushaltsansatz");
+  if (betrieb.buchungen) teile.push(buchungenText(betrieb.buchungen));
   if (!teile.length) return null;
   const satz = teile.join(", und ");
   return `Betrieb: ${satz.charAt(0).toUpperCase()}${satz.slice(1)}.`;

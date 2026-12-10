@@ -51,3 +51,15 @@ def test_liefert_laeufe_und_speicher(status):
     assert daten["probleme"] >= 1
     s = daten["speicher"]
     assert s["gesamt"] > 0 and s["warn_prozent"] == settings.disk_warn_percent
+
+
+def test_verlorene_buchungen(status):
+    """Seit 10.12.2026 (Plan Chat-DB-Verbindungen, F4): ohne Verlust nichts, mit Verlust ein Problem."""
+    from app.betrieb import buchungen
+
+    assert _client(["admin"]).get("/betrieb").json()["buchungen"] is None
+    vorher = _client(["admin"]).get("/betrieb").json()["probleme"]
+    buchungen.vermerke(0.0005, verzeichnis=status)
+    daten = _client(["admin"]).get("/betrieb").json()
+    assert daten["buchungen"]["anzahl"] == 1 and daten["buchungen"]["betrag_usd"] == pytest.approx(0.0005)
+    assert daten["probleme"] == vorher + 1

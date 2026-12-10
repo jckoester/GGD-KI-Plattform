@@ -68,6 +68,15 @@ class BudgetRead(BaseModel):
     toepfe: list[BudgetTopfRead]
 
 
+class BuchungenRead(BaseModel):
+    """Verlorene Buchungen der Systemkosten im laufenden Zeitraum (seit 10.12.2026)."""
+
+    anzahl: int
+    betrag_usd: float
+    erster: datetime
+    letzter: datetime
+
+
 class BetriebRead(BaseModel):
     in_ordnung: bool
     probleme: int
@@ -76,6 +85,7 @@ class BetriebRead(BaseModel):
     speicher: SpeicherRead | None
     guardrail: GuardrailRead | None
     budget: BudgetRead | None = None
+    buchungen: BuchungenRead | None = None
 
 
 @router.get("", response_model=BetriebRead)
@@ -93,6 +103,7 @@ async def betrieb(_: JwtPayload = Depends(require_role("admin"))) -> BetriebRead
                               warn_gb=settings.disk_warn_gb) if s else None,
         guardrail=GuardrailRead(**asdict(z.guardrail)) if z.guardrail else None,
         budget=_budget(z.budget),
+        buchungen=BuchungenRead(**asdict(z.buchungen)) if z.buchungen else None,
     )
 
 

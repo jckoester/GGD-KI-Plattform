@@ -41,6 +41,10 @@ describe("betrieb", () => {
     expect(hinweis({ in_ordnung: false, laeufe: [], guardrail: { zustand: "kein_bericht" } })).toBeNull();
     expect(hinweis({ in_ordnung: false, laeufe: [], budget: { eingetragen: true, verletzt: true } }))
       .toBe("Betrieb: Die Budget-Zusagen übersteigen den Haushaltsansatz.");
+    expect(hinweis({ in_ordnung: false, laeufe: [], buchungen: { anzahl: 25 } }))
+      .toBe("Betrieb: 25 Buchungen von Systemkosten gingen verloren.");
+    expect(hinweis({ in_ordnung: false, laeufe: [], buchungen: { anzahl: 1 } }))
+      .toBe("Betrieb: Eine Buchung von Systemkosten ging verloren.");
   });
 
   it("ein Gesamtstatus für die ganze Seite", () => {

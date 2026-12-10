@@ -23,6 +23,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Literal
 
+from app.betrieb.buchungen import Verlust
 from app.betrieb.guardrail import GuardrailZustand
 from app.betrieb.laeufe import LAEUFE, Lauf, Takt
 
@@ -82,6 +83,9 @@ class Betriebszustand:
     #: Letzte Prüfung der Budget-Invariante im Montagslauf (seit 0.86, `app/budget/invariante.py`);
     #: None = noch nie geprüft.
     budget: Pruefung | None = None
+    #: Verlorene Buchungen der Systemkosten im laufenden Zeitraum (seit 10.12.2026,
+    #: `app/betrieb/buchungen.py`); None = keine.
+    buchungen: Verlust | None = None
 
     @property
     def probleme(self) -> list[LaufZustand]:
@@ -90,10 +94,11 @@ class Betriebszustand:
     @property
     def anzahl_probleme(self) -> int:
         """Für die Zahl an „Betrieb“: Läufe, dazu knapper Speicher, gestörter Filter und
-        verletzte Budget-Invariante je eins."""
+        verletzte Budget-Invariante und verlorene Buchungen der Systemkosten je eins."""
         return (len(self.probleme) + bool(self.speicher and self.speicher.knapp)
                 + bool(self.guardrail and self.guardrail.problem)
-                + bool(self.budget and self.budget.problem))
+                + bool(self.budget and self.budget.problem)
+                + bool(self.buchungen and self.buchungen.problem))
 
     @property
     def in_ordnung(self) -> bool:
@@ -171,7 +176,7 @@ def aktuell() -> Betriebszustand:
     """Der Zustand jetzt, mit den Werten aus der Konfiguration — Läufe, Speicher, Filter."""
     from dataclasses import replace
 
-    from app.betrieb import guardrail
+    from app.betrieb import buchungen, guardrail
     from app.betrieb.laeufe import status_verzeichnis
     from app.budget import invariante
     from app.config import settings
@@ -180,4 +185,5 @@ def aktuell() -> Betriebszustand:
     verzeichnis = status_verzeichnis()
     z = ermittle(verzeichnis, jetzt,
                  warn_prozent=settings.disk_warn_percent, warn_gb=settings.disk_warn_gb)
-    return replace(z, guardrail=guardrail.aktuell(jetzt), budget=invariante.lies(verzeichnis))
+    return replace(z, guardrail=guardrail.aktuell(jetzt), budget=invariante.lies(verzeichnis),
+                   buchungen=buchungen.lies(verzeichnis, jetzt))

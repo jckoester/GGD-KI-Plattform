@@ -13,6 +13,7 @@ Admin-Bereich „Betrieb“, in `check_production.py` und per Mail. Bedienung f�
 | `infra/backup/backup.sh` | schreibt `datensicherung.json` selbst (Image ohne Python) |
 | `app/betrieb/zustand.py` | bewertet die Dateien (`ok`, `fehler`, `ueberfaellig`, `nie`) und misst den Speicherplatz — reine Funktion über Dateien und Uhrzeit, keine Datenbank |
 | `app/betrieb/guardrail.py` | Zustand des Jugendschutz-Filters aus `GUARDRAIL_HEALTH_FILE` (`ok`, `gestoert`, `veraltet`, `kein_bericht`) — eine Regel für `GET /admin/guardrail/health`, den System-Status, die Mail und `check_production.py`; nur `gestoert` und `veraltet` sind Probleme |
+| `app/betrieb/buchungen.py` | verlorene Buchungen der Systemkosten (`systemkonto.verbuche` scheitert): `vermerke` schreibt `_systemkosten_verloren.json` (Anzahl, Summe, erster/letzter Zeitpunkt; ein Zeitraum endet nach 7 Tagen ohne Verlust), `lies` liefert das Problem — seit 10.12.2026 |
 | `app/betrieb/meldung.py` | Mail an `OPS_NOTIFY_TO`, gedämpft je Befund auf 24 Stunden (`_gemeldet.json`) |
 | `scripts/betrieb_pruefen.py` | täglicher Prüflauf (06:30): überfällige Läufe und knapper Speicher |
 | `app/core/production_check.py` | `pruefe_betrieb()` für `check_production.py` |
@@ -47,7 +48,7 @@ einen neuen Wert in `Takt` und `GRENZE` — und im Frontend in `TAKT` (`lib/betr
 
 `test_betrieb_laeufe.py`, `test_betrieb_zustand.py`, `test_betrieb_meldung.py`,
 `test_betrieb_guardrail.py`, `test_guardrail_admin.py` (Endpunkt, unverändert seit dem Umzug der Regel),
-`test_betrieb_admin.py`, `test_compose_backup.py` (Statusdatei von `backup.sh` mit nachgestelltem
+`test_betrieb_admin.py`, `test_betrieb_buchungen.py`, `test_compose_backup.py` (Statusdatei von `backup.sh` mit nachgestelltem
 `pg_dump`), `test_production_check.py`; im Frontend `betrieb.test.js`.
 
 Auf Dev läuft kein `cron`. Einzelne Läufe von Hand: `python scripts/cron_lauf.py <name>` aus

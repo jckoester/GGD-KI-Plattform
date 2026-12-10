@@ -8,6 +8,8 @@ Zwei Auslöser:
   veralteten oder gestörten Jugendschutz-Filter;
 - seit 0.86 der Montagslauf, wenn die Budget-Invariante verletzt ist (:func:`melde_budget`);
   der tägliche Prüflauf erinnert daran, solange der letzte Stand verletzt ist.
+- seit 10.12.2026 verlorene Buchungen der Systemkosten (`app/betrieb/buchungen.py`): nur im
+  täglichen Prüflauf, solange der letzte Verlust keine sieben Tage her ist.
 
 **Gedämpft je Befund** auf 24 Stunden (`DAEMPFUNG`). Der Stand liegt in
 `<CRON_STATUS_DIR>/_gemeldet.json`, nicht in der Datenbank: Die Meldung soll auch dann
@@ -32,6 +34,8 @@ from pathlib import Path
 
 from app.betrieb.guardrail import GuardrailZustand
 from app.betrieb.zustand import Betriebszustand, LaufZustand
+from app.betrieb import buchungen as _buchungen
+from app.betrieb.buchungen import Verlust
 from app.budget.invariante import Pruefung, mailabsatz
 
 logger = logging.getLogger(__name__)
@@ -113,11 +117,13 @@ def _absatz_guardrail(g: GuardrailZustand) -> list[str]:
 
 
 def text(laeufe: list[LaufZustand], speicher=None, guardrail: GuardrailZustand | None = None,
-         budget: Pruefung | None = None) -> str:
+         budget: Pruefung | None = None, buchungen: Verlust | None = None) -> str:
     """Der Mailtext — rein, damit sich prüfen lässt, was drinsteht."""
     zeilen = ["Im Betrieb der KI-Plattform ist etwas nicht in Ordnung.", ""]
     if budget is not None:
         zeilen += mailabsatz(budget)
+    if buchungen is not None:
+        zeilen += _buchungen.mailabsatz(buchungen)
     if guardrail is not None:
         zeilen += _absatz_guardrail(guardrail)
     if speicher is not None:
@@ -138,10 +144,12 @@ def text(laeufe: list[LaufZustand], speicher=None, guardrail: GuardrailZustand |
     return "\n".join(zeilen)
 
 
-def _betreff(laeufe: list[LaufZustand], speicher, guardrail=None, budget=None) -> str:
+def _betreff(laeufe: list[LaufZustand], speicher, guardrail=None, budget=None, buchungen=None) -> str:
     teile = []
     if budget is not None:
         teile.append("Budget über dem Haushaltsansatz")
+    if buchungen is not None:
+        teile.append("Systemkosten nicht gebucht")
     if guardrail is not None:
         teile.append("Jugendschutz-Filter " + ("ohne Bericht" if guardrail.zustand == "veraltet" else "gestört"))
     if speicher is not None:
@@ -158,7 +166,7 @@ def _betreff(laeufe: list[LaufZustand], speicher, guardrail=None, budget=None) -
 
 async def _versende(verzeichnis: Path, laeufe: list[LaufZustand], speicher, jetzt: datetime,
                     sender=None, guardrail: GuardrailZustand | None = None,
-                    budget: Pruefung | None = None) -> bool:
+                    budget: Pruefung | None = None, buchungen: Verlust | None = None) -> bool:
     from app.config import settings
     from app.mail import sende
 
@@ -170,16 +178,19 @@ async def _versende(verzeichnis: Path, laeufe: list[LaufZustand], speicher, jetz
         guardrail = None
     if budget is not None and not _faellig(gemeldet, "budget:verletzt", jetzt):
         budget = None
-    if not laeufe and speicher is None and guardrail is None and budget is None:
+    if buchungen is not None and not _faellig(gemeldet, "systemkosten:verloren", jetzt):
+        buchungen = None
+    if not laeufe and speicher is None and guardrail is None and budget is None and buchungen is None:
         return False
-    ergebnis = await (sender or sende)(_betreff(laeufe, speicher, guardrail, budget),
-                                       text(laeufe, speicher, guardrail, budget),
+    ergebnis = await (sender or sende)(_betreff(laeufe, speicher, guardrail, budget, buchungen),
+                                       text(laeufe, speicher, guardrail, budget, buchungen),
                                        list(settings.ops_notify_to or []))
     if ergebnis.versendet:
         _vermerke(verzeichnis, [f"{l.name}:{l.zustand}" for l in laeufe]
                   + (["speicher:knapp"] if speicher else [])
                   + ([f"guardrail:{guardrail.zustand}"] if guardrail else [])
-                  + (["budget:verletzt"] if budget else []), jetzt)
+                  + (["budget:verletzt"] if budget else [])
+                  + (["systemkosten:verloren"] if buchungen else []), jetzt)
     return ergebnis.versendet
 
 
@@ -195,8 +206,9 @@ async def pruefe_und_melde(verzeichnis: Path, zustand: Betriebszustand, *,
     speicher = zustand.speicher if zustand.speicher and zustand.speicher.knapp else None
     guardrail = zustand.guardrail if zustand.guardrail and zustand.guardrail.problem else None
     budget = zustand.budget if zustand.budget and zustand.budget.problem else None
+    buchungen = zustand.buchungen if zustand.buchungen and zustand.buchungen.problem else None
     return await _versende(verzeichnis, zustand.probleme, speicher,
-                           jetzt or datetime.now(timezone.utc), sender, guardrail, budget)
+                           jetzt or datetime.now(timezone.utc), sender, guardrail, budget, buchungen)
 
 
 async def melde_budget(verzeichnis: Path, pruefung: Pruefung, *, jetzt: datetime | None = None,
