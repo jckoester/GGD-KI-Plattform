@@ -25,6 +25,23 @@ AsyncSessionLocal = async_sessionmaker(
     expire_on_commit=False
 )
 
+#: Verbindungen für die Buchung der Systemkosten (`app.litellm.systemkonto.verbuche`).
+BUCHUNG_POOL = 2
+
+# ⚠️ **Eigener Pool für Buchungen** (Lastprobe 10.12.2026, Befund E). Eine Anfrage, die schon eine
+# Verbindung hält, bucht die Kosten ihrer Einbettung oder ihres Klassifikators in einer zweiten.
+# Kommt die aus demselben Pool, wartet unter Last jede Anfrage auf eine Verbindung, die eine andere
+# hält — bis zum Zeitlimit, dann ist die Buchung verloren. Aus einem eigenen Pool wartet sie
+# höchstens hinter anderen Buchungen (je Millisekunden), nie hinter einer Anfrage.
+buchung_engine = create_async_engine(
+    settings.database_url,
+    pool_size=BUCHUNG_POOL,
+    max_overflow=0,
+    pool_timeout=settings.db_pool_timeout,
+    pool_pre_ping=True,
+)
+BuchungSessionLocal = async_sessionmaker(buchung_engine, class_=AsyncSession, expire_on_commit=False)
+
 
 async def get_db() -> AsyncIterator[AsyncSession]:
     """Dependency to get async DB session."""

@@ -2433,6 +2433,7 @@ async def _chat(request: ChatRequest, current_user: JwtPayload, db: AsyncSession
         # Für die Grundschicht (N11): Im freien Chat gibt es keine Unterrichtsgruppe,
         # aus der sich Stufe und Fach ableiten ließen.
         jwt_stufe=current_user.grade,
+        vor_dem_warten=_vor_dem_warten,   # auf die Einbettung der Frage (Befund E)
     )
     context_str = kontext.text
 

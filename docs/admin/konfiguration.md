@@ -155,7 +155,7 @@ Zwingend sind nur die im Abschnitt *Basis*. Die vollständige, kommentierte Fass
 | `NGINX_PORT` | Host-Port, auf dem nginx lauscht | `8080` |
 
 **Datenbankverbindungen.** Das Backend hält höchstens `DB_POOL_SIZE` + `DB_MAX_OVERFLOW`
-Verbindungen (Vorgabe 30). Dazu kommen der Proxy, die Cron-Läufe und die Hintergrundprozesse von
+Verbindungen (Vorgabe 30), dazu zwei für die Buchung der Systemkosten. Dazu kommen der Proxy, die Cron-Läufe und die Hintergrundprozesse von
 PostgreSQL. Die Summe muss unter `max_connections` bleiben (Vorgabe 100). Nachsehen:
 
 ```bash
@@ -165,7 +165,7 @@ docker compose exec db psql -U postgres -c "SELECT datname, count(*) FROM pg_sta
 
 Erhöhen ist nur nötig, wenn unter Last Anfragen mit `QueuePool limit … reached` scheitern (Log des
 Backends). Der Chat hält eine Verbindung nur, solange er mit der Datenbank spricht, nicht während er
-auf das Modell wartet.
+auf das Modell, die Einbettung oder einen Klassifikator wartet.
 
 ### LiteLLM-Proxy und Anbieter-Zugänge
 

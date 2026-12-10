@@ -46,6 +46,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.assistants.sichtbarkeit import Zugang, sichtbar_klausel
 from app.config import settings
 from app.db.models import Assistant, AssistantTriggerExample
+from app.db.session import freigeben
 
 logger = logging.getLogger(__name__)
 
@@ -384,6 +385,7 @@ async def vorschlagen(
         eigen = await db.get(Assistant, aktuell_id)
         band = await _mit_beispielen(db, vektor, band)
         marke("beispiele")
+        await freigeben(db)   # ohne Verbindung auf den Klassifikator warten (Befund E)
         antwort = await _aufruf(
             SYSTEM_IM_ASSISTENTEN,
             prompt_im_assistenten(nachricht, (eigen.name, (eigen.suggestion_text or eigen.description or "").strip()),
@@ -403,6 +405,7 @@ async def vorschlagen(
         return None
     band = await _mit_beispielen(db, vektor, band)
     marke("beispiele")
+    await freigeben(db)   # ohne Verbindung auf den Klassifikator warten (Befund E)
     antwort = await klassifiziere(nachricht, band, modell=settings.vorschlag_model, client=client, marke=marke)
     marke("klassifikator")
     debug |= {"klassifikator": antwort["roh"][:300], "dauer": round(antwort["dauer"], 2)}

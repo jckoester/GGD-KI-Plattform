@@ -9,10 +9,15 @@ Geprüft wird an der echten Sitzung der Anfrage, **während** das nachgebaute Mo
 Sie darf dann in keiner Transaktion stecken (eine offene Transaktion hält eine Verbindung).
 Einmal im ersten Strom einer neuen und einer bestehenden Konversation, einmal im Strom nach einer
 Funktionsrunde, deren Werkzeug vorher gelesen hat. Wer später wieder liest und dann wartet, ohne
-freizugeben, macht diesen Test rot. Erfordert TEST_DATABASE_URL.
+freizugeben, macht diesen Test rot.
+
+Dazu das Warten auf die Einbettung der Frage im echten `kontext_fuer_frage` (Befund E,
+Nachmessung 10.12.2026): Die Anfragen hielten dort ihre Verbindung, und die Buchung der Einbettung
+wartete auf eine zweite — 30 s je Chat. Erfordert TEST_DATABASE_URL.
 """
 import json
 import uuid
+from contextlib import nullcontext
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -110,12 +115,17 @@ class _Modell:
         return None
 
 
-async def _chat(test_client, jwt_service, modell, werkzeuge=(), **json_):
+async def _chat(test_client, jwt_service, modell, werkzeuge=(), kontext=None, **json_):
+    """``kontext``: Ersatz für `kontext_fuer_frage`; ``"echt"`` lässt den echten laufen."""
     token, _ = jwt_service.issue(pseudonym=ICH, roles=["teacher"], grade=None)
+    if kontext is None:
+        kontext = AsyncMock(return_value=Kontext(text="", angebot=[]))
+    kontext_patch = (nullcontext() if kontext == "echt"
+                     else patch("app.chat.router.kontext_fuer_frage", new=kontext))
     with patch("app.chat.router.httpx.AsyncClient", return_value=modell), \
          patch("app.chat.router.tools_for", return_value=list(werkzeuge)), \
          patch("app.chat.router._get_model_info", new=AsyncMock(return_value={})), \
-         patch("app.chat.router.kontext_fuer_frage", new=AsyncMock(return_value=Kontext(text="", angebot=[]))), \
+         kontext_patch, \
          patch("app.chat.router.kontext_der_nachrichten", new=AsyncMock(return_value={})), \
          patch("app.chat.router.anbietermodell", new=AsyncMock(return_value=None)), \
          patch("app.chat.router._generate_title", new=AsyncMock(return_value=None)), \
@@ -172,3 +182,28 @@ async def test_nach_einer_funktionsrunde_ohne_verbindung(test_client, jwt_servic
     assert len(beobachtung) == 2
     assert modell.beim_senden[1] == [False] * len(sitzungen), "Transaktion des Werkzeugs offen bei der Folgeanfrage"
     assert beobachtung[1] == [False] * len(beobachtung[1]), "Transaktion des Werkzeugs offen im nächsten Strom"
+
+
+async def test_auf_die_einbettung_ohne_verbindung(test_client, jwt_service, fabrik, sitzungen):
+    """Der echte Kontextpfad liest (Anker, Pins, angehängte Produkte) und wartet dann auf die
+    Einbettung der Frage — ein Anbieteraufruf. Währenddessen darf keine Transaktion offen sein."""
+    async with fabrik() as db:   # bestehende Konversation: Der Kontext liest Pins und Produkte
+        k = Conversation(pseudonym=ICH, model_used="chat-standard", title="schon da")
+        db.add(k)
+        await db.flush()
+        db.add(Message(conversation_id=k.id, role="user", content="vorher"))
+        await db.commit()
+    beim_einbetten: list = []
+
+    async def _einbettung(frage):
+        beim_einbetten.append([s.in_transaction() for s in sitzungen])
+        return None   # ohne Vektor: Rückfall auf die Textsuche
+
+    beobachtung: list = []
+    modell = _Modell(lambda n: _Strom([_zeile({"content": "Gut"}, "stop")], beobachtung, sitzungen), sitzungen)
+    with patch("app.context.service.vektor_oder_none", new=_einbettung):
+        await _chat(test_client, jwt_service, modell, kontext="echt", conversation_id=str(k.id), messages=[
+            {"role": "user", "content": "vorher"}, {"role": "assistant", "content": "a"},
+            {"role": "user", "content": "Was ist Photosynthese?"}])
+    assert beim_einbetten, "Die Einbettung wurde nicht angefragt — der Test prüfte sonst nichts"
+    assert beim_einbetten[0] == [False] * len(sitzungen), "Transaktion offen beim Warten auf die Einbettung"

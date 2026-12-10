@@ -92,7 +92,8 @@ async def verbuche(antwort, *, zweck: str, sitzungen=None) -> None:
 
     ⚠️ Wirft nie. Eine Suche, die an ihrer eigenen Abrechnung scheitert, wäre ein
     schlechter Tausch für einen Betrag von Bruchteilen eines Cents. Eigene Sitzung, weil
-    der Aufrufer keine hat (Suche) oder sie für anderes braucht (Backfill).
+    der Aufrufer keine hat (Suche) oder sie für anderes braucht (Backfill) — und zwar aus dem
+    eigenen Buchungspool (`BuchungSessionLocal`), nie aus dem der Anfragen.
     """
     betrag = kosten_aus_antwort(antwort)
     if betrag is None:
@@ -100,7 +101,8 @@ async def verbuche(antwort, *, zweck: str, sitzungen=None) -> None:
     from app.db.models import SystemSpend
 
     if sitzungen is None:
-        from app.db.session import AsyncSessionLocal as sitzungen
+        # Eigener Pool: Der Aufrufer hält oft selbst eine Verbindung (Befund E, `app.db.session`).
+        from app.db.session import BuchungSessionLocal as sitzungen
 
     if zweck not in ZWECKE:
         logger.error("Systemkosten mit unbekanntem Zweck %r — gebucht als 'unbekannt'", zweck)

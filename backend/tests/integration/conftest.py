@@ -66,10 +66,12 @@ async def _app_engine_je_test():
     """Die Engine der App (`app.db.session.engine`) lebt für den ganzen Lauf, jeder Test hat aber
     eine eigene Event-Loop. Verbindungen, die ein Test im Pool zurücklässt, gehören danach zu einer
     beendeten Loop; der Ping vor der Benutzung (`pool_pre_ping`, seit 10.12.2026) traf sie und
-    hinterließ „coroutine 'Connection._cancel' was never awaited“. Nach jedem Test leeren."""
+    hinterließ „coroutine 'Connection._cancel' was never awaited“. Nach jedem Test leeren — auch
+    den Buchungspool."""
     yield
-    from app.db.session import engine
+    from app.db.session import buchung_engine, engine
     await engine.dispose()
+    await buchung_engine.dispose()
 
 
 @pytest.fixture(autouse=True)

@@ -186,3 +186,29 @@ async def test_ohne_kostenkopf_keine_sitzung():
     sitzungen = MagicMock()
     await systemkonto.verbuche(_antwort(kosten=None), zweck="einbettung", sitzungen=sitzungen)
     sitzungen.assert_not_called()
+
+
+@pytest.mark.asyncio
+async def test_buchung_aus_eigenem_pool(monkeypatch):
+    """Befund E (Lastprobe 10.12.2026): Die Anfrage hält ihre Verbindung, während die Einbettung
+    bucht. Kam die Buchung aus demselben Pool, wartete unter Last jede Anfrage auf eine Verbindung,
+    die eine andere hielt — 30 s, dann war die Buchung verloren. Deshalb ein eigener Pool."""
+    from app.db import session
+
+    assert session.buchung_engine is not session.engine
+    assert session.buchung_engine.pool is not session.engine.pool
+    assert session.buchung_engine.pool.size() == session.BUCHUNG_POOL
+
+    db = AsyncMock()
+    fabrik = MagicMock()
+    fabrik.return_value.__aenter__ = AsyncMock(return_value=db)
+    fabrik.return_value.__aexit__ = AsyncMock(return_value=False)
+    monkeypatch.setattr(session, "BuchungSessionLocal", fabrik)
+    anfragen = MagicMock(side_effect=AssertionError("Buchung aus dem Pool der Anfragen"))
+    monkeypatch.setattr(session, "AsyncSessionLocal", anfragen)
+
+    await systemkonto.verbuche(_antwort(), zweck="einbettung")
+    fabrik.assert_called_once()
+    db.execute.assert_awaited_once()
+    db.commit.assert_awaited_once()
+    anfragen.assert_not_called()

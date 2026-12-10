@@ -3,7 +3,6 @@
 get_context_for_query() ist die einzige Funktion, die vom Chat-Router aufgerufen wird.
 """
 
-import asyncio
 import json
 import logging
 import re
@@ -11,7 +10,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from collections.abc import Sequence
-from typing import Any
+from typing import Any, Awaitable, Callable
 from uuid import UUID
 
 import sqlalchemy as sa
@@ -379,6 +378,7 @@ async def kontext_fuer_frage(
     db: AsyncSession,
     rollen: Sequence[str] = (),
     jwt_stufe: str | None = None,
+    vor_dem_warten: Callable[[], Awaitable[None]] | None = None,
 ) -> Kontext:
     """Assembliert den Kontext für einen Chat-Prompt: Text **und** Bausteine (0.14).
 
@@ -400,6 +400,10 @@ async def kontext_fuer_frage(
 
     ``jwt_stufe`` ist der Jahrgang aus der Anmeldung; er trägt die Stufenvermerke im
     freien Chat, wo es keine Unterrichtsgruppe gibt (N5).
+
+    ``vor_dem_warten`` läuft, bevor auf die Einbettung der Frage gewartet wird — der Chat gibt
+    dort seine Verbindung ab (Plan Chat-DB-Verbindungen, Befund E). Ohne Angabe wird mit offener
+    Transaktion gewartet; das ist nur für Skripte gedacht.
     """
     # Retrieval-Scope-Anker nur laden wenn ein Assistent aktiv ist
     anchor_ids: list[UUID] = []
@@ -430,23 +434,24 @@ async def kontext_fuer_frage(
 
     # ⚠️ **Ein Embedding für beide Wege.** Grundschicht und Ankersuche stellen dieselbe
     # Frage; zweimal zu holen kostete je Nachricht einen zweiten Anbieteraufruf (rund
-    # 370 ms, gemessen 01.09.2026). Der Task startet hier und läuft, während die
-    # Datenbank arbeitet.
-    vektor_task = asyncio.create_task(vektor_oder_none(query_text))
-    try:
-        grund = await _grundschicht(
-            query_text,
-            db,
-            pseudonym=pseudonym,
-            rollen=rollen,
-            chat_id=chat_id,
-            anchor_ids=anchor_ids,
-            jwt_stufe=jwt_stufe,
-            vektor=await vektor_task,
-        )
-    except BaseException:
-        vektor_task.cancel()
-        raise
+    # 370 ms, gemessen 01.09.2026).
+    #
+    # ⚠️ **Erst die Verbindung abgeben, dann einbetten** (Befund E, Lastprobe 10.12.2026): Die
+    # Einbettung ist ein Anbieteraufruf, unter Last auch länger. Der Aufruf beginnt erst, wenn
+    # `vor_dem_warten` fertig ist — als Task daneben hätte er schon mit offener Transaktion begonnen.
+    if vor_dem_warten is not None:
+        await vor_dem_warten()
+    vektor = await vektor_oder_none(query_text)
+    grund = await _grundschicht(
+        query_text,
+        db,
+        pseudonym=pseudonym,
+        rollen=rollen,
+        chat_id=chat_id,
+        anchor_ids=anchor_ids,
+        jwt_stufe=jwt_stufe,
+        vektor=vektor,
+    )
 
     # Semantische Suche nur wenn retrieval_scope-Anker vorhanden
     semantic_treffer: list[dict] = []
@@ -489,7 +494,7 @@ async def kontext_fuer_frage(
         # `ausschluss`: Was die Grundschicht schon vorgelegt hat, gehört nicht ein
         # zweites Mal in denselben Prompt — einmal als JSON-Eintrag, einmal als Absatz.
         thematisch_abschnitt = await thematisch(
-            query_text, profil, db, ausschluss=grund.ids, vektor=await vektor_task
+            query_text, profil, db, ausschluss=grund.ids, vektor=vektor
         )
         semantic_treffer = thematisch_abschnitt.treffer
         # Was der Anker-Weg als Inhalt bringt, liegt vor — ein Angebot dafür schickte das
@@ -509,7 +514,7 @@ async def kontext_fuer_frage(
     else:
         text = base
     return Kontext(text=text, bausteine=grund.bausteine, angebot=grund.angebot,
-                   subject_id=grund.subject_id, block_angebot=im_block, vektor=await vektor_task,
+                   subject_id=grund.subject_id, block_angebot=im_block, vektor=vektor,
                    nach_hilfe=grund.nach_hilfe)
 
 

@@ -144,3 +144,23 @@ async def test_in_der_assistenten_konversation_ohne_kandidat_kein_aufruf(sitzung
     # Nachricht weit weg von allem: bleiben, ohne Aufruf — und nie „beenden“.
     v, k = await _im_assistenten(sitzungen, aktuell_id=bestand["stoech"], vektor=[0.0, 0.0, -1.0])
     assert v is None and not k.await_count
+
+
+async def test_klassifikator_ohne_verbindung(sitzungen, bestand):
+    """Befund E (Lastprobe 10.12.2026): Der Vorschlag läuft mit eigener Sitzung neben der Antwort.
+    Er liest Kandidaten und Beispiele und wartet dann auf den Klassifikator — ein Anbieteraufruf.
+    Dabei darf er keine Verbindung halten; beide Wege (freier Chat, Assistenten-Konversation)."""
+    for weg, aktuell in (("klassifiziere", None), ("_aufruf", bestand["nw"])):
+        async with sitzungen() as db:
+            offen: list = []
+
+            async def _beim_aufruf(*a, **k):
+                offen.append(db.in_transaction())
+                return {"roh": '{"spezifisch": [], "rueckfall": [], "neue_aufgabe": null}', "dauer": 0.1}
+
+            werte = dict(nachricht="Wie viel Gramm …", vektor=NACHRICHT, zugang=ZUGANG, aktuell_id=aktuell,
+                         schon_vorgeschlagen=set(), konversationsfach=None, client=None, letzte_antwort="a")
+            with patch.object(dienst, weg, new=_beim_aufruf), \
+                    patch.object(settings, "vorschlag_model", "system-vorschlag"):
+                await dienst.vorschlagen(db, **werte)
+        assert offen == [False], f"{weg}: Transaktion offen beim Warten auf den Klassifikator"

@@ -94,3 +94,4 @@ data/cron_status/_budget_invariante.json
 data/cron_status/betrieb_pruefen.json
 data/cron_status/cleanup_oauth.json
 data/foto/
+data/cron_status/_systemkosten_verloren.json
