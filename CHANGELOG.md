@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.5] – 2026-12-10
+
+### Behoben
+
+- Curricula: Verweise auf Leitlinien der Schule und ihre Aspekte erschienen in den Hinweisen als leere Marke
+  ohne Text, in der Ansicht wie in der Vorschau des Editors.
+
+### Nach dem Update
+
+- Keine Migration.
+
 ## [0.88.4] – 2026-12-10
 
 ### Behoben
