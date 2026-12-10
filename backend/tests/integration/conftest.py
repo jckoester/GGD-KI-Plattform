@@ -61,6 +61,17 @@ def _loeschprotokoll_im_tmp(monkeypatch, tmp_path_factory):
     monkeypatch.setattr(settings, "loeschprotokoll_dir", str(tmp_path_factory.mktemp("loeschprotokoll")))
 
 
+@pytest_asyncio.fixture(autouse=True)
+async def _app_engine_je_test():
+    """Die Engine der App (`app.db.session.engine`) lebt für den ganzen Lauf, jeder Test hat aber
+    eine eigene Event-Loop. Verbindungen, die ein Test im Pool zurücklässt, gehören danach zu einer
+    beendeten Loop; der Ping vor der Benutzung (`pool_pre_ping`, seit 10.12.2026) traf sie und
+    hinterließ „coroutine 'Connection._cancel' was never awaited“. Nach jedem Test leeren."""
+    yield
+    from app.db.session import engine
+    await engine.dispose()
+
+
 @pytest.fixture(autouse=True)
 def _frische_haushaltsbremse():
     """Die Bremslage (0.86) liegt zehn Minuten im Speicher — jeder Test rechnet neu."""
