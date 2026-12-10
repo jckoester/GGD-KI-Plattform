@@ -11,7 +11,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import or_, select, update
+from sqlalchemy import delete, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql import func
 
@@ -2045,12 +2045,42 @@ def modell_gesperrt_text(user: JwtPayload, assistant: Optional[Assistant]) -> st
             "Wähle im Modellwähler ein anderes Modell.")
 
 
+class _NeueKonversation:
+    """Eine neue Konversation, die vor dem Warten auf das Modell schon gespeichert ist (Plan
+    Chat-DB-Verbindungen, F1). Scheitert die Anfrage, bevor der Strom beginnt, löscht `chat` sie
+    wieder — vorher verschwand sie mit dem Rollback, hielt dafür aber bis zum ersten Wort eine
+    Verbindung. `id` ist gesetzt, solange sie verworfen werden müsste."""
+
+    def __init__(self) -> None:
+        self.id: Optional[UUID] = None
+
+    async def verwerfen(self, db: AsyncSession) -> None:
+        if self.id is None:
+            return
+        try:
+            await db.rollback()
+            await db.execute(delete(Conversation).where(Conversation.id == self.id))
+            await db.commit()
+        except Exception:
+            logger.exception("Leere Konversation %s nach Fehler nicht gelöscht", self.id)
+        self.id = None
+
+
 @router.post("/chat")
 async def chat(
     request: ChatRequest,
     current_user: JwtPayload = Depends(rate_limit("chat")),
     db: AsyncSession = Depends(get_db),
 ):
+    neu = _NeueKonversation()
+    try:
+        return await _chat(request, current_user, db, neu)
+    except BaseException:
+        await neu.verwerfen(db)
+        raise
+
+
+async def _chat(request: ChatRequest, current_user: JwtPayload, db: AsyncSession, neu: _NeueKonversation):
     model_used = request.model_id or settings.chat_default_model
     system_prompt_snapshot: Optional[str] = None
     # Päckchen BG, Schritt 1: Wo entsteht die Wartezeit bis zum ersten Wort? (`zeiten.py`)
@@ -2379,6 +2409,15 @@ async def chat(
         # ohne einen echten Fall in der Einsicht zu zweit zu erzeugen (AP4).
         crisis_hit = scan(user_message)
 
+    async def _vor_dem_warten() -> None:
+        """Verbindung abgeben, bevor auf Klassifikator oder Modell gewartet wird (Plan
+        Chat-DB-Verbindungen). Eine neue Konversation wird dabei gespeichert und gilt als
+        „zu verwerfen“, bis der Strom beginnt (F1) — außer die Krisen-Erkennung hat sie schon
+        gespeichert: Die bleibt mit ihrem Flag, wie bisher, auch wenn das Modell scheitert."""
+        if is_new and crisis_record is None and neu.id is None and db.in_transaction():
+            neu.id = conversation_id
+        await freigeben(db)
+
     # Dokumente für den Assistenten laden (falls vorhanden) - 2-5
     assistant_id_for_docs = active_assistant_id
 
@@ -2566,9 +2605,7 @@ async def chat(
     )
     if _aufgabe_task is not None:
         # Keine Verbindung über ein Warten halten (Plan Chat-DB-Verbindungen, Lastprobe 10.12.2026).
-        # Eine neue Konversation ist hier erst `flush`t — sie bleibt bis zum Kopf der Antwort offen.
-        if not is_new:
-            await freigeben(db)
+        await _vor_dem_warten()
         _aufgabe_urteil = await _aufgabe_task      # wirft nie; die Zeitgrenze steckt im Task
     if _aufgabe_urteil is not None:
         # Nur Ergebnis, Grund und Dauer ins Log — nie die Nachricht oder den `bezug`.
@@ -2623,8 +2660,7 @@ async def chat(
             json=litellm_payload,
         )
         _zeiten.setze("vorarbeit")
-        if not is_new:
-            await freigeben(db)   # bis zum ersten Wort wird gewartet, oft Sekunden
+        await _vor_dem_warten()   # bis zum ersten Wort wird gewartet, oft Sekunden
         response = await client.send(req, stream=True)
         _zeiten.setze("litellm_kopf")
     except httpx.HTTPError as exc:
@@ -2678,9 +2714,11 @@ async def chat(
     last_attachments = request.messages[-1].attachments if request.messages else []
 
     # LiteLLM hat geantwortet → neue Konversation jetzt committen (eigene Session in _generate_title
-    # setzt danach ein UPDATE ab, die Konversation muss also committed sein).
+    # setzt danach ein UPDATE ab, die Konversation muss also committed sein). Meist ist sie es schon
+    # (`_vor_dem_warten`); ab hier bleibt sie auch, wenn später etwas scheitert.
     if is_new:
         await db.commit()
+    neu.id = None
 
     # Titelgenerierung parallel zum Stream starten
     if title_prompt:

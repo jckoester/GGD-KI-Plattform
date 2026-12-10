@@ -175,6 +175,7 @@ class _FakeHttpClient:
 @pytest.mark.asyncio
 async def test_post_chat_new_conversation_uses_requested_model_id():
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
 
@@ -208,6 +209,7 @@ async def test_post_chat_new_conversation_uses_requested_model_id():
 @pytest.mark.asyncio
 async def test_post_chat_new_conversation_without_model_uses_default():
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -244,6 +246,7 @@ async def test_post_chat_new_conversation_without_model_uses_default():
 async def test_post_chat_existing_conversation_without_model_uses_stored_model():
     """Wenn kein model_id übergeben, wird das gespeicherte Modell der Konversation verwendet."""
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.refresh = AsyncMock()
@@ -306,6 +309,7 @@ async def _stream_text(response) -> str:
 @pytest.mark.asyncio
 async def test_stream_meldet_die_nachrichten_id_vor_done():
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -346,6 +350,7 @@ async def test_stream_meldet_die_nachrichten_id_vor_done():
 async def test_stream_bleibt_heil_wenn_das_speichern_scheitert():
     """Eine Speicherstörung darf die Antwort nicht zerreißen — nur die ID entfällt."""
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -385,6 +390,7 @@ async def _chat_mit_bausteinen(bausteine, lader):
     from app.context.bausteine import Kontext
 
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -510,6 +516,7 @@ async def _chat_mit_ablehnung(status_code, koerper):
     from fastapi import HTTPException
 
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -587,6 +594,7 @@ async def test_stream_haelt_nicht_fuer_die_kostenermittlung_an(monkeypatch):
     from app.chat import kosten_nachtrag
 
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -729,6 +737,7 @@ async def _chat_mit_werkzeug(modell, ergebnis=None):
             "name": "probe", "parameters": {"type": "object", "properties": {}}}},
     )
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -892,6 +901,7 @@ async def test_timeout_vor_dem_strom_wird_lesbar_gemeldet():
             raise _httpx.ReadTimeout("timed out")
 
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -1079,6 +1089,7 @@ async def _chat_mit_angebot(umgebung: str):
         "tool_calls")])
     modell = _Modell(lambda req, n: aufruf if n == 1 else _text("Fertig."))
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -1142,6 +1153,7 @@ async def _chat_zaehlt(is_test: bool):
     kontext = Kontext(text="", angebot=[Angebot("n-1", "Ion", "Chemie", "distanz")], subject_id=7)
     zaehlen = AsyncMock()
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
@@ -1198,6 +1210,7 @@ async def _chat_mit_vorschlag(nach_hilfe: bool):
     kontext = Kontext(text="", subject_id=None, vektor=[0.1, 0.2], nach_hilfe=nach_hilfe)
     vorschlag = AsyncMock(return_value=None)
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()

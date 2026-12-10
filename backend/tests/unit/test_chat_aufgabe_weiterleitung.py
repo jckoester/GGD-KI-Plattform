@@ -36,6 +36,7 @@ def _person(rollen=("student",)) -> JwtPayload:
 
 def _db():
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
 
     async def _refresh(obj):

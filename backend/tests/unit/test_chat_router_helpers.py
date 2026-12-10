@@ -175,6 +175,7 @@ async def test_get_guardrail_prompt_returns_value():
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = "Testprompt"
     mock_db = AsyncMock()
+    mock_db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     mock_db.execute.return_value = mock_result
 
     result = await _get_guardrail_prompt(mock_db)
@@ -194,6 +195,7 @@ async def test_get_guardrail_prompt_returns_none_when_missing():
     mock_result = MagicMock()
     mock_result.scalar_one_or_none.return_value = None
     mock_db = AsyncMock()
+    mock_db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     mock_db.execute.return_value = mock_result
 
     result = await _get_guardrail_prompt(mock_db)
@@ -211,6 +213,7 @@ async def test_get_guardrail_prompt_uses_cache():
     chat_router._guardrail_prompt_cache = ("CachedPrompt", future)
 
     mock_db = AsyncMock()
+    mock_db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     result = await _get_guardrail_prompt(mock_db)
 
     assert result == "CachedPrompt"
@@ -252,6 +255,7 @@ def _mock_title_client(content="Ein kurzer Titel"):
 @asynccontextmanager
 async def _noop_session():
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     yield db
 
 

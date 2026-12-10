@@ -54,6 +54,7 @@ def _db_with_assistant(assistant):
         return result
 
     db = AsyncMock()
+    db.in_transaction = MagicMock(return_value=True)   # synchron wie AsyncSession
     db.add = MagicMock()
     db.flush = AsyncMock()
     db.commit = AsyncMock()
