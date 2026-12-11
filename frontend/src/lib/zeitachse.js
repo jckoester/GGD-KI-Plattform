@@ -345,6 +345,18 @@ export function randmarken(leitlinien, je, sp, { abstand = 15 } = {}) {
 
 const GEGEN = { vorher: 'nachher', nachher: 'vorher', gleichzeitig: 'gleichzeitig', abgestimmt: 'abgestimmt' }
 
+/**
+ * Die Schuljahre der Auswahl (0.88.6): die Liste des Backends (`zeitraum.schuljahre`, vom
+ * laufenden bis zum Ende des Editionsfahrplans), ohne sie mindestens laufendes und kommendes.
+ * Ein Jahr aus der Adresse, das nicht darin steht, kommt dazu — sonst zeigte die Auswahl ein
+ * anderes Jahr als die Achse (bis 0.88.5 stand dann „kommend“ mit dem Jahr danach da).
+ */
+export function schuljahreZurWahl(liste, aktuelles, gewaehlt = null) {
+  const jahre = new Set(liste?.length ? liste : [aktuelles, naechstesSchuljahr(aktuelles)].filter(Boolean))
+  if (gewaehlt) jahre.add(gewaehlt)
+  return [...jahre].sort()
+}
+
 /** „2026/27“ → „2027/28“. */
 export function naechstesSchuljahr(sj) {
   const start = Number(String(sj ?? '').slice(0, 4))

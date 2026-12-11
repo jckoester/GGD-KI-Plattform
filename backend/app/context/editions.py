@@ -268,6 +268,52 @@ def kommt_ab(
     return None
 
 
+def ganz_ab(
+    editions: list[Edition],
+    bp_version: str,
+    min_grade: int | None,
+    max_grade: int | None,
+    schuljahr_start: int,
+) -> int | None:
+    """Ab welchem Schuljahr deckt diese Edition **alle** Stufen ``min_grade``–``max_grade``?
+
+    Für den Weg vom Curriculum in die Vernetzung der Fächer (0.88.6): Die Zeitachse legt alle
+    Stufen in ein Schuljahr und zeigt je Stufe die dann geltende Fassung. Ein V3-Curriculum für
+    Kl. 8–10 erscheint dort erst vollständig, wenn V3 auch Kl. 10 erreicht hat — nicht schon,
+    wenn es Kl. 8 erreicht (das wäre :func:`kommt_ab`). ``None``: deckt schon alle, steht nicht
+    im Fahrplan oder erreicht sie binnen zwölf Jahren nicht."""
+    edition = next((e for e in editions if e.bp_version == bp_version), None)
+    if edition is None or min_grade is None:
+        return None
+    oben = max_grade if max_grade is not None else min_grade
+
+    def deckt(jahr: int) -> bool:
+        return all(_deckt_ab(edition, s, jahr) for s in range(min_grade, oben + 1))
+
+    if deckt(schuljahr_start):
+        return None
+    return next((j for j in range(schuljahr_start + 1, schuljahr_start + 13) if deckt(j)), None)
+
+
+def fahrplan_bis(editions: list[Edition], stufen, schuljahr_start: int) -> int:
+    """Letztes Schuljahr, in dem der Fahrplan für eine dieser Stufen noch eine Edition einführt —
+    mindestens das kommende. Die Vernetzung der Fächer bietet die Jahre bis dahin zur Wahl
+    (0.88.6): Danach ändert sich an der geltenden Fassung keiner Stufe mehr etwas.
+
+    Heute (V3 ab 2026/27 in Kl. 5–7, jährlich eine Stufe höher): für Kl. 10 2029/30, für
+    Kl. 13 2032/33."""
+    ende = schuljahr_start + 1
+    for e in editions:
+        if e.ab_jahr is None:
+            continue
+        for s in stufen:
+            erstes = next((j for j in range(max(schuljahr_start, e.ab_jahr), schuljahr_start + 13)
+                           if _deckt_ab(e, s, j)), None)
+            if erstes is not None:
+                ende = max(ende, erstes)
+    return ende
+
+
 def aktive_bp_version(
     stufe: int,
     verfuegbare_bp_versions: set[str],

@@ -227,3 +227,52 @@ class TestGiltAbSchuljahr:
         from app.context.editions import gilt_ab_schuljahr
 
         assert gilt_ab_schuljahr("2016.V3", 11, 12, schuljahr_start=2026) == 2030
+
+
+# ── Schuljahre der Vernetzung der Fächer (0.88.6) ────────────────────────────
+
+
+class TestVernetzungJahre:
+    """Bis 0.88.5 bot die Vernetzung nur das laufende und das kommende Schuljahr an. Ein
+    V3-Curriculum für Kl. 10 gilt aber erst 2029/30 — seine Vernetzung war nicht zu sehen."""
+
+    def test_ganz_ab_wartet_auf_die_oberste_stufe(self):
+        from app.context.editions import ganz_ab
+
+        # Kl. 8–10: V3 erreicht Kl. 8 2027/28, aber erst 2029/30 alle drei
+        assert ganz_ab(_SCHEDULE, "2016.V3", 8, 10, 2026) == 2029
+        assert ganz_ab(_SCHEDULE, "2016.V3", 10, None, 2026) == 2029
+
+    def test_ganz_ab_none_wenn_schon_alles_gilt(self):
+        from app.context.editions import ganz_ab
+
+        assert ganz_ab(_SCHEDULE, "2016.V3", 5, 7, 2026) is None
+        assert ganz_ab(_SCHEDULE, "2016.V2", 8, 10, 2026) is None
+        assert ganz_ab(_SCHEDULE, "2099.V9", 8, 10, 2026) is None
+        assert ganz_ab(_SCHEDULE, "2016.V3", None, None, 2026) is None
+
+    def test_fahrplan_bis_reicht_bis_zur_letzten_einfuehrung(self):
+        from app.context.editions import fahrplan_bis
+
+        assert fahrplan_bis(_SCHEDULE, [10], 2026) == 2029
+        assert fahrplan_bis(_SCHEDULE, [5, 6, 7, 8, 9, 10, 11, 12, 13], 2026) == 2032
+        # Nichts mehr zu ändern: mindestens das kommende Jahr
+        assert fahrplan_bis(_SCHEDULE, [5, 6, 7], 2026) == 2027
+        assert fahrplan_bis(_SCHEDULE, [], 2026) == 2027
+        assert fahrplan_bis(_SCHEDULE, [10], 2030) == 2031
+
+    def test_curriculum_kennt_sein_jahr_der_vernetzung(self, monkeypatch):
+        # Der Weg vom Curriculum in die Vernetzung öffnet das Jahr, ab dem es ganz gilt.
+        from app.context import editions
+        from app.context.router import _vernetzung_schuljahr
+
+        monkeypatch.setattr(editions, "aktuelles_schuljahr_start", lambda: 2026)
+        monkeypatch.setattr(editions, "load_subjects_config", lambda: _cfg([
+            {"suffix": ""},
+            {"suffix": ".V2", "ab_schuljahr": "2016/17", "einstieg_stufen": [5, 13]},
+            {"suffix": ".V3", "ab_schuljahr": "2026/27", "einstieg_stufen": [5, 7], "wachstum": "nach_oben"},
+        ]))
+        baum = {"metadata": {"bp_version": "2016.V3"}, "min_grade": 9, "max_grade": 10}
+        assert _vernetzung_schuljahr(baum) == "2029/30"
+        assert _vernetzung_schuljahr({**baum, "min_grade": 5, "max_grade": 6}) is None
+        assert _vernetzung_schuljahr({**baum, "metadata": {}}) is None

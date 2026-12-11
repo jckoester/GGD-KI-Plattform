@@ -857,6 +857,7 @@
                                 {#if (subjectId ?? curriculum?.subject_id) && istLehrkraft}
                                     <a href={vernetzungPfad({ fach: subjectId ?? curriculum.subject_id, kapitel: kap.id,
                                                               stufe: grade ?? null,
+                                                              schuljahr: curriculum?.vernetzung_schuljahr ?? null,
                                                               entwuerfe: curriculum?.status === "draft" })}
                                        class="ml-auto inline-flex items-center gap-1 text-xs font-normal text-light-tx-2 dark:text-dark-tx-2
                                               hover:text-light-tx dark:hover:text-dark-tx"

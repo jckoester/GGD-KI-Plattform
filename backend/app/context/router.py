@@ -2371,7 +2371,22 @@ async def get_curriculum(
         "status": tree["status"],
         "kapitel": tree["kapitel"],
         "begriffe": await begriffe_aufloesen(db, tree, user),
+        "vernetzung_schuljahr": _vernetzung_schuljahr(tree),
     }
+
+
+def _vernetzung_schuljahr(tree: dict) -> str | None:
+    """Schuljahr, ab dem die Fassung des Curriculums alle seine Stufen deckt (0.88.6) — für den
+    Weg in die Vernetzung der Fächer. None, wenn sie es schon tut."""
+    from app.context import vernetzung_zeit as vz
+    from app.context.editions import aktuelles_schuljahr_start, ganz_ab, load_edition_schedule, load_subjects_config
+
+    bp_version = (tree.get("metadata") or {}).get("bp_version")
+    if not bp_version:
+        return None
+    jahr = ganz_ab(load_edition_schedule(load_subjects_config()), bp_version,
+                   tree.get("min_grade"), tree.get("max_grade"), aktuelles_schuljahr_start())
+    return vz.schuljahr_text(jahr) if jahr is not None else None
 
 
 @router.get("/curricula/{curriculum_id}/absprachen")

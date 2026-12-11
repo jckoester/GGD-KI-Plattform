@@ -1649,6 +1649,8 @@ async def load_curriculum_tree(db: AsyncSession, curriculum_id: UUID) -> dict | 
         "metadata": curriculum.metadata_ or {},
         "content": curriculum.content,
         "subject_id": curriculum.subject_id,
+        "min_grade": curriculum.min_grade,
+        "max_grade": curriculum.max_grade,
         "write_scope_group_id": curriculum.write_scope_group_id,
         "read_scope": curriculum.read_scope,
         "owner_pseudonym": curriculum.owner_pseudonym,

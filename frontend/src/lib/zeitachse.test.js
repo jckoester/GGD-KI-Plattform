@@ -323,3 +323,23 @@ describe('Volle Breite (Sichtprobe)', () => {
     expect(z.spalten(2000, zwei).spurBreite).toBe(z.SPUR_STANDARD)   // ohne fuellen wie bisher
   })
 })
+
+describe('schuljahreZurWahl (0.88.6)', () => {
+  it('nimmt die Liste des Backends', async () => {
+    const z = await import('./zeitachse.js')
+    expect(z.schuljahreZurWahl(['2026/27', '2027/28', '2028/29', '2029/30'], '2026/27'))
+      .toEqual(['2026/27', '2027/28', '2028/29', '2029/30'])
+  })
+  it('ohne Liste laufendes und kommendes', async () => {
+    const z = await import('./zeitachse.js')
+    expect(z.schuljahreZurWahl(undefined, '2026/27')).toEqual(['2026/27', '2027/28'])
+    expect(z.schuljahreZurWahl([], null)).toEqual([])
+  })
+  it('ein Jahr aus der Adresse kommt dazu, sortiert und ohne Doppel', async () => {
+    const z = await import('./zeitachse.js')
+    expect(z.schuljahreZurWahl(['2026/27', '2027/28'], '2026/27', '2031/32'))
+      .toEqual(['2026/27', '2027/28', '2031/32'])
+    expect(z.schuljahreZurWahl(['2026/27', '2027/28'], '2026/27', '2027/28'))
+      .toEqual(['2026/27', '2027/28'])
+  })
+})

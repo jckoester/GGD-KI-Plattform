@@ -5,6 +5,19 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.6] – 2026-12-11
+
+### Behoben
+
+- Vernetzung der Fächer: Zur Wahl stehen jetzt alle Schuljahre, bis die neue Bildungsplan-Fassung in allen Stufen
+  angekommen ist, nicht nur das laufende und das kommende. Ein Curriculum, das erst später gilt, lässt sich so in
+  seiner Vernetzung ansehen; der Link „Vernetzung“ am Curriculum öffnet gleich das passende Jahr.
+- Vernetzung der Fächer: Ein Schuljahr aus der Adresse erscheint richtig in der Auswahl.
+
+### Nach dem Update
+
+- Keine Migration.
+
 ## [0.88.5] – 2026-12-10
 
 ### Behoben

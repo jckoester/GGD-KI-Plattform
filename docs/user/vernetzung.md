@@ -30,7 +30,8 @@ Feld **„Zeitachse eines Fachs“** — oder du kommst mit einem Fach gleich in
 > [Umfang der Oberfläche](profil.md#umfang-der-oberfläche).
 
 - aus einem **Curriculum**: oben über „Vernetzung der Fächer“ oder an jedem Kapitel über
-  „Vernetzung“ (dann ist das Kapitel gleich gewählt);
+  „Vernetzung“ (dann ist das Kapitel gleich gewählt). Gilt seine Bildungsplan-Fassung noch nicht
+  für alle seine Stufen, öffnet sich gleich das Schuljahr, ab dem sie es tut;
 - aus einem **Jahresverlaufsplan**, mit seiner Stufe und seinem Schuljahr;
 - aus dem **Planer** deiner Gruppe, mit Fach und Klassenstufe der Gruppe.
 
@@ -53,7 +54,7 @@ andere Fächer verbindet, nimm eines davon in die Mitte.
 ![Tabelle Fach × Fach für Klasse 8 mit Absprachen und Bezügen zwischen Biologie und Physik](/help-images/vernetzung/uebersicht.png)
 
 Die Übersicht ist eine Tabelle Fach × Fach für eine **Klassenstufe**. Oben wählst du die Stufe
-und das Schuljahr (laufendes oder kommendes) und, was mitzählt: Querverweise des Bildungsplans,
+und das Schuljahr (siehe [Zeitraum](#zeitraum)) und, was mitzählt: Querverweise des Bildungsplans,
 Bezüge auf ganze Bereiche und Entwürfe.
 
 - Jede **Zelle** nennt, wie viele Kapitel der beiden Fächer verbunden sind: **A** Absprachen
@@ -129,14 +130,17 @@ aus. Deine Wahl wird je Fach gemerkt, „Spuren wie vorgeschlagen“ setzt sie z
 
 ## Zeitraum
 
-Das Feld **Zeitraum** bietet drei Einträge:
+Das Feld **Zeitraum** bietet Schuljahre und den Weg einer Klasse:
 
 - **„Schuljahr …“ mit der Jahreszahl des laufenden** (etwa „Schuljahr 2026/27“), die Vorgabe: Jede Klassenstufe liegt auf dem Jahresverlaufsplan
   dieses Schuljahrs. Die Ansicht zeigt den **Aufbau** der Curricula, nicht den Weg einer Klasse:
   Kl. 7 und Kl. 8 sind verschiedene Klassen.
-- **„Schuljahr …“ des kommenden** (sobald sein Kalender vorliegt): dasselbe für das nächste Jahr, mit den Plänen und der
+- **„Schuljahr …“ eines späteren Jahres**: dasselbe für dieses Jahr, mit den Plänen und der
   Bildungsplan-Fassung, die dann gelten. So siehst du, wie die Planung für das kommende Jahr
-  aussieht.
+  aussieht — oder die Vernetzung eines Curriculums, das erst später gilt. Zur Wahl stehen die
+  Jahre, bis die neue Bildungsplan-Fassung in allen Stufen des Fachs angekommen ist,
+  mindestens das kommende. Liegt für ein Jahr der Kalender der Schule noch nicht vor, ist die
+  Lage der Kapitel geschätzt.
 - **Weg einer Klasse**: Daneben erscheint ein zweites Feld, **„Klasse, die [laufendes Schuljahr] in … ist“** —
   dort wählst du, in welcher Stufe die Klasse jetzt ist. Jede Stufe zeigt dann
   den Plan des Schuljahrs, in dem die Klasse dort war oder sein wird. Für vergangene Jahre sind

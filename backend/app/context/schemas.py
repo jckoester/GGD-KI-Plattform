@@ -605,6 +605,10 @@ class CurriculumRead(BaseModel):
     #: Auflösung der Begriffe aller Einträge für die lesende Person (0.44, AQ) — neben dem
     #: Baum, nicht in ihm (`app/context/curriculum_begriffe.py`).
     begriffe: list[dict] = Field(default_factory=list)
+    #: Gilt die Fassung des Curriculums noch nicht für alle seine Stufen: das Schuljahr, ab dem
+    #: sie es tut („2029/30“), sonst None (0.88.6). Der Weg in die Vernetzung der Fächer öffnet
+    #: dieses Jahr — vorher zeigt die Zeitachse das Curriculum nicht oder nur zum Teil.
+    vernetzung_schuljahr: str | None = None
 
 
 # ── Bildungsplan Hierarchie Schemas ────────────────────────────────────────

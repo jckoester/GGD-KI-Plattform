@@ -13,7 +13,7 @@ import sqlalchemy as sa
 from app.auth.jwt import JwtPayload
 from app.context import verlaufsplan as vp
 from app.context import vernetzung_zeit as vz
-from app.context.vernetzung import vernetzung
+from app.context.vernetzung import matrix, vernetzung
 from app.db.models import ContextEdge, ContextNode
 
 pytestmark = pytest.mark.asyncio
@@ -207,6 +207,26 @@ async def test_kommendes_jahr_und_weg_einer_klasse(db_session, w):
         (7, "2026/27", "2016.V3"), (8, "2027/28", "2016.V3")]
     assert _kap(r, "Zuordnungen")["lage"][0]["quelle"] == "plan"
     assert r["zeitraum"]["bezugsstufe"] == 7
+
+
+async def test_schuljahre_zur_wahl_bis_zum_ende_des_fahrplans(db_session, w):
+    # 0.88.6: nicht nur laufendes und kommendes — bis die letzte Stufe des Fachs ihre neue
+    # Fassung hat (V3 wächst ab 2026/27 aus Kl. 5–7 jährlich eine Stufe nach oben).
+    r = await vernetzung(db_session, LEHRKRAFT, w.m)
+    jahre = r["zeitraum"]["schuljahre"]
+    assert jahre[0] == r["zeitraum"]["aktuelles_schuljahr"] == "2026/27"
+    stufen = [s["stufe"] for s in r["stufen"]]
+    assert jahre[-1] == vz.schuljahr_text(2026 + max(1, max(stufen) - 7))
+    assert jahre == [vz.schuljahr_text(j) for j in range(2026, 2026 + len(jahre))]
+
+    # ein späteres Jahr lässt sich abfragen: Kl. 8 in V3
+    r = await vernetzung(db_session, LEHRKRAFT, w.m, schuljahr=jahre[-1])
+    assert r["zeitraum"]["schuljahr"] == jahre[-1]
+    assert next(s for s in r["stufen"] if s["stufe"] == 8)["fassung"] == "2016.V3"
+
+    # Übersicht je Stufe: Kl. 10 erreicht V3 2029/30
+    m = await matrix(db_session, LEHRKRAFT, 10)
+    assert m["schuljahre"] == ["2026/27", "2027/28", "2028/29", "2029/30"]
 
 
 async def test_entwurf_ersetzt_original_und_leserecht(db_session, w):

@@ -27,6 +27,8 @@ Päckchen BE. Plan `Plaene/Vernetzung-Zeitachse-BE-Plan.md` (F1–F14), Messunge
 **Stufen und Fassung (F2, F13):**
 - Die Stufen sind alle, die ein Curriculum des Fachs umfasst. Jede Stufe bekommt ihr Schuljahr (`vernetzung_zeit.schuljahre`): `schuljahr` für alle Stufen dasselbe, `weg` für Stufe s das laufende Jahr + (s − Bezugsstufe).
 - Je Fach und Stufe gilt die Fassung `editions.aktive_bp_version(stufe, verfügbare Fassungen, Schuljahr)`. Ohne diese Regel stünden im Übergangsjahr zwei Curricula für Kl. 8 übereinander (V2 und V3).
+- **Schuljahre zur Wahl (seit 0.88.6):** `zeitraum.schuljahre` (Zeitachse) bzw. `schuljahre` (Matrix), aus `schuljahre_zur_wahl`: vom laufenden bis `editions.fahrplan_bis(…)` — dem letzten Jahr, in dem der Fahrplan für eine der Stufen noch eine Edition einführt, mindestens das kommende. Bis 0.88.5 bot die Oberfläche nur laufendes und kommendes an; ein V3-Curriculum für Kl. 10 (gilt ab 2029/30) war so nicht zu sehen. Ein Jahr aus der Adresse, das nicht in der Liste steht, ergänzt `schuljahreZurWahl` (`lib/zeitachse.js`).
+- **Vom Curriculum aus:** `GET /context/curricula/{id}` liefert `vernetzung_schuljahr` — das Jahr, ab dem seine Fassung alle seine Stufen deckt (`editions.ganz_ab`), sonst `null`. Die Links „Vernetzung“ an Curriculum und Kapitel öffnen es.
 - `_waehlen`: Ein Entwurf mit `kopie_von` ersetzt sein Original. Je Band gewinnt der Entwurf.
 - Leserecht wie die Leitlinien-Übersicht: offener `read_scope`, Entwürfe nur mit `darf_entwurf_lesen` (Eintrag im Wächter `test_entwurf_leserecht_waechter.py`).
 

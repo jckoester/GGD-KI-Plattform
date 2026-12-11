@@ -19,7 +19,7 @@
     import { fachToenung } from '$lib/absprachen.js'
     import { bereichText, stufenBereiche } from '$lib/heatmap_stufen.js'
     import {
-        SPUREN_SCHLUESSEL, STIL, achse, adresse, ausAdresse, bloecke, gemerkteSpuren, naechstesSchuljahr, spalten,
+        SPUREN_SCHLUESSEL, STIL, achse, adresse, ausAdresse, bloecke, gemerkteSpuren, schuljahreZurWahl, spalten,
         spurenWaehlen, vernetzungPfad,
     } from '$lib/zeitachse.js'
     import FachWahl from '$lib/components/FachWahl.svelte'
@@ -139,8 +139,9 @@
     const faecherAuswahl = $derived(($subjects ?? []).filter((s) => s.fach_code))
     const fachCode = $derived(daten?.fach?.code ?? faecherAuswahl.find((s) => String(s.id) === zustand.fach)?.fach_code ?? zustand.fach)
     const aktuelles = $derived(daten?.zeitraum?.aktuelles_schuljahr ?? null)
-    const kommendes = $derived(naechstesSchuljahr(aktuelles))
-    const zeitraum = $derived(zustand.weg != null ? 'weg' : zustand.schuljahr && zustand.schuljahr !== aktuelles ? 'kommend' : 'laufend')
+    // Schuljahre bis zum Ende des Editionsfahrplans (0.88.6; bis dahin nur laufendes und kommendes)
+    const jahre = $derived(schuljahreZurWahl(daten?.zeitraum?.schuljahre, aktuelles, zustand.weg == null ? zustand.schuljahr : null))
+    const zeitraum = $derived(zustand.weg != null ? 'weg' : zustand.schuljahr ?? aktuelles)
 
     // Spuren und Anordnung
     const gemerkt = $derived(daten ? gemerkteSpuren(einstellungen, daten.fach.id) : null)
@@ -179,7 +180,7 @@
         if (wert === 'weg') {
             zustand = { ...zustand, schuljahr: null, weg: zustand.stufe ?? daten?.stufen?.[0]?.stufe ?? 7 }
         } else {
-            zustand = { ...zustand, weg: null, schuljahr: wert === 'kommend' ? kommendes : null }
+            zustand = { ...zustand, weg: null, schuljahr: wert === aktuelles ? null : wert }
         }
     }
     async function spurenSpeichern(ids) {
@@ -303,10 +304,11 @@
         {#if matrixAktuelles}
             <label class="text-xs text-light-tx-2 dark:text-dark-tx-2 flex flex-col">
                 Zeitraum
-                <select class="auswahl {feld}" value={zustand.schuljahr && zustand.schuljahr !== matrixAktuelles ? 'kommend' : 'laufend'}
-                        onchange={(e) => (zustand = { ...zustand, schuljahr: e.target.value === 'kommend' ? naechstesSchuljahr(matrixAktuelles) : null })}>
-                    <option value="laufend">Schuljahr {matrixAktuelles}</option>
-                    <option value="kommend">Schuljahr {naechstesSchuljahr(matrixAktuelles)}</option>
+                <select class="auswahl {feld}" value={zustand.schuljahr ?? matrixAktuelles}
+                        onchange={(e) => (zustand = { ...zustand, schuljahr: e.target.value === matrixAktuelles ? null : e.target.value })}>
+                    {#each schuljahreZurWahl(matrixDaten?.schuljahre, matrixAktuelles, zustand.schuljahr) as sj (sj)}
+                        <option value={sj}>Schuljahr {sj}</option>
+                    {/each}
                 </select>
             </label>
         {/if}
@@ -334,8 +336,7 @@
             <label class="text-xs text-light-tx-2 dark:text-dark-tx-2 flex flex-col">
                 Zeitraum
                 <select class="auswahl {feld}" value={zeitraum} onchange={(e) => zeitraumWaehlen(e.target.value)}>
-                    <option value="laufend">Schuljahr {aktuelles}</option>
-                    {#if kommendes}<option value="kommend">Schuljahr {kommendes}</option>{/if}
+                    {#each jahre as sj (sj)}<option value={sj}>Schuljahr {sj}</option>{/each}
                     <option value="weg">Weg einer Klasse</option>
                 </select>
             </label>

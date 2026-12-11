@@ -238,6 +238,8 @@
                             {#if lehrkraft && curriculum.subject_id}
                                 <a href={vernetzungPfad({ fach: curriculum.subject_id,
                                                           stufe: bandStufen(curriculum.metadata?.jahrgangsstufe)[0] ?? null,
+                                                          // Gilt seine Fassung noch nicht für alle Stufen: das Jahr, ab dem (0.88.6)
+                                                          schuljahr: curriculum.vernetzung_schuljahr ?? null,
                                                           entwuerfe: curriculum.status === "draft" })}
                                    class="inline-flex items-center gap-1 underline text-light-bl dark:text-dark-bl hover:text-primary dark:hover:text-dark-bl">
                                     <Network class="w-4 h-4" /> Vernetzung der Fächer

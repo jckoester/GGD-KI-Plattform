@@ -41,7 +41,9 @@ from app.context import verlaufsplan as vp
 from app.context import vernetzung_zeit as vz
 from app.context.absprachen import GEGENART, pruefung_dict
 from app.context.curriculum_entwurf import ENTWURF, darf_entwurf_lesen
-from app.context.editions import aktive_bp_version, parse_schuljahr_start
+from app.context.editions import (
+    aktive_bp_version, fahrplan_bis, load_edition_schedule, load_subjects_config, parse_schuljahr_start,
+)
 from app.context.leitlinien import LFDB_TYPEN
 from app.context.querverweise import _SICHTBAR, _bereich_kompetenzen, _umlenken, kurztitel, nummer
 from app.db.models import ContextEdge, ContextNode, Subject
@@ -99,6 +101,16 @@ def _waehlen(kandidaten: list[ContextNode], geltend: Optional[str]) -> list[Cont
     return aus
 
 
+def schuljahre_zur_wahl(stufen, aktuelles: str) -> list[str]:
+    """Die Schuljahre, die die Auswahl anbietet (0.88.6): vom laufenden bis zu dem, in dem der
+    Editionsfahrplan für diese Stufen zuletzt etwas ändert — mindestens das kommende. Bis 0.88.5
+    gab es nur laufendes und kommendes; ein Curriculum für Kl. 10 nach V3 (gilt ab 2029/30) ließ
+    sich so nicht in seiner Vernetzung ansehen."""
+    start = parse_schuljahr_start(aktuelles)
+    ende = fahrplan_bis(load_edition_schedule(load_subjects_config()), stufen, start)
+    return [vz.schuljahr_text(j) for j in range(start, ende + 1)]
+
+
 def _jahr(schuljahr: str, aktuelles: str) -> dict:
     """Kalender eines Schuljahrs für die Achse: Unterrichtswochen, Ferien, Kalenderwochen,
     die laufende Woche. Ohne Kalenderdatei nur die Zahl der Wochen (vom laufenden Jahr geliehen)."""
@@ -141,7 +153,8 @@ async def vernetzung(db: AsyncSession, user, fach_id: int, *, modus: str = vz.SC
     eigene = await _curricula(db, user, status, fach_id=fach_id)
     stufen = sorted({s for c in eigene for s in _stufen_von(c)})
     leer = {"fach": _fach_dict(fach), "zeitraum": {"modus": modus, "schuljahr": schuljahr, "bezugsstufe": bezugsstufe,
-                                                    "aktuelles_schuljahr": aktuelles, "entwuerfe": entwuerfe},
+                                                    "aktuelles_schuljahr": aktuelles, "entwuerfe": entwuerfe,
+                                                    "schuljahre": schuljahre_zur_wahl(stufen, aktuelles)},
             "stufen": [], "faecher": [], "kapitel": [], "bezuege": [], "fach_absprachen": [], "leitlinien": {}}
     if not stufen:
         return leer
@@ -246,6 +259,7 @@ async def matrix(db: AsyncSession, user, stufe: int, *, schuljahr: Optional[str]
     stufen = sorted({s for c in await _curricula(db, user, status) for s in _stufen_von(c)})
     return {
         "stufe": stufe, "schuljahr": sj[stufe], "aktuelles_schuljahr": aktuelles, "entwuerfe": entwuerfe,
+        "schuljahre": schuljahre_zur_wahl([stufe], aktuelles),
         "stufen": stufen,
         "faecher": [{**_fach_dict(f), "kapitel": kapitel_je.get(f.id, 0),
                      "fassung": w.geltend_je.get((f.id, stufe))} for f in faecher],
