@@ -141,9 +141,11 @@ Das Feld **Zeitraum** bietet Schuljahre und den Weg einer Klasse:
   Jahre, bis die neue Bildungsplan-Fassung in allen Stufen des Fachs angekommen ist,
   mindestens das kommende. Liegt für ein Jahr der Kalender der Schule noch nicht vor, ist die
   Lage der Kapitel geschätzt.
-- **Weg einer Klasse**: Daneben erscheint ein zweites Feld, **„Klasse, die [laufendes Schuljahr] in … ist“** —
-  dort wählst du, in welcher Stufe die Klasse jetzt ist. Jede Stufe zeigt dann
-  den Plan des Schuljahrs, in dem die Klasse dort war oder sein wird. Für vergangene Jahre sind
+- **Weg einer Klasse**: Daneben erscheint ein zweites Feld **Klasse**. Dort wählst du eine Klasse,
+  die jetzt an der Schule ist („die 2026/27 in Kl. 6 ist“) — auch eine, die das Fach noch nicht
+  hat —, oder einen Jahrgang, der erst kommt („die 2028/29 in Kl. 5 kommt“). Jede Stufe zeigt dann
+  den Plan des Schuljahrs, in dem die Klasse dort war oder sein wird, mit der Bildungsplan-Fassung,
+  die dann gilt. Für vergangene Jahre sind
   das die archivierten Pläne. Für künftige Jahre, für die es noch keinen Plan gibt, ist die Lage
   geschätzt.
 

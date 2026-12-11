@@ -19,7 +19,7 @@
     import { fachToenung } from '$lib/absprachen.js'
     import { bereichText, stufenBereiche } from '$lib/heatmap_stufen.js'
     import {
-        SPUREN_SCHLUESSEL, STIL, achse, adresse, ausAdresse, bloecke, gemerkteSpuren, schuljahreZurWahl, spalten,
+        SPUREN_SCHLUESSEL, STIL, achse, adresse, ausAdresse, bloecke, gemerkteSpuren, klasseText, klassenZurWahl, schuljahreZurWahl, spalten,
         spurenWaehlen, vernetzungPfad,
     } from '$lib/zeitachse.js'
     import FachWahl from '$lib/components/FachWahl.svelte'
@@ -142,6 +142,10 @@
     // Schuljahre bis zum Ende des Editionsfahrplans (0.88.6; bis dahin nur laufendes und kommendes)
     const jahre = $derived(schuljahreZurWahl(daten?.zeitraum?.schuljahre, aktuelles, zustand.weg == null ? zustand.schuljahr : null))
     const zeitraum = $derived(zustand.weg != null ? 'weg' : zustand.schuljahr ?? aktuelles)
+    // Weg einer Klasse (0.88.7): auch Klassen ohne das Fach und künftige Jahrgänge
+    const unterste = $derived(daten?.zeitraum?.unterste_stufe ?? 5)
+    const klassen = $derived(klassenZurWahl({ aktuelles, unterste, stufen: (daten?.stufen ?? []).map((s) => s.stufe),
+        schuljahre: daten?.zeitraum?.schuljahre, gewaehlt: zustand.weg }))
 
     // Spuren und Anordnung
     const gemerkt = $derived(daten ? gemerkteSpuren(einstellungen, daten.fach.id) : null)
@@ -258,7 +262,7 @@
         pdfLaeuft = true
         pdfFehler = null
         const zeitraumText = zustand.weg != null
-            ? `Weg der Klasse, die ${aktuelles} in Kl. ${zustand.weg} ist`
+            ? `Weg der Klasse, ${klasseText(zustand.weg, aktuelles, unterste)}`
             : `Schuljahr ${zustand.schuljahr ?? aktuelles}`
         const zusatz = [zustand.entwuerfe && 'mit Entwürfen', !schalter.querverweise && 'ohne Querverweise des Bildungsplans',
             bereicheAn && 'mit Bezügen auf ganze Bereiche'].filter(Boolean)
@@ -342,10 +346,10 @@
             </label>
             {#if zustand.weg != null}
                 <label class="text-xs text-light-tx-2 dark:text-dark-tx-2 flex flex-col">
-                    Klasse, die {aktuelles} in
+                    Klasse
                     <select class="auswahl {feld}" value={zustand.weg}
                             onchange={(e) => (zustand = { ...zustand, weg: Number(e.target.value) })}>
-                        {#each daten.stufen as st (st.stufe)}<option value={st.stufe}>Kl. {st.stufe} ist</option>{/each}
+                        {#each klassen as k (k.weg)}<option value={k.weg}>{k.text}</option>{/each}
                     </select>
                 </label>
             {/if}
@@ -401,7 +405,7 @@
         {:else if daten}
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
                 {#if zustand.weg != null}
-                    Weg der Klasse, die {aktuelles} in Kl. {zustand.weg} ist — jede Stufe mit dem Plan ihres Schuljahrs.
+                    Weg der Klasse, {klasseText(zustand.weg, aktuelles, unterste)} — jede Stufe mit dem Plan ihres Schuljahrs.
                 {:else}
                     Jede Stufe auf dem Jahresverlaufsplan {zustand.schuljahr ?? aktuelles}: die Ansicht zeigt den Aufbau der Curricula, nicht den Weg einer Klasse.
                 {/if}

@@ -101,6 +101,14 @@ def _waehlen(kandidaten: list[ContextNode], geltend: Optional[str]) -> list[Cont
     return aus
 
 
+async def _unterste_stufe(db: AsyncSession) -> int:
+    """Die unterste Klassenstufe der Schule (kleinstes `min_grade` der Fächer, sonst 5). Für den
+    Weg einer Klasse (0.88.7): Wählbar sind die Klassen ab dieser Stufe — auch solche, die das Fach
+    noch nicht haben — und Jahrgänge, die erst in diese Stufe kommen."""
+    unterste = (await db.execute(sa.select(sa.func.min(Subject.min_grade)))).scalar()
+    return unterste or 5
+
+
 def schuljahre_zur_wahl(stufen, aktuelles: str) -> list[str]:
     """Die Schuljahre, die die Auswahl anbietet (0.88.6): vom laufenden bis zu dem, in dem der
     Editionsfahrplan für diese Stufen zuletzt etwas ändert — mindestens das kommende. Bis 0.88.5
@@ -154,7 +162,8 @@ async def vernetzung(db: AsyncSession, user, fach_id: int, *, modus: str = vz.SC
     stufen = sorted({s for c in eigene for s in _stufen_von(c)})
     leer = {"fach": _fach_dict(fach), "zeitraum": {"modus": modus, "schuljahr": schuljahr, "bezugsstufe": bezugsstufe,
                                                     "aktuelles_schuljahr": aktuelles, "entwuerfe": entwuerfe,
-                                                    "schuljahre": schuljahre_zur_wahl(stufen, aktuelles)},
+                                                    "schuljahre": schuljahre_zur_wahl(stufen, aktuelles),
+                                                    "unterste_stufe": await _unterste_stufe(db)},
             "stufen": [], "faecher": [], "kapitel": [], "bezuege": [], "fach_absprachen": [], "leitlinien": {}}
     if not stufen:
         return leer

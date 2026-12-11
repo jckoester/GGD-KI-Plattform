@@ -343,3 +343,35 @@ describe('schuljahreZurWahl (0.88.6)', () => {
       .toEqual(['2026/27', '2027/28'])
   })
 })
+
+describe('Weg einer Klasse: auch künftige Jahrgänge (0.88.7)', () => {
+  it('klasseText: heutige Klasse und künftiger Jahrgang', async () => {
+    const z = await import('./zeitachse.js')
+    expect(z.klasseText(7, '2026/27', 5)).toBe('die 2026/27 in Kl. 7 ist')
+    expect(z.klasseText(5, '2026/27', 5)).toBe('die 2026/27 in Kl. 5 ist')
+    expect(z.klasseText(4, '2026/27', 5)).toBe('die 2027/28 in Kl. 5 kommt')
+    expect(z.klasseText(3, '2026/27', 5)).toBe('die 2028/29 in Kl. 5 kommt')
+  })
+
+  it('klassenZurWahl: ab der untersten Stufe, auch ohne das Fach, dann die kommenden Jahrgänge', async () => {
+    const z = await import('./zeitachse.js')
+    // Chemie Kl. 8–12, Fahrplan bis 2031/32
+    const jahre = ['2026/27', '2027/28', '2028/29', '2029/30', '2030/31', '2031/32']
+    const k = z.klassenZurWahl({ aktuelles: '2026/27', unterste: 5, stufen: [8, 9, 10, 11, 12], schuljahre: jahre })
+    expect(k.map((x) => x.weg)).toEqual([12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0])
+    expect(k.at(-1).text).toBe('die 2031/32 in Kl. 5 kommt')
+  })
+
+  it('ohne Jahresliste mindestens der nächste Jahrgang; Wahl aus der Adresse kommt dazu', async () => {
+    const z = await import('./zeitachse.js')
+    const k = z.klassenZurWahl({ aktuelles: '2026/27', unterste: 5, stufen: [7, 8], gewaehlt: -2 })
+    expect(k.map((x) => x.weg)).toEqual([8, 7, 6, 5, 4, -2])
+  })
+
+  it('negativer Weg übersteht die Adresse', async () => {
+    const z = await import('./zeitachse.js')
+    expect(z.ausAdresse(new URLSearchParams('fach=CH&weg=-2')).weg).toBe(-2)
+    expect(z.ausAdresse(new URLSearchParams('fach=CH&weg=4')).weg).toBe(4)
+    expect(z.ausAdresse(new URLSearchParams('fach=CH&weg=x')).weg).toBe(null)
+  })
+})

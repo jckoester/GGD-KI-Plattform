@@ -5,6 +5,17 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.7] – 2026-12-11
+
+### Geändert
+
+- Vernetzung der Fächer, Weg einer Klasse: Wählbar sind jetzt alle Klassen der Schule, auch solche, die das Fach noch
+  nicht haben, und die Jahrgänge, die in den kommenden Jahren in die unterste Stufe kommen.
+
+### Nach dem Update
+
+- Keine Migration.
+
 ## [0.88.6] – 2026-12-11
 
 ### Behoben

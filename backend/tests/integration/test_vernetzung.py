@@ -209,6 +209,18 @@ async def test_kommendes_jahr_und_weg_einer_klasse(db_session, w):
     assert r["zeitraum"]["bezugsstufe"] == 7
 
 
+async def test_weg_kuenftiger_jahrgaenge(db_session, w):
+    # 0.88.7: auch Klassen, die das Fach noch nicht haben, und Jahrgänge, die erst kommen.
+    r = await vernetzung(db_session, LEHRKRAFT, w.m, modus=vz.WEG, bezugsstufe=5)
+    assert [(s["stufe"], s["schuljahr"]) for s in r["stufen"]][:2] == [(7, "2028/29"), (8, "2029/30")]
+    assert r["zeitraum"]["unterste_stufe"] >= 1
+    # weg=4: die Klasse, die 2027/28 in Kl. 5 kommt — Kl. 8 im Jahr 2030/31, in V3
+    r = await vernetzung(db_session, LEHRKRAFT, w.m, modus=vz.WEG, bezugsstufe=4)
+    s8 = next(s for s in r["stufen"] if s["stufe"] == 8)
+    assert (s8["schuljahr"], s8["fassung"]) == ("2030/31", "2016.V3")
+    assert r["zeitraum"]["bezugsstufe"] == 4
+
+
 async def test_schuljahre_zur_wahl_bis_zum_ende_des_fahrplans(db_session, w):
     # 0.88.6: nicht nur laufendes und kommendes — bis die letzte Stufe des Fachs ihre neue
     # Fassung hat (V3 wächst ab 2026/27 aus Kl. 5–7 jährlich eine Stufe nach oben).

@@ -40,7 +40,9 @@ async def _fach_id(db: AsyncSession, angabe: str) -> int:
 async def get_vernetzung(
     fach: str = Query(..., min_length=1, max_length=40),
     schuljahr: Optional[str] = Query(None, description="etwa 2027/28; Vorgabe: das laufende"),
-    weg: Optional[int] = Query(None, ge=1, le=13, description="Bezugsstufe: Weg der Klasse, die jetzt in ihr ist"),
+    # Unter der untersten Stufe der Schule (0.88.7): ein künftiger Jahrgang — `weg=4` ist die Klasse,
+    # die nächstes Jahr in Kl. 5 kommt. −8 reicht bis zum Ende jedes Fahrplans (zwölf Jahre).
+    weg: Optional[int] = Query(None, ge=-8, le=13, description="Bezugsstufe: Weg der Klasse, die jetzt in ihr ist"),
     entwuerfe: bool = False,
     db: AsyncSession = Depends(get_db),
     user: JwtPayload = Depends(lehrkraft),

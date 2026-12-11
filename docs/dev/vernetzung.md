@@ -78,7 +78,11 @@ ausdrücklich übergeht. Gemessen mit der Testwelt: 180–380 ms, bis 77 KB je A
 
 - `GET /context/vernetzung?fach=&schuljahr=&weg=&entwuerfe=` — `fach` als Kürzel (Groß- und
   Kleinschreibung egal) oder Kennung. `schuljahr` und `weg` schließen sich aus (422). Nur
-  `teacher`/`admin`.
+  `teacher`/`admin`. `weg` ist die Stufe der Klasse im laufenden Jahr, von −8 bis 13 (seit
+  0.88.7): Unter der untersten Stufe der Schule (`zeitraum.unterste_stufe`, kleinstes
+  `min_grade` der Fächer) ist es ein künftiger Jahrgang — `weg=4` kommt nächstes Jahr in Kl. 5.
+  Die Auswahl baut `klassenZurWahl` (`lib/zeitachse.js`): ab der untersten Stufe bis zur obersten
+  des Fachs, dann ein Jahrgang je kommendem Jahr aus `zeitraum.schuljahre`; Text `klasseText`.
 - `GET /context/vernetzung/matrix?stufe=&schuljahr=&entwuerfe=` — `stufe` Pflicht. Nur
   `teacher`/`admin`.
 - `POST /context/vernetzung/pdf` — die Anfrage aus `pdfAnfrage()`:

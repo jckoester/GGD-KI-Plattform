@@ -357,6 +357,36 @@ export function schuljahreZurWahl(liste, aktuelles, gewaehlt = null) {
   return [...jahre].sort()
 }
 
+/**
+ * Welche Klasse `weg` meint (0.88.7): `weg` ist ihre Stufe im laufenden Jahr. Unter der untersten
+ * Stufe der Schule ist sie noch nicht da — dann heißt es, wann sie in die unterste kommt.
+ * „die 2026/27 in Kl. 7 ist“ · „die 2028/29 in Kl. 5 kommt“.
+ */
+export function klasseText(weg, aktuelles, unterste = 5) {
+  if (weg >= unterste) return `die ${aktuelles} in Kl. ${weg} ist`
+  let sj = aktuelles
+  for (let i = 0; i < unterste - weg; i++) sj = naechstesSchuljahr(sj)
+  return `die ${sj} in Kl. ${unterste} kommt`
+}
+
+/**
+ * Die Klassen für den Weg einer Klasse (0.88.7; bis dahin nur die Stufen des Fachs): alle, die
+ * jetzt ab der untersten Stufe bis zur obersten des Fachs an der Schule sind — auch die, die das
+ * Fach noch nicht haben —, dann die Jahrgänge, die in den kommenden Jahren der Auswahl
+ * (`schuljahre`, bis zum Ende des Editionsfahrplans) in die unterste Stufe kommen. Eine Wahl aus
+ * der Adresse, die nicht darin steht, kommt dazu.
+ * @returns {Array<{weg: number, text: string}>}
+ */
+export function klassenZurWahl({ aktuelles, unterste = 5, stufen = [], schuljahre = [], gewaehlt = null }) {
+  const oben = Math.max(unterste, ...stufen)
+  const wege = new Set()
+  for (let s = unterste; s <= oben; s++) wege.add(s)
+  const spaeter = (schuljahre ?? []).filter((sj) => aktuelles && sj > aktuelles).length || 1
+  for (let i = 1; i <= spaeter; i++) wege.add(unterste - i)
+  if (gewaehlt != null) wege.add(gewaehlt)
+  return [...wege].sort((a, b) => b - a).map((weg) => ({ weg, text: klasseText(weg, aktuelles, unterste) }))
+}
+
 /** „2026/27“ → „2027/28“. */
 export function naechstesSchuljahr(sj) {
   const start = Number(String(sj ?? '').slice(0, 4))
@@ -425,7 +455,8 @@ export function ausAdresse(params) {
     fach: params.get('fach') ?? '',
     kapitel: params.get('kapitel') ?? null,
     schuljahr: params.get('schuljahr') ?? null,
-    weg: weg && /^\d+$/.test(weg) ? Number(weg) : null,
+    // negativ ab 0.88.7 möglich: ein Jahrgang, der erst in Jahren an die Schule kommt
+    weg: weg && /^-?\d+$/.test(weg) ? Number(weg) : null,
     stufe: params.get('stufe') && /^\d+$/.test(params.get('stufe')) ? Number(params.get('stufe')) : null,
     entwuerfe: params.get('entwuerfe') === '1',
     spur: params.get('spur') && /^\d+$/.test(params.get('spur')) ? Number(params.get('spur')) : null,
