@@ -232,6 +232,7 @@ Personenbezug und bleibt.
 | `assistants` (geteilt) | **bleibt** und läuft weiter, `created_by` und `updated_by_pseudonym` werden `NULL`; die Verwaltung zeigt ihn als „ohne Eigentümer:in“, bearbeiten können ihn nur Admins (seit 0.70) |
 | `slot_plan_snapshots`, `curriculum_snapshots` | **bleiben** — Stände für „Rückgängig“ gehören zur Gruppe bzw. zum Curriculum; `created_by` wird `NULL` (seit 0.70) |
 | `site_config` | **bleibt** — Site-Texte und Guardrail-Prompt; `updated_by` wird `NULL`, wer geändert hat, steht im Audit-Log (seit 0.70) |
+| `betreiber_konfiguration` | **bleibt** — Schulentscheidungen (Budget-Stufen, Ferienkalender); `updated_by` wird `NULL`, wer geändert hat, steht im Audit-Log |
 | `conversation_access_requests`, `conversation_access_audit` | **bleiben** mit Pseudonym — Einsicht des Krisenteams, Auftrag zur Identifizierung (wer ihn erteilt und erledigt hat) und Protokoll. Wer in den Chat eines Kindes gesehen hat, bleibt nachvollziehbar, auch wenn diese Person die Schule verlässt; die Zeilen gehen mit dem Chat der Schüler:in nach den Fristen der Krisen-Einsicht |
 | `group_join_codes.erstellt_von` | auf `NULL` — der Code gehört der Gruppe, nicht der Person |
 | `audit_log` | **bleibt** bis zum Ende der Frist; bei Anmelde- und Moderationsereignissen wird das Pseudonym `NULL`, die Rolle bleibt. Verwaltungsereignisse behalten es (siehe [Audit-Log](#audit-log-seit-028)) |

@@ -112,6 +112,7 @@ _TABELLE = {
     "SlotPlanSnapshot": "slot_plan_snapshots",
     "CurriculumSnapshot": "curriculum_snapshots",
     "SiteConfig": "site_config",
+    "BetreiberKonfiguration": "betreiber_konfiguration",
 }
 
 

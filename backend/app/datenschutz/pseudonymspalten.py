@@ -141,6 +141,10 @@ SPALTEN: dict[str, Spalte] = {
         NULL, "Stand des Curriculums bleibt (U, F3)",
         "Gespeicherte Stände von Curricula („Rückgängig“)", VERLIERT_PSEUDONYM,
         zeit="created_at", eigen=False),
+    "betreiber_konfiguration.updated_by": Spalte(
+        NULL, "Spur im Audit-Log (BY, Stufe B; wie site_config)",
+        "Schulentscheidungen der Plattform, die du zuletzt geändert hast", VERLIERT_PSEUDONYM,
+        zeit="updated_at", eigen=False),
     "site_config.updated_by": Spalte(
         NULL, "Spur im Audit-Log (U, F4)",
         "Texte der Plattform, die du zuletzt geändert hast", VERLIERT_PSEUDONYM,

@@ -1474,6 +1474,18 @@ class SiteConfig(Base):
     updated_by: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
 
+# Betreiber-Konfiguration (BY, Stufe B): eine Zeile je Bereich, geprüfter Wert als JSONB.
+class BetreiberKonfiguration(Base):
+    __tablename__ = "betreiber_konfiguration"
+
+    bereich: Mapped[str] = mapped_column(Text, primary_key=True)
+    inhalt: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), nullable=False, server_default=text("now()")
+    )
+    updated_by: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
+
 # 12. context_nodes
 class ContextNode(Base):
     __tablename__ = "context_nodes"

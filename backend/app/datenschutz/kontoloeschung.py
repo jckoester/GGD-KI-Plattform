@@ -40,6 +40,7 @@ from app.db.models import (
     OAuthCode,
     PersonalAccessToken,
     PseudonymAudit,
+    BetreiberKonfiguration,
     SiteConfig,
     SlotPlanSnapshot,
     TeacherGroupExclusion,
@@ -218,6 +219,11 @@ async def loesche_konto_lokal(
         await db.execute(
             update(SiteConfig)
             .where(SiteConfig.updated_by == pseudonym)
+            .values(updated_by=None)
+        )
+        await db.execute(
+            update(BetreiberKonfiguration)
+            .where(BetreiberKonfiguration.updated_by == pseudonym)
             .values(updated_by=None)
         )
         # ── Eigene Wissensbausteine (M2, Entscheidung 07.09.2026) ──

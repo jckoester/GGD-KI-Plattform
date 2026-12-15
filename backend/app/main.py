@@ -199,6 +199,10 @@ async def lifespan(app: FastAPI):
     from app.context.taxonomy_check import pruefe_beim_start
     await pruefe_beim_start(AsyncSessionLocal)
 
+    # Betreiber-Konfiguration (BY, Stufe B): Dateien einmal übernehmen, Zeilen in den Prozess laden.
+    from app.core.betreiber_konfiguration import beim_start as konfiguration_beim_start
+    await konfiguration_beim_start(AsyncSessionLocal)
+
     # Startup-Check: Bildarten. Bewusst früh und hart — eine fehlerhafte
     # image_models.yaml würde sonst erst beim ersten Bildwunsch auffallen, und ein still
     # falsch aufgelöstes Bildmodell kostet Geld und umgeht die Freigabematrix.

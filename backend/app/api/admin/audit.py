@@ -57,6 +57,8 @@ BEZEICHNUNG: dict[str, str] = {
     "guardrail_changed": "Guardrail geändert",
     "site_text_changed": "Seitentext geändert",
     "holidays_changed": "Ferienkalender geändert",
+    "konfiguration_uebernommen": "Schulentscheidung aus Datei übernommen",
+    "konfiguration_geaendert": "Schulentscheidung geändert",
     "user_sessions_revoked": "Sitzungen beendet",
     "feedback_status_changed": "Status einer Rückmeldung geändert",
     "feedback_public_changed": "Bekanntes Problem gezeigt oder zurückgenommen",

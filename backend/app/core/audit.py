@@ -57,6 +57,9 @@ EREIGNISSE: dict[str, frozenset[str]] = {
         "preview_exited",
     }),
     "admin": frozenset({
+        # Betreiber-Konfiguration (BY, Stufe B): Übernahme aus der Datei, Änderung über die Oberfläche.
+        "konfiguration_uebernommen",
+        "konfiguration_geaendert",
         "assistant_approved",
         "assistant_rejected",
         "assistant_activated",
