@@ -828,3 +828,16 @@
     Einige Knöpfe erschienen nur, wenn man mit der Maus darüberfuhr — etwa „Speichern“ an
     Bildern und Diagrammen oder die Knöpfe einer Zeile in der Jahresübersicht. Auf dem Tablet
     blieben sie unsichtbar. Jetzt stehen sie auf Geräten ohne Maus immer da.
+
+- id: "0.89-konfiguration-oberflaeche"
+  version: "0.89.0"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-12-15
+  rollen: [admin]
+  titel: "Budget und Schuljahr pflegst du jetzt auf der Oberfläche"
+  text: >-
+    Budget-Stufen und Schuljahre mit Ferien liegen in der Datenbank. Änderungen auf /budget und
+    unter Ferien wirken sofort, ein Neustart entfällt. Die alten Dateien in config/ werden beim
+    ersten Start einmal übernommen; danach zählt nur die Oberfläche. Ob alles übernommen wurde,
+    zeigt die Status-Seite.
+  link: /help/profil
