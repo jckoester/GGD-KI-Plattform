@@ -1,7 +1,7 @@
 <script>
     import PageBody from '$lib/components/PageBody.svelte';
     import { onMount } from 'svelte';
-    import { getBudgetAnsatz, getBudgetGrades, saveBudgetGrades, saveBudgetPlanung } from '$lib/api.js';
+    import { getBudgetAnsatz, getBudgetGrades, saveBudgetGrades, saveBudgetPlanung, exportUrl } from '$lib/api.js';
     import { planAusEingaben, weichtAb } from '$lib/haushaltsansatz.js';
     import InfoBanner from '$lib/components/InfoBanner.svelte';
     import SuccessBanner from '$lib/components/SuccessBanner.svelte';
@@ -184,6 +184,13 @@
     <div class="flex items-center gap-2 mb-6 text-light-tx dark:text-dark-tx">
         <PiggyBank class="w-6 h-6" />
         <h1 class="text-2xl font-semibold">Budget-Einstellungen</h1>
+        <a
+            href={exportUrl("/admin/budgets/tiers/export")}
+            download="budget_tiers.yaml"
+            class="knopf-zweit ml-auto px-3 py-1.5 text-sm rounded-lg"
+        >
+            Als YAML herunterladen
+        </a>
     </div>
 
     <HaushaltsAnsatz daten={ansatz} ongespeichert={ansatzLaden} />

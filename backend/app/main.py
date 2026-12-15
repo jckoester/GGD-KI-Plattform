@@ -202,6 +202,8 @@ async def lifespan(app: FastAPI):
     # Betreiber-Konfiguration (BY, Stufe B): Dateien einmal übernehmen, Zeilen in den Prozess laden.
     from app.core.betreiber_konfiguration import beim_start as konfiguration_beim_start
     await konfiguration_beim_start(AsyncSessionLocal)
+    from app.betrieb.konfiguration import altlasten_melden
+    altlasten_melden()
 
     # Startup-Check: Bildarten. Bewusst früh und hart — eine fehlerhafte
     # image_models.yaml würde sonst erst beim ersten Bildwunsch auffallen, und ein still

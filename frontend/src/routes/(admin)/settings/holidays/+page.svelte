@@ -8,6 +8,7 @@
         applyHolidayProposal,
         getSchuljahre,
         speichereSchuljahr,
+        exportUrl,
         anlegenNaechstesSchuljahr,
         setzeStichtag,
     } from "$lib/api.js";
@@ -255,12 +256,21 @@
                                     <span class="ml-2 text-xs text-light-bl dark:text-dark-bl">laufend</span>
                                 {/if}
                             </span>
-                            <button
-                                onclick={() => bearbeite(jahr)}
-                                class="knopf-zweit inline-flex items-center px-3 py-1.5 text-sm rounded-lg"
-                            >
-                                Bearbeiten
-                            </button>
+                            <span class="flex gap-2">
+                                <a
+                                    href={exportUrl(`/admin/holidays/schuljahre/export?schuljahr=${encodeURIComponent(jahr.schuljahr)}`)}
+                                    download
+                                    class="knopf-zweit inline-flex items-center px-3 py-1.5 text-sm rounded-lg"
+                                >
+                                    YAML
+                                </a>
+                                <button
+                                    onclick={() => bearbeite(jahr)}
+                                    class="knopf-zweit inline-flex items-center px-3 py-1.5 text-sm rounded-lg"
+                                >
+                                    Bearbeiten
+                                </button>
+                            </span>
                         </li>
                     {/each}
                 </ul>

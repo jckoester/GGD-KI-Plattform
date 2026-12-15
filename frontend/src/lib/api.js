@@ -3471,6 +3471,11 @@ export async function getHolidayProposal(schuljahr = null) {
   return body;
 }
 
+/** Adresse für einen Download-Link (Stufe B, Schritt 6). Der Link trägt das Login-Cookie mit. */
+export function exportUrl(pfad) {
+  return `${BASE}${pfad}`;
+}
+
 /** Alle Schuljahre in der Datenbank, dazu die Pflichtjahre (Nachtrag 5a). */
 export async function getSchuljahre() {
   const res = await fetch(`${BASE}/admin/holidays/schuljahre`, { credentials: "include" });

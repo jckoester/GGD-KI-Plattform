@@ -4,6 +4,7 @@ from datetime import date, datetime
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi.responses import Response
 from pydantic import BaseModel, Field, ValidationError, model_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -261,6 +262,26 @@ async def _hochrechnung(
         # Zusatzinformation, nicht ihr Zweck.
         logger.exception("Hochrechnung nicht ermittelbar")
         return None, []
+
+
+@router.get("/tiers/export")
+async def export_budget_tiers(
+    _: JwtPayload = Depends(require_any_role(["budget", "admin"])),
+) -> Response:
+    """Die Budget-Stufen als YAML zum Herunterladen (BY, Stufe B, Schritt 6). Lesend, ohne Audit."""
+    import yaml
+
+    from app.budget.konfiguration import aktuell
+
+    inhalt = yaml.safe_dump(aktuell().model_dump(mode="json"), allow_unicode=True,
+                            sort_keys=False)
+    kopf = (f"# Export aus der Plattform. Die Werte stehen in der Datenbank; diese Datei ist "
+            f"eine Sicherung.\n")
+    return Response(
+        content=kopf + inhalt,
+        media_type="application/x-yaml; charset=utf-8",
+        headers={"Content-Disposition": 'attachment; filename="budget_tiers.yaml"'},
+    )
 
 
 @router.post("/grades", response_model=BudgetGradesUpdateResult)

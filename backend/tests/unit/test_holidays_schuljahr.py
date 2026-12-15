@@ -177,3 +177,18 @@ def test_vergangenes_jahr_ist_nicht_bearbeitbar(zwei_jahre):
                                         ende="2026-07-29", halbjahreswechsel="2026-02-02"))
     assert antwort.status_code == 409
     speichern.assert_not_awaited()
+
+
+def test_export_eines_schuljahrs_ist_wieder_lesbar(zwei_jahre):
+    import yaml
+
+    antwort = _app().get("/holidays/schuljahre/export", params={"schuljahr": "2027/28"})
+    assert antwort.status_code == 200
+    assert "attachment" in antwort.headers["content-disposition"]
+    daten = yaml.safe_load(antwort.text)
+    assert kal.SchoolYearConfig.model_validate(daten).schuljahr == "2027/28"
+
+
+def test_export_unbekannten_jahres_404(zwei_jahre):
+    assert _app().get("/holidays/schuljahre/export", params={"schuljahr": "2030/31"}).status_code == 404
+    assert _app().get("/holidays/schuljahre/export", params={"schuljahr": "x"}).status_code == 404

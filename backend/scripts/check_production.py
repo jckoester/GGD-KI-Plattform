@@ -25,7 +25,6 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from app.core.betreiber_konfiguration import laden_vor_skript
 from app.config import settings
 from app.core.production_check import (
     ERROR,
@@ -55,9 +54,9 @@ def _auth_config():
 
 def _schuljahr():
     try:
-        from app.planning.calendar import load_school_year
+        from app.planning.calendar import jahresdateien_laufend
 
-        return load_school_year()
+        return jahresdateien_laufend()
     except Exception as exc:  # noqa: BLE001
         logger.info("WARNUNG  school_year.yaml nicht lesbar (%s) — Prüfung entfällt.", exc)
         return None
@@ -74,14 +73,33 @@ def _betrieb():
         return None
 
 
+def _altdateien() -> list[str]:
+    """Schulentscheidungen, die als Datei noch neben `config/` liegen (ADR-018, Stufe B).
+
+    Die Plattform liest sie nach der Übernahme nicht mehr; liegen sie noch da, ist das eine Altlast
+    und keine Fehlkonfiguration — aber wer sie für wirksam hält, wird enttäuscht.
+    """
+    ordner = Path(__file__).resolve().parent.parent.parent / "config"
+    if not ordner.is_dir():
+        return []
+    muster = ["budget_tiers.yaml", "school_year.yaml", "school_year_*.yaml", "*.bak*"]
+    return sorted({p.name for m in muster for p in ordner.glob(m)
+                   if p.name != "school_year.example.yaml"})
+
+
 def main() -> None:
     logger.info("Betriebsprüfung — ENVIRONMENT=%s\n", settings.environment)
 
     befunde = pruefe_produktion(settings, _auth_config(), _schuljahr()) + pruefe_betrieb(_betrieb())
+    altdateien = _altdateien()
 
     for level in (ERROR, WARNING, INFO):
         for befund in [b for b in befunde if b.level == level]:
             logger.info("%s  %s\n", _MARK[level], befund.message)
+
+    if altdateien:
+        logger.info("WARNUNG  Datei(en) neben config/, die die Plattform nicht mehr liest: %s. "
+                    "Nach der Übernahme in die Datenbank können sie weg.\n", ", ".join(altdateien))
 
     fehler = sum(1 for b in befunde if b.level == ERROR)
     warnungen = sum(1 for b in befunde if b.level == WARNING)
@@ -101,5 +119,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    laden_vor_skript(uebernehmen_erlaubt=False)  # prüft nur, schreibt nicht
     main()

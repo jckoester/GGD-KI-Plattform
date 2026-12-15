@@ -12,6 +12,7 @@ from datetime import date
 
 import yaml
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import Response
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -400,3 +401,23 @@ async def schuljahr_speichern(
     await audit_getrennt("admin", "holidays_changed", akteur=current_user,
                          daten={"schuljahr": schuljahr, "von_hand": True})
     return payload.model_dump(mode="json")
+
+
+@router.get("/schuljahre/export")
+async def schuljahr_export(
+    schuljahr: str,
+    _: JwtPayload = Depends(require_role("admin")),
+) -> Response:
+    """Ein Schuljahr als YAML zum Herunterladen (BY, Stufe B, Schritt 6). Lesend, ohne Audit."""
+    cfg = kalender_fuer(schuljahr) if ist_schuljahr(schuljahr) else None
+    if cfg is None:
+        raise HTTPException(status_code=404, detail=f"Kein Schuljahr {schuljahr} in der Datenbank.")
+    inhalt = yaml.safe_dump(cfg.model_dump(mode="json"), allow_unicode=True, sort_keys=False)
+    kopf = ("# Export aus der Plattform. Die Werte stehen in der Datenbank; diese Datei ist "
+            "eine Sicherung.\n")
+    dateiname = f"school_year_{schuljahr.replace('/', '-')}.yaml"
+    return Response(
+        content=kopf + inhalt,
+        media_type="application/x-yaml; charset=utf-8",
+        headers={"Content-Disposition": f'attachment; filename="{dateiname}"'},
+    )

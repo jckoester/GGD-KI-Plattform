@@ -22,6 +22,13 @@ from app.crisis import config as krisen
 from app.pedagogy import hausversuche
 from app.ui.levels import UiLevels, befunde_der_stufen
 
+
+@pytest.fixture(autouse=True)
+def _nur_die_waechter_dieser_datei(monkeypatch):
+    # Die Befunde der Betreiber-Konfiguration (Schritt 6) lesen die echten Dateien; diese Tests
+    # prüfen nur die Wächter der Stufe A.
+    monkeypatch.setattr(sammelpunkt, "betreiber_befunde", lambda: [])
+
 ROOT = Path(__file__).resolve().parents[3]
 BEISPIEL_STUFEN = ROOT / "config" / "ui_levels.example.yaml"
 

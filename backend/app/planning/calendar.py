@@ -178,12 +178,8 @@ _gewarnt: set[str] = set()
 
 
 def laufendes_schuljahr(heute: date | None = None) -> SchoolYearConfig:
-    """Das laufende Schuljahr: das mit dem neuesten Stichtag, der nicht nach heute liegt (F12).
-
-    Ab dem Stichtag (Vorgabe 1.8.) gilt der Kalender des kommenden Schuljahrs, auch wenn die
-    Schule noch Ferien hat. Liegt kein Stichtag zurück, etwa in einer Installation, die nur das
-    kommende Jahr kennt, gilt das früheste Jahr — mit einer Warnung.
-    """
+    """Das laufende Schuljahr aus der Datenbank: das mit dem neuesten Stichtag, der nicht nach heute
+    liegt (F12). Ohne Zeilen: `KeinSchuljahr`."""
     kalender = list(alle("schuljahr").values())
     if not kalender:
         raise KeinSchuljahr(
@@ -192,7 +188,16 @@ def laufendes_schuljahr(heute: date | None = None) -> SchoolYearConfig:
         )
     einstellung = wert("school_year")
     stichtag = einstellung.stichtag if einstellung is not None else "08-01"  # type: ignore[attr-defined]
-    heute = heute or _heute()
+    return _laufendes_aus(kalender, stichtag, heute or _heute())
+
+
+def _laufendes_aus(kalender: list[SchoolYearConfig], stichtag: str, heute: date) -> SchoolYearConfig:
+    """Die Regel aus F12, für eine beliebige Liste von Kalendern.
+
+    Ab dem Stichtag (Vorgabe 1.8.) gilt der Kalender des kommenden Schuljahrs, auch wenn die
+    Schule noch Ferien hat. Liegt kein Stichtag zurück, etwa in einer Installation, die nur das
+    kommende Jahr kennt, gilt das früheste Jahr — mit einer Warnung.
+    """
     erreicht = [c for c in kalender if _stichtag_von(c, stichtag) <= heute]
     if erreicht:
         return max(erreicht, key=lambda c: _stichtag_von(c, stichtag))
@@ -204,6 +209,20 @@ def laufendes_schuljahr(heute: date | None = None) -> SchoolYearConfig:
             stichtag, fruehestes.schuljahr,
         )
     return fruehestes
+
+
+def jahresdateien_laufend() -> SchoolYearConfig | None:
+    """Das laufende Schuljahr aus den Dateien neben `SCHOOL_YEAR_PATH` — für Prüfungen ohne Datenbank
+    (`check_production.py`). Der Stichtag ist dort die Vorgabe. `None`, wenn keine Datei lesbar ist."""
+    kalender: list[SchoolYearConfig] = []
+    for pfad in _jahresdateien():
+        try:
+            kalender.append(_lies(pfad))
+        except Exception:  # noqa: BLE001 — eine kaputte Datei zählt nicht
+            continue
+    if not kalender:
+        return None
+    return _laufendes_aus(kalender, "08-01", _heute())
 
 
 def load_school_year(path: Path | None = None) -> SchoolYearConfig:
