@@ -1,7 +1,7 @@
 # Zweige und Releases
 
-**Gilt ab dem Release zum Produktivstart (01.02.2027).** Bis dahin ist `main` die einzige
-Release-Linie. Entschieden am 10.12.2026.
+Entschieden am 10.12.2026. `betrieb` besteht seit 15.12.2026; bis zum Produktivstart
+(01.02.2027) gehen von dort nur Fixes auf Prod, neue Minor-Versionen von `main` erst danach.
 
 ## Überblick
 
@@ -69,12 +69,10 @@ keinen eigenen Zweig.
   Das stimmt, solange der Patch der zuletzt ausgerollte Stand ist. Wer auf `main` Vorab-Tags
   einführt, prüft vorher, ob sie dem Tag-Muster des Workflows entsprechen.
 
-## Einführung (einmalig, zum Produktivstart)
+## Einführung
 
-```bash
-git checkout -b betrieb <release-tag-zum-produktivstart>
-git push -u origin betrieb
-```
+Am 15.12.2026 aus dem Zweig `hotfixes-vor-1.0` (abgezweigt nach 0.88.7) umbenannt; erstes
+Release darauf ist 0.88.8.
 
 ## Bewusst nicht
 

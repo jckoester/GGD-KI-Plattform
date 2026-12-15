@@ -829,6 +829,19 @@
     Bildern und Diagrammen oder die Knöpfe einer Zeile in der Jahresübersicht. Auf dem Tablet
     blieben sie unsichtbar. Jetzt stehen sie auf Geräten ohne Maus immer da.
 
+- id: "0.88.8-bibliothek-schueler"
+  version: "0.88.8"
+  # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).
+  datum: 2026-12-15
+  rollen: [student]
+  eintrag: knowledge
+  titel: "Mehr in der Bibliothek"
+  text: >-
+    In der Bibliothek findest du jetzt Fachbegriffe, Stoffsteckbriefe, Methodenblätter,
+    Operatorenblätter und die Leitlinien der Schule als Listen — auf der Übersicht und in der
+    Seitenleiste unter „Bibliothek“. Was du in der Suche findest, öffnest du mit „Ansehen“.
+  link: /help/bibliothek
+
 - id: "0.89-konfiguration-oberflaeche"
   version: "0.89.0"
   # ⚠️ Beim Ausrollen auf den Tag des Ausrollens setzen (docs/dev/neuigkeiten.md).

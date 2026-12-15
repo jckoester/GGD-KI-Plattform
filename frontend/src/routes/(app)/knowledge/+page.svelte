@@ -13,7 +13,7 @@
     import PageBody from "$lib/components/PageBody.svelte";
     import StufenHinweis from "$lib/components/StufenHinweis.svelte";
     import { bibliothekBereiche } from "$lib/bibliothek_bereiche.js";
-    import { sidebarSammlungen } from "$lib/collections.js";
+    import { bibliothekSammlungen } from "$lib/collections.js";
     import { pageTitle } from "$lib/stores/pageTitle.js";
     import { zeigtEintrag } from "$lib/stores/uiLevel.js";
     import { user } from "$lib/stores/user.js";
@@ -29,6 +29,7 @@
         ($user?.roles?.includes("teacher") ?? false) || ($user?.roles?.includes("admin") ?? false),
     );
     const bereiche = $derived(bibliothekBereiche({ istLehrkraft, zeigt: $zeigtEintrag }));
+    const sammlungen = $derived(bibliothekSammlungen({ istLehrkraft }));
 
     function suchen() {
         const params = new URLSearchParams();
@@ -68,10 +69,13 @@
                 </a>
             {/each}
         </div>
+    {/if}
 
+    <!-- Auch für Schüler:innen (0.88.8): ihre Auswahl aus `bibliothekSammlungen`. -->
+    {#if sammlungen.length > 0}
         <h2 class="mt-8 mb-3 text-sm font-semibold text-light-tx dark:text-dark-tx">Sammlungen</h2>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {#each sidebarSammlungen() as s (s.typ)}
+            {#each sammlungen as s (s.typ)}
                 <a href={`/knowledge/collections/${s.typ}`} class={KACHEL}>
                     <span class="flex items-center gap-2 font-medium text-light-tx dark:text-dark-tx">
                         <NodeTypeIcon contentType={s.typ} size={16} />
