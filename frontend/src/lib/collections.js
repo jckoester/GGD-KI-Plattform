@@ -84,6 +84,17 @@ export function schuelerSammlungen() {
 }
 
 /**
+ * Die Sammlungen mit eigenem Einstieg in der Bibliothek (Seitenleiste und Übersicht).
+ *
+ * Lehrkräfte sehen alle mit `sidebar: true`; die fachgebundenen Blätter erreichen sie
+ * über die Fachseite. Schüler:innen sehen **alle** mit `schueler: true` (0.88.8) —
+ * es sind wenige, und die Bibliothek ist neben der Gruppenseite ihr einziger Weg dorthin.
+ */
+export function bibliothekSammlungen({ istLehrkraft }) {
+  return istLehrkraft ? sidebarSammlungen() : schuelerSammlungen()
+}
+
+/**
  * Adresse einer Sammlung aus einer Fach- oder Gruppenansicht.
  *
  * Das Fach kommt nur bei **fachgebundenen** Sammlungen mit: Die Liste filtert danach

@@ -416,14 +416,16 @@
                         >
                             <Waypoints class="w-4 h-4" />
                         </a>
-                        <a
-                            href={`/knowledge/${knoten.node_id}?back=${rueckweg}`}
-                            class="shrink-0 text-xs flex items-center gap-1
-                                   text-light-bl dark:text-dark-bl hover:underline"
-                        >
-                            Ansehen <ChevronRight class="w-3 h-3" />
-                        </a>
                     {/if}
+                    <!-- Ansehen für alle Rollen (0.88.8): Die Detailansicht prüft das
+                         Leserecht selbst, und die Suche liefert nur Lesbares. -->
+                    <a
+                        href={`/knowledge/${knoten.node_id}?back=${rueckweg}`}
+                        class="shrink-0 text-xs flex items-center gap-1
+                               text-light-bl dark:text-dark-bl hover:underline"
+                    >
+                        Ansehen <ChevronRight class="w-3 h-3" />
+                    </a>
                 </li>
             {/each}
         </ul>

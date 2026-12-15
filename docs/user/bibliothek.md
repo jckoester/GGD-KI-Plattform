@@ -27,7 +27,10 @@ eine Kachel je Bereich:
 - Archiv
 
 Darunter stehen in einem eigenen Block die **Sammlungen** — gepflegte Bestände je Bausteinart,
-etwa Fachbegriffe oder Methodenblätter. Jahresverlaufspläne, Curricula, Vernetzung, Bildungspläne
+etwa Fachbegriffe oder Methoden. Als Schüler:in findest du dort **Fachbegriffe**,
+**Stoffsteckbriefe**, **Methodenblätter**, **Operatorenblätter** und die **Aspekte der
+Leitlinien** deiner Schule, jeweils als Liste mit Filtern; ein Klick auf eine Zeile öffnet den
+Eintrag. Dieselben Sammlungen stehen auch in der Seitenleiste unter **Bibliothek**. Jahresverlaufspläne, Curricula, Vernetzung, Bildungspläne
 und Leitperspektiven erscheinen ab der Stufe **„Wissen strukturieren“**
 ([Umfang der Oberfläche](profil.md#umfang-der-oberfläche)). Aus den Bereichen führt „Zurück“
 wieder auf die Übersicht.

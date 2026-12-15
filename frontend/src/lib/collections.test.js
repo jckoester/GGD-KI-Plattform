@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest"
 import {
   sammlungsAdresse,
   alleSammlungen,
+  bibliothekSammlungen,
   fachSammlungen,
   schuelerSammlungen,
   istStub,
@@ -280,6 +281,27 @@ describe("sidebarSammlungen", () => {
     // Vorgabe ist `false`: Eine neue Sammlung nistet sich nicht von selbst in der
     // Navigation ein.
     expect(sidebarSammlungen().length).toBeLessThan(alleSammlungen().length)
+  })
+})
+
+describe("bibliothekSammlungen", () => {
+  it("zeigt Lehrkräften alle Sammlungen der Seitenleiste", () => {
+    expect(bibliothekSammlungen({ istLehrkraft: true })).toEqual(sidebarSammlungen())
+  })
+
+  it("zeigt Schüler:innen ihre Sammlungen, nicht das Planungsvokabular", () => {
+    // Hotfix 0.88.8: Bis dahin bekamen Schüler:innen in der Bibliothek gar keine Sammlung.
+    const typen = bibliothekSammlungen({ istLehrkraft: false }).map((s) => s.typ)
+    expect(typen).toEqual(schuelerSammlungen().map((s) => s.typ))
+    expect([...typen].sort()).toEqual([
+      "begriff",
+      "leitbild_aspekt",
+      "methodenblatt",
+      "operatorenblatt",
+      "stoffsteckbrief",
+    ])
+    expect(typen).not.toContain("methode")
+    expect(typen).not.toContain("sozialform")
   })
 })
 

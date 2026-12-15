@@ -5,6 +5,16 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Behoben
+
+- Bibliothek: Schüler:innen sehen in der Übersicht und in der Seitenleiste die Sammlungen Fachbegriffe,
+  Stoffsteckbriefe, Methodenblätter, Operatorenblätter und Leitlinien-Aspekte als Liste.
+- Bibliothek: Schüler:innen können Treffer der Suche mit „Ansehen“ öffnen.
+
+### Nach dem Update
+
+- Keine Migration.
+
 ## [0.88.7] – 2026-12-11
 
 ### Geändert

@@ -1,5 +1,5 @@
 <script>
-    import { sidebarSammlungen } from '$lib/collections.js';
+    import { bibliothekSammlungen } from '$lib/collections.js';
     import NodeTypeIcon from '$lib/components/NodeTypeIcon.svelte';
     import { branding } from "$lib/branding.js";
     import { slide } from "svelte/transition";
@@ -317,10 +317,12 @@
                  Suchknopf im Chat ohnehin erreichen.
 
                  Seit AP7 ist die Sektion **für alle Rollen** aufklappbar. Schüler:innen
-                 sehen darin seit 0.41 nur die Suche — ihre eigene Arbeit liegt in der
+                 sehen darin die Suche und seit 0.88.8 die Sammlungen mit `schueler: true`
+                 (Fachbegriffe, Stoffsteckbriefe, Methoden- und Operatorenblätter,
+                 Leitlinien-Aspekte) — ihre eigene Arbeit liegt in der
                  Werkstatt („Meine Bausteine“ entfällt für sie, Päckchen AN Schritt 9). Die
-                 übrigen Unterpunkte (Meine und Alle Bausteine, Sammlungen, Curricula,
-                 Bildungspläne, Leitperspektiven) bleiben Lehrkraft-Sache. -->
+                 übrigen Unterpunkte (Meine und Alle Bausteine, Curricula, Bildungspläne,
+                 Leitperspektiven) bleiben Lehrkraft-Sache. -->
               <div class="mt-2">
                 <SidebarBereich
                     href="/knowledge"
@@ -356,22 +358,21 @@
                         </SidebarLink>
                         {/if}
 
-                        <!-- Ab hier Lehrkraft-Sache. Bewusst im selben Aufklapp-Container:
-                             Zwei `transition:slide` nebeneinander liefen als zwei
-                             Animationen ab und ruckelten sichtbar. -->
                         {#if istLehrkraft}
                         <SidebarLink href="/knowledge/all" aktiv={$page.url.pathname === '/knowledge/all'}>
                             <Database class="w-4 h-4" />
                             Alle Bausteine
                         </SidebarLink>
+                        {/if}
                         <!-- Sammlungen: gepflegte Bestände je Bausteinart. Die Liste
                              kommt aus der Taxonomie (`collection:`-Block) — eine neue
-                             Sammlung erscheint hier ohne Code-Änderung. -->
+                             Sammlung erscheint hier ohne Code-Änderung. Schüler:innen
+                             sehen nur die mit `schueler: true` (0.88.8). -->
                         <div class="pl-3 pt-1 pb-0.5 text-xs uppercase tracking-wide
                                     text-light-tx-3 dark:text-dark-tx-3">
                             Sammlungen
                         </div>
-                        {#each sidebarSammlungen() as s (s.typ)}
+                        {#each bibliothekSammlungen({ istLehrkraft }) as s (s.typ)}
                             <SidebarLink href={`/knowledge/collections/${s.typ}`}
                                 aktiv={$page.url.pathname === `/knowledge/collections/${s.typ}`}>
                                 <NodeTypeIcon contentType={s.typ} size={16} />
@@ -379,6 +380,10 @@
                             </SidebarLink>
                         {/each}
 
+                        <!-- Ab hier Lehrkraft-Sache. Bewusst im selben Aufklapp-Container:
+                             Zwei `transition:slide` nebeneinander liefen als zwei
+                             Animationen ab und ruckelten sichtbar. -->
+                        {#if istLehrkraft}
                         {#if $zeigtEintrag('curricula')}
                         <!-- Jahresverlaufspläne (0.59, BD), vor den Curricula (Hierarchie Jan: Verlaufsplan – Curriculum – Bildungsplan): dieselbe Darstellungsstufe wie die Curricula —
                              bewusst derselbe Schlüssel, ein eigener fehlte in der Schuldatei `ui_levels.yaml`
