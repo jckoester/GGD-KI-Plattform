@@ -5,6 +5,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+## [0.88.8] – 2026-12-15
+
 ### Behoben
 
 - Bibliothek: Schüler:innen sehen in der Übersicht und in der Seitenleiste die Sammlungen Fachbegriffe,
