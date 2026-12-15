@@ -31,6 +31,7 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.core.befund import Befund
 from app.core.paths import aufloesen
 
 logger = logging.getLogger(__name__)
@@ -95,6 +96,20 @@ def schreibschutz(datei: Path) -> str | None:
         f"Schreibrechte geben, dann `docker compose up -d` (siehe Admin-Doku, "
         f"„Konfigurationsdateien“)."
     )
+
+
+def schreib_befunde() -> list[Befund]:
+    """Ziele, in die nicht geschrieben werden kann — für die Status-Seite (BY, Stufe A).
+
+    Anders als `pruefe_beim_start` schreibt das nichts ins Log; die Prüfung ist dieselbe.
+    """
+    out: list[Befund] = []
+    for ziel in [*config_ziele(), *daten_ziele()]:
+        ursache = grund(ziel.ordner)
+        if ursache is not None:
+            out.append(Befund(str(ziel.ordner), "nicht schreibbar", ziel.wozu,
+                              f"Änderungen lassen sich hier nicht speichern ({ursache})."))
+    return out
 
 
 def pruefe_beim_start() -> list[Schreibziel]:

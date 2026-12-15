@@ -27,8 +27,9 @@ import yaml
 from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 from app.config import settings
+from app.core.befund import Befund
 from app.core.paths import aufloesen
-from app.core.vorlagenabgleich import melde_fehlende
+from app.core.vorlagenabgleich import fehlende_namen, melde_fehlende
 
 logger = logging.getLogger(__name__)
 
@@ -141,13 +142,22 @@ def load_crisis_triggers() -> CrisisTriggers:
         liste="triggers",
         schluessel="category",
         bezeichnung="Die Krisenkategorie",
-        folge="Ihre Krisenerkennung löst dafür nicht aus.",
+        folge="Die Krisenerkennung löst dafür nicht aus.",
         hinweis=(
             "Krisenmuster sind eine Schulentscheidung — übernehmen Sie den Abschnitt "
             "erst nach Abstimmung mit Ihrer Schulsozialarbeit."
         ),
     )
     return _triggers_cache
+
+
+def vorlagen_befunde() -> list[Befund]:
+    """Kategorien, die nur in der Vorlage stehen — für die Status-Seite (BY, Stufe A)."""
+    pfad = _resolve(settings.crisis_triggers_path)
+    return [
+        Befund(pfad.name, "fehlt", n, "Die Krisenerkennung löst dafür nicht aus.")
+        for n in fehlende_namen(pfad, liste="triggers", schluessel="category")
+    ]
 
 
 def load_help_resources() -> HelpResources:

@@ -44,8 +44,9 @@ import yaml
 from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 from app.config import settings
+from app.core.befund import Befund
 from app.core.paths import aufloesen
-from app.core.vorlagenabgleich import melde_fehlende
+from app.core.vorlagenabgleich import fehlende_namen, melde_fehlende
 from app.crisis.config import normalize
 
 logger = logging.getLogger(__name__)
@@ -89,6 +90,15 @@ class Hausversuche(BaseModel):
     @property
     def absicht_compiled(self) -> list[re.Pattern]:
         return self._absicht_compiled
+
+
+def vorlagen_befunde() -> list[Befund]:
+    """Themen, die nur in der Vorlage stehen — für die Status-Seite (BY, Stufe A)."""
+    pfad: Path = aufloesen(settings.home_experiment_triggers_path)
+    return [
+        Befund(pfad.name, "fehlt", n, "Der Sicherheitsauslöser greift dafür nicht.")
+        for n in fehlende_namen(pfad, liste="themen", schluessel="thema")
+    ]
 
 
 _cache: Hausversuche | None = None

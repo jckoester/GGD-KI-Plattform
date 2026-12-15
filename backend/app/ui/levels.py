@@ -25,6 +25,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, field_validator, model_validator
 
+from app.core.befund import Befund
 from app.core.paths import aufloesen
 
 _DEFAULT_PATH = aufloesen(
@@ -340,6 +341,29 @@ def _nachgereichte_eintraege(cfg: UiLevels, beispiel: Path) -> dict[str, list[st
         if offen:
             fehlend[rolle] = sorted(offen)
     return fehlend
+
+
+def befunde_der_stufen(cfg: UiLevels, p: Path) -> list[Befund]:
+    """Dieselben Befunde wie `load_ui_levels` im Log — als Daten für die Status-Seite (BY, Stufe A)."""
+    datei = p.name
+    out: list[Befund] = []
+    for rolle, stufen in cfg.rollen.items():
+        if stufen.ignoriert:
+            out.append(Befund(datei, "ignoriert", f"{rolle}: {', '.join(stufen.ignoriert)}",
+                              "Diese Navigationseinträge erscheinen nicht."))
+        if stufen.umbenannt:
+            out.append(Befund(datei, "umbenannt", f"{rolle}: {', '.join(stufen.umbenannt)}",
+                              "Der alte Name wirkt weiter, bis er in der Datei geändert ist."))
+    for rolle, fehlend in _nachgereichte_eintraege(
+        cfg, Path(str(p).replace(".yaml", ".example.yaml"))
+    ).items():
+        out.append(Befund(datei, "fehlt", f"{rolle}: {', '.join(fehlend)}",
+                          "Diese Einträge erscheinen in der Navigation nicht."))
+    return out
+
+
+def ui_levels_befunde() -> list[Befund]:
+    return befunde_der_stufen(load_ui_levels(), _DEFAULT_PATH)
 
 
 @lru_cache(maxsize=1)
