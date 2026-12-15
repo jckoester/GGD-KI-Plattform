@@ -13,7 +13,7 @@
     import SuccessBanner from "$lib/components/SuccessBanner.svelte";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
     import { onMount } from "svelte";
-    import { Activity, HardDrive, PiggyBank, ReceiptText, ShieldCheck } from "@lucide/svelte";
+    import { Activity, HardDrive, PiggyBank, ReceiptText, Settings, ShieldCheck } from "@lucide/svelte";
     import GuardrailZustand from "$lib/components/GuardrailZustand.svelte";
     import { getBetrieb } from "$lib/api.js";
     import { buchungenText, dauer, gesamtstatus, groesse, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
@@ -57,6 +57,31 @@
     {:else}
         <SuccessBanner message={status.text} />
     {/if}
+
+    <section class="mb-8">
+        <h2 class="flex items-center gap-2 text-lg font-semibold mb-2 text-light-tx dark:text-dark-tx">
+            <Settings class="w-5 h-5" /> Konfiguration
+        </h2>
+        {#if (daten.konfiguration ?? []).length === 0}
+            <p class="text-sm text-light-tx dark:text-dark-tx">
+                Keine Abweichungen von der Vorlage gefunden.
+            </p>
+        {:else}
+            <ul class="text-sm text-light-tx dark:text-dark-tx space-y-2">
+                {#each daten.konfiguration as b (b.datei + b.art + b.name)}
+                    <li>
+                        <code>{b.datei}</code>: {b.art}{b.name ? ` — ${b.name}` : ""}.
+                        {b.folge}
+                        {#if b.zaehlt}<strong class="text-light-re dark:text-dark-re"> Zählt als Problem.</strong>{/if}
+                    </li>
+                {/each}
+            </ul>
+        {/if}
+        <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-2">
+            Die Vorlage (<code>*.example.yaml</code>) wird bei jedem Update neu ausgeliefert; die eigene Datei
+            nicht. Fehlt darin etwas, steht es hier. Nach jedem Update diese Seite ansehen.
+        </p>
+    </section>
 
     {#if daten.speicher}
         {@const s = daten.speicher}

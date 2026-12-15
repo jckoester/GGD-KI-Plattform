@@ -104,6 +104,13 @@ Seit 0.76 hinterlässt jeder Lauf eine Spur, und Probleme melden sich.
 
 **Wo Sie es sehen.** Im Admin-Bereich **Betrieb** (`/operations`):
 
+- **Konfiguration** (oben auf dem System-Status): Hier steht, wo die eigenen Dateien unter
+  `config/` von der Vorlage abweichen. Fehlt in der eigenen Datei ein Krisenmuster oder ein
+  Gefahrenthema, das die Vorlage kennt, zählt das als Problem und erscheint an Seitenleiste und
+  Nutzermenü. Darstellungsstufen, die ignoriert oder umbenannt werden, und Verzeichnisse, in die
+  nicht geschrieben werden kann, stehen nur auf der Seite. Nach jedem Update diese Liste ansehen;
+  Fehlendes übernehmen Sie von Hand. Krisenmuster sind eine Schulentscheidung: Übernehmen Sie sie
+  erst nach Abstimmung mit der Schulsozialarbeit.
 - **System-Status** (`/operations/status`): je Lauf der letzte Zeitpunkt, die Dauer und ein
   Zustand — *ok*, *Fehler* (Exit-Code ≠ 0, die letzten Zeilen der Ausgabe lassen sich aufklappen),
   *überfällig* oder *noch nie gelaufen*. Darüber der freie Speicherplatz und der Zustand des

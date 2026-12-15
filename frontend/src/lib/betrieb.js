@@ -88,6 +88,9 @@ export function hinweis(betrieb) {
   if (betrieb.budget?.eingetragen && betrieb.budget?.verletzt)
     teile.push("die Budget-Zusagen übersteigen den Haushaltsansatz");
   if (betrieb.buchungen) teile.push(buchungenText(betrieb.buchungen));
+  const sicherheit = (betrieb.konfiguration ?? []).filter((b) => b.zaehlt).length;
+  if (sicherheit === 1) teile.push("in der Konfiguration fehlt ein Sicherheitsauslöser oder ist nicht prüfbar");
+  else if (sicherheit > 1) teile.push(`in der Konfiguration fehlen ${sicherheit} Sicherheitsauslöser oder sind nicht prüfbar`);
   if (!teile.length) return null;
   const satz = teile.join(", und ");
   return `Betrieb: ${satz.charAt(0).toUpperCase()}${satz.slice(1)}.`;

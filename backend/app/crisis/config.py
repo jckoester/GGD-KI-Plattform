@@ -155,7 +155,7 @@ def vorlagen_befunde() -> list[Befund]:
     """Kategorien, die nur in der Vorlage stehen — für die Status-Seite (BY, Stufe A)."""
     pfad = _resolve(settings.crisis_triggers_path)
     return [
-        Befund(pfad.name, "fehlt", n, "Die Krisenerkennung löst dafür nicht aus.")
+        Befund(pfad.name, "fehlt", n, "Die Krisenerkennung löst dafür nicht aus.", zaehlt=True)
         for n in fehlende_namen(pfad, liste="triggers", schluessel="category")
     ]
 

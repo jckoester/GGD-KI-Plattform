@@ -43,6 +43,9 @@ describe("betrieb", () => {
       .toBe("Betrieb: Die Budget-Zusagen übersteigen den Haushaltsansatz.");
     expect(hinweis({ in_ordnung: false, laeufe: [], buchungen: { anzahl: 25 } }))
       .toBe("Betrieb: 25 Buchungen von Systemkosten gingen verloren.");
+    expect(hinweis({ in_ordnung: false, laeufe: [], konfiguration: [{ zaehlt: true }] }))
+      .toBe("Betrieb: In der Konfiguration fehlt ein Sicherheitsauslöser oder ist nicht prüfbar.");
+    expect(hinweis({ in_ordnung: true, laeufe: [], konfiguration: [{ zaehlt: false }] })).toBeNull();
     expect(hinweis({ in_ordnung: false, laeufe: [], buchungen: { anzahl: 1 } }))
       .toBe("Betrieb: Eine Buchung von Systemkosten ging verloren.");
   });

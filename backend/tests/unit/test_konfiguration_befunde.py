@@ -44,7 +44,7 @@ def test_krise_meldet_kategorie_die_nur_in_der_vorlage_steht(tmp_path, monkeypat
     befunde = krisen.vorlagen_befunde()
 
     assert befunde == [Befund("crisis_triggers.yaml", "fehlt", "b",
-                              "Die Krisenerkennung löst dafür nicht aus.")]
+                              "Die Krisenerkennung löst dafür nicht aus.", zaehlt=True)]
 
 
 def test_krise_ohne_vorlage_gibt_keinen_befund(tmp_path, monkeypatch):
@@ -170,3 +170,32 @@ def test_sammelpunkt_bleibt_benutzbar_wenn_ein_wächter_abstürzt(monkeypatch):
     assert len(befunde) == 1
     assert befunde[0].art == "nicht prüfbar"
     assert "Datei defekt" in befunde[0].folge
+
+
+# --- Zählregel (F6) ---------------------------------------------------------------
+
+def test_gezaehlt_werden_nur_fehlende_sicherheitsausloeser_und_abgestuerzte_sicherheitswaechter():
+    befunde = [
+        Befund("crisis_triggers.yaml", "fehlt", "b", "f", zaehlt=True),
+        Befund("ui_levels.yaml", "fehlt", "student: x", "f"),
+        Befund(str(Path("/x")), "nicht schreibbar", "Budget", "f"),
+        Befund("crisis_triggers", "nicht prüfbar", "", "f", zaehlt=True),
+    ]
+    gezaehlt = sammelpunkt.zaehlende(befunde)
+    assert [b.name for b in gezaehlt] == ["b", ""]
+
+
+def test_sicherheitswaechter_der_abstuerzt_zaehlt_mit(monkeypatch):
+    def kaputt():
+        raise RuntimeError("defekt")
+
+    monkeypatch.setattr(hausversuche, "vorlagen_befunde", kaputt)
+    monkeypatch.setattr(krisen, "vorlagen_befunde", lambda: [])
+    import app.ui.levels as levels
+    monkeypatch.setattr(levels, "ui_levels_befunde", lambda: [])
+    monkeypatch.setattr(schreibbar, "schreib_befunde", lambda: [])
+
+    gezaehlt = sammelpunkt.zaehlende(sammelpunkt.befunde())
+
+    assert len(gezaehlt) == 1
+    assert gezaehlt[0].datei == "home_experiment_triggers"

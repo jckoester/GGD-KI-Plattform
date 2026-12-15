@@ -96,7 +96,7 @@ def vorlagen_befunde() -> list[Befund]:
     """Themen, die nur in der Vorlage stehen — für die Status-Seite (BY, Stufe A)."""
     pfad: Path = aufloesen(settings.home_experiment_triggers_path)
     return [
-        Befund(pfad.name, "fehlt", n, "Der Sicherheitsauslöser greift dafür nicht.")
+        Befund(pfad.name, "fehlt", n, "Der Sicherheitsauslöser greift dafür nicht.", zaehlt=True)
         for n in fehlende_namen(pfad, liste="themen", schluessel="thema")
     ]
 

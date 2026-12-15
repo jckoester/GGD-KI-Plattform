@@ -11,6 +11,7 @@ from pydantic import BaseModel
 
 from app.auth.dependencies import require_role
 from app.auth.jwt import JwtPayload
+from app.betrieb.konfiguration import befunde as konfiguration_befunde, zaehlende
 from app.betrieb.zustand import aktuell
 from app.config import settings
 
@@ -77,6 +78,16 @@ class BuchungenRead(BaseModel):
     letzter: datetime
 
 
+class KonfigBefundRead(BaseModel):
+    """Ein Befund der Konfigurationsprüfung (BY, Stufe A); zählt er, steht `zaehlt` auf true."""
+
+    datei: str
+    art: str
+    name: str
+    folge: str
+    zaehlt: bool
+
+
 class BetriebRead(BaseModel):
     in_ordnung: bool
     probleme: int
@@ -86,15 +97,19 @@ class BetriebRead(BaseModel):
     guardrail: GuardrailRead | None
     budget: BudgetRead | None = None
     buchungen: BuchungenRead | None = None
+    konfiguration: list[KonfigBefundRead] = []
 
 
 @router.get("", response_model=BetriebRead)
 async def betrieb(_: JwtPayload = Depends(require_role("admin"))) -> BetriebRead:
     z = aktuell()
     s = z.speicher
+    kon = konfiguration_befunde()
+    # F6: Konfigurationsprobleme zählen nur, wenn sie ein Sicherheitsauslöser sind.
+    probleme = z.anzahl_probleme + len(zaehlende(kon))
     return BetriebRead(
-        in_ordnung=z.in_ordnung,
-        probleme=z.anzahl_probleme,
+        in_ordnung=probleme == 0,
+        probleme=probleme,
         verzeichnis_fehlt=z.verzeichnis_fehlt,
         laeufe=[LaufRead(name=l.name, was=l.was, takt=l.takt, zustand=l.zustand, beginn=l.beginn,
                          ende=l.ende, exit_code=l.exit_code, ausgabe=l.ausgabe) for l in z.laeufe],
@@ -104,6 +119,8 @@ async def betrieb(_: JwtPayload = Depends(require_role("admin"))) -> BetriebRead
         guardrail=GuardrailRead(**asdict(z.guardrail)) if z.guardrail else None,
         budget=_budget(z.budget),
         buchungen=BuchungenRead(**asdict(z.buchungen)) if z.buchungen else None,
+        konfiguration=[KonfigBefundRead(datei=b.datei, art=b.art, name=b.name, folge=b.folge,
+                                        zaehlt=b.zaehlt) for b in kon],
     )
 
 
