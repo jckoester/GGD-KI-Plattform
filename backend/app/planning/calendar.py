@@ -6,17 +6,20 @@ SCHOOL_YEAR_PATH-Umgebungsvariable überschreibt den Pfad.
 
 from __future__ import annotations
 
+import logging
 import os
 import re
 from datetime import date, timedelta
-from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
+from app.core.betreiber_konfiguration import Bereich, alle, registriere, wert
 from app.core.paths import aufloesen
+
+logger = logging.getLogger(__name__)
 
 
 class FerienPeriod(BaseModel):
@@ -86,23 +89,15 @@ class SchoolYearConfig(BaseModel):
 #
 # Der Wächter über diese Fehlerklasse suchte nach `parents[N]` und übersah die
 # Schreibweise mit aneinandergehängten `.parent`. Er kennt sie jetzt.
+#
+# Seit Schritt 5 (Stufe B) ist dieser Pfad nur noch die **Übernahmequelle**: Die Jahresdateien
+# liegen daneben und werden einmal in die Datenbank übernommen. Gelesen wird aus der Datenbank.
 _DEFAULT_PATH = aufloesen(
     os.environ.get("SCHOOL_YEAR_PATH", "") or "config/school_year.yaml"
 )
 
-
-def _lies(p: Path) -> SchoolYearConfig:
-    with open(p, encoding="utf-8") as f:
-        data = yaml.safe_load(f)
-    return SchoolYearConfig.model_validate(data)
-
-
-@lru_cache(maxsize=1)
-def load_school_year(path: Path | None = None) -> SchoolYearConfig:
-    return _lies(path or _DEFAULT_PATH)
-
-
 _SCHULJAHR = re.compile(r"(\d{4})/(\d{2})")
+_JAHRESDATEI = re.compile(r"school_year(_[^.]+)?\.yaml")
 
 
 def ist_schuljahr(schuljahr: str | None) -> bool:
@@ -116,43 +111,118 @@ def naechstes_schuljahr(schuljahr: str) -> str:
     return f"{start}/{(start + 1) % 100:02d}"
 
 
-def kalenderdatei(schuljahr: str) -> Path:
-    """Wo der Kalender eines bestimmten Schuljahrs liegt: neben `school_year.yaml`,
-    als `school_year_2027-28.yaml` (BD, Jan 25.11.2026)."""
-    return _DEFAULT_PATH.parent / f"school_year_{schuljahr.replace('/', '-')}.yaml"
+class KeinSchuljahr(RuntimeError):
+    """Kein Schuljahr geladen: frische Installation, oder der Start hat die Übernahme noch nicht hinter sich."""
 
 
-@lru_cache(maxsize=8)
-def _kalender_aus(pfad: str, _stand: float) -> SchoolYearConfig:
-    return _lies(Path(pfad))
+class Schuljahreinstellung(BaseModel):
+    """Wann das nächste Schuljahr laufend wird (F12). Der Stichtag gilt je Schuljahr im Kalenderjahr
+    des Schulbeginns."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    stichtag: str = "08-01"
+
+    @field_validator("stichtag")
+    @classmethod
+    def _stichtag_ist_datum(cls, wert: str) -> str:
+        m = re.fullmatch(r"(\d{2})-(\d{2})", wert or "")
+        if not m:
+            raise ValueError("Der Stichtag steht als MM-TT, etwa 08-01.")
+        try:
+            date(2000, int(m.group(1)), int(m.group(2)))
+        except ValueError:
+            raise ValueError(f"{wert} ist kein Datum.") from None
+        return wert
+
+
+def _jahresdateien() -> list[Path]:
+    """Die Jahresdateien neben `SCHOOL_YEAR_PATH`: `school_year.yaml` und `school_year_JJJJ-JJ.yaml`.
+
+    Die Beispieldatei zählt nicht.
+    """
+    ordner = _DEFAULT_PATH.parent
+    if not ordner.is_dir():
+        return []
+    return sorted(p for p in ordner.iterdir() if _JAHRESDATEI.fullmatch(p.name))
+
+
+EINSTELLUNG = Bereich(name="school_year", modell=Schuljahreinstellung)
+SCHULJAHR = Bereich(
+    name="schuljahr",
+    modell=SchoolYearConfig,
+    familie=True,
+    dateien=_jahresdateien,
+    schluessel=lambda werte: werte.schuljahr,  # type: ignore[attr-defined]
+)
+registriere(EINSTELLUNG)
+registriere(SCHULJAHR)
+
+
+def _lies(p: Path) -> SchoolYearConfig:
+    with open(p, encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+    return SchoolYearConfig.model_validate(data)
+
+
+def _heute() -> date:
+    return date.today()
+
+
+def _stichtag_von(cfg: SchoolYearConfig, stichtag: str) -> date:
+    monat, tag = (int(teil) for teil in stichtag.split("-"))
+    return date(cfg.beginn.year, monat, tag)
+
+
+_gewarnt: set[str] = set()
+
+
+def laufendes_schuljahr(heute: date | None = None) -> SchoolYearConfig:
+    """Das laufende Schuljahr: das mit dem neuesten Stichtag, der nicht nach heute liegt (F12).
+
+    Ab dem Stichtag (Vorgabe 1.8.) gilt der Kalender des kommenden Schuljahrs, auch wenn die
+    Schule noch Ferien hat. Liegt kein Stichtag zurück, etwa in einer Installation, die nur das
+    kommende Jahr kennt, gilt das früheste Jahr — mit einer Warnung.
+    """
+    kalender = list(alle("schuljahr").values())
+    if not kalender:
+        raise KeinSchuljahr(
+            "Das Schuljahr ist nicht eingerichtet. Auf der Ferienseite (/settings/holidays) den "
+            "Kalender holen oder anlegen."
+        )
+    einstellung = wert("school_year")
+    stichtag = einstellung.stichtag if einstellung is not None else "08-01"  # type: ignore[attr-defined]
+    heute = heute or _heute()
+    erreicht = [c for c in kalender if _stichtag_von(c, stichtag) <= heute]
+    if erreicht:
+        return max(erreicht, key=lambda c: _stichtag_von(c, stichtag))
+    fruehestes = min(kalender, key=lambda c: c.beginn)
+    if fruehestes.schuljahr not in _gewarnt:
+        _gewarnt.add(fruehestes.schuljahr)
+        logger.warning(
+            "Kein Schuljahr mit Stichtag %s bis heute; es gilt %s, das früheste bekannte.",
+            stichtag, fruehestes.schuljahr,
+        )
+    return fruehestes
+
+
+def load_school_year(path: Path | None = None) -> SchoolYearConfig:
+    """Das laufende Schuljahr aus der Datenbank (Prozess). Mit `path`: diese Datei, für Prüfungen."""
+    if path is not None:
+        return _lies(path)
+    return laufendes_schuljahr()
 
 
 def kalender_fuer(schuljahr: str) -> SchoolYearConfig | None:
     """Der Kalender eines Schuljahrs — oder None, wenn die Plattform ihn nicht kennt.
 
-    Der laufende kommt aus `school_year.yaml`. Andere Jahre liegen als eigene Datei daneben
-    (:func:`kalenderdatei`): das **kommende**, weil die Fachschaften ihren Jahresverlaufsplan vor
-    dem Schuljahr schreiben, und **vergangene**, damit archivierte Pläne ihre Daten behalten.
-    Wer `school_year.yaml` zum Schuljahreswechsel tauscht, lässt die alte Fassung unter ihrem
-    Jahresnamen liegen (Runbook `schuljahreswechsel.md`).
-
-    Eine Jahresdatei, deren `schuljahr` nicht zum Namen passt, gilt als fehlend — ein falscher
-    Kalender sähe aus wie ein richtiger. Zwischengespeichert nach Änderungszeit: Eine neu
-    abgelegte oder korrigierte Datei wirkt ohne Neustart.
+    Jedes Schuljahr hat eine eigene Zeile in der Datenbank (F4): das laufende, das kommende
+    (Fachschaften schreiben ihren Verlaufsplan vor dem Schuljahr) und vergangene (damit
+    archivierte Pläne ihre Daten behalten).
     """
     if not ist_schuljahr(schuljahr):
         return None
-    aktuell = load_school_year()
-    if aktuell.schuljahr == schuljahr:
-        return aktuell
-    pfad = kalenderdatei(schuljahr)
-    if not pfad.is_file():
-        return None
-    try:
-        cfg = _kalender_aus(str(pfad), pfad.stat().st_mtime)
-    except Exception:  # kaputte Datei: wie fehlend, der Plan zeigt dann nur Wochen
-        return None
-    return cfg if cfg.schuljahr == schuljahr else None
+    return alle("schuljahr").get(schuljahr)  # type: ignore[return-value]
 
 
 def is_schoolday(d: date, cfg: SchoolYearConfig | None = None) -> bool:

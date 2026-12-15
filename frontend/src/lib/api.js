@@ -3471,7 +3471,37 @@ export async function getHolidayProposal(schuljahr = null) {
   return body;
 }
 
-export async function applyHolidayProposal(boundsUebernehmen = true, schuljahr = null) {
+/** Das kommende Schuljahr aus der Quelle anlegen (Stufe B, Schritt 5). */
+export async function anlegenNaechstesSchuljahr(halbjahreswechsel) {
+  const res = await fetch(`${BASE}/admin/holidays/next-year`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ halbjahreswechsel }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body?.detail || `Anlegen fehlgeschlagen (${res.status})`);
+  }
+  return body;
+}
+
+/** Stichtag des laufenden Schuljahres, MM-TT (Stufe B, Schritt 5, F12). */
+export async function setzeStichtag(stichtag) {
+  const res = await fetch(`${BASE}/admin/holidays/stichtag`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ stichtag }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body?.detail || `Speichern fehlgeschlagen (${res.status})`);
+  }
+  return body;
+}
+
+export async function applyHolidayProposal(boundsUebernehmen = true, schuljahr = null, halbjahreswechsel = null) {
   const res = await fetch(`${BASE}/admin/holidays/apply`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -3479,6 +3509,7 @@ export async function applyHolidayProposal(boundsUebernehmen = true, schuljahr =
     body: JSON.stringify({
       bounds_uebernehmen: boundsUebernehmen,
       schuljahr,
+      halbjahreswechsel,
     }),
   });
   const body = await res.json().catch(() => ({}));

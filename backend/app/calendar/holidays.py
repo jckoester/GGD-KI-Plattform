@@ -19,7 +19,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from pathlib import Path
 
 from app.calendar.base import Holiday
 from app.planning.calendar import SchoolYearConfig
@@ -233,29 +232,6 @@ def render_school_year(
         "",
     ]
     return "\n".join(kopf) + to_yaml_block(proposal, cfg)
-
-
-def write_school_year(
-    path: Path, inhalt: str, backup_suffix: str = ".bak"
-) -> Path | None:
-    """Datei schreiben, vorherige Fassung daneben sichern. Gibt den Sicherungspfad zurück.
-
-    Geschrieben wird über eine temporäre Datei und `replace` — ein Abbruch mitten im
-    Schreiben hinterlässt sonst eine halbe Konfiguration, und die Plattform lädt sie beim
-    nächsten Start nicht mehr.
-
-    **Der Zwischenspeicher muss danach geleert werden** (`load_school_year.cache_clear()`),
-    sonst arbeitet der laufende Prozess weiter mit dem alten Stand — die Datei wäre neu,
-    die Anwendung wüsste nichts davon.
-    """
-    backup: Path | None = None
-    if path.exists():
-        backup = path.with_suffix(path.suffix + backup_suffix)
-        backup.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
-    temp = path.with_suffix(path.suffix + ".tmp")
-    temp.write_text(inhalt, encoding="utf-8")
-    temp.replace(path)
-    return backup
 
 
 def to_yaml_block(proposal: Proposal, cfg: SchoolYearConfig) -> str:

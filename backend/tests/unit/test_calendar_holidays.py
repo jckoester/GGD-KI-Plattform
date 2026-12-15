@@ -347,63 +347,6 @@ def test_unveraenderte_grenzen_erzeugen_keinen_hinweis():
     assert genutzt is None and hinweise == []
 
 
-def test_write_sichert_die_bisherige_fassung(tmp_path):
-    from app.calendar.holidays import write_school_year
-
-    ziel = tmp_path / "school_year.yaml"
-    ziel.write_text("alt: true\n", encoding="utf-8")
-    sicherung = write_school_year(ziel, "neu: true\n")
-    assert ziel.read_text(encoding="utf-8") == "neu: true\n"
-    assert sicherung and sicherung.read_text(encoding="utf-8") == "alt: true\n"
-
-
-def test_write_legt_neu_an_ohne_sicherung(tmp_path):
-    from app.calendar.holidays import write_school_year
-
-    ziel = tmp_path / "school_year.yaml"
-    assert write_school_year(ziel, "neu: true\n") is None
-    assert ziel.exists()
-
-
-def test_write_laesst_keine_temporaerdatei_zurueck(tmp_path):
-    """Geschrieben wird über eine Zwischendatei — die darf nicht liegenbleiben."""
-    from app.calendar.holidays import write_school_year
-
-    ziel = tmp_path / "school_year.yaml"
-    write_school_year(ziel, "neu: true\n")
-    assert [p.name for p in tmp_path.iterdir()] == ["school_year.yaml"]
-
-
-def test_zwischenspeicher_muss_geleert_werden(tmp_path, monkeypatch):
-    """Ohne `cache_clear()` arbeitet der laufende Prozess mit dem alten Stand weiter.
-
-    `load_school_year` ist `lru_cache`d — die Datei wäre neu, die Anwendung wüsste nichts
-    davon, und niemand käme auf die Idee, das mit dem Import in Verbindung zu bringen.
-    """
-    from app.planning import calendar as kalender
-
-    datei = tmp_path / "school_year.yaml"
-    basis = {
-        "schuljahr": "2025/26", "beginn": date(2025, 9, 15), "ende": date(2026, 7, 29),
-        "halbjahreswechsel": date(2026, 2, 2), "ferien": [], "feiertage": [],
-        "unterrichtsfreie_tage": [],
-    }
-    datei.write_text(pyyaml.safe_dump(basis), encoding="utf-8")
-    monkeypatch.setattr(kalender, "_DEFAULT_PATH", datei)
-    kalender.load_school_year.cache_clear()
-    assert kalender.load_school_year().ferien == []
-
-    datei.write_text(
-        pyyaml.safe_dump({**basis, "ferien": [
-            {"name": "Neu", "von": date(2026, 2, 16), "bis": date(2026, 2, 20)}]}),
-        encoding="utf-8",
-    )
-    assert kalender.load_school_year().ferien == []          # noch der alte Stand
-    kalender.load_school_year.cache_clear()
-    assert len(kalender.load_school_year().ferien) == 1      # jetzt der neue
-    kalender.load_school_year.cache_clear()
-
-
 # ── Welches Schuljahr importiert wird ────────────────────────────────────────
 
 

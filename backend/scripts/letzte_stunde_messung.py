@@ -53,6 +53,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.core.betreiber_konfiguration import laden_vor_skript
 from app.auth.dependencies import get_jwt_service
 from app.config import settings
 from app.context.embedding import vor_einer_messung
@@ -473,4 +474,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    laden_vor_skript()
     main()

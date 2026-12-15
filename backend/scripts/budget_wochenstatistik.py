@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.core.betreiber_konfiguration import laden_vor_skript
 from app.budget import wochenstatistik
 from app.db.session import AsyncSessionLocal
 from app.planning.calendar import load_school_year
@@ -61,4 +62,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    laden_vor_skript()
     main()

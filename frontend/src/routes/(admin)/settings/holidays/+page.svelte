@@ -2,7 +2,12 @@
     import PageBody from "$lib/components/PageBody.svelte";
     import ZurueckLink from "$lib/components/ZurueckLink.svelte";
     import { CalendarDays, Copy, RefreshCw, Save } from "@lucide/svelte";
-    import { getHolidayProposal, applyHolidayProposal } from "$lib/api.js";
+    import {
+        getHolidayProposal,
+        applyHolidayProposal,
+        anlegenNaechstesSchuljahr,
+        setzeStichtag,
+    } from "$lib/api.js";
     import ErrorBanner from "$lib/components/ErrorBanner.svelte";
     import InfoBanner from "$lib/components/InfoBanner.svelte";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
@@ -10,9 +15,15 @@
     import LoadingBanner from "$lib/components/LoadingBanner.svelte";
 
     let vorschlag = $state(null);
-    // Ohne Auswahl entscheidet die bestehende school_year.yaml. Zum Jahreswechsel wäre
+    // Ohne Auswahl entscheidet das laufende Schuljahr. Zum Jahreswechsel wäre
     // das ein Zirkelschluss — dann wählt der Admin das neue Jahr hier aus.
     let gewaehltesJahr = $state("");
+    // Halbjahreswechsel: eine Schulentscheidung, die die Quelle nicht kennt (Schritt 5).
+    let halbjahr = $state("");
+    let neuesHalbjahr = $state("");
+    let stichtagEingabe = $state("");
+    let stichtagMeldung = $state("");
+    let legtAn = $state(false);
     let laedt = $state(false);
     let fehler = $state("");
     let kopiert = $state(false);
@@ -25,6 +36,8 @@
             vorschlag = await getHolidayProposal(gewaehltesJahr || null);
             const aktiv = (vorschlag.schuljahre ?? []).find((j) => j.gewaehlt);
             if (aktiv) gewaehltesJahr = aktiv.name;
+            halbjahr = vorschlag.halbjahreswechsel;
+            stichtagEingabe = vorschlag.stichtag;
         } catch (err) {
             fehler = err.message;
             vorschlag = null;
@@ -41,13 +54,40 @@
         fehler = "";
         ergebnis = null;
         try {
-            ergebnis = await applyHolidayProposal(true, gewaehltesJahr || null);
-            // Frisch nachladen: Danach steht dort, was tatsächlich in der Datei ist.
+            ergebnis = await applyHolidayProposal(true, gewaehltesJahr || null, halbjahr || null);
+            // Frisch nachladen: Danach steht dort, was tatsächlich gespeichert ist.
             vorschlag = await getHolidayProposal(gewaehltesJahr || null);
         } catch (err) {
             fehler = err.message;
         } finally {
             uebernehme = false;
+        }
+    }
+
+    async function kommendesAnlegen() {
+        legtAn = true;
+        fehler = "";
+        ergebnis = null;
+        try {
+            const r = await anlegenNaechstesSchuljahr(neuesHalbjahr);
+            ergebnis = { gespeichert: true, schuljahr: r.schuljahr };
+            vorschlag = await getHolidayProposal(gewaehltesJahr || null);
+        } catch (err) {
+            fehler = err.message;
+        } finally {
+            legtAn = false;
+        }
+    }
+
+    async function stichtagSpeichern() {
+        fehler = "";
+        stichtagMeldung = "";
+        try {
+            await setzeStichtag(stichtagEingabe);
+            stichtagMeldung = `Gespeichert: Das neue Schuljahr gilt ab ${stichtagEingabe}.`;
+            vorschlag = await getHolidayProposal(gewaehltesJahr || null);
+        } catch (err) {
+            fehler = err.message;
         }
     }
 
@@ -91,11 +131,10 @@
         <CalendarDays class="w-5 h-5" /> Ferienkalender
     </h1>
     <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-6 max-w-prose">
-        Liest Ferien und Schuljahresgrenzen aus dem Stundenplan und schreibt daraus
-        <code>config/school_year.yaml</code>. <strong>Halbjahreswechsel</strong> und die
-        Schreibweise von <strong>Schuljahr</strong> bleiben unangetastet — die
-        Stundenplanquelle kennt sie nicht. Geschrieben wird erst auf Knopfdruck; die
-        bisherige Fassung wird gesichert.
+        Liest Ferien und Schuljahresgrenzen aus dem Stundenplan und speichert daraus den
+        Kalender des Schuljahres. Den <strong>Halbjahreswechsel</strong> trägt die Schule
+        selbst ein — die Stundenplanquelle kennt ihn nicht. Gespeichert wird erst auf
+        Knopfdruck.
     </p>
 
     <button
@@ -145,9 +184,8 @@
                         {/each}
                     </select>
                     <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-2 max-w-prose">
-                        Vorausgewählt ist das Schuljahr der bestehenden Konfiguration. Für
-                        den Jahreswechsel hier das neue wählen — dann muss auch der
-                        Halbjahreswechsel in <code>school_year.yaml</code> passen.
+                        Vorausgewählt ist das laufende Schuljahr. Für den Jahreswechsel hier
+                        das neue wählen — dann muss auch der Halbjahreswechsel passen.
                     </p>
                 </section>
             {/if}
@@ -187,39 +225,40 @@
             {/if}
 
             <section>
-                {#if vorschlag.schreibschutz}
-                    <div class="mb-3">
-                        <WarningBanner
-                            message={`${vorschlag.schreibschutz} Bis dahin den Inhalt unten kopieren und von Hand in school_year.yaml eintragen.`}
+                <div class="flex flex-wrap items-end gap-3 mb-3">
+                    <div>
+                        <label
+                            for="halbjahr"
+                            class="block text-sm font-medium text-light-tx-2 dark:text-dark-tx-2 mb-2"
+                        >
+                            Halbjahreswechsel
+                        </label>
+                        <input
+                            id="halbjahr"
+                            type="date"
+                            bind:value={halbjahr}
+                            class="px-3 py-2 rounded-lg bg-light-ui dark:bg-dark-ui border border-light-ui-3 dark:border-dark-ui-3"
                         />
                     </div>
-                {/if}
-                <div class="flex flex-wrap items-center gap-3 mb-3">
                     <button
                         onclick={uebernehmen}
-                        disabled={uebernehme || !!vorschlag.schreibschutz}
+                        disabled={uebernehme || !halbjahr}
                         class="inline-flex items-center gap-2 px-4 py-2 rounded-lg
                                bg-primary dark:bg-primary-dark text-on-fill
                                disabled:opacity-50"
                     >
-                        <Save class="w-4 h-4" /> In school_year.yaml übernehmen
+                        <Save class="w-4 h-4" /> Kalender speichern
                     </button>
-                    <span class="text-sm text-light-tx-2 dark:text-dark-tx-2">
-                        Die bisherige Fassung wird als <code>.bak</code> daneben gesichert.
-                    </span>
                 </div>
-                {#if ergebnis}
+                {#if ergebnis?.gespeichert}
                     <div class="mb-3">
-                        <SuccessBanner
-                            message={`Geschrieben: ${ergebnis.pfad}` +
-                                (ergebnis.sicherung ? ` · Sicherung: ${ergebnis.sicherung}` : "")}
-                        />
+                        <SuccessBanner message={`Gespeichert: Schuljahr ${ergebnis.schuljahr}.`} />
                     </div>
                 {/if}
 
                 <div class="flex items-center justify-between mb-2">
                     <h2 class="font-semibold text-light-tx dark:text-dark-tx">
-                        Inhalt von <code>school_year.yaml</code>
+                        Inhalt des Kalenders
                     </h2>
                     <button
                         onclick={kopieren}
@@ -235,6 +274,80 @@
                     class="p-4 rounded-lg overflow-x-auto text-xs
                            bg-light-bg-2 dark:bg-dark-bg-2 text-light-tx dark:text-dark-tx
                            border border-light-ui-3 dark:border-dark-ui-3">{vorschlag.yaml}</pre>
+            </section>
+
+            <section class="border-t border-light-ui-3 dark:border-dark-ui-3 pt-6">
+                <h2 class="font-semibold text-light-tx dark:text-dark-tx mb-1">
+                    Kommendes Schuljahr ({vorschlag.kommendes.schuljahr})
+                </h2>
+                {#if vorschlag.kommendes.angelegt}
+                    <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 max-w-prose">
+                        Angelegt. Es lässt sich oben auswählen und prüfen.
+                    </p>
+                {:else}
+                    <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
+                        Grenzen und Ferien holt die Stundenplanquelle. Den Halbjahreswechsel
+                        trägt die Schule ein; er muss zwischen Schulbeginn und -ende liegen.
+                    </p>
+                    <div class="flex flex-wrap items-end gap-3">
+                        <div>
+                            <label
+                                for="neues-halbjahr"
+                                class="block text-sm font-medium text-light-tx-2 dark:text-dark-tx-2 mb-2"
+                            >
+                                Halbjahreswechsel
+                            </label>
+                            <input
+                                id="neues-halbjahr"
+                                type="date"
+                                bind:value={neuesHalbjahr}
+                                class="px-3 py-2 rounded-lg bg-light-ui dark:bg-dark-ui border border-light-ui-3 dark:border-dark-ui-3"
+                            />
+                        </div>
+                        <button
+                            onclick={kommendesAnlegen}
+                            disabled={legtAn || !neuesHalbjahr}
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-lg
+                                   bg-primary dark:bg-primary-dark text-on-fill disabled:opacity-50"
+                        >
+                            {vorschlag.kommendes.schuljahr} anlegen
+                        </button>
+                    </div>
+                {/if}
+            </section>
+
+            <section class="border-t border-light-ui-3 dark:border-dark-ui-3 pt-6">
+                <h2 class="font-semibold text-light-tx dark:text-dark-tx mb-1">Stichtag</h2>
+                <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-3 max-w-prose">
+                    Ab diesem Tag gilt das nächste Schuljahr (Format MM-TT, Vorgabe 08-01).
+                    Er darf für kein Schuljahr nach dessen Schulbeginn liegen.
+                </p>
+                <div class="flex flex-wrap items-end gap-3">
+                    <div>
+                        <label
+                            for="stichtag"
+                            class="block text-sm font-medium text-light-tx-2 dark:text-dark-tx-2 mb-2"
+                        >
+                            Stichtag
+                        </label>
+                        <input
+                            id="stichtag"
+                            type="text"
+                            bind:value={stichtagEingabe}
+                            placeholder="08-01"
+                            class="w-28 px-3 py-2 rounded-lg bg-light-ui dark:bg-dark-ui border border-light-ui-3 dark:border-dark-ui-3"
+                        />
+                    </div>
+                    <button
+                        onclick={stichtagSpeichern}
+                        class="knopf-zweit inline-flex items-center gap-2 px-4 py-2 rounded-lg"
+                    >
+                        Stichtag speichern
+                    </button>
+                </div>
+                {#if stichtagMeldung}
+                    <div class="mt-3"><SuccessBanner message={stichtagMeldung} /></div>
+                {/if}
             </section>
         </div>
     {/if}

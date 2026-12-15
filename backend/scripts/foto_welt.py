@@ -25,6 +25,7 @@ Szene, erfundene Namen. Die Chat-Antworten nimmt das Foto-Werkzeug auf (`fotogra
 """
 from __future__ import annotations
 
+from app.core.betreiber_konfiguration import laden_vor_skript
 import asyncio
 import json
 import os
@@ -809,6 +810,7 @@ def backend() -> None:
 
 
 if __name__ == "__main__":
+    laden_vor_skript()
     was = sys.argv[1] if len(sys.argv) > 1 else ""
     if was == "aufbauen":
         asyncio.run(aufbauen())

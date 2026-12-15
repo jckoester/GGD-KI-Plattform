@@ -25,6 +25,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from app.core.betreiber_konfiguration import laden_vor_skript
 from app.config import settings
 from app.core.production_check import (
     ERROR,
@@ -100,4 +101,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    laden_vor_skript(uebernehmen_erlaubt=False)  # prüft nur, schreibt nicht
     main()

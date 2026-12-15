@@ -50,7 +50,7 @@ from app.budget.accrual import merke, plane
 from app.budget.sperre import sperre
 from app.budget.exchange import get_current_rate
 from app.budget.tiers import get_budget_for, vorsprung_wochen
-from app.core.betreiber_konfiguration import beim_start
+from app.core.betreiber_konfiguration import mit_konfiguration
 from app.db.models import BudgetAccrual, PseudonymAudit
 from app.db.session import AsyncSessionLocal
 from app.litellm.client import LiteLLMClient
@@ -295,16 +295,6 @@ async def _umstellung_bereits_gelaufen() -> bool:
             .limit(1)
         )
     return treffer is not None
-
-
-async def mit_konfiguration(lauf):
-    """Budget-Stufen aus der Datenbank holen, bevor der Lauf rechnet (Schritt 4).
-
-    Der Cron ist ein eigener Prozess und sähe sonst nur die Vorgaben. Lauf und Laden teilen
-    sich eine Event-Schleife, damit die Verbindungen des Pools dort bleiben.
-    """
-    await beim_start(AsyncSessionLocal)
-    return await lauf
 
 
 def main() -> None:

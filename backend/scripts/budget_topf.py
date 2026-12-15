@@ -28,7 +28,7 @@ from sqlalchemy import select
 from app.budget import topf
 from app.budget.exchange import get_current_rate
 from app.budget.tiers import get_budget_for, reserve_wochen
-from app.core.betreiber_konfiguration import beim_start
+from app.core.betreiber_konfiguration import mit_konfiguration
 from app.db.models import PseudonymAudit
 from app.db.session import AsyncSessionLocal
 from app.planning.calendar import load_school_year
@@ -68,12 +68,6 @@ async def buchen(art: str, topf_name: str, betrag_eur: float, grund: str) -> Non
         await db.commit()
         neu = await topf.stand(db, schuljahr, topf_name)
     print(f"{art} {betrag_eur:.2f} € in {topf_name} gebucht · Stand jetzt {neu / kurs:.2f} €")
-
-
-async def mit_konfiguration(lauf):
-    """Budget-Stufen aus der Datenbank holen (Schritt 4), dann den Befehl ausführen."""
-    await beim_start(AsyncSessionLocal)
-    return await lauf
 
 
 def main() -> None:

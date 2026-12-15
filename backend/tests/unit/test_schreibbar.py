@@ -171,21 +171,6 @@ def _admin():
     return JwtPayload(sub="p-1", roles=["admin"], grade=None, jti="j", iat=1, exp=9999999999)
 
 
-# Die Budget-Stufen liegen seit Schritt 4 in der Datenbank: Ob `config/` schreibbar ist,
-# entscheidet dort nichts mehr. Der Schreibschutz-Test für `/budget` ist damit entfallen.
-
-@unter_root
-def test_ferien_uebernehmen_ohne_schreibrecht_503_vor_dem_abruf(tmp_path):
-    from app.api.admin.holidays import router
-
-    datei = tmp_path / "school_year.yaml"
-    with patch("app.api.admin.holidays._DEFAULT_PATH", datei), \
-         patch("app.api.admin.holidays.is_configured", return_value=True), \
-         patch("app.api.admin.holidays._hole_vorschlag", new=AsyncMock()) as abruf, \
-         schreibgeschuetzt(tmp_path):
-        antwort = _app(router, _admin()).post("/holidays/apply", json={})
-
-    assert antwort.status_code == 503
-    assert str(tmp_path) in antwort.json()["detail"]
-    abruf.assert_not_called()
-    assert not datei.exists()
+# Die Budget-Stufen (Schritt 4) und der Ferienkalender (Schritt 5) liegen in der Datenbank: Ob
+# `config/` schreibbar ist, entscheidet dort nichts mehr. Die Schreibschutz-Tests für `/budget` und
+# `/settings/holidays` sind damit entfallen.

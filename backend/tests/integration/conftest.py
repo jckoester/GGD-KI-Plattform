@@ -482,3 +482,21 @@ def _fachvorsitz_nicht_zugeordnet(monkeypatch):
 
     for modul in (curriculum_entwurf, router):
         monkeypatch.setattr(modul, "fachvorsitz_zugeordnet", lambda: False)
+
+
+@pytest.fixture(autouse=True)
+def _schuljahr_im_prozess():
+    """Das Schuljahr liegt in der Datenbank (Stufe B, Schritt 5); Tests laden es aus den Jahresdateien."""
+    from tests.schuljahr_helfer import schuljahr_in_den_prozess
+
+    schuljahr_in_den_prozess()
+    yield
+    # Wieder laden statt leeren: Modul-Fixtures, die danach aufgebaut werden, brauchen das Schuljahr.
+    schuljahr_in_den_prozess()
+
+
+# Einige Testmodule lesen das Schuljahr schon beim Import (Modulebene); dafür muss es vor dem
+# Sammeln im Prozess liegen.
+from tests.schuljahr_helfer import schuljahr_in_den_prozess as _schuljahr_vorab  # noqa: E402
+
+_schuljahr_vorab()

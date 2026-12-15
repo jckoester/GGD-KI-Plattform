@@ -29,6 +29,7 @@ dem Strom und die Antwort. Ob die Antwort taugt, beurteilt Jan (Kästchen, `--be
 ⚠️ Nur für Entwicklungsinstanzen — eigener Sitzungs-Token, echte Modellaufrufe auf Kosten des
 Budgets der Mess-Lehrkraft, schreibt vorübergehend in die Datenbank.
 """
+from app.core.betreiber_konfiguration import laden_vor_skript
 import argparse
 import asyncio
 import hashlib
@@ -637,4 +638,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    laden_vor_skript()
     main()

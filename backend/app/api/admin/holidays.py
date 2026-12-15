@@ -1,17 +1,19 @@
-"""Ferienkalender-Import (UP-8, Schritt 4).
+"""Ferienkalender-Import (UP-8, Schritt 4) und Schuljahr in der Datenbank (BY, Stufe B, Schritt 5).
 
-Liest Ferien und Schuljahresgrenzen aus der Stundenplanquelle und schreibt daraus
-`config/school_year.yaml`. Zwei Felder bleiben dabei unangetastet, weil die Quelle sie
-nicht kennt: `halbjahreswechsel` (eine Schulentscheidung) und die Schreibweise von
-`schuljahr` (wird von `parse_schuljahr_start` gelesen).
+Liest Ferien und Schuljahresgrenzen aus der Stundenplanquelle und speichert daraus den Kalender
+des Schuljahres als Zeile in `betreiber_konfiguration` (vorher `config/school_year.yaml`). Zwei
+Felder bleiben dabei unangetastet, weil die Quelle sie nicht kennt: `halbjahreswechsel` (eine
+Schulentscheidung, auf dieser Seite eingetragen) und die Schreibweise von `schuljahr`.
 """
 from __future__ import annotations
 
 import logging
 from datetime import date
 
+import yaml
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import require_role
 from app.auth.jwt import JwtPayload
@@ -19,13 +21,20 @@ from app.calendar.base import CalendarSourceError, NoActiveSchoolYearError
 from app.calendar.holidays import (
     build_proposal,
     render_school_year,
-    to_yaml_block,
-    write_school_year,
 )
 from app.calendar.service import get_adapter, is_configured
-from app.core.schreibbar import schreibschutz
-from app.planning.calendar import _DEFAULT_PATH, SchoolYearConfig, load_school_year
 from app.core.audit import audit_getrennt
+from app.core.betreiber_konfiguration import alle, speichern, wert
+from app.db.session import get_db
+from app.planning.calendar import (
+    EINSTELLUNG,
+    SCHULJAHR,
+    Schuljahreinstellung,
+    SchoolYearConfig,
+    kalender_fuer,
+    load_school_year,
+    naechstes_schuljahr,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +46,25 @@ class ApplyRequest(BaseModel):
 
     `bounds_uebernehmen` getrennt schaltbar, weil geänderte Schuljahresgrenzen den
     Halbjahreswechsel ungültig machen können — dann muss erst der gesetzt werden.
+    `halbjahreswechsel` ist das Feld der Seite (Schritt 5); ohne Angabe bleibt der bisherige Wert.
     """
 
     bounds_uebernehmen: bool = True
     # Ohne Angabe das Schuljahr der bestehenden Konfiguration.
     schuljahr: str | None = None
+    halbjahreswechsel: date | None = None
+
+
+class NeuesSchuljahr(BaseModel):
+    """Das kommende Schuljahr anlegen. Der Halbjahreswechsel kommt von der Schule, nicht von der Quelle."""
+
+    halbjahreswechsel: date
+
+
+class Stichtag(BaseModel):
+    """Ab wann das nächste Schuljahr gilt, als MM-TT (F12)."""
+
+    stichtag: str
 
 
 def _waehle_jahr(years: list, cfg: SchoolYearConfig, gewuenscht: str | None):
@@ -130,11 +153,28 @@ def _antwort(cfg, proposal, bounds, hinweise, years=None, gewaehlt=None) -> dict
         "warnungen": [*proposal.warnungen, *hinweise],
         "freie_wochentage": proposal.freie_wochentage,
         "yaml": render_school_year(proposal, cfg, bounds),
-        "pfad": str(_DEFAULT_PATH),
-        # Gesetzt, wenn `config/` schreibgeschützt ist: Die Seite sperrt dann
-        # „Übernehmen" — der Inhalt lässt sich weiter kopieren und von Hand eintragen.
-        "schreibschutz": schreibschutz(_DEFAULT_PATH),
+        # Das kommende Schuljahr: ob es schon angelegt ist, und wann das laufende wechselt.
+        "kommendes": {
+            "schuljahr": naechstes_schuljahr(cfg.schuljahr),
+            "angelegt": kalender_fuer(naechstes_schuljahr(cfg.schuljahr)) is not None,
+        },
+        "stichtag": _stichtag_nach_stand(),
     }
+
+
+def _stichtag_nach_stand() -> str:
+    einstellung = wert(EINSTELLUNG.name)
+    return einstellung.stichtag if isinstance(einstellung, Schuljahreinstellung) else "08-01"
+
+
+def _mit_halbjahreswechsel(cfg: SchoolYearConfig, neu: date | None) -> SchoolYearConfig:
+    """Den Halbjahreswechsel von der Seite übernehmen, mit der Prüfung der Reihenfolge."""
+    if neu is None:
+        return cfg
+    try:
+        return SchoolYearConfig.model_validate({**cfg.model_dump(), "halbjahreswechsel": neu})
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc.errors()[0]["msg"])) from None
 
 
 @router.get("/proposal")
@@ -162,18 +202,31 @@ async def holiday_proposal(
     return _antwort(cfg, proposal, genutzte_bounds, hinweise, years, gewaehlt)
 
 
+def _als_kalender(inhalt: str) -> SchoolYearConfig:
+    """Der erzeugte YAML-Text als Kalender. Was nicht lädt, wird nicht gespeichert."""
+    try:
+        return SchoolYearConfig.model_validate(yaml.safe_load(inhalt))
+    except Exception as exc:
+        logger.error("Erzeugter Kalender ist ungültig: %s", exc)
+        raise HTTPException(
+            status_code=500,
+            detail=f"Der erzeugte Kalender ist ungültig und wurde nicht gespeichert: {exc}",
+        ) from None
+
+
 @router.post("/apply")
 async def holiday_apply(
     payload: ApplyRequest,
     current_user: JwtPayload = Depends(require_role("admin")),
+    db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """`school_year.yaml` schreiben. Die bisherige Fassung wird daneben gesichert."""
+    """Den Kalender des laufenden Schuljahres aus der Quelle übernehmen und speichern.
+
+    Die bisherige Fassung wird überschrieben; das Audit-Log hält den Vorgang fest. Eine
+    Sicherungskopie wie früher bei der Datei gibt es nicht mehr.
+    """
     if not is_configured():
         raise HTTPException(status_code=409, detail="Keine Stundenplanquelle eingerichtet.")
-    # Vor dem Abruf: Ohne Schreibrecht wäre er umsonst, und der Fehler käme als 500.
-    gesperrt = schreibschutz(_DEFAULT_PATH)
-    if gesperrt:
-        raise HTTPException(status_code=503, detail=gesperrt)
     try:
         cfg, holidays, bounds, _years = await _hole_vorschlag(payload.schuljahr)
     except NoActiveSchoolYearError as exc:
@@ -181,47 +234,94 @@ async def holiday_apply(
     except CalendarSourceError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from None
 
+    cfg = _mit_halbjahreswechsel(cfg, payload.halbjahreswechsel)
     genutzte_bounds, hinweise = _bounds_pruefen(cfg, bounds)
     if not payload.bounds_uebernehmen:
         genutzte_bounds = None
     proposal = build_proposal(holidays, cfg)
-    inhalt = render_school_year(proposal, cfg, genutzte_bounds)
+    neu = _als_kalender(render_school_year(proposal, cfg, genutzte_bounds))
 
-    # Gegenprobe vor dem Schreiben: Was nicht lädt, darf die Datei nicht ersetzen. Der
-    # Fehler fiele sonst erst beim nächsten Start auf — und dann ohne Zusammenhang.
-    import yaml as pyyaml
-
-    try:
-        SchoolYearConfig.model_validate(pyyaml.safe_load(inhalt))
-    except Exception as exc:
-        logger.error("Erzeugte school_year.yaml ist ungültig: %s", exc)
-        raise HTTPException(
-            status_code=500,
-            detail=f"Der erzeugte Kalender ist ungültig und wurde nicht geschrieben: {exc}",
-        ) from None
-
-    try:
-        backup = write_school_year(_DEFAULT_PATH, inhalt)
-    except OSError as exc:
-        logger.error("school_year.yaml nicht geschrieben: %s", exc)
-        raise HTTPException(
-            status_code=503,
-            detail=f"{_DEFAULT_PATH} ließ sich nicht schreiben ({exc.strerror or exc}).",
-        ) from None
-    # Ohne das Leeren arbeitet der laufende Prozess mit dem alten Stand weiter.
-    load_school_year.cache_clear()
-    neu = load_school_year()
+    await speichern(db, SCHULJAHR, neu, akteur=current_user.sub)
     logger.info(
-        "school_year.yaml geschrieben: %s Ferien, %s Feiertage, %s unterrichtsfreie Tage",
-        len(neu.ferien), len(neu.feiertage), len(neu.unterrichtsfreie_tage),
+        "Schuljahr %s gespeichert: %s Ferien, %s Feiertage, %s unterrichtsfreie Tage",
+        neu.schuljahr, len(neu.ferien), len(neu.feiertage), len(neu.unterrichtsfreie_tage),
     )
     await audit_getrennt("admin", "holidays_changed", akteur=current_user,
-                         daten={"schuljahr": payload.schuljahr, "ferien": len(neu.ferien),
+                         daten={"schuljahr": neu.schuljahr, "ferien": len(neu.ferien),
                                 "feiertage": len(neu.feiertage)})
     return {
-        "geschrieben": True,
-        "pfad": str(_DEFAULT_PATH),
-        "sicherung": str(backup) if backup else None,
+        "gespeichert": True,
+        "schuljahr": neu.schuljahr,
         "warnungen": [*proposal.warnungen, *hinweise],
         "uebernommen": len(proposal.neu),
     }
+
+
+@router.post("/next-year")
+async def holiday_next_year(
+    payload: NeuesSchuljahr,
+    current_user: JwtPayload = Depends(require_role("admin")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Das kommende Schuljahr anlegen: Grenzen und Ferien aus der Quelle, Halbjahreswechsel von der Schule.
+
+    Ein bestehendes Schuljahr wird nicht überschrieben — dafür ist die Übernahme oben da.
+    """
+    if not is_configured():
+        raise HTTPException(status_code=409, detail="Keine Stundenplanquelle eingerichtet.")
+    cfg = load_school_year()
+    kommend = naechstes_schuljahr(cfg.schuljahr)
+    if kalender_fuer(kommend) is not None:
+        raise HTTPException(status_code=409, detail=f"Das Schuljahr {kommend} ist schon angelegt.")
+    try:
+        adapter = get_adapter()
+        async with adapter:  # type: ignore[attr-defined]
+            years = await adapter.fetch_school_years()  # type: ignore[attr-defined]
+            gewaehlt = _waehle_jahr(years, cfg, kommend)
+            if gewaehlt is None:
+                raise HTTPException(status_code=404, detail=f"Die Quelle kennt {kommend} nicht.")
+            holidays = await adapter.fetch_holidays(  # type: ignore[attr-defined]
+                within=(gewaehlt.start, gewaehlt.end)
+            )
+    except NoActiveSchoolYearError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from None
+    except CalendarSourceError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from None
+
+    try:
+        skelett = SchoolYearConfig(
+            schuljahr=kommend, beginn=gewaehlt.start, ende=gewaehlt.end,
+            halbjahreswechsel=payload.halbjahreswechsel,
+        )
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc.errors()[0]["msg"])) from None
+    proposal = build_proposal(holidays, skelett)
+    neu = _als_kalender(render_school_year(proposal, skelett, None))
+
+    await speichern(db, SCHULJAHR, neu, akteur=current_user.sub)
+    await audit_getrennt("admin", "holidays_changed", akteur=current_user,
+                         daten={"schuljahr": kommend, "angelegt": True})
+    return {"angelegt": True, "schuljahr": kommend, "warnungen": proposal.warnungen}
+
+
+@router.put("/stichtag")
+async def holiday_stichtag(
+    payload: Stichtag,
+    current_user: JwtPayload = Depends(require_role("admin")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Stichtag setzen (F12). Er darf für kein bekanntes Schuljahr nach dessen Schulbeginn liegen."""
+    try:
+        einstellung = Schuljahreinstellung(stichtag=payload.stichtag)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail=str(exc.errors()[0]["msg"])) from None
+    monat, tag = (int(teil) for teil in einstellung.stichtag.split("-"))
+    for kal in alle("schuljahr").values():
+        if date(kal.beginn.year, monat, tag) > kal.beginn:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Der Stichtag {einstellung.stichtag} liegt für {kal.schuljahr} nach dem "
+                       f"Schulbeginn ({kal.beginn.isoformat()}).",
+            )
+    await speichern(db, EINSTELLUNG, einstellung, akteur=current_user.sub)
+    return {"stichtag": einstellung.stichtag}
