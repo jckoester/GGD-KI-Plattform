@@ -1,12 +1,10 @@
 import asyncio
 import logging
 from datetime import date, datetime
-from pathlib import Path
 from typing import Literal, Optional
 
-import yaml
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, ValidationError, model_validator
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -21,15 +19,13 @@ from app.budget.tiers import (
     _load_budget_tiers,
     _stufe,
     einheiten_je_euro,
-    invalidate_budget_tiers_cache,
     reserve_wochen,
     system_anteil,
     vorsprung_wochen,
 )
+from app.budget.konfiguration import BEREICH, BudgetTiers
 from app.budget.zuschlag import buche_auf
-from app.config import settings
-from app.core.paths import aufloesen
-from app.core.schreibbar import schreibschutz
+from app.core.betreiber_konfiguration import speichern
 from app.db.models import BudgetAnsatz, Group, GroupMembership, PseudonymAudit
 from app.db.session import get_db
 from app.planning.calendar import load_school_year
@@ -142,7 +138,6 @@ async def get_budget_grades(
         # Zuletzt: Scheitert die Abfrage (Migration fehlt), ist die Sitzung danach
         # unbrauchbar — davor stehende Abfragen wären mit ihr gescheitert.
         system=await _systemverbrauch(db, eur_usd_rate),
-        schreibschutz=schreibschutz(aufloesen(settings.budget_tiers_path)),
     )
 
 
@@ -279,8 +274,7 @@ async def update_budget_grades(
     
     - Validiert, dass alle max_budget_eur > 0 sind
     - Validiert, dass alle Keys bekannt sind (jahrgang-5...jahrgang-12 oder lehrkraefte)
-    - Schreibt die YAML atomar (tmp + replace)
-    - Invalidiert den Cache
+    - Schreibt die Budget-Stufen als Zeile in `betreiber_konfiguration` (mit Audit-Eintrag)
     - Aktualisiert alle betroffenen LiteLLM-User-Budgets parallel
     """
     # 1. Validieren: max_budget_eur > 0 für alle Einträge
@@ -300,48 +294,26 @@ async def update_budget_grades(
             detail=f"Unbekannte Keys: {sorted(unknown)}"
         )
 
-    # 3. Schreibbar? Vor jeder Änderung — sonst bräche der Lauf nach dem Lesen ab, und
-    # die Meldung wäre ein 500 statt eines Satzes, mit dem ein Admin etwas anfangen kann.
-    config_path = aufloesen(settings.budget_tiers_path)
-    gesperrt = schreibschutz(config_path)
-    if gesperrt:
-        raise HTTPException(status_code=503, detail=gesperrt)
+    # 3. Neuen Stand bilden: der aktuelle Wert, die Beträge der Auswahl eingesetzt.
+    daten = _load_budget_tiers()
 
-    # YAML lesen (aktueller Stand)
-    with open(config_path, encoding="utf-8") as f:
-        raw = yaml.safe_load(f)
-
-    # 4. YAML-Struktur aktualisieren
     def _eintrag(key: str) -> dict:
         if key == TEACHER_TEAM_ID:
-            return raw.setdefault("roles", {}).setdefault("teacher", {})
+            return daten.setdefault("roles", {}).setdefault("teacher", {})
         grade = int(key[len(STUDENT_TEAM_PREFIX):])
-        return raw.setdefault("grades", {}).setdefault(grade, {})
+        return daten.setdefault("grades", {}).setdefault(grade, {})
 
     for update in body.grades:
-        eintrag = _eintrag(update.key)
-        eintrag["wochenbudget_eur"] = update.max_budget_eur
-        # Reste des Monatsmodells mit ausräumen, falls die Datei noch welche trägt.
-        eintrag.pop("max_budget_eur", None)
-        eintrag.pop("budget_duration", None)
-
-    # 5. Atomar schreiben
-    tmp = config_path.with_suffix(".yaml.tmp")
+        _eintrag(update.key)["wochenbudget_eur"] = update.max_budget_eur
     try:
-        with open(tmp, "w", encoding="utf-8") as f:
-            yaml.dump(raw, f, allow_unicode=True, default_flow_style=False)
-        tmp.replace(config_path)
-    except OSError as exc:
-        logger.error("budget_tiers.yaml nicht geschrieben: %s", exc)
-        raise HTTPException(
-            status_code=503,
-            detail=f"{config_path} ließ sich nicht schreiben ({exc.strerror or exc}).",
-        ) from None
+        neu = BudgetTiers.model_validate(daten)
+    except ValidationError as fehler:
+        raise HTTPException(status_code=422, detail=f"Budget-Stufen ungültig: {fehler}") from None
 
-    # 6. Cache invalidieren
-    invalidate_budget_tiers_cache()
+    # 4. Zeile schreiben, Audit-Eintrag in derselben Transaktion, Wert im Prozess neu setzen.
+    await speichern(db, BEREICH, neu, akteur=current_user.sub)
 
-    # 7. Betroffene Nutzer ermitteln (geänderte Keys)
+    # 5. Betroffene Nutzer ermitteln (geänderte Keys)
     changed_keys = {u.key for u in body.grades}
     tasks = []  # [(pseudonym, new_eur)]
     
@@ -362,7 +334,7 @@ async def update_budget_grades(
         for row in result.fetchall():
             tasks.append((row[0], update.max_budget_eur))
 
-    # 8. LiteLLM-Budgets parallel aktualisieren
+    # 6. LiteLLM-Budgets parallel aktualisieren
     eur_usd = await get_current_rate(db)
     sem = asyncio.Semaphore(10)
     success = 0

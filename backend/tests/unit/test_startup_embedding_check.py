@@ -32,6 +32,9 @@ async def _session_yielding(value):
     result.all = MagicMock(return_value=[(r,) for r in kopf_revisionen()])
     session = MagicMock()
     session.execute = AsyncMock(return_value=result)
+    # Der Startschritt der Betreiber-Konfiguration (Schritt 3) fragt die Zeilen je Bereich ab.
+    # "Schon vorhanden" hält ihn von der Datei fern; geladen wird über `execute` (leer).
+    session.get = AsyncMock(return_value=object())
     yield session
 
 

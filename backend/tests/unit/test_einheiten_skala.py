@@ -24,13 +24,6 @@ from app.litellm.config_check import (
 )
 
 
-@pytest.fixture(autouse=True)
-def _frischer_cache():
-    tiers.invalidate_budget_tiers_cache()
-    yield
-    tiers.invalidate_budget_tiers_cache()
-
-
 class TestFaktorAusDerKonfiguration:
     def test_vorgabe_ist_zehntausend(self, monkeypatch):
         monkeypatch.setattr(tiers, "_load_budget_tiers", lambda: {})

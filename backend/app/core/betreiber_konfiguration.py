@@ -26,6 +26,7 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ValidationError
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.audit import audit
@@ -103,7 +104,12 @@ async def uebernehmen(db: AsyncSession, bereich: Bereich) -> Uebernahme:
                                   updated_by=None))
     await audit(db, "admin", "konfiguration_uebernommen", ziel=("bereich", bereich.name),
                 daten={"quelle": pfad.name})
-    await db.commit()
+    try:
+        await db.commit()
+    except IntegrityError:
+        # Backend und Cron starten nahezu gleichzeitig: Wer zuerst committet, übernimmt.
+        await db.rollback()
+        return "vorhanden"
     _werte[bereich.name] = werte
     return "uebernommen"
 

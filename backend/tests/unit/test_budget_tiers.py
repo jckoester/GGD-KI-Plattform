@@ -12,7 +12,7 @@ os.environ.setdefault("JWT_SECRET", "test-jwt-secret")
 os.environ.setdefault("PUBLIC_STUDENT_GRADES", "[5,6,7,8,9,10,11,12]")
 os.environ.setdefault("BUDGET_TIERS_PATH", "config/budget_tiers.yaml")
 
-from app.budget.tiers import get_budget_for, invalidate_budget_tiers_cache, _budget_tiers_cache
+from app.budget.tiers import get_budget_for
 
 
 # Test-YAML-Konfiguration. Beträge je **Unterrichtswoche** — das Monatsmodell ist
@@ -117,64 +117,6 @@ def test_altes_monatsschema_wird_nicht_mehr_gelesen():
     with _with_tiers(config):
         assert get_budget_for(["student"], 10) is None
         assert get_budget_for(["teacher"], None) is None
-
-
-# ========== invalidate_budget_tiers_cache Tests ==========
-
-
-def test_invalidate_cache_clears_cached_config():
-    """Testet, dass invalidate_budget_tiers_cache den Cache löscht"""
-    import app.budget.tiers as tiers_module
-    
-    # Starte mit gefülltem Cache
-    old_config = {"grades": {10: {"wochenbudget_eur": 1.00}}}
-    tiers_module._budget_tiers_cache = old_config
-    
-    # Invalidate
-    invalidate_budget_tiers_cache()
-    
-    # Cache sollte jetzt None sein
-    assert tiers_module._budget_tiers_cache is None
-
-
-def test_get_budget_for_uses_cache():
-    """Testet, dass get_budget_for den Cache verwendet"""
-    import app.budget.tiers as tiers_module
-    
-    # Cache mit Test-Konfig füllen
-    test_config = {
-        "grades": {10: {"wochenbudget_eur": 2.50}},
-        "roles": {}
-    }
-    tiers_module._budget_tiers_cache = test_config
-    
-    # get_budget_for sollte den Cache verwenden
-    result = get_budget_for(["student"], 10)
-    assert result == 2.50
-
-
-def test_get_budget_for_refills_cache_after_invalidation():
-    """Testet, dass nach Cache-Invalidation neues Laden funktioniert"""
-    import app.budget.tiers as tiers_module
-    
-    # Cache mit alter Config füllen
-    old_config = {"grades": {10: {"wochenbudget_eur": 1.00}}}
-    tiers_module._budget_tiers_cache = old_config
-    
-    # Invalidate
-    invalidate_budget_tiers_cache()
-    
-    # Neue Config über Patch - hier muss die Funktion auch den Cache setzen
-    new_config = {"grades": {10: {"wochenbudget_eur": 3.00}}}
-    
-    def mock_load():
-        tiers_module._budget_tiers_cache = new_config
-        return new_config
-    
-    with patch("app.budget.tiers._load_budget_tiers", side_effect=mock_load):
-        result = get_budget_for(["student"], 10)
-        assert result == 3.00
-        assert tiers_module._budget_tiers_cache == new_config
 
 
 # ========== Wochenmodell ==========

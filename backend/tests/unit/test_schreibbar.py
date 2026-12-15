@@ -171,43 +171,8 @@ def _admin():
     return JwtPayload(sub="p-1", roles=["admin"], grade=None, jti="j", iat=1, exp=9999999999)
 
 
-@unter_root
-def test_budget_speichern_ohne_schreibrecht_503_und_datei_unveraendert(tmp_path):
-    from app.api.admin.budgets import router
-    from app.config import settings
-
-    datei = tmp_path / "budget_tiers.yaml"
-    vorher = "roles:\n  teacher:\n    wochenbudget_eur: 1.0\n"
-    datei.write_text(vorher, encoding="utf-8")
-    with patch.object(settings, "budget_tiers_path", str(datei)), \
-         patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)), \
-         patch("app.api.admin.budgets.LiteLLMClient") as litellm, \
-         schreibgeschuetzt(tmp_path):
-        antwort = _app(router, _admin()).post(
-            "/budgets/grades", json={"grades": [{"key": "jahrgang-10", "max_budget_eur": 3.5}]}
-        )
-
-    assert antwort.status_code == 503
-    assert str(tmp_path) in antwort.json()["detail"]
-    assert datei.read_text(encoding="utf-8") == vorher
-    litellm.assert_not_called()
-
-
-@unter_root
-def test_budget_seite_erfaehrt_vom_schreibschutz(tmp_path):
-    from app.api.admin.budgets import router
-    from app.config import settings
-
-    datei = tmp_path / "budget_tiers.yaml"
-    datei.write_text("roles: {}\n", encoding="utf-8")
-    with patch.object(settings, "budget_tiers_path", str(datei)), \
-         patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)), \
-         patch("app.api.admin.budgets._load_budget_tiers", return_value={"roles": {}, "grades": {}}):
-        client = _app(router, _admin())
-        assert client.get("/budgets/grades").json()["schreibschutz"] is None
-        with schreibgeschuetzt(tmp_path):
-            assert str(tmp_path) in client.get("/budgets/grades").json()["schreibschutz"]
-
+# Die Budget-Stufen liegen seit Schritt 4 in der Datenbank: Ob `config/` schreibbar ist,
+# entscheidet dort nichts mehr. Der Schreibschutz-Test für `/budget` ist damit entfallen.
 
 @unter_root
 def test_ferien_uebernehmen_ohne_schreibrecht_503_vor_dem_abruf(tmp_path):

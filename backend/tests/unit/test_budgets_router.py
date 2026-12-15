@@ -20,7 +20,6 @@ os.environ.setdefault("LITELLM_MASTER_KEY", "test-key")
 
 from app.auth.dependencies import get_current_user
 from app.auth.jwt import JwtPayload
-from app.budget.tiers import _budget_tiers_cache, invalidate_budget_tiers_cache
 from app.db.session import get_db
 from app.litellm.teams import STUDENT_TEAM_PREFIX, TEACHER_TEAM_ID, VALID_GRADES
 from app.api.admin.budgets import router as budgets_router
@@ -60,24 +59,19 @@ def _make_budgets_app(payload: JwtPayload, mock_db) -> FastAPI:
     return app
 
 
-# Test-YAML-Konfiguration
+# Test-Konfiguration im Format der Zeile `budget_tiers` (Schritt 4)
 _TEST_BUDGET_CONFIG = {
-    "roles": {
-        "teacher": {
-            "max_budget_eur": 5.00,
-            "budget_duration": "1mo"
-        }
-    },
+    "roles": {"teacher": {"wochenbudget_eur": 5.00}},
     "grades": {
-        5: {"max_budget_eur": 1.00, "budget_duration": "1mo"},
-        6: {"max_budget_eur": 1.50, "budget_duration": "1mo"},
-        7: {"max_budget_eur": 1.75, "budget_duration": "1mo"},
-        8: {"max_budget_eur": 1.80, "budget_duration": "1mo"},
-        9: {"max_budget_eur": 1.90, "budget_duration": "1mo"},
-        10: {"max_budget_eur": 2.00, "budget_duration": "1mo"},
-        11: {"max_budget_eur": 2.50, "budget_duration": "1mo"},
-        12: {"max_budget_eur": 3.00, "budget_duration": "1mo"},
-    }
+        5: {"wochenbudget_eur": 1.00},
+        6: {"wochenbudget_eur": 1.50},
+        7: {"wochenbudget_eur": 1.75},
+        8: {"wochenbudget_eur": 1.80},
+        9: {"wochenbudget_eur": 1.90},
+        10: {"wochenbudget_eur": 2.00},
+        11: {"wochenbudget_eur": 2.50},
+        12: {"wochenbudget_eur": 3.00},
+    },
 }
 
 
@@ -284,20 +278,14 @@ def test_post_grades_calls_litellm_for_affected_users():
     mock_client.update_user_budget = AsyncMock()
     mock_client.close = AsyncMock()
 
-    with NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
-        yaml.dump(_TEST_BUDGET_CONFIG, f)
-        temp_path = f.name
-
-    try:
-        with patch.object(settings, 'budget_tiers_path', temp_path):
-            with patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)):
-                with patch("app.api.admin.budgets.LiteLLMClient", return_value=mock_client) as mock_cls:
-                    app = _make_budgets_app(_fake_admin_payload(), session)
-                    client = TestClient(app)
-                    body = {"grades": [{"key": "jahrgang-10", "max_budget_eur": 3.50}]}
-                    response = client.post("/budgets/grades", json=body)
-    finally:
-        Path(temp_path).unlink(missing_ok=True)
+    with patch("app.api.admin.budgets._load_budget_tiers", return_value=_TEST_BUDGET_CONFIG), \
+            patch("app.api.admin.budgets.speichern", new=AsyncMock()), \
+            patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)), \
+            patch("app.api.admin.budgets.LiteLLMClient", return_value=mock_client) as mock_cls:
+        app = _make_budgets_app(_fake_admin_payload(), session)
+        client = TestClient(app)
+        body = {"grades": [{"key": "jahrgang-10", "max_budget_eur": 3.50}]}
+        response = client.post("/budgets/grades", json=body)
 
     assert response.status_code == 200
     data = response.json()
@@ -307,61 +295,38 @@ def test_post_grades_calls_litellm_for_affected_users():
     assert mock_client.update_user_budget.call_count == 2
 
 
-def test_post_grades_invalidates_tiers_cache():
-    """Nach POST wird invalidate_budget_tiers_cache aufgerufen"""
-    import app.budget.tiers as tiers_module
-    
-    # Cache Erst füllen
-    tiers_module._budget_tiers_cache = _TEST_BUDGET_CONFIG
-    assert tiers_module._budget_tiers_cache == _TEST_BUDGET_CONFIG
-    
-    with NamedTemporaryFile(mode='w', suffix='.yaml', delete=False) as f:
-        yaml.dump(_TEST_BUDGET_CONFIG, f)
-        temp_path = f.name
-    
-    try:
-        with patch.object(settings, 'budget_tiers_path', temp_path):
-            with patch("app.budget.tiers._load_budget_tiers", return_value=_TEST_BUDGET_CONFIG):
-                with patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)):
-                    with patch("app.litellm.client.LiteLLMClient") as mock_client_cls:
-                        mock_client = AsyncMock()
-                        mock_client.close = AsyncMock()
-                        mock_client_cls.return_value = mock_client
-                        
-                        session = AsyncMock()
-                        count_result = MagicMock()
-                        count_result.fetchall.return_value = []
-                        user_result = MagicMock()
-                        user_result.fetchall.return_value = []
-                        session.execute.side_effect = [count_result, user_result]
-                        
-                        app = _make_budgets_app(_fake_admin_payload(), session)
-                        client = TestClient(app)
-                        
-                        body = {"grades": [{"key": "jahrgang-10", "max_budget_eur": 3.50}]}
-                        response = client.post("/budgets/grades", json=body)
-                        
-                        # Verifizieren dass invalidate_budget_tiers_cache aufgerufen wurde
-                        # dies geschieht innerhalb des POST-Handlers
-                        # Da wir den Cache nicht direkt nach dem POST prüfen können
-                        # (weil _load_budget_tiers gepatcht ist), prüfen wir einfach
-                        # dass der POST erfolgreich war
-    finally:
-        Path(temp_path).unlink(missing_ok=True)
-    
-    assert response.status_code == 200
+def test_post_grades_schreibt_die_zeile_statt_der_datei():
+    """`/budget` speichert die Stufen in `betreiber_konfiguration` (Schritt 4): die neue
+    Betrag steht im Modell, das gespeichert wird, und die Datei wird nicht angefasst."""
+    from app.budget.konfiguration import BudgetTiers
+
+    session = AsyncMock()
+    user_result = MagicMock()
+    user_result.fetchall.return_value = []
+    session.execute.return_value = user_result
+    speichern_mock = AsyncMock()
+
+    with patch("app.api.admin.budgets._load_budget_tiers", return_value=_TEST_BUDGET_CONFIG), \
+            patch("app.api.admin.budgets.speichern", new=speichern_mock), \
+            patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)):
+        app = _make_budgets_app(_fake_admin_payload(), session)
+        client = TestClient(app)
+        body = {"grades": [{"key": "jahrgang-10", "max_budget_eur": 3.50},
+                           {"key": "lehrkraefte", "max_budget_eur": 4.00}]}
+        assert client.post("/budgets/grades", json=body).status_code == 200
+
+    speichern_mock.assert_awaited_once()
+    _, bereich, werte = speichern_mock.await_args.args
+    assert bereich.name == "budget_tiers"
+    assert isinstance(werte, BudgetTiers)
+    assert werte.grades[10].wochenbudget_eur == 3.50
+    assert werte.roles["teacher"].wochenbudget_eur == 4.00
+    assert werte.grades[5].wochenbudget_eur == 1.00  # unberührte Stufen bleiben
 
 
 def test_post_grades_erhaelt_den_einheiten_faktor():
-    """⚠️ `/budget` schreibt `budget_tiers.yaml` neu — der Faktor darf dabei nicht
-    verschwinden.
-
-    Die Datei trägt seit 0.12 neben den Beträgen auch `einheiten_je_euro`
-    (Anzeige-Einheit). Der Schreibpfad liest die ganze Datei und gibt sie zurück; diese
-    Prüfung hält das fest, denn ein stilles Wegfallen zeigte sich erst an einer
-    Oberfläche, die plötzlich mit dem Vorgabefaktor rechnet — also an Zahlen, die
-    zehnmal zu klein oder zu groß sind, ohne dass jemand etwas geändert hat.
-    """
+    """`/budget` darf beim Speichern die übrigen Felder der Konfiguration nicht verlieren:
+    der Faktor der Anzeige-Einheit und die Vorsprungwochen bleiben erhalten."""
     session = AsyncMock()
     user_result = MagicMock()
     user_result.fetchall.return_value = []
@@ -370,27 +335,20 @@ def test_post_grades_erhaelt_den_einheiten_faktor():
     konfig = dict(_TEST_BUDGET_CONFIG)
     konfig["einheiten_je_euro"] = 10000
     konfig["vorsprung_wochen"] = 3
+    speichern_mock = AsyncMock()
 
-    mock_client = AsyncMock()
-    mock_client.update_user_budget = AsyncMock()
-    mock_client.close = AsyncMock()
+    with patch("app.api.admin.budgets._load_budget_tiers", return_value=konfig), \
+            patch("app.api.admin.budgets.speichern", new=speichern_mock), \
+            patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)), \
+            patch("app.api.admin.budgets.LiteLLMClient", return_value=AsyncMock()):
+        app = _make_budgets_app(_fake_admin_payload(), session)
+        client = TestClient(app)
+        body = {"grades": [{"key": "jahrgang-10", "max_budget_eur": 3.50}]}
+        assert client.post("/budgets/grades", json=body).status_code == 200
 
-    with NamedTemporaryFile(mode="w", suffix=".yaml", delete=False) as f:
-        yaml.dump(konfig, f)
-        temp_path = f.name
-    try:
-        with patch.object(settings, "budget_tiers_path", temp_path):
-            with patch("app.api.admin.budgets.get_current_rate", new=AsyncMock(return_value=1.08)):
-                with patch("app.api.admin.budgets.LiteLLMClient", return_value=mock_client):
-                    app = _make_budgets_app(_fake_admin_payload(), session)
-                    client = TestClient(app)
-                    body = {"grades": [{"key": "jahrgang-10", "max_budget_eur": 3.50}]}
-                    assert client.post("/budgets/grades", json=body).status_code == 200
-        danach = yaml.safe_load(Path(temp_path).read_text(encoding="utf-8"))
-        assert danach["einheiten_je_euro"] == 10000
-        assert danach["vorsprung_wochen"] == 3
-    finally:
-        Path(temp_path).unlink(missing_ok=True)
+    werte = speichern_mock.await_args.args[2]
+    assert werte.einheiten_je_euro == 10000
+    assert werte.vorsprung_wochen == 3
 
 
 # ========== Zuschläge von Hand (0.12, Paket 2, AP1) ==========

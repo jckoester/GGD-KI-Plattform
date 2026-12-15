@@ -28,6 +28,7 @@ from sqlalchemy import select
 from app.budget import topf
 from app.budget.exchange import get_current_rate
 from app.budget.tiers import get_budget_for, reserve_wochen
+from app.core.betreiber_konfiguration import beim_start
 from app.db.models import PseudonymAudit
 from app.db.session import AsyncSessionLocal
 from app.planning.calendar import load_school_year
@@ -69,6 +70,12 @@ async def buchen(art: str, topf_name: str, betrag_eur: float, grund: str) -> Non
     print(f"{art} {betrag_eur:.2f} € in {topf_name} gebucht · Stand jetzt {neu / kurs:.2f} €")
 
 
+async def mit_konfiguration(lauf):
+    """Budget-Stufen aus der Datenbank holen (Schritt 4), dann den Befehl ausführen."""
+    await beim_start(AsyncSessionLocal)
+    return await lauf
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="befehl", required=True)
@@ -80,10 +87,10 @@ def main() -> None:
         s.add_argument("--grund", required=True)
     args = p.parse_args()
     if args.befehl == "stand":
-        asyncio.run(stand())
+        asyncio.run(mit_konfiguration(stand()))
     else:
         try:
-            asyncio.run(buchen(args.befehl, args.topf, args.betrag_eur, args.grund))
+            asyncio.run(mit_konfiguration(buchen(args.befehl, args.topf, args.betrag_eur, args.grund)))
         except ValueError as e:
             raise SystemExit(str(e))
 

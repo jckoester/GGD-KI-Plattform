@@ -1,15 +1,9 @@
 import logging
-import yaml
-from pathlib import Path
 from typing import Optional
 
-from app.config import settings
-from app.core.paths import aufloesen
+from app.budget.konfiguration import aktuell
 
 logger = logging.getLogger(__name__)
-
-# Modul-Level-Cache für die geladenen Budget-Tiers
-_budget_tiers_cache: Optional[dict] = None
 
 #: Wie viele Wochenbeträge die Obergrenze dem Verbrauch vorauseilen darf.
 #: Deckt Ferien (2 Wochen) plus eine dichte Klassenarbeitsphase; größer wäre auch die
@@ -25,27 +19,13 @@ EINHEITEN_JE_EURO_DEFAULT = 10_000
 
 
 def _load_budget_tiers() -> dict:
-    """Lädt die budget_tiers.yaml einmalig beim ersten Aufruf."""
-    global _budget_tiers_cache
-    if _budget_tiers_cache is not None:
-        return _budget_tiers_cache
-    
-    config_path = aufloesen(settings.budget_tiers_path)
-    if not config_path.exists():
-        logger.error("budget_tiers.yaml nicht gefunden unter %s", config_path)
-        raise FileNotFoundError(f"budget_tiers.yaml nicht gefunden: {config_path}")
-    
-    with open(config_path, "r", encoding="utf-8") as f:
-        _budget_tiers_cache = yaml.safe_load(f) or {}
-    
-    logger.info("Budget-Tiers geladen von %s", config_path)
-    return _budget_tiers_cache
+    """Die Budget-Stufen als Dict — aus der Datenbank (Schritt 4), ohne Zeile die Vorgaben.
 
-
-def invalidate_budget_tiers_cache() -> None:
-    """Invalidiert den Cache für Budget-Tiers. Wird nach YAML-Änderungen aufgerufen."""
-    global _budget_tiers_cache
-    _budget_tiers_cache = None
+    Die Zeile liest der Prozess beim Start und nach jedem Speichern (`betreiber_konfiguration`);
+    der Cron lädt sie zu Beginn seines Laufs. Die Datei `budget_tiers.yaml` wird nicht mehr
+    gelesen, außer bei der einmaligen Übernahme.
+    """
+    return aktuell().model_dump()
 
 
 def vorsprung_wochen() -> int:
