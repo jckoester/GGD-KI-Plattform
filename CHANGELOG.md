@@ -5,6 +5,25 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unreleased]
 
+### Geändert
+
+- Budget-Stufen (`/budget`) und Schuljahre mit Ferien (`/settings/holidays`) werden in der Datenbank gespeichert.
+  Änderungen wirken sofort, ein Neustart entfällt.
+- Die Dateien `config/budget_tiers.yaml` und `config/school_year*.yaml` werden beim ersten Start einmal übernommen.
+  Danach wirken Änderungen an diesen Dateien nicht mehr; gepflegt wird auf der Oberfläche.
+- Schuljahre auf der Ferienseite: Laufendes und kommendes Schuljahr sind Pflicht, weitere lassen sich von Hand anlegen
+  und bearbeiten. Vergangene Schuljahre werden nicht mehr angezeigt und lassen sich nicht ändern.
+- Budget-Stufen und jedes Schuljahr lassen sich als YAML herunterladen.
+- `config/` ist im Docker-Compose wieder schreibgeschützt eingehängt. Der Start meldet nur noch nicht schreibbare
+  Datenverzeichnisse (`data/`).
+- Status-Seite: Befunde zur Betreiber-Konfiguration (nicht übernommene Dateien, fehlende Schuljahre, alte Sicherungskopien).
+
+### Nach dem Update
+
+- Migration 0124 (Tabelle `betreiber_konfiguration`).
+- Vor dem ersten Start die Dateien unter `config/` sichern. Danach auf der Status-Seite prüfen, ob es Befunde „nicht übernommen“ gibt.
+- `docker-compose.yml`: `./config` beim Backend auf `:ro` setzen.
+
 ## [0.88.7] – 2026-12-11
 
 ### Geändert

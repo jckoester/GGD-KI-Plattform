@@ -6,7 +6,7 @@ den **Ferienkalender**, die **Wochenmuster** der Unterrichtsgruppen und den täg
 
 > **Die Integration ist durchgehend ein Beschleuniger, kein Muss.**
 > Ohne sie funktioniert die Unterrichtsplanung vollständig: Ferien und Feiertage stehen
-> dann von Hand in `config/school_year.yaml`, Wochenmuster werden im Jahresplan eingetippt,
+> dann von Hand auf der Ferienseite (`/settings/holidays`), Wochenmuster werden im Jahresplan eingetippt,
 > Ausfall wird beim Nachbereiten gesetzt. Kein Pflichtfeld hängt an WebUntis — ist keine
 > Quelle eingerichtet, verschwinden lediglich die zugehörigen Bedienelemente.
 
@@ -114,7 +114,7 @@ Häufigkeit. Das ist die Arbeitsliste zum Nachpflegen.
 ## A-/B-Wochen: die Zählweise festlegen
 
 14-tägige Termine brauchen eine Auskunft, die kein Stundenplan mitliefert: **Zählen
-Ferienwochen mit?** In `config/school_year.yaml`:
+Ferienwochen mit?** Auf der Ferienseite im Schuljahr, Feld „ab_zaehlung“:
 
 ```yaml
 ab_zaehlung: unterrichtswoche   # oder: kalenderwoche
@@ -143,7 +143,7 @@ nichts an den Terminen.
 ## Ferienkalender übernehmen
 
 **`/settings/holidays`** (nur sichtbar, wenn WebUntis eingerichtet ist) holt die Ferien und
-beweglichen Ferientage aus WebUntis und schreibt sie nach `config/school_year.yaml`.
+beweglichen Ferientage aus WebUntis und legt sie als Vorschlag auf derselben Seite ab; gespeichert wird erst, wenn Sie es bestätigen.
 
 Warum nicht einfach ein Landeskalender aus dem Netz: Die acht **beweglichen Ferientage**
 legt jede Stadt beziehungsweise Schule selbst, und sie stehen in **keinem** allgemeinen

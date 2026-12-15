@@ -769,8 +769,8 @@ docker compose exec backup sh -c 'dropdb ggd_ki_probe && dropdb litellm_probe'
   Jahrgangsgruppe verschoben werden, greift der neue Wochenbetrag beim nächsten
   Zuteilungslauf (montags) automatisch; die Team-Zugehörigkeit zieht der
   Monatslauf nach.
-- **Budget-Rücksetzung:** Sobald `config/school_year.yaml` das neue Schuljahr
-  führt, setzt der erste Zuteilungslauf Obergrenze **und** Verbrauch zurück.
+- **Budget-Rücksetzung:** Sobald das neue Schuljahr auf der Ferienseite laufend ist,
+  setzt der erste Zuteilungslauf Obergrenze **und** Verbrauch zurück.
   Reste des Vorjahres wandern **nicht** mit — siehe
   [Budget-System → Schuljahreswechsel](budget.md#schuljahreswechsel).
 
@@ -781,18 +781,15 @@ docker compose exec backup sh -c 'dropdb ggd_ki_probe && dropdb litellm_probe'
 - Sind Abgänger aus den Schulgruppen entfernt?
 
 **In der Plattform:**
-- `config/school_year.yaml` auf das neue Schuljahr umstellen — Beginn, Ende, Ferien,
+- Das neue Schuljahr auf der Ferienseite (`/settings/holidays`) eintragen — Beginn, Ende, Ferien,
   Feiertage. **Danach die Zahl der Unterrichtswochen auf `/budget` prüfen:** Sie ist der
   Faktor der Jahreszusage, und ein vergessener Ferienzeitraum erzeugt zusätzliche Wochen
   und damit eine höhere Jahressumme als angezeigt.
-- Den bisherigen Kalender als `config/school_year_JJJJ-JJ.yaml` aufheben (etwa
-  `school_year_2025-26.yaml`) — sonst zeigen die archivierten Jahresverlaufspläne nur noch
-  Wochennummern. Liegt der Kalender des **folgenden** Jahres schon vor, als eigene Jahresdatei
-  ablegen; die Fachschaften planen dann mit echten Ferien. Einzelheiten im
+- Vergangene Schuljahre bleiben auf der Ferienseite erhalten; sie müssen nichts aufheben. Das **folgende**
+  Jahr dort anlegen („Kommendes Schuljahr anlegen“), damit die Fachschaften mit echten Ferien planen. Einzelheiten im
   [Runbook](../runbooks/schuljahreswechsel.md).
-- `config/budget_tiers.yaml`: Sollen sich die Wochenbeträge für bestimmte
-  Jahrgänge ändern? Die Anpassung geht auch über `/budget`; dort steht die
-  resultierende Jahressumme daneben.
+- Budget-Stufen (`/budget`): Sollen sich die Wochenbeträge für bestimmte
+  Jahrgänge ändern? Dort steht die resultierende Jahressumme daneben.
 - `STUDENT_GRADES` in `.env`: Enthält die Liste noch alle relevanten Jahrgänge?
   (Relevant wenn ein neuer 5. Jahrgang hinzukommt oder der 12. endet.)
 - Assistenten: Sind alle Assistenten noch aktuell und für das neue Schuljahr passend?
@@ -962,7 +959,7 @@ Trockenlauf zur Diagnose:
 docker compose exec backend python scripts/weekly_budget_accrual.py --dry-run
 ```
 
-Meldet er „kein Wochenbetrag konfiguriert", führt `budget_tiers.yaml` noch das alte
+Meldet er „kein Wochenbetrag konfiguriert", führen die Budget-Stufen noch das alte
 Monatsschema — siehe [Budget-System](budget.md#umstellung-vom-monatsmodell-einmalig).
 
 **Pseudonyme haben sich geändert**

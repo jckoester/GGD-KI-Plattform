@@ -98,6 +98,6 @@ Für eine vollständige Neuinstallation diese Schritte der Reihe nach durchführ
 ### Runbooks
 
 - [Embedding-Modell wechseln](../runbooks/modellwechsel.md) — Runbook: Schema angleichen + Re-Embedding
-- [Schuljahreswechsel](../runbooks/schuljahreswechsel.md) — Runbook: `school_year.yaml`, Unterrichtswochen prüfen, Budget-Rücksetzung
+- [Schuljahreswechsel](../runbooks/schuljahreswechsel.md) — Runbook: Schuljahr auf der Ferienseite, Unterrichtswochen prüfen, Budget-Rücksetzung
 - [Curricula übertragen](../runbooks/curriculum-transfer.md) — Runbook: Schulcurricula exportieren und in promptLab/Dev einspielen
 - [LiteLLM-Umzug](../runbooks/litellm-in-die-compose.md) — Runbook: einen bisher getrennt betriebenen Proxy in die Compose der Anwendung übernehmen

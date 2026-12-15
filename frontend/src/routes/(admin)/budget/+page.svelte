@@ -7,7 +7,6 @@
     import SuccessBanner from '$lib/components/SuccessBanner.svelte';
     import { PiggyBank, LoaderCircle } from '@lucide/svelte';
     import ErrorBanner from '$lib/components/ErrorBanner.svelte';
-    import WarningBanner from '$lib/components/WarningBanner.svelte';
     import ZuschlagAufbuchen from '$lib/components/ZuschlagAufbuchen.svelte';
     import HaushaltsAnsatz from '$lib/components/HaushaltsAnsatz.svelte';
     import WochenbetragTabelle from '$lib/components/WochenbetragTabelle.svelte';
@@ -202,9 +201,6 @@
             <LoaderCircle class="w-8 h-8 animate-spin" />
         </div>
     {:else if data}
-        {#if data.schreibschutz}
-            <div class="mb-6"><WarningBanner message={data.schreibschutz} /></div>
-        {/if}
         {#if saveResult}
             <div class="bg-light-gr-bg dark:bg-dark-gr-bg border border-light-gr-2 dark:border-dark-gr text-light-gr dark:text-dark-gr px-4 py-3 rounded mb-6">
                 {saveResult.updated_users} LiteLLM-Budget(s) aktualisiert
@@ -311,7 +307,7 @@
 
         <div class="mt-6">
             <button
-                disabled={!isValid || changedGrades.length === 0 || !!data.schreibschutz}
+                disabled={!isValid || changedGrades.length === 0}
                 onclick={() => showConfirm = true}
                 class="px-6 py-2 rounded bg-light-ma dark:bg-dark-ma text-light-tx dark:text-dark-tx
                        hover:bg-light-ma/90 dark:hover:bg-dark-ma/90

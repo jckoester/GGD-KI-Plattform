@@ -133,10 +133,10 @@ services:
       CRON_STATUS_DIR: /app/data/cron_status
       EXPORT_TEMPLATE_DIR: /app/data/export_templates
     volumes:
-      # Schreibbar, nicht `:ro`: `/budget` und der Ferienkalender schreiben
-      # `budget_tiers.yaml` bzw. `school_year.yaml` (bis 0.15.0 schreibgeschützt —
-      # beide scheiterten). Der Start meldet, wenn es trotzdem nicht geht.
-      - ./config:/app/config
+      # Nur lesend: Budget-Stufen und Schuljahre liegen seit Stufe B in der Datenbank.
+      # Die Dateien in `config/` werden nur beim ersten Start übernommen und für den Export
+      # gelesen; geschrieben wird dort nichts mehr.
+      - ./config:/app/config:ro
       - ./data:/app/data
     depends_on:
       db:

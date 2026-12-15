@@ -15,7 +15,7 @@ Damit daraus kein Ansparkonto wird, eilt die Obergrenze dem Verbrauch höchstens
 sammelt kein halbes Jahr an. Das ist die Tempobegrenzung, die früher die monatliche
 Rücksetzung übernommen hat.
 
-Welche Wochen Unterrichtswochen sind, steht in `school_year.yaml`; Ferienwochen bekommen
+Welche Wochen Unterrichtswochen sind, steht im laufenden Schuljahr auf der Ferienseite; Ferienwochen bekommen
 keine Zuteilung. Die **Jahressumme** ist `Wochenbetrag × Unterrichtswochen` — der Betrag,
 auf den sich die Schule festlegt. Die Admin-Oberfläche zeigt ihn beim Eintragen an.
 
@@ -72,7 +72,7 @@ durchgängig in **USD** geführt wird (bei Mistral nachgeprüft).
 
 ## Budget-Tiers konfigurieren
 
-Die Datei `config/budget_tiers.yaml` legt fest, wie viel Budget welcher Gruppe **je
+Die Budget-Stufen (`/budget`) legen fest, wie viel Budget welcher Gruppe **je
 Unterrichtswoche** zusteht. Bearbeitet wird sie meist über `/budget`; die Oberfläche schreibt
 die Datei neu (Kommentare gehen dabei verloren).
 
@@ -145,7 +145,7 @@ docker compose exec backend python scripts/weekly_budget_accrual.py --dry-run
 
 **Der einzige Reset im ganzen Modell — und er braucht keinen eigenen Lauf.**
 
-Sobald in `config/school_year.yaml` ein neues Schuljahr steht, erkennt der Zuteilungslauf
+Sobald auf der Ferienseite (`/settings/holidays`) ein neues Schuljahr laufend ist, erkennt der Zuteilungslauf
 das am Merkposten (`budget_accrual.schuljahr`) und setzt beim ersten Lauf des neuen Jahres
 **Obergrenze und Verbrauch** zurück. Die Nutzerin startet mit genau einem Wochenbetrag.
 
@@ -155,7 +155,7 @@ verwenden will, hebt die Wochenbeträge rechtzeitig an — dafür ist die Hochre
 
 Checkliste zum Wechsel (ausführlich im [Runbook](../runbooks/schuljahreswechsel.md)):
 
-1. `config/school_year.yaml` auf das neue Schuljahr umstellen (Beginn, Ende, Ferien,
+1. Das neue Schuljahr auf der Ferienseite (`/settings/holidays`) eintragen (Beginn, Ende, Ferien,
    Feiertage). Der Ferienimport hilft: `/settings` → Ferien übernehmen.
 2. **Die Zahl der Unterrichtswochen prüfen** — sie steht auf `/budget` und ist der Faktor
    der Jahreszusage. Ein vergessener Ferienzeitraum erzeugt zusätzliche Wochen und damit
@@ -176,7 +176,7 @@ weiterhin monatlich zurück** — der Wochenlauf liefe daneben her, ohne dass et
 fehlschlägt.
 
 ```bash
-# 1. budget_tiers.yaml auf `wochenbudget_eur` umstellen (Vorlage: .example)
+# 1. Budget-Stufen auf /budget prüfen und neu eintragen (die alte Monatsdatei wird nicht übernommen)
 # 2. Zeitraum entfernen (--verbrauch-zuruecksetzen zum Schuljahresbeginn)
 docker compose exec backend python scripts/migrate_budget_duration.py --dry-run
 docker compose exec backend python scripts/migrate_budget_duration.py --verbrauch-zuruecksetzen
@@ -194,7 +194,7 @@ docker compose exec backend python scripts/weekly_budget_accrual.py --neuaufbau
 > nie gekürzt.
 
 > ⚠️ **Schritt 3 schreibt nur innerhalb einer Unterrichtswoche.** Fällt der Stichtag in
-> die Ferien oder außerhalb des Schuljahres, das `config/school_year.yaml` führt, gibt es
+> die Ferien oder außerhalb des Schuljahres, das die Ferienseite als laufend führt, gibt es
 > nichts zuzuteilen — der Lauf endet mit `gebucht=0` und `keine Unterrichtswoche=<n>` und
 > **lässt die alten Monatsgrenzen stehen**. Das gilt auch für den wöchentlichen Cron.
 >
@@ -209,7 +209,7 @@ docker compose exec backend python scripts/weekly_budget_accrual.py --neuaufbau
 > Schuljahr 2026/27 · Stichtag 2026-09-14 · Kurs 1.0000 · Vorsprung 3 Wochen · 7 Nutzer
 > ```
 >
-> Passen die beiden nicht zusammen, ist zuerst `school_year.yaml` an der Reihe
+> Passen die beiden nicht zusammen, ist zuerst das Schuljahr auf der Ferienseite an der Reihe
 > ([Schuljahreswechsel](../runbooks/schuljahreswechsel.md)) — sonst findet **nie** eine
 > Zuteilung statt, und der Jahreswechsel-Reset löst ebenfalls nicht aus: Er hängt daran,
 > dass die Konfiguration ein neues Schuljahr führt.
@@ -255,7 +255,7 @@ Schuljahresbeginn: **Ist** (blau, durchgezogen) ist der tatsächliche Verbrauch,
 **Die Soll-Linie ist eine Treppe.** Sie wächst nur in Unterrichtswochen; in den Ferien
 bleibt sie flach, so wie die Zuteilung selbst. Eine Gerade über das ganze Jahr läge in den
 Ferien über der Wirklichkeit und ließe den Abstand zum Verbrauch größer erscheinen, als er
-ist. ⚠️ Die Stufen erscheinen nur, wenn `school_year.yaml` Ferien enthält — mit
+ist. ⚠️ Die Stufen erscheinen nur, wenn das Schuljahr auf der Ferienseite Ferien enthält — mit
 `ferien: []` (wie in einer frischen Installation) ist die Linie gerade.
 
 **Ist läuft auch in den Ferien.** Wer Guthaben angesammelt hat, darf es nutzen.
@@ -306,7 +306,7 @@ Haushaltsjahr 2027 = 01.12.2026 bis 30.11.2027. Im Dezember wird das neue Jahr g
 das alte noch abgerechnet.
 
 **Eintragen.** Sie geben den Gesamtbetrag, den Posten der Lehrkräfte und den Systemanteil in
-Prozent des Schülerpostens ein (vorbelegt mit `system_anteil` aus `budget_tiers.yaml`, Vorgabe
+Prozent des Schülerpostens ein (vorbelegt mit `system_anteil` aus den Budget-Stufen, Vorgabe
 15 %). Die Schüler:innen bekommen den Rest: *Schüler:innen = (Gesamt − Lehrkräfte) ÷ (1 +
 Anteil)*, der Systemposten ist die Differenz — die drei Posten gehen centgenau im Gesamtbetrag
 auf. Die Wochenbeträge folgen daraus (siehe unten).
@@ -444,7 +444,7 @@ jedes Schuljahr neu zu buchen.
 je Topf den Stand und die Summen je Art im Schuljahr. Darunter wählen Sie Reserve oder Korrektur,
 den Topf, den Betrag in Euro und einen Grund; nach einer Rückfrage wird gebucht. Für die Reserve
 schlägt die Seite *`reserve_wochen` × mittlerer Wochenbetrag des Topfs × Personen* vor (Vorgabe
-3 Wochenbeträge, `budget_tiers.yaml`); die Personenzahl ist mit den angemeldeten Konten vorbelegt
+3 Wochenbeträge aus den Budget-Stufen); die Personenzahl ist mit den angemeldeten Konten vorbelegt
 und lässt sich überschreiben. Jede Buchung steht im Audit-Log („Schultopf gebucht", ohne den
 Grund — der steht bei der Buchung selbst). Eine Buchung lässt sich nicht löschen, nur mit einer
 Korrektur ausgleichen.
@@ -463,7 +463,7 @@ docker compose exec backend python scripts/budget_topf.py korrektur --topf lehrk
 - Betrag: ein Wochenbetrag der eigenen Stufe.
 - Erst, wenn das Guthaben unter `schwelle_anteil` (Vorgabe 15 %) des eigenen Wochenbetrags liegt.
 - Höchstens einer je Kalenderwoche, höchstens `kontingent_je_halbjahr` (Vorgabe 5) je Halbjahr;
-  das Halbjahr beginnt am `halbjahreswechsel` aus `school_year.yaml`.
+  das Halbjahr beginnt am `halbjahreswechsel` aus dem Schuljahr auf der Ferienseite.
 - Nur, solange der eigene Topf ihn deckt. Konten ohne Budgetgrenze bekommen keinen.
 - Ein Nachschlag hebt wie ein Zuschlag die Grenze an, bis zu der sich Guthaben ansammelt —
   sonst hielte er die nächsten Aufstockungen an.

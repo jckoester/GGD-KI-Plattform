@@ -9,63 +9,60 @@ und `infra/` (Infrastruktur). Beispieldateien enden auf `.example.yaml` bzw.
 ## Wann Änderungen wirken
 
 ⚠️ **Zuerst lesen.** Eine geänderte Konfiguration wirkt nicht dadurch, dass die Datei
-gespeichert ist — und der nötige Befehl ist ein anderer, als man erwartet:
+gespeichert ist — und der nötige Schritt hängt davon ab, wo die Einstellung liegt:
 
 | Geändert | Nötig | Warum |
 |---|---|---|
+| **Budget-Stufen** (`/budget`) und **Schuljahr und Ferien** (`/settings/holidays`) | nichts — sofort wirksam | Sie liegen in der Datenbank. Speichern wirkt im laufenden Betrieb; der Cron startet je Lauf frisch. |
 | **`.env`** | `docker compose up -d` | Umgebungsvariablen werden beim **Erzeugen** des Containers gesetzt. `restart` startet nur den Prozess neu — mit der alten Umgebung. |
-| **`config/*.yaml`** | `docker compose restart backend cron` | Der **Inhalt** einer eingehängten Datei ist für Compose unsichtbar; `up -d` erzeugt den Container nicht neu, und der laufende Prozess behält seine einmal gelesene Fassung. |
+| **übrige `config/*.yaml`** | `docker compose restart backend` | Der **Inhalt** einer eingehängten Datei ist für Compose unsichtbar; `up -d` erzeugt den Container nicht neu, und der laufende Backend-Prozess behält seine einmal gelesene Fassung. |
 | **`infra/litellm_config.yaml`** | `docker compose restart litellm` | Der Proxy liest seine Config nur beim Start. |
 
-Beide Male passiert bei falschem Befehl **nichts Sichtbares**: kein Fehler, keine Warnung,
-die alte Konfiguration bleibt in Kraft.
+Bei falschem Befehl passiert **nichts Sichtbares**: kein Fehler, keine Warnung, die alte
+Konfiguration bleibt in Kraft.
 
-> **Warum `cron` mit muss:** Er lädt dieselben Dateien wie das Backend — Budget-Stufen,
-> Schuljahr, Krisen-Trigger. Bleibt er stehen, arbeiten die nächtlichen Läufe mit einem
-> anderen Stand als die Anwendung, und der Unterschied fällt frühestens am Ergebnis auf.
+**Der `cron` braucht keinen Neustart.** Jeder Lauf (`cron_lauf.py`) startet einen frischen
+Prozess und liest dabei Datenbank und Dateien neu.
 
-**Alle Dateien unter `config/` verhalten sich so** — `auth.yaml`, `budget_tiers.yaml`,
-`crisis_triggers.yaml`, `help_resources.yaml`, `pedagogy.yaml`, `rate_limits.yaml`,
-`image_models.yaml`, `image_blocklist.yaml`, `artifact_limits.yaml`, `school_year.yaml`,
-`subjects.yaml`. Jede wird einmal beim Start gelesen und danach im Speicher gehalten.
+### Budget-Stufen und Schuljahr: Datenbank statt Datei
 
-**Zwei Ausnahmen — Änderungen über die Oberfläche wirken sofort:**
+Seit Stufe B (Schritte 4–6 des Plans „Konfiguration in der Oberfläche“) liegen **Budget-Stufen**
+und **Schuljahre** in der Datenbank. Die Dateien `config/budget_tiers.yaml`, `config/school_year.yaml`
+und `config/school_year_<Schuljahr>.yaml` werden **einmal** übernommen — beim ersten Start mit dem
+neuen Stand, und nur, wenn in der Datenbank dafür noch nichts steht. Danach zählt allein die Datenbank:
 
-- **Budget-Stufen** über `/budget`,
-- **Schuljahr und Ferien** über `/settings` → Ferienkalender.
+- **Ändern** Sie die Werte auf `/budget` bzw. `/settings/holidays`. Die Dateien von Hand zu ändern
+  hat keine Wirkung mehr.
+- **Sichern** oder vergleichen: „Als YAML herunterladen“ auf der jeweiligen Seite. Der Export
+  liest nur; er verändert nichts und protokolliert nichts.
+- **Vergangene Schuljahre** lassen sich nicht mehr ändern und werden nicht angezeigt.
+- **Prüfen Sie nach dem Umzug**, ob die Werte stimmen. Der Start meldet Dateien, die nicht
+  übernommen werden konnten (Befund „nicht übernommen“ auf der Status-Seite), etwa eine alte
+  Monatsdatei mit `max_budget_eur`.
 
-Beide schreiben die YAML-Datei *und* verwerfen den Zwischenspeicher. Wer dieselben Dateien
-von Hand im Editor ändert, braucht trotzdem den Neustart.
+Die alten Dateien bleiben liegen und werden nicht mehr gelesen. Der Start meldet `.bak`-Sicherungen
+als Altlast, damit sie niemand für die Quelle hält.
 
-**Eine dritte Ausnahme: Kalender anderer Schuljahre** (seit 0.59). Neben `school_year.yaml`
-(dem laufenden Schuljahr) liest die Plattform Jahresdateien wie `school_year_2027-28.yaml`
-(Schrägstrich als Bindestrich) für die Jahresverlaufspläne der Fachschaften: die Datei des
-**kommenden** Schuljahrs, damit die Fachschaften ihren Plan schon mit echten Ferien schreiben,
-und die **vergangener** Jahre, damit archivierte Pläne ihre Daten behalten. Diese Dateien wirken
-**ohne Neustart**; eine geänderte Datei wird beim nächsten Aufruf neu gelesen. Fehlt die Datei
-eines Jahres, zählen dessen Pläne nur Wochen. Ablauf zum Schuljahreswechsel:
-[Runbook Schuljahreswechsel](../runbooks/schuljahreswechsel.md).
+### `config/` ist für das Backend schreibgeschützt
 
-### `config/` muss für das Backend schreibbar sein
-
-Dafür muss das Backend in `config/` **schreiben** dürfen — in das Verzeichnis, nicht nur in
-die beiden Dateien: Geschrieben wird über eine temporäre Datei daneben. Die mitgelieferte
-`docker-compose.yml` hängt `./config` beim Backend deshalb ohne `:ro` ein (bis 0.15.0 war es
-schreibgeschützt, und beide Seiten scheiterten beim Speichern); der `cron` liest nur und
-bleibt bei `:ro`.
-
-Ist das Verzeichnis trotzdem nicht schreibbar — etwa weil es auf dem Host einer anderen
-Nutzerkennung gehört —, meldet das der Start:
+Das Backend schreibt nichts mehr nach `config/`. Die mitgelieferte `docker-compose.yml` hängt
+`./config` deshalb mit `:ro` ein — beim Backend wie beim `cron`. Schreibbar bleibt `data/`:
+erzeugte Bilder, Werkstatt, Export-Vorlagen und Löschprotokoll. Ist eines dieser Verzeichnisse
+nicht schreibbar (etwa weil es auf dem Host einer anderen Nutzerkennung gehört), meldet das der
+Start und die Status-Seite:
 
 ```bash
 docker compose logs backend | grep "Nicht schreibbar"
 ```
 
-Die beiden Seiten zeigen dann eine Warnung und sperren „Speichern"; der Ferienkalender lässt
-sich weiter kopieren und von Hand eintragen. Der übrige Betrieb läuft unverändert — ein
-schreibgeschütztes `config/` ist zulässig, wenn Sie die Dateien ohnehin von Hand pflegen.
-Dieselbe Startprüfung gilt für die Ablagen unter `data/` (erzeugte Bilder, Werkstatt,
-Export-Vorlagen).
+Die betroffene Ablage funktioniert dann nicht; der übrige Betrieb läuft unverändert.
+
+### Kalender anderer Schuljahre
+
+Neben dem laufenden Schuljahr liest die Plattform Jahresdateien wie `school_year_2027-28.yaml`
+für die Jahresverlaufspläne der Fachschaften — seit Stufe B ebenfalls über die Datenbank und
+die Ferienseite. Fehlt ein Schuljahr, zählen dessen Pläne nur Wochen. Ablauf zum Schuljahreswechsel:
+[Runbook Schuljahreswechsel](../runbooks/schuljahreswechsel.md).
 
 > **`subjects.yaml` braucht zusätzlich einen Seed-Lauf.** Der Neustart macht die Datei nur
 > für die Editionslogik wirksam; die Fächer-Tabelle der Datenbank füllt
@@ -94,10 +91,11 @@ nebeneinander, und die Unterscheidung ist praktisch wichtig:
 **Betreiber-Konfiguration — für Ihre Schule gedacht.** Hier variiert die Wirklichkeit von
 Schule zu Schule, und die Datei ist genau dafür da: `auth.yaml` (welches Anmeldesystem,
 welche Gruppe wird welche Rolle), `subjects.yaml` (welche Fächer Sie führen),
-`budget_tiers.yaml` (was eine Klassenstufe im Monat ausgeben darf), `school_year.yaml`,
 `crisis_triggers.yaml` und `help_resources.yaml` (Ihre Ansprechpartner:innen),
 `pedagogy.yaml`, `rate_limits.yaml`, `image_models.yaml`, `image_blocklist.yaml`,
-`artifact_limits.yaml`. Diese Dateien dürfen — und sollen — Sie anpassen.
+`artifact_limits.yaml`. Diese Dateien dürfen — und sollen — Sie anpassen. Budget-Stufen und
+Schuljahr gehören nicht dazu: Sie pflegen Sie auf der Oberfläche (`/budget`, `/settings/holidays`),
+die Dateien dienen nur noch der ersten Übernahme.
 
 **Systemdatei — gehört zur Software, nicht zu Ihrer Installation.** Das betrifft derzeit
 **eine** Datei: die Liste der Bausteinarten des Kontextspeichers (Kompetenz, Methode,
@@ -574,10 +572,12 @@ or state" fehl, loggt der Callback den vom Provider gemeldeten OAuth-`error`
 
 ---
 
-## `config/budget_tiers.yaml`
+## Budget-Stufen (`/budget`, früher `config/budget_tiers.yaml`)
 
 Legt die Euro-Budgets **je Unterrichtswoche** pro Jahrgangsstufe und Rolle fest — und
-den Faktor für die **Anzeige-Einheit**.
+den Faktor für die **Anzeige-Einheit**. Gespeichert wird in der Datenbank. Die Datei
+`config/budget_tiers.yaml` wird nur noch einmal für die Übernahme gelesen (siehe
+[Wann Änderungen wirken](#wann-änderungen-wirken)). Das Beispiel unten zeigt die Form der Werte.
 
 **Warum Nutzer:innen Einheiten sehen und nicht Euro.** Eine Nachricht kostet rund
 0,0007 €. Die Anzeige wich deshalb unter einem Cent auf „< 0,01 €" aus, und **97,7 % aller

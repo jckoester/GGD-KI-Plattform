@@ -1,7 +1,9 @@
 # Budget je Jahrgang und Rolle, in Euro **pro Unterrichtswoche**.
 #
-# ⚠️ Diese Datei wird von der Admin-Oberfläche (/budget) neu geschrieben. Kommentare
-# gehen dabei verloren — inhaltliche Notizen gehören in die Doku, nicht hierher.
+# Seit Stufe B (Schritt 4) liegen die Budget-Stufen in der Datenbank und werden auf /budget
+# gepflegt. Diese Datei wird nur einmal übernommen, wenn dort noch nichts steht; danach wirkt
+# eine Änderung hier nicht mehr. Der Export „Als YAML herunterladen“ auf /budget liefert die
+# aktuelle Fassung in dieser Form.
 #
 # ── Wie das Budget wirkt ────────────────────────────────────────────────────────────
 #
@@ -10,7 +12,7 @@
 # durch. Was in ruhigen Wochen übrig bleibt, steht in dichten Wochen zusätzlich zur
 # Verfügung — Ferien und Klassenarbeitsphasen gleichen sich dadurch von selbst aus.
 #
-# Welche Wochen Unterrichtswochen sind, steht in `school_year.yaml`. Ferienwochen
+# Welche Wochen Unterrichtswochen sind, steht im Schuljahr auf /settings/holidays. Ferienwochen
 # bekommen keine Zuteilung. Die Jahressumme ist damit
 #
 #     wochenbudget_eur × Anzahl Unterrichtswochen

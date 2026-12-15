@@ -84,9 +84,9 @@ Richtgröße (`lang`), keine Grenze.
 ## Kalender je Schuljahr
 
 `app/planning/calendar.py`: `kalender_fuer(schuljahr)` liefert den Kalender eines Schuljahrs oder
-`None`. Das laufende kommt aus `school_year.yaml`; andere liegen daneben als
-`school_year_JJJJ-JJ.yaml` (`kalenderdatei`). Diese Dateien werden nach Änderungszeit
-zwischengespeichert (`_kalender_aus`, lru) und wirken ohne Neustart. Ohne Kalender ist `lage`
+`None`. Die Kalender liegen seit Stufe B in der Tabelle `betreiber_konfiguration` (Familie
+`schuljahr`, je Schuljahr ein Eintrag; die Dateien `school_year*.yaml` werden nur einmal übernommen).
+Der Prozess hält den Stand im Speicher (`_werte`) und aktualisiert ihn beim Speichern. Ohne Kalender ist `lage`
 `None` und `kalender_fehlt` gesetzt; die Oberfläche zeigt dann nur Wochen. Ablauf zum
 Schuljahreswechsel: `docs/runbooks/schuljahreswechsel.md`.
 

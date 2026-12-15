@@ -39,8 +39,10 @@ done
 
 > **Alle kopieren, auch wenn nicht jede den Start verhindert.** Diese Dateien stehen in
 > `.gitignore` und werden vom Repository nicht mitgeliefert; **auf die `.example`-Fassung
-> fällt keine von ihnen zurück**. `auth`, `budget_tiers`, `crisis_triggers` und
-> `image_blocklist` brechen ohne ihre Datei mit `FileNotFoundError` ab.
+> fällt keine von ihnen zurück**. `auth`, `crisis_triggers` und `image_blocklist` brechen ohne
+> ihre Datei mit `FileNotFoundError` ab. `budget_tiers` und `school_year*` werden seit Stufe B nur
+> noch einmal für die Übernahme gelesen; fehlen sie, gelten die Standardwerte, und Budget und
+> Schuljahr richten Sie auf der Oberfläche ein.
 > ⚠️ **`home_experiment_triggers` ebenfalls — aber erst beim ersten Schüler-Chat**,
 > nicht beim Start: Der Sicherheitsauslöser für Versuche zu Hause wird je Nachricht
 > gelesen. Ein Rauchtest mit einem Lehrkraft-Konto übersieht das.

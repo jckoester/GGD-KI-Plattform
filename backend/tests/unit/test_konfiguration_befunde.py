@@ -128,23 +128,21 @@ def test_stufen_ohne_abweichung_kein_befund(tmp_path):
 # --- Schreibrechte ----------------------------------------------------------------
 
 def test_schreibrechte_melden_nur_nicht_schreibbare_ziele(tmp_path, monkeypatch):
-    gesperrt = tmp_path / "config"
+    gesperrt = tmp_path / "werkstatt"
     gesperrt.mkdir()
-    monkeypatch.setattr(schreibbar, "config_ziele",
-                        lambda: [Schreibziel(gesperrt, "Budget-Stufen (/budget)")])
-    monkeypatch.setattr(schreibbar, "daten_ziele", lambda: [])
+    monkeypatch.setattr(schreibbar, "daten_ziele",
+                        lambda: [Schreibziel(gesperrt, "Werkstatt")])
     monkeypatch.setattr(schreibbar, "grund", lambda ordner: "Schreibschutz")
 
     befunde = schreibbar.schreib_befunde()
 
-    assert befunde == [Befund(str(gesperrt), "nicht schreibbar", "Budget-Stufen (/budget)",
+    assert befunde == [Befund(str(gesperrt), "nicht schreibbar", "Werkstatt",
                               "Änderungen lassen sich hier nicht speichern (Schreibschutz).")]
 
 
 def test_schreibrechte_ohne_befund_wenn_alles_schreibbar(tmp_path, monkeypatch):
-    monkeypatch.setattr(schreibbar, "config_ziele",
-                        lambda: [Schreibziel(tmp_path, "Budget-Stufen (/budget)")])
-    monkeypatch.setattr(schreibbar, "daten_ziele", lambda: [])
+    monkeypatch.setattr(schreibbar, "daten_ziele",
+                        lambda: [Schreibziel(tmp_path, "Werkstatt")])
     assert schreibbar.schreib_befunde() == []
 
 

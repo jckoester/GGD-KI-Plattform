@@ -1,8 +1,8 @@
-"""Schreibbare Verzeichnisse (0.15.1) — Prüfung, Startmeldung, Endpunkte, Compose.
+"""Schreibbare Verzeichnisse (0.15.1) — Prüfung, Startmeldung, Compose.
 
-Auf Produktion hängte die Compose `config/` schreibgeschützt ein; `/budget` und der
-Ferienkalender scheiterten erst beim Speichern, mit einem 500. Jetzt meldet der Start es,
-die Seiten sagen es selbst, und die Endpunkte antworten mit einem lesbaren Satz.
+Seit Stufe B (Schritt 7) betrifft die Prüfung nur noch die Ablagen unter `data/`. Budget-Stufen
+und Schuljahre liegen in der Datenbank; `config/` wird vom Backend nicht mehr beschrieben und
+ist in der Compose `:ro` eingehängt.
 
 Schreibschutz entsteht hier über die Rechtebits (`chmod 0o555`). Root ignoriert sie —
 unter root laufen diese Tests deshalb nicht.
@@ -11,15 +11,13 @@ import logging
 import os
 from contextlib import contextmanager
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 import yaml
-from fastapi import FastAPI
-from fastapi.testclient import TestClient
 
 from app.core import schreibbar
-from app.core.schreibbar import Schreibziel, grund, pruefe_beim_start, schreibschutz
+from app.core.schreibbar import Schreibziel, grund, pruefe_beim_start
 
 REPO = Path(__file__).resolve().parents[3]
 
@@ -69,50 +67,43 @@ def test_datei_statt_verzeichnis(tmp_path):
     assert "kein Verzeichnis" in grund(datei)
 
 
-@unter_root
-def test_meldung_nennt_verzeichnis_und_abhilfe(tmp_path):
-    datei = tmp_path / "budget_tiers.yaml"
-    assert schreibschutz(datei) is None
-    with schreibgeschuetzt(tmp_path):
-        meldung = schreibschutz(datei)
-    assert str(tmp_path) in meldung and ":ro" in meldung
-
-
-# ── Startmeldung ─────────────────────────────────────────────────────────────
+# ── Startmeldung und Befunde ─────────────────────────────────────────────────
 
 
 @unter_root
-def test_start_meldet_beide_config_funktionen_in_einer_zeile(tmp_path, caplog):
-    config = tmp_path / "config"
+def test_start_meldet_mehrere_ziele_im_selben_ordner_in_einer_zeile(tmp_path, caplog):
     daten = tmp_path / "data"
-    config.mkdir()
     daten.mkdir()
-    ziele = [Schreibziel(config, "Budget-Stufen"), Schreibziel(config, "Ferienkalender")]
-    with patch.object(schreibbar, "config_ziele", return_value=ziele), \
-         patch.object(schreibbar, "daten_ziele", return_value=[Schreibziel(daten, "Bibliothek")]), \
-         schreibgeschuetzt(config), caplog.at_level(logging.WARNING, logger="app.core.schreibbar"):
+    ziele = [Schreibziel(daten, "Werkstatt"), Schreibziel(daten, "Export-Vorlagen")]
+    with patch.object(schreibbar, "daten_ziele", return_value=ziele), \
+         schreibgeschuetzt(daten), caplog.at_level(logging.WARNING, logger="app.core.schreibbar"):
         betroffen = pruefe_beim_start()
 
-    assert [z.wozu for z in betroffen] == ["Budget-Stufen", "Ferienkalender"]
+    assert [z.wozu for z in betroffen] == ["Werkstatt", "Export-Vorlagen"]
     zeilen = [r.getMessage() for r in caplog.records]
     assert len(zeilen) == 1
-    assert "Budget-Stufen, Ferienkalender" in zeilen[0] and str(config) in zeilen[0]
+    assert "Werkstatt, Export-Vorlagen" in zeilen[0] and str(daten) in zeilen[0]
 
 
 def test_start_schweigt_wenn_alles_schreibbar(tmp_path, caplog):
-    with patch.object(schreibbar, "config_ziele", return_value=[Schreibziel(tmp_path, "a")]), \
-         patch.object(schreibbar, "daten_ziele", return_value=[Schreibziel(tmp_path / "neu", "b")]), \
+    with patch.object(schreibbar, "daten_ziele", return_value=[Schreibziel(tmp_path / "neu", "b")]), \
          caplog.at_level(logging.WARNING, logger="app.core.schreibbar"):
         assert pruefe_beim_start() == []
     assert caplog.records == []
 
 
 def test_start_kennt_die_echten_ziele():
-    """Gegen ein Auseinanderlaufen: Wer eine neue Schreibstelle in `config/` baut, trägt
+    """Gegen ein Auseinanderlaufen: Wer eine neue Schreibstelle unter `data/` baut, trägt
     sie hier ein — sonst meldet der Start sie nicht."""
-    wozu = " ".join(z.wozu for z in [*schreibbar.config_ziele(), *schreibbar.daten_ziele()])
-    for teil in ("/budget", "/settings/holidays", "Bilder", "Werkstatt", "Export-Vorlagen"):
+    wozu = " ".join(z.wozu for z in schreibbar.daten_ziele())
+    for teil in ("Bilder", "Werkstatt", "Export-Vorlagen", "Löschprotokoll"):
         assert teil in wozu
+
+
+def test_config_wird_nicht_mehr_geprueft():
+    """Budget und Schuljahr liegen in der Datenbank — `config/` steht nicht mehr in der Prüfung."""
+    assert not hasattr(schreibbar, "config_ziele")
+    assert not hasattr(schreibbar, "schreibschutz")
 
 
 # ── Compose ──────────────────────────────────────────────────────────────────
@@ -132,45 +123,9 @@ def test_modus_erkennt_ro():
     assert _modus({"volumes": ["./config:/app/config"]}, "/app/config") == "rw"
 
 
-def test_backend_haengt_config_schreibbar_ein():
+def test_backend_und_cron_haengen_config_schreibgeschuetzt_ein():
+    """Seit Stufe B schreibt niemand mehr nach `config/` — die Einhängung ist wieder `:ro`."""
     compose = yaml.safe_load((REPO / "docker-compose.yml").read_text(encoding="utf-8"))
     dienste = compose["services"]
-    assert _modus(dienste["backend"], "/app/config") == "rw"
-    # Der Cron liest nur — er bleibt schreibgeschützt.
+    assert _modus(dienste["backend"], "/app/config") == "ro"
     assert _modus(dienste["cron"], "/app/config") == "ro"
-
-
-# ── Endpunkte ────────────────────────────────────────────────────────────────
-
-
-def _app(router, payload):
-    from app.auth.dependencies import get_current_user
-    from app.db.session import get_db
-
-    app = FastAPI()
-    app.include_router(router)
-    session = AsyncMock()
-    leer = MagicMock()
-    leer.fetchall.return_value = []
-    session.execute.return_value = leer
-
-    async def nutzer():
-        return payload
-
-    async def db():
-        yield session
-
-    app.dependency_overrides[get_current_user] = nutzer
-    app.dependency_overrides[get_db] = db
-    return TestClient(app)
-
-
-def _admin():
-    from app.auth.jwt import JwtPayload
-
-    return JwtPayload(sub="p-1", roles=["admin"], grade=None, jti="j", iat=1, exp=9999999999)
-
-
-# Die Budget-Stufen (Schritt 4) und der Ferienkalender (Schritt 5) liegen in der Datenbank: Ob
-# `config/` schreibbar ist, entscheidet dort nichts mehr. Die Schreibschutz-Tests für `/budget` und
-# `/settings/holidays` sind damit entfallen.

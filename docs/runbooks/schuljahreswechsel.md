@@ -9,7 +9,7 @@ Zahl der Unterrichtswochen die Jahreszusage bestimmt.
 
 ## Was von allein passiert
 
-- **Budget-Rücksetzung.** Sobald `school_year.yaml` das neue Jahr führt, setzt der erste
+- **Budget-Rücksetzung.** Sobald das neue Schuljahr laufend ist (Stichtag auf der Ferienseite), setzt der erste
   Zuteilungslauf Obergrenze **und** Verbrauch zurück. Kein eigener Lauf nötig, kein
   Datenbankeingriff. Reste des Vorjahres wandern **nicht** mit.
 - **Abgänger** werden nach 90 Tagen ohne Login gelöscht (spätestens in den Herbstferien).
@@ -24,19 +24,19 @@ Zahl der Unterrichtswochen die Jahreszusage bestimmt.
 
 ## Was zu tun ist
 
-### 1. `config/school_year.yaml` umstellen
+### 1. Schuljahr auf der Ferienseite eintragen
 
-Beginn, Ende, Halbjahreswechsel, Ferien, Feiertage, bewegliche Ferientage.
+Beginn, Ende, Halbjahreswechsel, Ferien, Feiertage, bewegliche Ferientage — auf
+`/settings/holidays` im Abschnitt „Schuljahre“. Das laufende und das kommende Schuljahr sind Pflicht;
+ein fehlendes Jahr zeigt die Status-Seite als Befund „fehlt“ und bietet „von Hand anlegen“ an.
 
-> **Die alte Fassung nicht wegwerfen (seit 0.59).** Bevor Sie die Datei umstellen, legen Sie
-> sie unter ihrem Jahresnamen daneben ab: `config/school_year_2025-26.yaml` (Schrägstrich als
-> Bindestrich). Die Jahresverlaufspläne vergangener Schuljahre zeigen sonst nur noch
-> Wochennummern statt Daten. Ebenso gilt: Liegt `config/school_year_2027-28.yaml` schon vor
-> Schuljahresbeginn bereit, können die Fachschaften ihre Pläne für das kommende Jahr mit
-> echten Daten schreiben. Auch die Vernetzung der Fächer (seit 0.66) zeigt das kommende
-> Schuljahr und den Weg einer Klasse erst mit dieser Datei mit Kalenderwochen und Ferien, sonst
-> nur mit Unterrichtswochen. Diese Jahresdateien wirken ohne Neustart; eine Datei, deren
-> `schuljahr` nicht zum Namen passt, wird ignoriert.
+> **Vergangene Schuljahre bleiben erhalten (seit Stufe B).** Die Schuljahre liegen in der
+> Datenbank; ein neues Schuljahr ändert keines der alten. Die Jahresverlaufspläne vergangener
+> Schuljahre lesen ihren Kalender von dort — mit Daten statt Wochennummern. Ebenso gilt: Das
+> kommende Schuljahr mit Ferien und Kalenderwochen ist Voraussetzung dafür, dass die Fachschaften
+> ihre Pläne für das nächste Jahr mit echten Daten schreiben und die Vernetzung der Fächer (seit 0.66)
+> den Weg einer Klasse mit Kalenderwochen zeigt. Dafür „Kommendes Schuljahr anlegen“ nutzen oder
+> das Jahr von Hand anlegen.
 
 Der Ferienimport nimmt Arbeit ab (`/settings` → Ferien übernehmen). Er **ergänzt und
 ersetzt nicht**: Von der Schule selbst gelegte Tage (Reisewoche, letzter Schultag) stehen
@@ -58,21 +58,19 @@ in keinem Ferienkalender und würden sonst verschwinden.
 > ob es am Zeitpunkt liegt. Ein Blick in WebUntis genügt sonst auch.
 >
 > **Warten ist nicht nötig, um weiterzukommen:** Beginn, Ende und Halbjahreswechsel lassen
-> sich von Hand eintragen (Vorlage: `config/school_year.example.yaml`), die Ferien später
+> sich von Hand eintragen (Form: `config/school_year.example.yaml`), die Ferien später
 > ergänzen — der Import ergänzt ja, statt zu ersetzen. **Wichtig ist nur, dass die Ferien
 > stehen, bevor der erste Zuteilungslauf greift**: Ein fehlender Ferienzeitraum erzeugt
 > zusätzliche Unterrichtswochen und damit ein zu großes Jahresbudget (Schritt 2).
 >
-> ⚠️ Von Hand geänderte Dateien brauchen einen Neustart:
-> `docker compose restart backend cron`. Der Import über die Oberfläche wirkt dagegen
-> sofort — er verwirft den Zwischenspeicher selbst
+> Ferienimport und Speichern auf der Ferienseite wirken sofort; ein Neustart ist nicht nötig
 > ([Wann Änderungen wirken](../admin/konfiguration.md#wann-änderungen-wirken)).
 
 ### 2. ⚠️ Die Zahl der Unterrichtswochen prüfen
 
 **Der wichtigste Schritt.** Auf `/budget` steht sie unter der Stufentabelle:
 
-> Dieses Schuljahr hat **40 Unterrichtswochen** (aus `school_year.yaml`).
+> Dieses Schuljahr hat **40 Unterrichtswochen** (aus den Schuljahren auf der Ferienseite).
 
 Plausibilität: Ein volles Schuljahr hat grob 37–41 Unterrichtswochen. Kommt eine deutlich
 größere Zahl heraus, fehlt ein Ferienzeitraum — und dann liegt die Jahressumme über dem,
@@ -140,13 +138,13 @@ gekennzeichnet sein (unter vier vergangenen Wochen).
 
 | Beobachtung | Ursache | Abhilfe |
 |---|---|---|
-| Zu viele Unterrichtswochen | Ferienzeitraum fehlt in `school_year.yaml` | Ergänzen; die Zahl auf `/budget` prüfen. Bereits gebuchte Wochen bleiben — die Grenze wird nie gekürzt |
-| Nutzer:innen ohne Budget | `budget_tiers.yaml` führt noch `max_budget_eur` | Auf `wochenbudget_eur` umstellen, Fehler steht im Log |
+| Zu viele Unterrichtswochen | Ferienzeitraum fehlt im Schuljahr auf der Ferienseite | Ergänzen; die Zahl auf `/budget` prüfen. Bereits gebuchte Wochen bleiben — die Grenze wird nie gekürzt |
+| Nutzer:innen ohne Budget | Die alte Monatsdatei `budget_tiers.yaml` wurde nicht übernommen (`max_budget_eur`) | Stufen auf `/budget` neu eintragen; der Befund steht auf der Status-Seite |
 | Grenzen nach dem ersten Lauf viel zu hoch | Erster Lauf erst Wochen nach Schulbeginn; Zuschläge des neuen Jahres waren schon verbraucht | Betroffene Konten am Proxy auf Verbrauch + ein Wochenbetrag setzen (Zuschläge in `budget_grants` bleiben als Protokoll) |
-| Verbrauch nicht zurückgesetzt | Erster Lauf lief noch mit dem alten `school_year.yaml` | `school_year.yaml` korrigieren; der nächste Lauf erkennt den Wechsel dann |
+| Verbrauch nicht zurückgesetzt | Erster Lauf lief noch mit dem alten Schuljahr | Schuljahr auf der Ferienseite korrigieren; der nächste Lauf erkennt den Wechsel dann |
 | „keine Unterrichtswoche" bei allen | Stichtag in den Ferien oder außerhalb des Schuljahres | Kein Fehler — vor dem ersten Schultag erwartet. **Aber prüfen, welches Schuljahr die Datei führt:** Steht dort noch das vergangene, findet der Lauf *nie* eine Unterrichtswoche |
 | Ferienimport: „Die Quelle kennt kein Schuljahr …" | Das neue Jahr ist in der Stundenplanquelle noch nicht veröffentlicht | Warten oder Grenzen von Hand eintragen, Ferien später ergänzen (Schritt 1) |
-| Von Hand geänderte `school_year.yaml` wirkt nicht | Der Prozess hält die beim Start gelesene Fassung | `docker compose restart backend cron` |
+| Von Hand geänderte Datei in `config/` wirkt nicht | Budget und Schuljahr liegen seit Stufe B in der Datenbank; die Datei wird nur einmal übernommen | Auf der Oberfläche ändern (`/budget`, `/settings/holidays`) |
 
 ## Weiter
 

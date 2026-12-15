@@ -91,9 +91,6 @@ class BudgetGradesResponse(BaseModel):
     #: Einbettungen für Suche und Import — keinem Nutzerbudget angerechnet und in
     #: Hochrechnung und Verlauf nicht enthalten. `None`, wenn nicht ermittelbar.
     system: Optional[SystemInfo] = None
-    #: Warum sich die Budget-Stufen nicht speichern lassen (`config/` schreibgeschützt).
-    #: `None`, wenn Speichern geht — die Seite sperrt sonst „Speichern" und zeigt den Text.
-    schreibschutz: Optional[str] = None
 
 
 class GradeUpdate(BaseModel):
