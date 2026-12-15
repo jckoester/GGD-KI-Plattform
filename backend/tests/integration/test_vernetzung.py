@@ -189,7 +189,11 @@ async def test_laufendes_jahr_mit_plan_fassung_und_bezuegen(db_session, w):
 
 
 async def test_kommendes_jahr_und_weg_einer_klasse(db_session, w):
-    # Kommendes Schuljahr: Kl. 8 in V3, ohne Kalender, ohne Pläne
+    # Kommendes Schuljahr: Kl. 8 in V3, ohne Kalender, ohne Pläne. Der Kalender 2027/28 darf
+    # nicht aus einer lokalen Jahresdatei stammen: Er wird hier aus dem Prozess genommen.
+    from app.core import betreiber_konfiguration as bk
+
+    bk._werte.pop("schuljahr:2027/28", None)
     r = await vernetzung(db_session, LEHRKRAFT, w.m, schuljahr="2027/28")
     s8 = next(s for s in r["stufen"] if s["stufe"] == 8)
     assert (s8["fassung"], s8["kalender"], s8["kalenderwochen"]) == ("2016.V3", False, None)

@@ -3471,6 +3471,34 @@ export async function getHolidayProposal(schuljahr = null) {
   return body;
 }
 
+/** Alle Schuljahre in der Datenbank, dazu die Pflichtjahre (Nachtrag 5a). */
+export async function getSchuljahre() {
+  const res = await fetch(`${BASE}/admin/holidays/schuljahre`, { credentials: "include" });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body?.detail || `Abruf fehlgeschlagen (${res.status})`);
+  }
+  return body;
+}
+
+/** Ein Schuljahr direkt speichern — ohne Stundenplanquelle (Nachtrag 5a). */
+export async function speichereSchuljahr(name, inhalt) {
+  const res = await fetch(`${BASE}/admin/holidays/schuljahre/${name}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(inhalt),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const detail = Array.isArray(body?.detail)
+      ? body.detail.map((d) => d.msg).join(" · ")
+      : body?.detail;
+    throw new Error(detail || `Speichern fehlgeschlagen (${res.status})`);
+  }
+  return body;
+}
+
 /** Das kommende Schuljahr aus der Quelle anlegen (Stufe B, Schritt 5). */
 export async function anlegenNaechstesSchuljahr(halbjahreswechsel) {
   const res = await fetch(`${BASE}/admin/holidays/next-year`, {

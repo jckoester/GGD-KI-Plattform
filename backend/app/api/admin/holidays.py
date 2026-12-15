@@ -29,9 +29,12 @@ from app.db.session import get_db
 from app.planning.calendar import (
     EINSTELLUNG,
     SCHULJAHR,
+    KeinSchuljahr,
     Schuljahreinstellung,
     SchoolYearConfig,
+    ist_schuljahr,
     kalender_fuer,
+    laufendes_schuljahr,
     load_school_year,
     naechstes_schuljahr,
 )
@@ -325,3 +328,75 @@ async def holiday_stichtag(
             )
     await speichern(db, EINSTELLUNG, einstellung, akteur=current_user.sub)
     return {"stichtag": einstellung.stichtag}
+
+
+def _schuljahr_von_heute(heute: date) -> str:
+    """Das Schuljahr nach Kalenderdatum (ab August das neue). Nur für den Fall, dass noch keines
+    eingerichtet ist; sonst gilt das laufende Jahr nach Stichtag."""
+    beginn = heute.year if heute.month >= 8 else heute.year - 1
+    return f"{beginn}/{(beginn + 1) % 100:02d}"
+
+
+@router.get("/schuljahre")
+async def schuljahre_liste(_: JwtPayload = Depends(require_role("admin"))) -> dict:
+    """Alle Schuljahre in der Datenbank. Pflicht sind das laufende und das kommende.
+
+    `fehlt` nennt die Pflichtjahre, die noch keine Zeile haben — die Seite bietet sie dann zum
+    Anlegen an.
+    """
+    try:
+        laufend: str | None = laufendes_schuljahr().schuljahr
+    except KeinSchuljahr:
+        laufend = None
+    basis = laufend or _schuljahr_von_heute(date.today())
+    kommend = naechstes_schuljahr(basis)
+    pflicht = [basis, kommend]
+    # Vergangene Jahre werden nicht gezeigt und nicht bearbeitet; die Plattform hält sie nur für
+    # die Archive der Verlaufspläne.
+    kommende = [
+        cfg for cfg in sorted(alle("schuljahr").values(), key=lambda c: c.beginn)
+        if laufend is None or cfg.schuljahr >= laufend
+    ]
+    return {
+        "schuljahre": [
+            {**cfg.model_dump(mode="json"), "laufend": cfg.schuljahr == laufend}
+            for cfg in kommende
+        ],
+        "laufend": laufend,
+        "pflicht": pflicht,
+        "fehlt": [name for name in pflicht if kalender_fuer(name) is None],
+    }
+
+
+@router.put("/schuljahre/{schuljahr:path}")
+async def schuljahr_speichern(
+    schuljahr: str,
+    payload: SchoolYearConfig,
+    current_user: JwtPayload = Depends(require_role("admin")),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    """Ein Schuljahr direkt speichern — ohne Stundenplanquelle (Nachtrag 5a).
+
+    Die Prüfregeln von `SchoolYearConfig` (Reihenfolge, Ferien im Schuljahr) gelten unverändert.
+    Der Name im Pfad und im Inhalt müssen übereinstimmen.
+    """
+    if not ist_schuljahr(schuljahr):
+        raise HTTPException(status_code=422, detail=f"'{schuljahr}' ist kein Schuljahr (JJJJ/JJ).")
+    if payload.schuljahr != schuljahr:
+        raise HTTPException(
+            status_code=422,
+            detail=f"Im Pfad steht {schuljahr}, im Inhalt {payload.schuljahr}.",
+        )
+    try:
+        laufend = laufendes_schuljahr().schuljahr
+    except KeinSchuljahr:
+        laufend = None
+    if laufend is not None and schuljahr < laufend:
+        raise HTTPException(
+            status_code=409,
+            detail=f"{schuljahr} ist vergangen und lässt sich nicht mehr ändern.",
+        )
+    await speichern(db, SCHULJAHR, payload, akteur=current_user.sub)
+    await audit_getrennt("admin", "holidays_changed", akteur=current_user,
+                         daten={"schuljahr": schuljahr, "von_hand": True})
+    return payload.model_dump(mode="json")
