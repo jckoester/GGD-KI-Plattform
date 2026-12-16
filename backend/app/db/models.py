@@ -1968,6 +1968,14 @@ class LessonSlot(Base):
     # Die Kategorie davor — für den Rückweg. **Nicht `unterricht` annehmen:** Krankheit
     # am Klausurtag ist der Fall, in dem das die Prüfung verlöre.
     ausfall_vorher: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    # ── Verlegung: Ziel des Ursprungs (Alembic 0126) ─────────────────────────
+    #
+    # Gesetzt nur am Ursprung einer Verlegung (`kategorie == 'verlegt'`). Der Zieltermin
+    # trägt keine Gegenspalte; er wird über den Ursprung gefunden. Wird der Ziel-Termin
+    # gelöscht, verliert der Ursprung den Verweis, bleibt aber `verlegt`.
+    verlegt_auf_slot_id: Mapped[Optional[UUIDType]] = mapped_column(
+        ForeignKey("lesson_slots.id", ondelete="SET NULL"), nullable=True
+    )
     nachbereitet_at: Mapped[Optional[datetime]] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )
@@ -2013,7 +2021,7 @@ class LessonSlot(Base):
     __table_args__ = (
         CheckConstraint("halbjahr IN (1, 2)", name="check_ls_halbjahr"),
         CheckConstraint(
-            "kategorie IN ('unterricht','pruefung','ausfall','puffer','vertretung')",
+            "kategorie IN ('unterricht','pruefung','ausfall','puffer','vertretung','verlegt')",
             name="check_ls_kategorie",
         ),
         CheckConstraint(
