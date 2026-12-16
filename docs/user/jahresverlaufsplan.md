@@ -175,7 +175,8 @@ eigenem Namen.
   Entwurf, bis sie erneut beschlossen sind. Ein einzelner Plan ohne weitere Varianten bleibt bei
   Änderungen beschlossen.
 - **Die Gruppe wählt:** Im Planer ihrer Gruppe wählt die Lehrkraft unter **Variante** eine beschlossene
-  Variante. Entwürfe sind zu sehen, aber nicht wählbar. Ohne Wahl gilt die Standardvariante.
+  Variante. Entwürfe sind zu sehen, aber nicht wählbar. Ohne Wahl gilt die Standardvariante. Wird der Satz danach wieder Entwurf, bleibt deine gewählte
+  Variante trotzdem; du entscheidest, ob du sie änderst.
 - **Vergleichen:** Unter den Varianten steht **Varianten im Vergleich**. Die Seite zeigt die Varianten
   nebeneinander, Woche für Woche. Eine markierte Woche ist eine, in der sich die Varianten unterscheiden.
 

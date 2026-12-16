@@ -854,3 +854,14 @@
     ersten Start einmal übernommen; danach zählt nur die Oberfläche. Ob alles übernommen wurde,
     zeigt die Status-Seite.
   link: /help/profil
+
+- id: "0.92-varianten"
+  version: "0.92.0"
+  datum: 2026-12-16
+  rollen: [teacher]
+  titel: "Varianten für Jahresverlaufspläne"
+  text: >-
+    Die Fachschaft kann für eine Klassenstufe mehrere Varianten eines Jahresplans führen. Im Planer
+    wählst du eine beschlossene Variante für deine Gruppe; ohne Wahl gilt die Standardvariante. Der
+    Vergleich zeigt die Varianten Woche für Woche.
+  link: /help/jahresverlaufsplan

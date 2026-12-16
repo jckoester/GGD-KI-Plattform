@@ -3,6 +3,20 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
+## [0.92.0] – 2026-12-16
+
+### Neu
+
+- Jahresverlaufspläne: mehrere Varianten je Stufe und Schuljahr. Eine Variante ist eine Kopie mit eigenem Namen; eine ist Standardvariante.
+- Beschluss gilt für alle Varianten einer Stufe und eines Schuljahrs zusammen.
+- Planer: Die Gruppe wählt eine beschlossene Variante. Ohne Wahl gilt die Standardvariante.
+- Vergleich der Varianten Woche für Woche (`/knowledge/year-plans/vergleich`).
+- Programme (MCP) lesen die Variante eines Plans und die übrigen Varianten.
+
+### Nach dem Update
+
+- Keine Handarbeit. Bestehende Pläne werden Standardvariante.
+
 ## [0.91.0] – 2026-12-16
 
 ### Geändert
