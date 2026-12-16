@@ -27,18 +27,14 @@ server {
     add_header X-Frame-Options "DENY" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;
-    # Clickjacking-Schutz + Härtung, die das Laden von Skripten/Styles NICHT beeinflusst
-    # (bricht die SPA nicht). Eine vollständige ressourcenbeschränkende CSP (default-src/
-    # script-src …) muss gegen den gebauten Frontend-Build getestet werden — Vorlage unten.
     # `img-src` (Hilfe-Durchsicht D, Schritt 11): Bilder nur von der eigenen Adresse, `data:` und `blob:`.
     # Zweite Sicherung dafür, dass Text eines Modells keine fremden Bilder nachlädt
     # (`![…](https://image.pollinations.ai/…)` gab Prompt und IP an einen Dritten; die erste Sicherung
     # ist der Renderer, `frontend/src/lib/fremde_quellen.js`). Ein Logo der Schule liegt deshalb
     # unter /static/ (unten), nicht auf einem fremden Server.
-    add_header Content-Security-Policy "img-src 'self' data: blob:; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
-    #
-    # Vollständige CSP-Vorlage (erst nach Test aktivieren; ersetzt die Zeile oben):
-    # add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" always;
+    # Inhaltsrichtlinie (BX Teil 1): kommt NICHT von hier, sondern als Antwortkopf der App
+    # (`kit.csp` in frontend/svelte.config.js, mit Hash des Startskripts je Antwort). Eine zweite
+    # CSP aus nginx würde mit ihr zusammen gelten; deshalb setzt nginx keine.
 
     # Docker-internes DNS (127.0.0.11): Upstreams pro Request auflösen statt einmalig
     # beim Start einzufrieren. Sonst zeigt nginx nach einem Container-Neustart (Update,
