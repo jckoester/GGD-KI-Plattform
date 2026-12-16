@@ -110,7 +110,7 @@ Kontolöschung nimmt Verbindungen (als Zugangstoken) und `oauth_codes` mit.
 | `bildungsplan_kompetenzen` | `lies_kompetenzen` | `kompetenzen_lesen`; ein ungespeicherter `ContextNode` trägt Fach, Fassung und Stufen; seit 0.58 mit `bereich` je Kompetenz `querverweise` |
 | `curriculum_yaml` (0.56) | `lies_curriculum_yaml` | `_lesbares_curriculum` + `build_curriculum_export_dict` — der YAML-Export |
 | `curriculum_yaml_pruefen` (0.56) | `lies_yaml_pruefung` | `curriculum_yaml.durchlauf(…, speichern=False)`: der Import als Entwurf im Savepoint, verworfen ([YAML-Import](curriculum-yaml-import.md)); ohne Fachschaft `ok: false` mit Meldung |
-| `verlaufsplaene_finden` (0.60) | `lies_verlaufsplaene` | Jahresverlaufspläne (Entwurf und beschlossen, alle Schuljahre); Fach erst genau (`_faecher`), dann als Teil; nur Lehrkräfte und Admins |
+| `verlaufsplaene_finden` (0.60) | `lies_verlaufsplaene` | Jahresverlaufspläne (Entwurf und beschlossen, alle Schuljahre; je Plan `variante` und `standard`, Auswahl über die `verlaufsplan_id`); Fach erst genau (`_faecher`), dann als Teil; nur Lehrkräfte und Admins |
 | `verlaufsplan_lesen` (0.60) | `lies_verlaufsplan` | `vp.lade` + `vp.voll` + `vp.kompakt`; `vp.alte_titel` liefert Titel archivierter Bezüge (`nicht_mehr_im_curriculum`) |
 
 Alle mit `ToolAnnotations(read_only_hint=True, destructive_hint=False, …)` und

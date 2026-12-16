@@ -268,6 +268,12 @@ async def verlaufsplan_standard_setzen(
     # Erst die alte Standardvariante lösen, dann die neue setzen: der Index erlaubt nur eine
     await db.flush()
     plan.metadata_ = {**(plan.metadata_ or {}), "standard": True}
+    # Der Titel nennt die Variante nur, solange sie nicht Standard ist
+    fach = await db.get(Subject, plan.subject_id)
+    for p in satz:
+        meta = p.metadata_ or {}
+        p.title = vp.titel(fach.name, p.min_grade, meta.get("schuljahr"), meta.get("variante", ""),
+                           meta.get("standard") is True)
     await db.commit()
     await db.refresh(plan)
     return await vp.voll(db, plan, user)
@@ -299,7 +305,7 @@ async def verlaufsplan_variante_anlegen(
     abschnitte = [{**a, "id": uuid4().hex[:12]} for a in meta.get("abschnitte", [])]
     plan = ContextNode(
         category="knowledge", content_type=vp.TYP, status=ENTWURF,
-        title=f"Jahresverlaufsplan {fach.name} Kl. {quelle.min_grade} {meta.get('schuljahr')} ({daten.name})",
+        title=vp.titel(fach.name, quelle.min_grade, meta.get("schuljahr"), daten.name, False),
         subject_id=quelle.subject_id, min_grade=quelle.min_grade, max_grade=quelle.max_grade,
         read_scope="school", write_scope="subject", write_scope_group_id=quelle.write_scope_group_id,
         owner_pseudonym=user.sub,

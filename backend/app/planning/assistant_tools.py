@@ -2184,6 +2184,10 @@ async def _handle_get_verlaufsplan(args: dict, ctx: ToolContext) -> dict:
     group, plan, voll = erg
     titel_alt, kapitel_alt = await vp.alte_titel(ctx.db, voll)
     aus = {"verlaufsplan": vp.kompakt(voll, titel_alt=titel_alt, kapitel_alt=kapitel_alt)}
+    # Welche Variante die Gruppe fährt: durch ihre Wahl oder die Standardvariante (BJ, F3)
+    aus["variante"] = {"name": plan.metadata_.get("variante") if plan.metadata_ else None,
+                       "standard": bool(plan.metadata_ and plan.metadata_.get("standard") is True),
+                       "durch_wahl": group.verlaufsplan_id == plan.id}
     if voll["lage"] is None:
         aus["vorschau"] = None
         aus["hinweis"] = "Ohne Kalender des Schuljahrs lassen sich keine Einheiten aus dem Plan anlegen."
@@ -2213,7 +2217,9 @@ register_tool(ChatTool(
                 "(Entwurf oder beschlossen): Abschnitte mit Wochen, Daten, Ferien, Kapiteln bzw. "
                 "Lernsequenzen und Notiz, dazu die Stundenbilanz. Unter vorschau steht je Abschnitt "
                 "(nr), ob verlaufsplan_einheiten_anlegen dafür eine Einheit anlegen würde (anlegen) "
-                "und wie viele freie Stunden sie bekäme; sonst der grund: " + _VERLAUFSPLAN_GRUENDE + "."
+                "und wie viele freie Stunden sie bekäme; sonst der grund: " + _VERLAUFSPLAN_GRUENDE + ". "
+                "Unter variante steht, welche Variante die Gruppe fährt (durch_wahl = von der Gruppe gewählt, "
+                "sonst die Standardvariante); unter verlaufsplan.varianten die übrigen der Stufe."
             ),
             "parameters": {"type": "object", "properties": {}, "required": []},
         },

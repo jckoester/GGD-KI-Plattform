@@ -106,3 +106,21 @@ async def test_bilanz_auf_eigener_seite_docx_und_odt():
     # Pandoc nennt die Vorlage nur; definiert wird sie in der Nachbearbeitung
     assert 'style:name="Pagebreak"' in odt and 'fo:break-after="page"' in odt
     assert odt.index('text:style-name="Pagebreak"') < odt.index("Stunden je Kapitel")
+
+
+def test_dateiname_nennt_nur_eine_nicht_standard_variante():
+    k = _k(status="active", beschlossen_am="2025-10-03", lage=None, planungsart="kapitel",
+           abschnitte=[{"titel": "", "wochen": 8, "kapitel_ids": ["k2"]}])
+    assert dateiname({**k, "variante": "Standard", "standard": True}, "pdf") == "jahresverlaufsplan_Mathematik_9_2025-26.pdf"
+    assert dateiname({**k, "variante": "Projekt mit Ökonomie", "standard": False}, "pdf") \
+        == "jahresverlaufsplan_Mathematik_9_2025-26_ProjektmitOekonomie.pdf"
+
+
+def test_kompakt_trägt_variante_und_die_übrigen():
+    v = _voll(variante="Projekt", standard=False, varianten=[
+        {"id": "p1", "variante": "Projekt", "standard": False, "status": "draft"},
+        {"id": "p0", "variante": "Standard", "standard": True, "status": "active"}])
+    k = kompakt(v)
+    assert (k["variante"], k["standard"]) == ("Projekt", False)
+    assert [(x["variante"], x["status"]) for x in k["varianten"]] == [("Projekt", "entwurf"), ("Standard", "beschlossen")]
+

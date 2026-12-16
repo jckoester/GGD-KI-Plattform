@@ -4,7 +4,8 @@
 
 Der Jahresverlaufsplan legt fest, **in welcher Reihenfolge und wie lange** eine Fachschaft die
 Kapitel oder Lernsequenzen ihres Curriculums in einer Klassenstufe unterrichtet. Er gilt für ein
-Schuljahr; für jedes Fach, jede Klassenstufe und jedes Schuljahr gibt es höchstens einen.
+Schuljahr. Für jedes Fach, jede Klassenstufe und jedes Schuljahr gibt es in der Regel einen Plan;
+[Varianten](#varianten) sind die Ausnahme.
 
 > [!NOTE]
 > **Curriculum ≠ Jahresverlaufsplan.** Das **Curriculum** sagt, *was* unterrichtet wird. Der
@@ -26,13 +27,15 @@ Oben wählst du wie bei den Curricula **Meine Fächer**, **Alle Fächer** oder e
 Fach**. Je Fach stehen die Pläne nach Schuljahr — das laufende zuerst, dann das kommende —, je
 Klassenstufe eine Zeile. Daneben steht, ob der Plan beschlossen ist, wie viele Wochen er
 verplant und ob er nach Lernsequenzen oder nach ganzen Kapiteln plant (siehe
-[unten](#sequenz--oder-kapitelgenau)). Pläne vergangener Schuljahre liegen
+[unten](#sequenz--oder-kapitelgenau)). Gibt es zu einer Stufe mehrere Varianten, steht ihr Name
+dabei, und je Plan, wie viele Gruppen ihn fahren. Pläne vergangener Schuljahre liegen
 eingeklappt im **Archiv**.
 
 ## Wer darf was
 
 - **Lesen** können alle Lehrkräfte, auch Entwürfe. Schüler:innen sehen die Pläne nicht.
 - **Anlegen, bearbeiten, beschließen und löschen** kann die **Fachschaft** des Fachs.
+- **Die Variante ihrer Gruppe wählen** können die Lehrkräfte der Gruppe, im Planer.
 - Pläne vergangener Schuljahre sind **nur lesbar**. Als Ausgangspunkt für ein neues Schuljahr
   taugen sie trotzdem (siehe [Übernehmen](#in-ein-anderes-schuljahr-übernehmen)).
 
@@ -157,6 +160,25 @@ Fachschaft **Beschließen** und bestätigt die Rückfrage. Danach heißt er übe
 Absprachen kennzeichnet seine Wochen nicht mehr mit „(Entwurf)“. Ändern geht auch danach, der
 Plan bleibt beschlossen. **Zurücknehmen lässt sich der Beschluss nicht.**
 
+## Varianten
+
+Für eine Klassenstufe kann die Fachschaft **mehrere Varianten** desselben Schuljahrs führen, etwa
+einen Standardplan und eine Variante für ein Projekt. Eine Variante ist eine Kopie eines Plans mit
+eigenem Namen.
+
+- **Anlegen:** Unter dem Plan steht **Variante anlegen**. Gib einen Namen ein; er ist Pflicht. Die Kopie
+  ist ein Entwurf mit denselben Abschnitten, und du änderst sie danach unabhängig vom Original.
+- **Standardvariante:** Genau eine Variante ist die Standardvariante. Gruppen ohne eigene Wahl arbeiten
+  mit ihr. Mit **Als Standardvariante festlegen** wechselst du sie.
+- **Der Beschluss gilt für alle:** Beschließt die Fachschaft, gilt das für alle Varianten dieser Stufe und
+  dieses Schuljahrs zusammen. Ändert jemand eine Variante oder kommt eine neue hinzu, werden alle wieder
+  Entwurf, bis sie erneut beschlossen sind. Ein einzelner Plan ohne weitere Varianten bleibt bei
+  Änderungen beschlossen.
+- **Die Gruppe wählt:** Im Planer ihrer Gruppe wählt die Lehrkraft unter **Variante** eine beschlossene
+  Variante. Entwürfe sind zu sehen, aber nicht wählbar. Ohne Wahl gilt die Standardvariante.
+- **Vergleichen:** Unter den Varianten steht **Varianten im Vergleich**. Die Seite zeigt die Varianten
+  nebeneinander, Woche für Woche. Eine markierte Woche ist eine, in der sich die Varianten unterscheiden.
+
 ## In ein anderes Schuljahr übernehmen
 
 Am Ende der Seite steht der Kasten **Für ein anderes Schuljahr übernehmen** (bei einem Plan
@@ -191,12 +213,17 @@ steht im Kopf der Woche. Von dort legst du auch die Einheiten der Gruppe nach de
 mit Vorschau und Rückgängig —, per Knopf **„Einheiten anlegen …“** oder mit dem
 [Jahresplan-Assistenten](unterrichtsplanung.md#mit-dem-jahresplan-assistenten-planen).
 
+Gibt es für die Stufe mehrere Varianten, steht im Kopf der Leiste die Auswahl **Variante**. Es
+wählbar sind nur beschlossene Varianten (siehe [Varianten](#varianten)).
+
 Statt der Leiste steht dort ein Satz, wenn etwas fehlt:
 
 - „… gibt es im Schuljahr … noch keinen Jahresverlaufsplan der Fachschaft.“ — mit dem Link
   **Jahresverlaufspläne des Fachs**.
 - „Die Klassenstufe dieser Gruppe ist nicht bekannt …“ — mit dem Link **Zu Unterricht**; dort
   trägst du den Jahrgang ein.
+- „… mehrere Varianten, aber keine Standardvariante …“ — mit dem Link **Jahresverlaufspläne des
+  Fachs**; die Fachschaft legt eine Standardvariante fest.
 
 „Einheiten anlegen …“ fehlt, solange der Kalender der Schule für das Schuljahr nicht vorliegt.
 
@@ -214,3 +241,6 @@ Klassenstufe, über der Jahresübersicht (siehe [Im Planer deiner Gruppe](#im-pl
 
 **Kann ein KI-Programm den Plan lesen?** Ja, wenn eine Lehrkraft eines verbunden hat (siehe
 [KI-Programme verbinden](profil.md#ki-programme-verbinden)) — auch Entwürfe, samt Notizen.
+
+**Warum fehlt eine Variante in der Auswahl im Planer?** Dort sind nur beschlossene Varianten wählbar.
+Ist sie noch Entwurf, muss die Fachschaft den Satz beschließen.

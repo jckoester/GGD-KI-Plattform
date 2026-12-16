@@ -216,6 +216,7 @@ async def lies_verlaufsplaene(db: AsyncSession, user, fach: str | None, jahrgang
     return {"verlaufsplaene": [{
         "verlaufsplan_id": str(p.id), "titel": k["titel"], "fach": k["fach"], "stufe": k["stufe"],
         "schuljahr": k["schuljahr"], "status": "entwurf" if p.status == "draft" else "beschlossen",
+        "variante": k["variante"], "standard": k["standard"],
         "beschlossen_am": k["beschlossen_am"], "wochen": k["wochen"],
         "planungsart": "sequenzgenau" if k["planungsart"] == vp.SEQUENZ else "kapitelgenau",
         "archiviert": k["archiviert"],
@@ -548,7 +549,8 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
         "erstem und letztem Schultag, Ferien darin, Thema, Notiz und den Kapiteln bzw. Lernsequenzen des "
         "Curriculums (Titel mit Kennung; puffer = bewusst freie Wochen). Dazu die Ferien des Schuljahrs, "
         "freie Wochen, die Stundenbilanz je Kapitel (Soll aus dem Curriculum, geplant = Wochen × "
-        "Wochenstunden) und Kapitel ohne Abschnitt."))
+        "Wochenstunden) und Kapitel ohne Abschnitt. Gibt es für Fach, Stufe und Schuljahr mehrere Varianten, "
+        "nennt die Antwort die Variante dieses Plans (variante, standard) und alle übrigen (varianten)."))
     async def verlaufsplan_lesen(
         verlaufsplan_id: Annotated[str, Field(description="Kennung aus verlaufsplaene_finden.")],
     ) -> dict:

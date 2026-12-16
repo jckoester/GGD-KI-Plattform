@@ -54,6 +54,12 @@ STANDARD_VARIANTE = "Standard"
 STANDARD_META = {"variante": STANDARD_VARIANTE, "standard": True}
 
 
+def titel(fach_name: str, stufe: int, schuljahr: str, variante: str, standard: bool) -> str:
+    """Der Titel eines Plans: die Variante steht nur dabei, wenn sie nicht die Standardvariante ist."""
+    basis = f"Jahresverlaufsplan {fach_name} Kl. {stufe} {schuljahr}"
+    return basis if standard else f"{basis} ({variante})"
+
+
 EIGENER_WEG = "Jahresverlaufspläne bearbeitest du in ihrer eigenen Ansicht in der Bibliothek."
 
 
@@ -533,6 +539,10 @@ def kompakt(v: dict, *, titel_alt: dict[str, str] | None = None,
         "schuljahr": v.get("schuljahr"), "status": "entwurf" if v.get("status") == ENTWURF else "beschlossen",
         "beschlossen_am": v.get("beschlossen_am"), "archiviert": v.get("archiviert", False),
         "planungsart": "sequenzgenau" if art == SEQUENZ else "kapitelgenau",
+        "variante": v.get("variante"), "standard": bool(v.get("standard")),
+        "varianten": [{"verlaufsplan_id": str(x["id"]), "variante": x["variante"], "standard": bool(x["standard"]),
+                       "status": "entwurf" if x["status"] == ENTWURF else "beschlossen"}
+                      for x in v.get("varianten") or []],
         "wochenstunden": v.get("wochenstunden"), "abschnitte": abschnitte,
         # Ein Band-Curriculum (7/8): „Soll“ gilt fürs ganze Band (wie `VerlaufsplanBilanz`)
         "band": any(c.get("band") for c in v.get("curricula") or []),

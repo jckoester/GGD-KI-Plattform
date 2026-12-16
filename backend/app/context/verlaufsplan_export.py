@@ -148,7 +148,11 @@ def dateiname(k: dict, fmt: str) -> str:
     roh = unicodedata.normalize("NFKD", (k.get("fach") or "plan").translate(_UMLAUTE))
     fach = "".join(c for c in roh.encode("ascii", "ignore").decode() if c.isalnum()) or "plan"
     sj = (k.get("schuljahr") or "").replace("/", "-")
-    return f"jahresverlaufsplan_{fach}_{k.get('stufe')}_{sj}.{fmt}"
+    var = ""
+    if k.get("variante") and not k.get("standard"):
+        roh_v = unicodedata.normalize("NFKD", str(k["variante"]).translate(_UMLAUTE))
+        var = "_" + ("".join(c for c in roh_v.encode("ascii", "ignore").decode() if c.isalnum()) or "variante")
+    return f"jahresverlaufsplan_{fach}_{k.get('stufe')}_{sj}{var}.{fmt}"
 
 
 # ── PDF ───────────────────────────────────────────────────────────────────────

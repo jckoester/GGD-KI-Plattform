@@ -477,4 +477,8 @@ async def test_standard_wechseln_und_geschwister(db, welt):
         assert sorted((p["variante"], p["standard"]) for p in liste) == [("Projekt", True), ("Standard", False)]
         # Ein zweiter Aufruf ändert nichts
         assert (await c.post(f"/context/verlaufsplaene/{v['id']}/standard")).status_code == 200
+        # Der Titel nennt die Variante nur, solange sie nicht Standard ist
+        titel = {p["variante"]: p["titel"] for p in liste}
+        assert titel["Standard"] == f"Jahresverlaufsplan {welt['fach'].name} Kl. 9 2025/26 (Standard)"
+        assert titel["Projekt"] == f"Jahresverlaufsplan {welt['fach'].name} Kl. 9 2025/26"
 

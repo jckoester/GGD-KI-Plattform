@@ -109,3 +109,32 @@ async def test_rueckgaengig_ueber_weitere_aenderungen_bis_zum_anlegen(db, welt, 
     assert erstes["ok"] is True
     zweites = await at._handle_undo_last_change({}, ctx)
     assert "verlaufsplan_anlegen_zuruecknehmen" in zweites["error"] and zweites["lauf_id"] == erg["lauf_id"]
+
+
+async def test_variante_der_gruppe_im_assistenten_und_mcp(db, welt, heute):
+    from app.mcp.werkzeuge import lies_verlaufsplaene
+    from tests.integration.test_verlaufsplan_gruppe import _variante
+
+    std = (await _anlegen(db, welt)).json()
+    projekt = await _variante(db, welt, "Projekt", status="active")
+    g = await _gruppe(db, welt)
+    ctx = _ctx(db, g)
+
+    # Ohne Wahl: die Standardvariante, nicht durch Wahl
+    aus = await at._handle_get_verlaufsplan({}, ctx)
+    assert aus["variante"] == {"name": "Standard", "standard": True, "durch_wahl": False}
+    assert {v["variante"] for v in aus["verlaufsplan"]["varianten"]} == {"Standard", "Projekt"}
+
+    # Gewählt: die Gruppe fährt die Variante
+    g.verlaufsplan_id = projekt.id
+    await db.flush()
+    aus = await at._handle_get_verlaufsplan({}, ctx)
+    assert aus["variante"] == {"name": "Projekt", "standard": False, "durch_wahl": True}
+    assert aus["verlaufsplan"]["variante"] == "Projekt"
+
+    # MCP-Liste nennt Variante und Standard je Plan
+    liste = await lies_verlaufsplaene(db, _lk(), welt["fach"].name, None, None)
+    zeilen = {z["variante"]: z for z in liste["verlaufsplaene"] if z["schuljahr"] == "2025/26"}
+    assert zeilen["Standard"]["standard"] is True and zeilen["Projekt"]["standard"] is False
+    assert std["id"]
+

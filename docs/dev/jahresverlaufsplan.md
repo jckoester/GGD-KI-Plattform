@@ -205,6 +205,31 @@ Kapitel nennt. Die Zeitprüfung liest die Pläne über `absprachen.zeitspannen` 
 [Curriculum-Entwurf](curriculum-entwurf.md#absprachen-zwischen-fächern-seit-063). Das Thema
 eines Abschnitts folgt der ersten Wahl (`themaNachWahl` in `lib/verlaufsplan.js`).
 
+## Varianten (BJ)
+
+Je Fach, Stufe und Schuljahr kann es mehrere Pläne geben, die Varianten. Sie unterscheiden sich über
+`metadata.variante` (Name) und `metadata.standard` (genau eine je Stufe und Schuljahr ist die
+Standardvariante, Index `uq_context_nodes_verlaufsplan_standard`). Der Titel nennt die Variante nur,
+solange sie nicht Standard ist.
+
+- **Wahl der Gruppe:** `groups.verlaufsplan_id` ohne Fremdschlüssel (Alembic 0125). Die Regel steht in
+  `plan_der_gruppe`: gewählte Variante, sonst Standard, sonst Grund `variante_waehlen`. Zeigt die ID ins
+  Leere, fällt die Gruppe auf die Standardvariante zurück. Ein Fremdschlüssel würde ein
+  `TRUNCATE context_nodes … CASCADE` in den Integrationstests bis in `groups` durchreichen.
+- **Beschluss gesammelt:** Der Beschluss gilt für alle Varianten eines Satzes. Eine Änderung an einer
+  Variante oder eine neue Variante setzt einen Satz mit mehreren Varianten auf Entwurf zurück. Ein einzelner
+  Plan bleibt bei Änderungen beschlossen.
+- **Endpunkte:** `POST …/{id}/variante` (Kopie, Name Pflicht), `POST …/{id}/standard`,
+  `PUT /planning/groups/{id}/verlaufsplan/variante` (nur beschlossene Varianten des Fachs, der Stufe und
+  des laufenden Schuljahrs; `null` = Standard). Die Lesefassung der Gruppe liefert `varianten` und
+  `verlaufsplan_id`.
+- **Programme und Export:** Der kompakte Plan (`kompakt`, MCP `verlaufsplan_lesen`) trägt `variante`,
+  `standard` und `varianten`. Die Liste (`verlaufsplaene_finden`) nennt Variante und Standard je Plan.
+  Der Export-Dateiname trägt die Variante, wenn sie nicht Standard ist. Der Assistent (`get_verlaufsplan`)
+  nennt unter `variante` die Variante der Gruppe und ob sie durch Wahl gilt (`durch_wahl`).
+- **Oberfläche:** Auswahl im Planer, Abschnitt „Varianten“ auf der Plan-Seite, Gruppenzahl je Plan in der
+  Liste, Vergleich unter `/knowledge/year-plans/vergleich` (Jahresablauf nach Kalenderwochen).
+
 ## Tests
 
 - `tests/unit/test_verlaufsplan_zeit.py` — Zeitrechnung auf dem Kalender 2025/26, Ränder, Bilanz, Ablaufleiste, Puffer
