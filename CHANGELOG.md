@@ -3,10 +3,11 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
-## [Unreleased]
+## [0.90.0] – 2026-12-16
 
 ### Geändert
 
+- Formulierungen zur Kriseneinsicht präzisiert.
 - Inhaltsrichtlinie (CSP): Die App setzt sie selbst, mit Hash für das Startskript. Skripte und Stile von fremden
   Adressen werden blockiert; Bilder nur von der eigenen Adresse. nginx setzt keine eigene Richtlinie mehr.
 - Chat-Drossel: Schüler:innen 10 Anfragen je Minute, Lehrkräfte und Admins 60.
