@@ -3,6 +3,13 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
+## [0.91.0] – 2026-12-16
+
+### Geändert
+
+- Produktseite: neue Texte, neue Seiten für Lernen, Unterrichten, Verantworten und Betreiben.
+- Doku: „4-Augen-Einsicht“ heißt jetzt „Krisen-Einsicht“.
+
 ## [0.90.0] – 2026-12-16
 
 ### Geändert

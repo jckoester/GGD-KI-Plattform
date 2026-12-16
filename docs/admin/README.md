@@ -92,7 +92,7 @@ Für eine vollständige Neuinstallation diese Schritte der Reihe nach durchführ
 ### Wartung
 
 - [Updates & Wartung](updates-und-wartung.md) — Updates, Betrieb überwachen (System-Status, Mail bei Problemen, seit 0.76), Speicherplatz freigeben, Schuljahreswechsel, Troubleshooting
-- [Rückmeldungen sichten](feedback.md) — Triage des Feedback-Kanals: Issue-Referenz, bekannte Probleme, Zweckbindung der Kontaktangabe, Abgrenzung zur 4-Augen-Einsicht, Löschfristen; Auswertung der Antwortbewertung (`/statistics/ratings`)
+- [Rückmeldungen sichten](feedback.md) — Triage des Feedback-Kanals: Issue-Referenz, bekannte Probleme, Zweckbindung der Kontaktangabe, Abgrenzung zur Krisen-Einsicht, Löschfristen; Auswertung der Antwortbewertung (`/statistics/ratings`)
 - [Vorab-Suche beobachten](vorab-statistik.md) — Statistik unter `/statistics/vorab`: was der Wissensspeicher vorlegt und anbietet, was nachgeschlagen wird
 
 ### Runbooks

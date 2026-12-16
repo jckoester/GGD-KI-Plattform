@@ -404,7 +404,7 @@ def vorbau(ziel: Path = ZIEL, entwuerfe: bool = False) -> int:
     if ziel.exists():
         shutil.rmtree(ziel)
     shutil.copytree(SEITEN, ziel)
-    if entwuerfe:
+    if entwuerfe and ENTWUERFE.exists():  # leer, seit alle Einstiege veröffentlicht sind — git führt keine leeren Ordner
         shutil.copytree(ENTWUERFE, ziel, dirs_exist_ok=True)
     _katex_kopieren(ziel / "assets" / "katex")
     if HILFE_BILDER.exists():

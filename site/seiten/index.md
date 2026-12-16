@@ -6,9 +6,13 @@ hide:
 
 # {{plattform}}
 
-**Eine selbst gehostete KI-Plattform für Schulen.** Schüler:innen und Lehrkräfte arbeiten mit
-großen Sprachmodellen — im Chat, mit Assistenten für Fächer und Tätigkeiten, mit Werkzeugen für
-Unterrichtsplanung und Schulcurricula. Betrieben wird sie von der Schule selbst, auf eigenem Server.
+**KI für die Schule, die den eigenen Unterricht kennt — betrieben von der Schule selbst.**
+
+Schüler:innen und Lehrkräfte arbeiten mit großen Sprachmodellen: im Chat, mit Assistenten für
+Fächer und Tätigkeiten, mit Werkzeugen für Unterrichtsplanung und Schulcurricula. Was Lehrkräfte
+planen, ist der Kontext, aus dem der Chat ihrer Schüler:innen antwortet.
+
+![Antwort im Chat des Fachs Chemie, die Oxidation so erklärt, wie die Fachschaft den Begriff für Klasse 8 hinterlegt hat](bilder/lernen/l2-2-antwort.png)
 
 <div class="grid cards" markdown>
 
@@ -32,6 +36,50 @@ Unterrichtsplanung und Schulcurricula. Betrieben wird sie von der Schule selbst,
 
 </div>
 
+## Vier Blickwinkel
+
+Was die Plattform im Alltag leistet — und wo ihre Grenzen liegen.
+
+<div class="grid cards" markdown>
+
+-   **Lernen**
+
+    ---
+
+    Für Schüler:innen und Eltern: üben, ohne dass die Lösung verraten wird; Antworten in der
+    Sprache des eigenen Unterrichts; und die Frage, wer mitliest.
+
+    [→ Lernen](lernen.md)
+
+-   **Unterrichten**
+
+    ---
+
+    Für Fachschaften und Lehrkräfte: vom Curriculum über den Jahresverlaufsplan bis zum
+    Stundenentwurf — in der Plattform oder im eigenen KI-Programm.
+
+    [→ Unterrichten](unterrichten.md)
+
+-   **Verantworten**
+
+    ---
+
+    Für Schulleitung, Datenschutz und Schulträger: welche Daten wohin gehen, was es höchstens
+    kostet, was die Schule selbst festlegt.
+
+    [→ Verantworten](verantworten.md)
+
+-   **Betreiben**
+
+    ---
+
+    Für die Schul-IT: eigener Server, Modelle und Anbieter jederzeit wechselbar, offener
+    Quellcode.
+
+    [→ Betreiben](betreiben.md)
+
+</div>
+
 ## Schulwissen vor Modellwissen
 
 Die Vorbereitung der Lehrkräfte und das Lernen der Schüler:innen greifen ineinander.
@@ -49,6 +97,12 @@ wird das.
 
 Die KI greift zuerst auf das zurück, was die Schule weiß — und erst dann auf das, was das Modell
 weiß.
+
+## Was sie ist — und was nicht
+
+Die Plattform ist ein Arbeitswerkzeug für Unterricht und Lernen. Sie ist kein Lernprogramm, das
+Unterricht ersetzt, keine Bewertungssoftware und kein Ort, an dem Lehrkräfte sehen, was ihre
+Schüler:innen eine KI fragen.
 
 > [!NOTE]
 > Diese Seite beschreibt die **Software**. Was an einer bestimmten Schule gilt — Regeln,
@@ -84,12 +138,6 @@ weiß.
     [→ Zum Mitentwickeln](dev/index.md)
 
 </div>
-
-## Mehr ab Februar 2027
-
-Hier entstehen Beschreibungen aus vier Blickwinkeln: **Lernen**, **Unterrichten**,
-**Verantworten** und **Betreiben** — was die Plattform im Alltag leistet und wo ihre Grenzen
-liegen.
 
 ## Offener Quellcode
 

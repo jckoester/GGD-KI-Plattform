@@ -39,7 +39,7 @@ Der Prüflauf (`scripts/test.sh`) führt die Tests in `site/tests/` immer aus, B
 |---|---|
 | `site/mkdocs.yml` | Konfiguration; der **Name der Software** (`site_name`) |
 | `site/seiten/` | veröffentlichte Produktseiten: Startseite, Impressum, Datenschutz, `assets/` |
-| `site/entwuerfe/` | Einstiege Lernen, Unterrichten, Verantworten, Betreiben — nicht veröffentlicht |
+| `site/entwuerfe/` | Seiten in Arbeit — nicht veröffentlicht. Leer (und dann nicht im Repository), seit die vier Einstiege Lernen, Unterrichten, Verantworten, Betreiben in `site/seiten/` liegen |
 | `site/overrides/` | Vorlagen, die das Theme ersetzen (Fußzeile) |
 | `site/vorbau.py` | schreibt `site/build/docs` aus `seiten/` und `docs/` |
 | `site/diagramme.mjs` | Mermaid → SVG mit Pele, vom Vorbau aufgerufen |
