@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     ENTWURF_HINWEIS, ENTWURF_NUR_LESEN, PUFFER_TITEL, pufferUmschalten, abschnittFarbe, bezugText, entwurfHinweis, bezugsfeld, bilanzStand, dauerVorschlag, einheiten, hinweise, neuerAbschnitt, schuljahreZumAnlegen, tagText, teilen,
     umsetzen, verschieben, wochenBisZuDenFerien, wochenText, zeitraumText, zumSpeichern, spurKopf, spurOhnePlan, wochenThemen, vorschauSumme, GRUND_TEXT, anlegenKnopf, laufMeldung, vorschlagHinweise, vorschlagStand,
-    planTitel, variantenWahl, gewaehlterWert, zeilenZusatz, vergleich,
+    planTitel, variantenWahl, gewaehlterWert, zeilenZusatz, jahresablauf,
 } from './verlaufsplan.js'
 import { ueColorIndex } from './planner.js'
 
@@ -363,46 +363,62 @@ describe('Varianten (BJ, Schritt 4)', () => {
     })
 })
 
-describe('Vergleich der Varianten (BJ, Schritt 4b)', () => {
+describe('Jahresablauf der Varianten (BJ, Schritt 4c)', () => {
     const curricula = [{ kapitel: [
         { id: 'k1', titel: 'Ähnlichkeit', sequenzen: [] },
         { id: 'k2', titel: 'Pythagoras', sequenzen: [] },
-        { id: 'k3', titel: 'Funktionen', sequenzen: [] },
     ] }]
-    const lage = (abschnitte) => ({ belegt: 9, unterrichtswochen: 10, frei: 1, abschnitte })
-    const std = {
-        id: 'a', variante: 'Standard', standard: true, status: 'active', gruppen: 2, curricula, planungsart: 'kapitel',
-        abschnitte: [{ wochen: 4, kapitel_ids: ['k1'] }, { wochen: 6, kapitel_ids: ['k2'] }],
-        lage: lage([{ beginn: '2025-09-15', ende: '2025-10-10' }, { beginn: '2025-10-13', ende: '2025-11-14' }]),
-    }
-    const projekt = {
-        id: 'b', variante: 'Projekt', standard: false, status: 'draft', gruppen: 1, curricula, planungsart: 'kapitel',
-        abschnitte: [{ wochen: 4, kapitel_ids: ['k1'] }, { wochen: 3, kapitel_ids: ['k3'] }, { wochen: 2, puffer: true }],
-        lage: lage([{ beginn: '2025-09-15', ende: '2025-10-10' }, { beginn: '2025-10-13', ende: '2025-10-31' }, { beginn: '2025-11-03', ende: '2025-11-07' }]),
-    }
+    const woche = (nr) => ({ nr, montag: new Date(Date.UTC(2025, 8, 15 + (nr - 1) * 7)).toISOString().slice(0, 10) })
+    const wochen = Array.from({ length: 6 }, (_, i) => woche(i + 1))
+    const lage = (abschnitte, ferien = []) => ({ belegt: 6, unterrichtswochen: 6, frei: 0, wochen, ferien, abschnitte })
+    const plan = (extra) => ({ curricula, planungsart: 'kapitel', ...extra })
+    // Standard: k1 in Woche 1–3, k2 in 4–6
+    const std = plan({ id: 'a', variante: 'Standard', standard: true, status: 'active', gruppen: 2,
+        abschnitte: [{ id: 'x', wochen: 3, kapitel_ids: ['k1'] }, { id: 'y', wochen: 3, kapitel_ids: ['k2'] }],
+        lage: lage([{ id: 'x', von_woche: 1, bis_woche: 3 }, { id: 'y', von_woche: 4, bis_woche: 6 }],
+            [{ name: 'Herbstferien', nach_woche: 3 }]) })
+    // Projekt: k2 zuerst, k1 danach; Woche 1–2 teilen sich nichts
+    const projekt = plan({ id: 'b', variante: 'Projekt', standard: false, status: 'draft', gruppen: 1,
+        abschnitte: [{ id: 'p', wochen: 3, kapitel_ids: ['k2'] }, { id: 'q', wochen: 3, kapitel_ids: ['k1'] }],
+        lage: lage([{ id: 'p', von_woche: 1, bis_woche: 3 }, { id: 'q', von_woche: 4, bis_woche: 6 }]) })
 
-    it('Spalten: Standard zuerst benannt, mit Gruppen und Lage', () => {
-        const v = vergleich([std, projekt])
-        expect(v.spalten.map((s) => [s.name, s.gruppen, s.belegt])).toEqual([['Standardvariante', 2, 9], ['Projekt', 1, 9]])
+    it('Spalten und Kalenderwochen', () => {
+        const j = jahresablauf([std, projekt])
+        expect(j.spalten.map((s) => [s.name, s.gruppen])).toEqual([['Standardvariante', 2], ['Projekt', 1]])
+        expect(j.wochen.map((w) => w.kw)).toEqual(['38', '39', '40', '41', '42', '43'].map((n) => `KW\u00a0${n}`))
     })
 
-    it('Zeilen je Kapitel, gleiche Zeilen als gleich, fehlende Kapitel als leere Zelle', () => {
-        const { zeilen } = vergleich([std, projekt])
-        const zeile = (id) => zeilen.find((z) => z.kapitelId === id)
-        expect(zeile('k1').gleich).toBe(true)
-        expect(zeile('k1').zellen[0].wochen).toBe(4)
-        expect(zeile('k2').zellen[1]).toBeNull()
-        expect(zeile('k2').gleich).toBe(false)
-        expect(zeile('k3').zellen[0]).toBeNull()
-        expect(zeile('k3').titel).toBe('Funktionen')
+    it('Zellen laufen über ihre Wochen; die erste Woche ist als Start markiert', () => {
+        const j = jahresablauf([std, projekt])
+        expect(j.wochen[0].zellen[0]).toMatchObject({ titel: 'Ähnlichkeit', start: true })
+        expect(j.wochen[1].zellen[0]).toMatchObject({ titel: 'Ähnlichkeit', start: false })
+        expect(j.wochen[0].zellen[1]).toMatchObject({ titel: 'Pythagoras', start: true })
     })
 
-    it('Puffer stehen in einer eigenen Zeile „ohne Kapitel“, der Zeitraum fasst die Abschnitte zusammen', () => {
-        const { zeilen } = vergleich([std, projekt])
-        const ohne = zeilen.find((z) => z.kapitelId === null)
-        expect(ohne.zellen).toEqual([null, { wochen: 2, zeitraum: '03.11.–07.11.' }])
-        const k1 = zeilen.find((z) => z.kapitelId === 'k1')
-        expect(k1.zellen[0].zeitraum).toBe('15.09.–10.10.')
+    it('Unterschied je Woche, wenn die Varianten dort verschiedene Kapitel haben', () => {
+        const j = jahresablauf([std, projekt])
+        expect(j.wochen.map((w) => w.unterschied)).toEqual([true, true, true, true, true, true])
+        // Gleiche Reihenfolge: keine Unterschiede
+        const gleich = jahresablauf([std, plan({ id: 'c', variante: 'Gleich', standard: false, status: 'draft',
+            abschnitte: std.abschnitte, lage: std.lage })])
+        expect(gleich.wochen.every((w) => !w.unterschied)).toBe(true)
+    })
+
+    it('Eine Variante ohne Abschnitt in einer Woche ist ein Unterschied', () => {
+        const kurz = plan({ id: 'd', variante: 'Kurz', standard: false, status: 'draft',
+            abschnitte: [{ id: 'x', wochen: 2, kapitel_ids: ['k1'] }],
+            lage: lage([{ id: 'x', von_woche: 1, bis_woche: 2 }]) })
+        const j = jahresablauf([std, kurz])
+        expect(j.wochen[0].unterschied).toBe(false)
+        expect(j.wochen[2].zellen[1]).toBeNull()
+        expect(j.wochen[2].unterschied).toBe(true)
+    })
+
+    it('Ferien nach der Woche, mit der sie beginnen', () => {
+        expect(jahresablauf([std, projekt]).ferien).toEqual({ 3: ['Herbstferien'] })
+    })
+
+    it('Ohne Kalender keine Wochen', () => {
+        expect(jahresablauf([std, { ...projekt, lage: null }]).wochen).toEqual([])
     })
 })
-

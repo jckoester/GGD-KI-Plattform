@@ -6,7 +6,7 @@
  * Reihenfolge und Dauer, der Server legt ihn auf den Kalender des Schuljahrs und liefert die
  * Lage mit (`lage`). Hier liegt nur, was die Oberfläche daraus macht.
  */
-import { ueColorIndex } from './planner.js'
+import { kwLabel, ueColorIndex } from './planner.js'
 
 /** Richtgröße eines Abschnitts (BD F2): mehr ist erlaubt, wird aber gekennzeichnet. */
 export const RICHTGROESSE = 6
@@ -430,12 +430,14 @@ export function laufMeldung(lauf) {
 }
 
 /**
- * Die Varianten eines Satzes gegenübergestellt (BJ, Schritt 4b): Zeilen sind die Kapitel der Stufe,
- * Spalten die Varianten. Eine Zelle nennt Wochen und Zeitraum des Kapitels in dieser Variante; sie
- * fehlt, wenn die Variante das Kapitel nicht nennt. Abschnitte ohne Kapitel (Puffer, freie) stehen
- * in einer Zeile „ohne Kapitel“. `plaene` sind volle Pläne (von `getVerlaufsplan`), je mit `gruppen`.
+ * Der Jahresablauf der Varianten eines Satzes nebeneinander (BJ, Schritt 4c): Zeilen sind die
+ * Unterrichtswochen des Schuljahrs (nach Kalenderwoche, wie im Jahresplan), Spalten die Varianten.
+ * Eine Zelle ist der Abschnitt, der in dieser Woche läuft; `start` markiert seine erste Woche. Eine
+ * Zeile ist `unterschied`, wenn die Varianten in dieser Woche nicht dasselbe Kapitel (bzw. nicht
+ * denselben Abschnitt) haben oder eine von ihnen dort frei ist. `ferien[nr]` nennt die Ferien, die
+ * nach Woche `nr` beginnen. `plaene` sind volle Pläne, je mit `gruppen`; ohne Kalender leer.
  */
-export function vergleich(plaene) {
+export function jahresablauf(plaene) {
     const spalten = plaene.map((p) => ({
         id: p.id,
         name: p.standard ? 'Standardvariante' : p.variante,
@@ -446,50 +448,41 @@ export function vergleich(plaene) {
         unterrichtswochen: p.lage?.unterrichtswochen ?? null,
         frei: p.lage?.frei ?? null,
     }))
-    const titel = {}
-    const reihenfolge = []
-    const zellen = new Map()   // Zeilenschlüssel → { spalteId → { wochen, beginn, ende } }
-    const ohneKapitel = '__ohne__'
-    for (const p of plaene) {
-        const e = einheiten(p.curricula)
-        Object.assign(titel, e.titel)
-        for (const id of e.kapitelReihenfolge) if (!reihenfolge.includes(id)) reihenfolge.push(id)
+    const kalender = plaene.every((p) => p.lage)
+    if (!kalender || !plaene.length) return { spalten, wochen: [], ferien: {} }
+
+    const wochenQuelle = plaene[0].lage.wochen ?? []
+    const jeVariante = plaene.map((p) => {
+        const { kapitelReihenfolge, kapitelVon, titel } = einheiten(p.curricula)
+        const zellen = {}
         ;(p.abschnitte ?? []).forEach((a, i) => {
-            const la = p.lage?.abschnitte?.[i]
-            const kapitel = a.puffer ? [] : (p.planungsart === 'sequenz'
-                ? [...new Set((a.sequenz_ids ?? []).map((sq) => e.kapitelVon[sq]).filter(Boolean))]
-                : (a.kapitel_ids ?? []).map(String))
-            const schluessel = kapitel.length ? kapitel : [ohneKapitel]
-            for (const k of schluessel) {
-                if (!zellen.has(k)) zellen.set(k, {})
-                const z = zellen.get(k)
-                const alt = z[p.id]
-                z[p.id] = {
-                    wochen: (alt?.wochen ?? 0) + Number(a.wochen || 0),
-                    beginn: pickMin(alt?.beginn, la?.beginn),
-                    ende: pickMax(alt?.ende, la?.ende),
-                }
+            const lage = p.lage.abschnitte?.[i]
+            if (!lage) return
+            const kapitel = a.puffer ? null : erstesKapitel(a, p.planungsart, kapitelVon)
+            const zelle = {
+                titel: a.titel || (a.puffer ? 'Puffer' : bezugText(a, p.planungsart, titel)),
+                farbe: a.puffer ? null : abschnittFarbe(a, kapitelReihenfolge, { planungsart: p.planungsart, kapitelVon }),
+                puffer: !!a.puffer,
+                schluessel: kapitel ? `k:${kapitel}` : `a:${a.id ?? i}`,
+            }
+            for (let nr = lage.von_woche; nr <= lage.bis_woche; nr++) {
+                zellen[nr] = { ...zelle, start: nr === lage.von_woche }
             }
         })
-    }
-    const schluessel = [...reihenfolge.filter((k) => zellen.has(k)),
-        ...[...zellen.keys()].filter((k) => !reihenfolge.includes(k) && k !== ohneKapitel),
-        ...(zellen.has(ohneKapitel) ? [ohneKapitel] : [])]
-    const zeilen = schluessel.map((k) => {
-        const zelle = (id) => {
-            const z = zellen.get(k)[id]
-            return z ? { wochen: z.wochen, zeitraum: zeitraumText({ beginn: z.beginn, ende: z.ende }) } : null
-        }
-        const werte = spalten.map((sp) => zelle(sp.id))
-        const gleich = werte.every((w) => w && werte[0] && w.wochen === werte[0].wochen && w.zeitraum === werte[0].zeitraum)
-        return {
-            kapitelId: k === ohneKapitel ? null : k,
-            titel: k === ohneKapitel ? 'ohne Kapitel (Puffer, freie Abschnitte)' : (titel[k] ?? 'nicht mehr im Curriculum'),
-            zellen: werte,
-            gleich,
-        }
+        return zellen
     })
-    return { spalten, zeilen }
+
+    const wochen = wochenQuelle.map((w) => {
+        const zellen = jeVariante.map((z) => z[w.nr] ?? null)
+        const schluessel = new Set(zellen.map((z) => z?.schluessel ?? ''))
+        return { nr: w.nr, kw: kwLabel(w.montag), unterschied: schluessel.size > 1, zellen }
+    })
+    const ferien = {}
+    for (const f of plaene[0].lage.ferien ?? []) {
+        if (f.nach_woche == null) continue
+        ;(ferien[f.nach_woche] ??= []).push(f.name)
+    }
+    return { spalten, wochen, ferien }
 }
 
 /** Stufen, zu denen es in einer Liste mehr als einen Plan gibt (Varianten; Verweis „vergleichen“). */
@@ -499,15 +492,4 @@ export function stufenMitVarianten(plaene) {
     return Object.keys(zahl).filter((s) => zahl[s] > 1).map(Number).sort((a, b) => a - b)
 }
 
-function pickMin(a, b) {
-    if (!a) return b ?? null
-    if (!b) return a
-    return a <= b ? a : b
-}
-
-function pickMax(a, b) {
-    if (!a) return b ?? null
-    if (!b) return a
-    return a >= b ? a : b
-}
 
