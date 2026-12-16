@@ -11,7 +11,7 @@
 buckets:
   pii_scan: { limit: 30, window: 60 }   # lokaler spaCy-Scan (CPU-intensiv)
   upload:   { limit: 20, window: 60 }   # Datei-Upload (bis 10 MB je Datei)
-  chat:     { limit: 60, window: 60 }   # Chat-/LLM-Anfragen
+  chat:     { limit: 10, window: 60 }   # Chat-/LLM-Anfragen je Schüler:in (ADR-010); Lehrkräfte und Admins siehe roles
   # Zugangstoken: gezählt je Token, nicht je Person — sonst sperrt eine
   # durchdrehende Sync-Schleife die Lehrkraft aus ihrem eigenen Browser aus.
   # Der erste vollständige Spiegel eines Schuljahres braucht einige hundert
@@ -41,4 +41,6 @@ buckets:
 # Rollen-Overrides (optional) — z. B. Lehrkräfte großzügiger:
 roles:
   teacher:
-    chat: { limit: 120, window: 60 }
+    chat: { limit: 60, window: 60 }
+  admin:
+    chat: { limit: 60, window: 60 }   # Admins ohne Lehrkraft-Rolle behalten die bisherigen 60/min
