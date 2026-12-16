@@ -6,7 +6,7 @@ import uuid
 
 import pytest
 
-from app.db.models import Group, GroupMembership
+from app.db.models import ContextNode, Group, GroupMembership
 
 from tests.integration.test_verlaufsplan_endpunkte import (  # noqa: F401 — Fixtures
     FS, LK, TOKEN, _anlegen, _client, _person, db, welt,
@@ -419,3 +419,61 @@ async def test_anlegen_mit_auslassen_und_eigenem_titel(db, welt, monkeypatch):
     assert [(x["nr"], x["anlegen"]) for x in v] == [(1, False), (2, True), (3, False)]
     # Alles ausgelassen: nichts, auch kein Snapshot-Lauf
     assert (await vg.anlegen(db, g, pg.plan, voll, _lk(), auslassen=[2]))["lauf_id"] is None
+
+
+async def _variante(db, welt, name, *, standard=False, schuljahr="2025/26", stufe=9):
+    """Ein Plan als Variante neben der Standardvariante (Päckchen BJ, Schritt 2)."""
+    knoten = ContextNode(
+        category="knowledge", content_type="verlaufsplan", title=f"Plan {name}", status="draft",
+        subject_id=welt["fach"].id, min_grade=stufe, max_grade=stufe, read_scope="school",
+        write_scope="private", owner_pseudonym="test",
+        metadata_={"schuljahr": schuljahr, "abschnitte": [], "variante": name, "standard": standard},
+    )
+    db.add(knoten)
+    await db.flush()
+    return knoten
+
+
+async def test_gewaehlte_variante_gilt(db, welt):
+    await _anlegen(db, welt)
+    projekt = await _variante(db, welt, "Projekt")
+    g = await _gruppe(db, welt)
+    g.verlaufsplan_id = projekt.id
+    await db.flush()
+    d = (await _lesen(db, g)).json()
+    assert (d["plan"]["id"], d["grund"]) == (str(projekt.id), None)
+
+
+async def test_ohne_wahl_gilt_standardvariante(db, welt):
+    standard = (await _anlegen(db, welt)).json()
+    await _variante(db, welt, "Projekt")
+    g = await _gruppe(db, welt)
+    assert (await _lesen(db, g)).json()["plan"]["id"] == standard["id"]
+
+
+async def test_geloeschte_wahl_faellt_auf_standard_zurueck(db, welt):
+    standard = (await _anlegen(db, welt)).json()
+    g = await _gruppe(db, welt)
+    g.verlaufsplan_id = uuid.uuid4()  # zeigt ins Leere
+    await db.flush()
+    assert (await _lesen(db, g)).json()["plan"]["id"] == standard["id"]
+
+
+async def test_wahl_aus_anderem_schuljahr_zaehlt_nicht(db, welt):
+    standard = (await _anlegen(db, welt)).json()
+    anderes = await _variante(db, welt, "Projekt", schuljahr="2026/27")
+    g = await _gruppe(db, welt)
+    g.verlaufsplan_id = anderes.id
+    await db.flush()
+    assert (await _lesen(db, g)).json()["plan"]["id"] == standard["id"]
+
+
+async def test_mehrere_varianten_ohne_standard_verlangen_eine_wahl(db, welt):
+    await _variante(db, welt, "A")
+    b = await _variante(db, welt, "B")
+    g = await _gruppe(db, welt)
+    d = (await _lesen(db, g)).json()
+    assert (d["plan"], d["grund"]) == (None, "variante_waehlen")
+    g.verlaufsplan_id = b.id
+    await db.flush()
+    assert (await _lesen(db, g)).json()["plan"]["id"] == str(b.id)

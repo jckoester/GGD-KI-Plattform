@@ -5,8 +5,10 @@ Welcher Plan zu einer Gruppe gehört (FB2, Jan 26.11.2026): der Plan ihres **Fac
 Vorlage. Die Stufe kommt aus :func:`app.groups.jahrgang.jahrgang_aus` (Festlegung, sonst die
 kleinste Klasse, sonst der Name); ohne erkennbare Stufe gibt es keinen Plan, nur einen Hinweis.
 
-Die Wahl steht bewusst in **einer** Funktion (:func:`plan_der_gruppe`): Bekommen Pläne später
-Varianten (Todo, Jan 26.11.2026), wählt die Gruppe hier ihre Variante.
+Die Wahl steht bewusst in **einer** Funktion (:func:`plan_der_gruppe`). Gibt es mehrere Varianten
+(Päckchen BJ), gilt: die von der Gruppe gewählte (`groups.verlaufsplan_id`), sonst die
+Standardvariante, sonst „Variante wählen“. Zeigt die gewählte ID ins Leere (gelöschte Variante,
+anderes Schuljahr), fällt die Wahl auf die Standardvariante zurück.
 """
 from __future__ import annotations
 
@@ -25,6 +27,8 @@ from app.planning.curriculum_resolver import _group_grade
 
 #: Warum eine Gruppe keinen Plan hat — die Oberfläche formuliert den Satz dazu.
 KEIN_FACH, KEINE_STUFE, KEIN_PLAN = "kein_fach", "keine_stufe", "kein_plan"
+#: Mehrere Varianten, aber weder gewählt noch eine Standardvariante.
+VARIANTE_WAEHLEN = "variante_waehlen"
 
 
 @dataclass
@@ -42,16 +46,24 @@ async def plan_der_gruppe(db: AsyncSession, group: Group) -> PlanDerGruppe:
     stufe = await _group_grade(db, group)
     if stufe is None:
         return PlanDerGruppe(schuljahr, None, None, KEINE_STUFE)
-    plan = (await db.execute(
+    plaene = (await db.execute(
         sa.select(ContextNode).where(
             ContextNode.content_type == vp.TYP,
             ContextNode.subject_id == group.subject_id,
             ContextNode.min_grade == stufe,
             ContextNode.metadata_["schuljahr"].as_string() == schuljahr,
             ContextNode.status.in_((ENTWURF, vp.BESCHLOSSEN)),
-        ).limit(1)
-    )).scalar_one_or_none()
-    return PlanDerGruppe(schuljahr, stufe, plan, None if plan else KEIN_PLAN)
+        ).order_by(ContextNode.created_at)
+    )).scalars().all()
+    if not plaene:
+        return PlanDerGruppe(schuljahr, stufe, None, KEIN_PLAN)
+    # Gewählte Variante zuerst; fehlt sie (gelöscht, anderes Schuljahr), gilt die Standardvariante.
+    plan = next((p for p in plaene if p.id == group.verlaufsplan_id), None)
+    if plan is None:
+        plan = next((p for p in plaene if (p.metadata_ or {}).get("standard") is True), None)
+    if plan is None:
+        return PlanDerGruppe(schuljahr, stufe, None, VARIANTE_WAEHLEN)
+    return PlanDerGruppe(schuljahr, stufe, plan, None)
 
 
 def wochenschluessel(montag: date) -> str:
