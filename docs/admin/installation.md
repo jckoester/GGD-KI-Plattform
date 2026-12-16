@@ -314,8 +314,8 @@ Person steht. Beides läuft sonst jahrelang
 unbemerkt.
 
 Was auch dieses Skript nicht sehen kann, sagt es am Ende selbst — allen voran, ob die
-Rolle `review` tatsächlich an Personen vergeben ist. Ohne sie kann kein Einsicht-Antrag
-zweitfreigegeben werden; nachsehen unter `/settings/users` mit dem Rollenfilter.
+Rolle `review` tatsächlich an Personen vergeben ist. Ohne sie gibt es kein Krisenteam:
+Niemand sieht die Krisen-Meldungen, niemand kann einen Fall öffnen; nachsehen unter `/settings/users` mit dem Rollenfilter.
 
 ## Schritt 10: Reverse Proxy einrichten
 

@@ -2407,7 +2407,7 @@ async def _chat(request: ChatRequest, current_user: JwtPayload, db: AsyncSession
     else:
         # Test-Chats werden nicht geflaggt — die **Anweisung** bekommen sie trotzdem.
         # Sonst ließe sich ausgerechnet das Verhalten, um das es geht, nicht prüfen,
-        # ohne einen echten Fall in der Einsicht zu zweit zu erzeugen (AP4).
+        # ohne einen echten Fall für das Krisenteam zu erzeugen (AP4).
         crisis_hit = scan(user_message)
 
     async def _vor_dem_warten() -> None:

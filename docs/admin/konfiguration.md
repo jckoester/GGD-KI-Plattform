@@ -466,7 +466,7 @@ sso:
 |---|---|---|
 | `student`, `teacher` | Grundrollen | ja |
 | `admin` | Verwaltung, Einstellungen | nein — zusätzlich zu `teacher` |
-| `review` | Krisen-Einsicht zu zweit (Schulsozialarbeit) | **ja** — muss keine Lehrkraft sein |
+| `review` | Krisenteam: Meldungen sichten, Fall öffnen und lesen (etwa Schulsozialarbeit) | **ja** — muss keine Lehrkraft sein |
 | `budget` | Budget verwalten: Stufenbeträge, Zuschläge von Hand *(seit 0.12)* | nein — zusätzlich zu `teacher` oder `admin` |
 | `statistics` | Nutzungs- und Kostenstatistik einsehen *(seit 0.12)* | nein — zusätzlich zu `teacher` oder `admin` |
 | `fachvorsitz` | Curriculum-Entwürfe der eigenen Fachschaften veröffentlichen, veröffentlichte Curricula ändern *(seit 0.45)* | nein — zusätzlich zu `teacher` |

@@ -1,7 +1,8 @@
 """Benachrichtigung über neue Rückmeldungen (ADR-020, AP3).
 
 **Warum diese Mail mehr sagt als die der Krisenerkennung.** Dort ist der Inhalt nur
-nach Zweitfreigabe einsehbar, die Mail meldet deshalb bloß, *dass* etwas zu tun ist.
+für das Krisenteam und erst nach erneuter Anmeldung einsehbar, die Mail meldet deshalb
+bloß, *dass* etwas zu tun ist.
 Hier ist das Gegenteil richtig: Eine Rückmeldung ist an die Administration gerichtet,
 und wer am Wochenende liest „drei neue Meldungen", muss sich trotzdem anmelden, um zu
 sehen, ob eine davon dringend ist. Kategorie, Rolle, Version und der Anfang des Textes

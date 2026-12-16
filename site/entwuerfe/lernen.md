@@ -46,7 +46,7 @@ Was die Plattform Schüler:innen bietet — und was Eltern darüber wissen sollt
 <!-- L5 -->
 ### Wenn es meinem Kind schlecht geht
 
-**Hinsehen ohne Mitlesen: Hilfe für das Kind sofort, Einsicht für die Schule nur zu zweit und nur im Ausnahmefall.**
+**Hinsehen ohne Mitlesen: Hilfe für das Kind sofort, Einsicht nur für das Krisenteam und nur im Ausnahmefall — ohne Namen.**
 
 *Ausgangslage, Ablauf in drei Bildern, was dahinter geschieht, Grenze: folgt.*
 

@@ -178,7 +178,7 @@ def test_fehlende_jwks_url():
     assert "jwks_url" in _texte(befunde, ERROR)
 
 
-def test_ohne_review_zuordnung_laeuft_das_vier_augen_prinzip_leer():
+def test_ohne_review_zuordnung_fehlt_das_krisenteam():
     befunde = pruefe_produktion(
         _settings(), _auth(group_role_map_dict={"admins": "admin"})
     )

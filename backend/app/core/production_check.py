@@ -39,7 +39,7 @@ class Befund:
 # Was diese Prüfung grundsätzlich nicht sehen kann — gehört in die Ausgabe, damit ein
 # grüner Lauf nicht mit „alles erledigt" verwechselt wird.
 NICHT_PRUEFBAR = (
-    "Ob die `review`-Rolle tatsächlich vergeben ist (Vier-Augen-Prinzip) — die Zuordnung "
+    "Ob die `review`-Rolle tatsächlich vergeben ist (Krisenteam) — die Zuordnung "
     "steht in der Datenbank: /settings/users, Rollenfilter `review`.",
     "Ob der Reverse-Proxy TLS erzwingt und die Security-Header setzt (Audit #5) — das "
     "steht in der nginx-/Caddy-Konfiguration, nicht hier.",
@@ -354,8 +354,8 @@ def _pruefe_auth(auth_config: Any, ist_produktion: bool) -> list[Befund]:
     rollen = set((getattr(auth_config, "group_role_map_dict", None) or {}).values())
     for rolle, satz in (
         ("admin", "Ohne Zuordnung kommt niemand in die Verwaltung."),
-        ("review", "Ohne sie kann kein Einsicht-Antrag zweitfreigegeben werden — das "
-                   "Vier-Augen-Prinzip der Krisen-Einsicht läuft leer (Audit #3)."),
+        ("review", "Ohne sie gibt es kein Krisenteam: Niemand sieht die Krisen-Meldungen "
+                   "und niemand kann einen Fall öffnen (Audit #3)."),
     ):
         if rolle not in rollen:
             befunde.append(Befund(

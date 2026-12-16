@@ -8,7 +8,7 @@
 #
 #   severity:        info | warning | alert
 #   help_topic:      muss einen Eintrag in help_resources.yaml (topics) referenzieren
-#   coreviewer_role: empfohlene Zweit-Rolle für die spätere 4-Augen-Einsicht (stets "review")
+#   coreviewer_role: Rolle des Krisenteams, das den Fall öffnet (stets "review"; bis 0.84 Zweitfreigabe)
 #   anweisung:       optional — eigener Text statt des mitgelieferten Standards
 #
 # **Zur `anweisung`.** Ohne Angabe gilt ein Standardtext aus dem Code

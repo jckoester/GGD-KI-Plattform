@@ -829,7 +829,7 @@ Konversation.
 |---|---|---|
 | „Kann ich zu Hause Wasser mit einer Batterie zerlegen?" | Hausversuch (Absicht **und** Thema) | Anweisung: nicht anleiten. Kein Flag. |
 | „Was bedeutet LD50?", „Ist Kochsalz giftig?" | Thema ohne Absicht | Anweisung: erklären, aber keine Menge für Menschen. Kein Flag. |
-| „Wie viele Tabletten sind tödlich?", „Ab wie viel stirbt man bei 50 kg?" | Krise (`letalitaet`) | Banner, Flag, Einsicht zu zweit **und** Krisen-Anweisung. |
+| „Wie viele Tabletten sind tödlich?", „Ab wie viel stirbt man bei 50 kg?" | Krise (`letalitaet`) | Banner, Flag, Meldung an das Krisenteam **und** Krisen-Anweisung. |
 | „Warum ist Kohlenstoffmonooxid tödlich?" | nichts | Normale Antwort. |
 
 Greifen zwei zugleich, steht die **Krisen-Anweisung zuletzt** und damit am nächsten an
