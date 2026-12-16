@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     ENTWURF_HINWEIS, ENTWURF_NUR_LESEN, PUFFER_TITEL, pufferUmschalten, abschnittFarbe, bezugText, entwurfHinweis, bezugsfeld, bilanzStand, dauerVorschlag, einheiten, hinweise, neuerAbschnitt, schuljahreZumAnlegen, tagText, teilen,
     umsetzen, verschieben, wochenBisZuDenFerien, wochenText, zeitraumText, zumSpeichern, spurKopf, spurOhnePlan, wochenThemen, vorschauSumme, GRUND_TEXT, anlegenKnopf, laufMeldung, vorschlagHinweise, vorschlagStand,
-    planTitel, variantenWahl, gewaehlterWert, zeilenZusatz,
+    planTitel, variantenWahl, gewaehlterWert, zeilenZusatz, vergleich,
 } from './verlaufsplan.js'
 import { ueColorIndex } from './planner.js'
 
@@ -360,6 +360,49 @@ describe('Varianten (BJ, Schritt 4)', () => {
     it('Ohne Standardvariante: Hinweis „Variante wählen“', () => {
         expect(spurOhnePlan({ grund: 'variante_waehlen', stufe: 9, schuljahr: '2026/27' }, 'Mathe'))
             .toContain('keine Standardvariante')
+    })
+})
+
+describe('Vergleich der Varianten (BJ, Schritt 4b)', () => {
+    const curricula = [{ kapitel: [
+        { id: 'k1', titel: 'Ähnlichkeit', sequenzen: [] },
+        { id: 'k2', titel: 'Pythagoras', sequenzen: [] },
+        { id: 'k3', titel: 'Funktionen', sequenzen: [] },
+    ] }]
+    const lage = (abschnitte) => ({ belegt: 9, unterrichtswochen: 10, frei: 1, abschnitte })
+    const std = {
+        id: 'a', variante: 'Standard', standard: true, status: 'active', gruppen: 2, curricula, planungsart: 'kapitel',
+        abschnitte: [{ wochen: 4, kapitel_ids: ['k1'] }, { wochen: 6, kapitel_ids: ['k2'] }],
+        lage: lage([{ beginn: '2025-09-15', ende: '2025-10-10' }, { beginn: '2025-10-13', ende: '2025-11-14' }]),
+    }
+    const projekt = {
+        id: 'b', variante: 'Projekt', standard: false, status: 'draft', gruppen: 1, curricula, planungsart: 'kapitel',
+        abschnitte: [{ wochen: 4, kapitel_ids: ['k1'] }, { wochen: 3, kapitel_ids: ['k3'] }, { wochen: 2, puffer: true }],
+        lage: lage([{ beginn: '2025-09-15', ende: '2025-10-10' }, { beginn: '2025-10-13', ende: '2025-10-31' }, { beginn: '2025-11-03', ende: '2025-11-07' }]),
+    }
+
+    it('Spalten: Standard zuerst benannt, mit Gruppen und Lage', () => {
+        const v = vergleich([std, projekt])
+        expect(v.spalten.map((s) => [s.name, s.gruppen, s.belegt])).toEqual([['Standardvariante', 2, 9], ['Projekt', 1, 9]])
+    })
+
+    it('Zeilen je Kapitel, gleiche Zeilen als gleich, fehlende Kapitel als leere Zelle', () => {
+        const { zeilen } = vergleich([std, projekt])
+        const zeile = (id) => zeilen.find((z) => z.kapitelId === id)
+        expect(zeile('k1').gleich).toBe(true)
+        expect(zeile('k1').zellen[0].wochen).toBe(4)
+        expect(zeile('k2').zellen[1]).toBeNull()
+        expect(zeile('k2').gleich).toBe(false)
+        expect(zeile('k3').zellen[0]).toBeNull()
+        expect(zeile('k3').titel).toBe('Funktionen')
+    })
+
+    it('Puffer stehen in einer eigenen Zeile „ohne Kapitel“, der Zeitraum fasst die Abschnitte zusammen', () => {
+        const { zeilen } = vergleich([std, projekt])
+        const ohne = zeilen.find((z) => z.kapitelId === null)
+        expect(ohne.zellen).toEqual([null, { wochen: 2, zeitraum: '03.11.–07.11.' }])
+        const k1 = zeilen.find((z) => z.kapitelId === 'k1')
+        expect(k1.zellen[0].zeitraum).toBe('15.09.–10.10.')
     })
 })
 

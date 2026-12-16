@@ -445,6 +445,10 @@
                         </li>
                     {/each}
                 </ul>
+                {#if plan.varianten?.length > 1}
+                    <a href="/knowledge/year-plans/vergleich?fach={plan.subject_id}&stufe={plan.stufe}&schuljahr={plan.schuljahr}"
+                       class="inline-block mb-3 text-sm underline text-light-bl dark:text-dark-bl">Varianten im Vergleich</a>
+                {/if}
                 {#if plan.darf_bearbeiten}
                     {#if !plan.standard}
                         <button type="button" class={knopf} onclick={standardSetzen}>Als Standardvariante festlegen</button>

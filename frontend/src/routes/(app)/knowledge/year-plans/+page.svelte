@@ -8,7 +8,7 @@
     import { goto } from '$app/navigation'
     import { page } from '$app/stores'
     import { createVerlaufsplan, getVerlaufsplaene, uebernehmeVerlaufsplan } from '$lib/api.js'
-    import { PLANUNGSARTEN, ausgangspunkte, nachSchuljahr, planTitel, schuljahreZumAnlegen, teilen, zeilenZusatz } from '$lib/verlaufsplan.js'
+    import { PLANUNGSARTEN, ausgangspunkte, nachSchuljahr, planTitel, schuljahreZumAnlegen, stufenMitVarianten, teilen, zeilenZusatz } from '$lib/verlaufsplan.js'
     import { pageTitle } from '$lib/stores/pageTitle.js'
     import { subjects } from '$lib/stores/subjects.js'
     import { myGroups, myTeachingGroups } from '$lib/stores/myGroups.js'
@@ -140,6 +140,10 @@
                                             bearbeitbar={darf} />
                                     {/each}
                                 </div>
+                                {#each stufenMitVarianten(g.plaene) as st (st)}
+                                    <a href="/knowledge/year-plans/vergleich?fach={fach.id}&stufe={st}&schuljahr={g.schuljahr}"
+                                       class="mt-1.5 inline-block text-xs underline text-light-bl dark:text-dark-bl">Varianten von Klasse {st} vergleichen</a>
+                                {/each}
                             </div>
                         {:else}
                             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">Kein Plan für das laufende oder kommende Schuljahr.</p>

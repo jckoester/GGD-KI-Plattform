@@ -428,3 +428,86 @@ export function laufMeldung(lauf) {
     const teil = lauf.stunden ? `, ${stundenText(lauf.stunden)} belegt` : ''
     return `${einheitenText(lauf.einheiten)} aus dem Jahresverlaufsplan angelegt${teil}.`
 }
+
+/**
+ * Die Varianten eines Satzes gegenübergestellt (BJ, Schritt 4b): Zeilen sind die Kapitel der Stufe,
+ * Spalten die Varianten. Eine Zelle nennt Wochen und Zeitraum des Kapitels in dieser Variante; sie
+ * fehlt, wenn die Variante das Kapitel nicht nennt. Abschnitte ohne Kapitel (Puffer, freie) stehen
+ * in einer Zeile „ohne Kapitel“. `plaene` sind volle Pläne (von `getVerlaufsplan`), je mit `gruppen`.
+ */
+export function vergleich(plaene) {
+    const spalten = plaene.map((p) => ({
+        id: p.id,
+        name: p.standard ? 'Standardvariante' : p.variante,
+        standard: !!p.standard,
+        status: p.status,
+        gruppen: p.gruppen ?? null,
+        belegt: p.lage?.belegt ?? null,
+        unterrichtswochen: p.lage?.unterrichtswochen ?? null,
+        frei: p.lage?.frei ?? null,
+    }))
+    const titel = {}
+    const reihenfolge = []
+    const zellen = new Map()   // Zeilenschlüssel → { spalteId → { wochen, beginn, ende } }
+    const ohneKapitel = '__ohne__'
+    for (const p of plaene) {
+        const e = einheiten(p.curricula)
+        Object.assign(titel, e.titel)
+        for (const id of e.kapitelReihenfolge) if (!reihenfolge.includes(id)) reihenfolge.push(id)
+        ;(p.abschnitte ?? []).forEach((a, i) => {
+            const la = p.lage?.abschnitte?.[i]
+            const kapitel = a.puffer ? [] : (p.planungsart === 'sequenz'
+                ? [...new Set((a.sequenz_ids ?? []).map((sq) => e.kapitelVon[sq]).filter(Boolean))]
+                : (a.kapitel_ids ?? []).map(String))
+            const schluessel = kapitel.length ? kapitel : [ohneKapitel]
+            for (const k of schluessel) {
+                if (!zellen.has(k)) zellen.set(k, {})
+                const z = zellen.get(k)
+                const alt = z[p.id]
+                z[p.id] = {
+                    wochen: (alt?.wochen ?? 0) + Number(a.wochen || 0),
+                    beginn: pickMin(alt?.beginn, la?.beginn),
+                    ende: pickMax(alt?.ende, la?.ende),
+                }
+            }
+        })
+    }
+    const schluessel = [...reihenfolge.filter((k) => zellen.has(k)),
+        ...[...zellen.keys()].filter((k) => !reihenfolge.includes(k) && k !== ohneKapitel),
+        ...(zellen.has(ohneKapitel) ? [ohneKapitel] : [])]
+    const zeilen = schluessel.map((k) => {
+        const zelle = (id) => {
+            const z = zellen.get(k)[id]
+            return z ? { wochen: z.wochen, zeitraum: zeitraumText({ beginn: z.beginn, ende: z.ende }) } : null
+        }
+        const werte = spalten.map((sp) => zelle(sp.id))
+        const gleich = werte.every((w) => w && werte[0] && w.wochen === werte[0].wochen && w.zeitraum === werte[0].zeitraum)
+        return {
+            kapitelId: k === ohneKapitel ? null : k,
+            titel: k === ohneKapitel ? 'ohne Kapitel (Puffer, freie Abschnitte)' : (titel[k] ?? 'nicht mehr im Curriculum'),
+            zellen: werte,
+            gleich,
+        }
+    })
+    return { spalten, zeilen }
+}
+
+/** Stufen, zu denen es in einer Liste mehr als einen Plan gibt (Varianten; Verweis „vergleichen“). */
+export function stufenMitVarianten(plaene) {
+    const zahl = {}
+    for (const p of plaene ?? []) zahl[p.stufe] = (zahl[p.stufe] ?? 0) + 1
+    return Object.keys(zahl).filter((s) => zahl[s] > 1).map(Number).sort((a, b) => a - b)
+}
+
+function pickMin(a, b) {
+    if (!a) return b ?? null
+    if (!b) return a
+    return a <= b ? a : b
+}
+
+function pickMax(a, b) {
+    if (!a) return b ?? null
+    if (!b) return a
+    return a >= b ? a : b
+}
+
