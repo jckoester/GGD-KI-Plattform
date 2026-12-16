@@ -1,3 +1,5 @@
+# ⚠️ BEISPIEL. Modellnamen, Preise und Anbieterbedingungen veralten schnell (Stand 16.12.2026).
+# Vor dem Einsatz gegen die Preisseiten der Anbieter prüfen.
 # litellm_config.dev.example.yaml — LiteLLM-Proxy für die LOKALE Entwicklung
 #
 # Diese Datei ersetzt im Dev-Betrieb den im Homelab gehosteten Proxy
@@ -34,26 +36,46 @@ model_list:
     litellm_params:
       model: openai/gpt-4o-mini
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.5e-07        # 0,15 $/M (gpt-4o-mini)
+      output_cost_per_token: 6.0e-07
 
   # Schüler-Assistenten laufen auf `chat-komplex` (config/assistants.example.yaml).
   - model_name: chat-komplex
     litellm_params:
       model: openai/gpt-4o
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 2.5e-06        # 2,50 $/M (gpt-4o)
+      output_cost_per_token: 1.0e-05
 
   # ── Hintergrundaufgaben (`system-` blendet sie im Modellwähler aus) ─────────
   - model_name: system-titel
     litellm_params:
       model: openai/gpt-4o-mini
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.5e-07        # 0,15 $/M (gpt-4o-mini)
+      output_cost_per_token: 6.0e-07
   - model_name: system-vorschlag
     litellm_params:
       model: openai/gpt-4o-mini
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.5e-07        # 0,15 $/M (gpt-4o-mini)
+      output_cost_per_token: 6.0e-07
   - model_name: system-begriffe
     litellm_params:
       model: openai/gpt-4o-mini
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.5e-07        # 0,15 $/M (gpt-4o-mini)
+      output_cost_per_token: 6.0e-07
 
   # ── Embeddings ──────────────────────────────────────────────────────────────
   # 1536 Dimensionen = EMBEDDING_DIMENSIONS in .env.example. Beim Tausch die Spaltenbreite
@@ -64,6 +86,7 @@ model_list:
       api_key: os.environ/OPENAI_API_KEY
     model_info:
       mode: embedding
+      input_cost_per_token: 2.0e-08        # 0,02 $/M (OpenAI)
 
   # ── Bildgenerierung (optional) ──────────────────────────────────────────────
   # Nur nötig, wenn Bildfunktionen lokal getestet werden. `mode: image_generation` ist Pflicht,

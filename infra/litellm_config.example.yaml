@@ -1,5 +1,8 @@
 # litellm_config.example.yaml — Beispiel-Konfiguration für den LiteLLM-Proxy
 #
+# ⚠️ BEISPIEL. Modellnamen, Preise und Anbieterbedingungen veralten schnell (Stand 16.12.2026).
+# Vor dem Einsatz gegen die Preisseiten der Anbieter prüfen und Preise je Token eintragen.
+#
 # Dies ist eine VORLAGE. Vor dem Produktivbetrieb anpassen und — besonders die
 # Guardrails — mit Schulleitung, Schulsozialarbeit und Fachschaften kuratieren.
 # Änderungen erfordern einen Neustart des LiteLLM-Containers (Deployment-Gate +
@@ -30,23 +33,43 @@
 # ─────────────────────────────────────────────────────────────────────────────────────
 
 model_list:
-  # Kurze Fragen, Vokabeln, Textvereinfachung. Für alle Teams.
+  # BEISPIEL MIT VIER ANBIETERN (OpenAI, Anthropic, Mistral, IONOS). Die Preise sind
+  # Listenpreise je Token, Stand 16.12.2026 — sie veralten schnell. Vor dem Einsatz gegen
+  # die Preisseiten der Anbieter prüfen (Quellen: docs/admin/modell-szenarien.md).
+  # Kein Modell ohne Preise: sonst laufen die EUR-Budgets ins Leere.
+
+  # Kurze Fragen, Vokabeln, Textvereinfachung. Für alle Teams. OpenAI.
   - model_name: chat-schnell
     litellm_params:
-      model: gpt-4o-mini
+      model: openai/gpt-4o-mini
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.5e-07        # 0,15 $/M
+      output_cost_per_token: 6.0e-07       # 0,60 $/M
 
-  # Arbeitspferd: Erklärungen, Hausaufgabenhilfe, Feedback. Für alle Teams.
+  # Arbeitspferd: Erklärungen, Hausaufgabenhilfe, Feedback. Für alle Teams. Anthropic.
+  # Bei identitätsgebundenen Schlüsseln verlangt Anthropic den Workspace-Header; ohne ihn
+  # antwortet jeder Aufruf mit 400 (docs/admin/modell-szenarien.md, Szenario D):
+  #   extra_headers: {"anthropic-workspace-id": "wrkspc_…"}
   - model_name: chat-standard
     litellm_params:
-      model: gpt-4.1-mini
-      api_key: os.environ/OPENAI_API_KEY
+      model: anthropic/claude-haiku-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.0e-07        # 0,10 $/M (kurze Prompts)
+      output_cost_per_token: 5.0e-07       # 0,50 $/M (kurze Prompts)
 
-  # Analyse, lange Texte, Unterrichtsplanung. Deutlich teurer — nur Lehrkräfte.
+  # Analyse, lange Texte, Unterrichtsplanung. Deutlich teurer — nur Lehrkräfte. OpenAI.
   - model_name: chat-komplex
     litellm_params:
-      model: gpt-5
+      model: openai/gpt-4o
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 2.5e-06        # 2,50 $/M
+      output_cost_per_token: 1.0e-05       # 10,00 $/M
 
   # Gesprächstitel. Läuft bei jedem neuen Chat, klein und günstig genügt.
   # ⚠️ NICHT blind das billigste Modell nehmen: Der Prompt gibt „maximal 6 Wörter" vor,
@@ -54,31 +77,50 @@ model_list:
   # Ein zu langer Titel wird in der Historie mitten im Wort abgeschnitten.
   # Das `system-`-Präfix hält es aus dem Chat-Modellwähler heraus — freigeschaltet muss
   # es trotzdem in JEDEM Team sein, weil der Aufruf über den Virtual Key der Nutzer:innen
-  # läuft, nicht über den Master-Key.
+  # läuft, nicht über den Master-Key. Mistral, EU-Adresse.
   - model_name: system-titel
     litellm_params:
-      model: gpt-4o-mini
-      api_key: os.environ/OPENAI_API_KEY
+      model: mistral/mistral-small-2603
+      api_base: https://api.eu.mistral.ai/v1
+      api_key: os.environ/MISTRAL_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.65e-07       # 0,15 $/M × 1,1 (EU-Adresse)
+      output_cost_per_token: 6.6e-07       # 0,60 $/M × 1,1 (EU-Adresse)
 
   # Begriffsvorschläge aus den Phasentexten eines Stundenentwurfs (BEGRIFFE_MODEL, 0.18).
   # ⚠️ Muss in der Allowlist der Lehrkräfte stehen (Aufruf über deren Virtual Key).
+  # IONOS (OpenAI-kompatibel, eigene api_base).
   - model_name: system-begriffe
     litellm_params:
-      model: gpt-4o-mini
-      api_key: os.environ/OPENAI_API_KEY
+      model: openai/mistralai/Mistral-Small-24B-Instruct
+      api_base: os.environ/IONOS_API_BASE
+      api_key: os.environ/IONOS_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.1e-07        # 0,11 $/M (IONOS-Preisliste USD)
+      output_cost_per_token: 3.3e-07       # 0,33 $/M (IONOS-Preisliste USD)
 
   # Klassifikator des Assistenten-Vorschlags im Chat (VORSCHLAG_MODEL, 0.24) — schnell, ohne
-  # Denkphase. Läuft über den Systemschlüssel, nicht über die Nutzer:innen.
+  # Denkphase. Läuft über den Systemschlüssel, nicht über die Nutzer:innen. OpenAI.
   - model_name: system-vorschlag
     litellm_params:
-      model: gpt-4o-mini
+      model: openai/gpt-4o-mini
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.5e-07        # 0,15 $/M
+      output_cost_per_token: 6.0e-07       # 0,60 $/M
 
-  # Klassifikator des Jugendschutz-Guardrails (siehe unten). Läuft bei JEDER Antwort.
+  # Klassifikator des Jugendschutz-Guardrails (siehe unten). Läuft bei JEDER Antwort. OpenAI.
   - model_name: system-moderation
     litellm_params:
-      model: gpt-4o-mini
+      model: openai/gpt-4o-mini
       api_key: os.environ/OPENAI_API_KEY
+    model_info:
+      supports_function_calling: true
+      input_cost_per_token: 1.5e-07        # 0,15 $/M
+      output_cost_per_token: 6.0e-07       # 0,60 $/M
 
   # Kontextspeicher / semantische Suche.
   # ⚠️ Die Vektorbreite muss zu EMBEDDING_DIMENSIONS UND zur Datenbankspalte passen.
@@ -90,6 +132,7 @@ model_list:
       api_key: os.environ/OPENAI_API_KEY
     model_info:
       mode: embedding
+      input_cost_per_token: 2.0e-08        # 0,02 $/M (OpenAI)
 
   # ── Bildgenerierung (Phase 16) ──────────────────────────────────────────────
   # Bild-Modelle werden über `model_info.mode: image_generation` als solche markiert
