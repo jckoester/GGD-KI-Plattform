@@ -2194,6 +2194,16 @@ export function deleteVerlaufsplan(id) {
   return _verlaufsplan(`/${id}`, { method: 'DELETE' }, 'Jahresverlaufsplan konnte nicht gelöscht werden')
 }
 
+/** Eine weitere Variante als Kopie dieses Plans (Name Pflicht, BJ F5). */
+export function legeVerlaufsplanVarianteAn(id, name) {
+  return _verlaufsplan(`/${id}/variante`, { method: 'POST', body: { name } }, 'Variante konnte nicht angelegt werden')
+}
+
+/** Diese Variante wird die Standardvariante ihres Satzes. */
+export function setzeVerlaufsplanStandard(id) {
+  return _verlaufsplan(`/${id}/standard`, { method: 'POST' }, 'Standardvariante konnte nicht gesetzt werden')
+}
+
 export async function getQuerverweise(kompetenzIds) {
   const res = await fetch(`${BASE}/context/querverweise`, {
     method: 'POST',
@@ -2866,6 +2876,11 @@ export function legeVerlaufsplanEinheitenAn(groupId) {
 }
 
 /** Nimmt einen Lauf zurück, solange seine Einheiten keine Stunden haben. */
+/** Die Variante der Gruppe wählen; `null` = Standardvariante. Antwort wie `getVerlaufsplanDerGruppe`. */
+export function setzeVerlaufsplanVariante(groupId, verlaufsplanId) {
+    return _verlaufsplanGruppe(groupId, 'variante', { method: 'PUT', body: { verlaufsplan_id: verlaufsplanId } }, 'Variante konnte nicht gewählt werden')
+}
+
 export function nimmVerlaufsplanLaufZurueck(groupId, laufId) {
     return _verlaufsplanGruppe(groupId, 'rueckgaengig', { method: 'POST', body: { lauf_id: laufId } }, 'Rückgängig ging nicht')
 }

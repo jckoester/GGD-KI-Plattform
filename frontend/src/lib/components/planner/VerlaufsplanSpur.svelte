@@ -9,16 +9,22 @@
      *
      * „Einheiten anlegen …“ öffnet den Dialog (Schritt 5, `onEinheiten`) — nur mit Kalender.
      *
+     * Gibt es mehrere Varianten, wählt die Gruppe hier ihre (BJ, Schritt 4). Entwürfe sind zu sehen, aber
+     * nicht wählbar.
+     *
      * Props: `antwort` (von `getVerlaufsplanDerGruppe`), `fachName`, `zu` (bindable), `onUmschalten`,
-     * `onEinheiten`.
+     * `onEinheiten`, `groupId`, `onWahl` (bekommt die neue Antwort nach dem Wählen).
      */
     import { page } from '$app/stores'
     import { mitRueckweg } from '$lib/rueckweg.js'
     import { ChevronDown, ChevronRight } from '@lucide/svelte'
     import VerlaufsplanZeitleiste from '$lib/components/VerlaufsplanZeitleiste.svelte'
-    import { einheiten, spurKopf, spurOhnePlan } from '$lib/verlaufsplan.js'
+    import { setzeVerlaufsplanVariante } from '$lib/api.js'
+    import { einheiten, gewaehlterWert, spurKopf, spurOhnePlan, variantenWahl } from '$lib/verlaufsplan.js'
+    import ErrorBanner from '$lib/components/ErrorBanner.svelte'
 
-    let { antwort = null, fachName = '', zu = $bindable(false), onUmschalten = () => {}, onEinheiten = null } = $props()
+    let { antwort = null, fachName = '', zu = $bindable(false), onUmschalten = () => {}, onEinheiten = null,
+        groupId = null, onWahl = () => {} } = $props()
 
     const plan = $derived(antwort?.plan ?? null)
     const ohne = $derived(spurOhnePlan(antwort, fachName))
@@ -26,10 +32,27 @@
     const planPfad = $derived(plan ? mitRueckweg(`/knowledge/year-plans/${plan.id}`, $page.url) : '')
     const listenPfad = $derived(antwort?.subject_id != null ? `/knowledge/year-plans?fach=${antwort.subject_id}` : '/knowledge/year-plans')
     let hervor = $state(null)
+    const wahl = $derived(variantenWahl(antwort))
+    const gewaehlt = $derived(gewaehlterWert(antwort))
+    let waehltFehler = $state(null)
+    let speichert = $state(false)
 
     function umschalten() {
         zu = !zu
         onUmschalten(zu)
+    }
+
+    async function waehlen(ev) {
+        const wert = ev.currentTarget.value
+        waehltFehler = null
+        speichert = true
+        try {
+            onWahl(await setzeVerlaufsplanVariante(groupId, wert || null))
+        } catch (e) {
+            waehltFehler = e.message
+        } finally {
+            speichert = false
+        }
     }
 </script>
 
@@ -43,6 +66,16 @@
                 <span class="truncate">{spurKopf(plan)}</span>
             </button>
             <div class="flex-shrink-0 flex items-center gap-3">
+                {#if wahl.length && groupId != null}
+                    <label class="flex items-center gap-1.5 text-xs text-light-tx-2 dark:text-dark-tx-2">
+                        Variante
+                        <select class="auswahl pl-2 py-0.5 text-xs" value={gewaehlt} disabled={speichert} onchange={waehlen}>
+                            {#each wahl as o (o.id)}
+                                <option value={o.wert} disabled={o.gesperrt}>{o.text}</option>
+                            {/each}
+                        </select>
+                    </label>
+                {/if}
                 {#if onEinheiten && plan.lage}
                     <button type="button" onclick={onEinheiten}
                         class="knopf-zweit px-2.5 py-1 text-xs rounded-md hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors">
@@ -52,6 +85,7 @@
                 <a href={planPfad} class="text-xs text-light-bl dark:text-dark-bl hover:underline">Plan öffnen</a>
             </div>
         </div>
+        {#if waehltFehler}<div class="mt-2"><ErrorBanner message={waehltFehler} /></div>{/if}
         {#if !zu}
             <div id="verlaufsplan-spur-leiste" class="mt-2">
                 {#if plan.lage}
@@ -68,7 +102,19 @@
 {:else if ohne}
     <div class="mt-2 border-y border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg px-4 py-2 text-xs text-light-tx-2 dark:text-dark-tx-2 flex items-center justify-between gap-3">
         <span>{ohne}</span>
-        {#if antwort?.grund === 'kein_plan'}
+        {#if wahl.length && groupId != null}
+            <label class="flex items-center gap-1.5">
+                Variante
+                <select class="auswahl pl-2 py-0.5 text-xs" value={gewaehlt} disabled={speichert} onchange={waehlen}>
+                    {#if !antwort?.plan}<option value="" disabled>Variante wählen</option>{/if}
+                    {#each wahl as o (o.id)}
+                        <option value={o.wert} disabled={o.gesperrt}>{o.text}</option>
+                    {/each}
+                </select>
+            </label>
+        {/if}
+        {#if waehltFehler}<div class="w-full"><ErrorBanner message={waehltFehler} /></div>{/if}
+        {#if antwort?.grund === 'kein_plan' || antwort?.grund === 'variante_waehlen'}
             <a href={listenPfad} class="flex-shrink-0 text-light-bl dark:text-dark-bl hover:underline">Jahresverlaufspläne des Fachs</a>
         {:else if antwort?.grund === 'keine_stufe'}
             <a href="/teaching" class="flex-shrink-0 text-light-bl dark:text-dark-bl hover:underline">Zu Unterricht</a>

@@ -983,7 +983,7 @@
     <div class="px-4 pt-3"><WarningBanner message={ersetztJahr} /></div>
   {/if}
   <VerlaufsplanSpur antwort={verlaufsplan} fachName={subject?.name ?? ''} bind:zu={spurZu} onUmschalten={spurUmschalten}
-    onEinheiten={() => (einheitenDialog = true)} />
+    onEinheiten={() => (einheitenDialog = true)} groupId={groupId} onWahl={(a) => (verlaufsplan = a)} />
   <!-- UE-Legende -->
   <UnitLegend
     units={overview.units}

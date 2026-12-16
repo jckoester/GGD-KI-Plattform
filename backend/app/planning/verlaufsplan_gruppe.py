@@ -12,7 +12,7 @@ anderes Schuljahr), fällt die Wahl auf die Standardvariante zurück.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Optional
 from uuid import UUID
@@ -37,6 +37,8 @@ class PlanDerGruppe:
     stufe: Optional[int]
     plan: Optional[ContextNode]
     grund: Optional[str]
+    # Alle Varianten des Fachs, der Stufe und des Schuljahrs, auch wenn keine als Standard gilt
+    varianten: list[ContextNode] = field(default_factory=list)
 
 
 async def plan_der_gruppe(db: AsyncSession, group: Group) -> PlanDerGruppe:
@@ -56,14 +58,37 @@ async def plan_der_gruppe(db: AsyncSession, group: Group) -> PlanDerGruppe:
         ).order_by(ContextNode.created_at)
     )).scalars().all()
     if not plaene:
-        return PlanDerGruppe(schuljahr, stufe, None, KEIN_PLAN)
+        return PlanDerGruppe(schuljahr, stufe, None, KEIN_PLAN, plaene)
     # Gewählte Variante zuerst; fehlt sie (gelöscht, anderes Schuljahr), gilt die Standardvariante.
     plan = next((p for p in plaene if p.id == group.verlaufsplan_id), None)
     if plan is None:
         plan = next((p for p in plaene if (p.metadata_ or {}).get("standard") is True), None)
     if plan is None:
-        return PlanDerGruppe(schuljahr, stufe, None, VARIANTE_WAEHLEN)
-    return PlanDerGruppe(schuljahr, stufe, plan, None)
+        return PlanDerGruppe(schuljahr, stufe, None, VARIANTE_WAEHLEN, plaene)
+    return PlanDerGruppe(schuljahr, stufe, plan, None, plaene)
+
+
+async def gruppen_je_plan(db: AsyncSession, subject_id: int, plaene: list[ContextNode]) -> dict[UUID, int]:
+    """Wie viele Gruppen des Fachs welchen Plan fahren (Übersicht je Stufe, F6). Gezählt wird nur das
+    laufende Schuljahr, dort gilt dieselbe Regel wie in :func:`plan_der_gruppe`: gewählte Variante,
+    sonst Standard. Andere Schuljahre bekommen keine Zahl."""
+    schuljahr = vp.aktuelles_schuljahr()
+    aktuell = [p for p in plaene if (p.metadata_ or {}).get("schuljahr") == schuljahr]
+    zaehl: dict[UUID, int] = {p.id: 0 for p in aktuell}
+    if not aktuell:
+        return zaehl
+    gruppen = (await db.execute(sa.select(Group).where(
+        Group.type == "teaching_group", Group.subject_id == subject_id))).scalars().all()
+    for g in gruppen:
+        stufe = await _group_grade(db, g)
+        satz = [p for p in aktuell if p.min_grade == stufe]
+        if not satz:
+            continue
+        ziel = (next((p for p in satz if p.id == g.verlaufsplan_id), None)
+                or next((p for p in satz if (p.metadata_ or {}).get("standard") is True), None))
+        if ziel is not None:
+            zaehl[ziel.id] += 1
+    return zaehl
 
 
 def wochenschluessel(montag: date) -> str:

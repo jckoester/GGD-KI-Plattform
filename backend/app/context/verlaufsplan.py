@@ -425,6 +425,9 @@ async def voll(db: AsyncSession, plan: ContextNode, user) -> dict:
         "lage": _lage_dict(lage(meta.get("abschnitte", []), cfg, wochenstunden=wochenstunden, kapitel=kapitel,
                         planungsart=planungsart(meta)))
         if cfg else None,
+        "varianten": [{"id": p.id, "variante": (p.metadata_ or {}).get("variante"),
+                       "standard": (p.metadata_ or {}).get("standard") is True, "status": p.status}
+                      for p in await satz(db, plan)],
         "darf_bearbeiten": schreiben,
         "darf_beschliessen": schreiben and plan.status == ENTWURF,
         # Übernehmen in ein späteres Schuljahr geht auch aus dem Archiv (F10, Schritt 6)

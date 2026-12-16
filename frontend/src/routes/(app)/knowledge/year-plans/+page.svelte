@@ -8,7 +8,7 @@
     import { goto } from '$app/navigation'
     import { page } from '$app/stores'
     import { createVerlaufsplan, getVerlaufsplaene, uebernehmeVerlaufsplan } from '$lib/api.js'
-    import { PLANUNGSARTEN, ausgangspunkte, nachSchuljahr, schuljahreZumAnlegen, teilen, zeilenZusatz } from '$lib/verlaufsplan.js'
+    import { PLANUNGSARTEN, ausgangspunkte, nachSchuljahr, planTitel, schuljahreZumAnlegen, teilen, zeilenZusatz } from '$lib/verlaufsplan.js'
     import { pageTitle } from '$lib/stores/pageTitle.js'
     import { subjects } from '$lib/stores/subjects.js'
     import { myGroups, myTeachingGroups } from '$lib/stores/myGroups.js'
@@ -134,7 +134,7 @@
                                 </h4>
                                 <div class="space-y-1.5">
                                     {#each g.plaene as p (p.id)}
-                                        <ListenZeile href="/knowledge/year-plans/{p.id}" titel="Klasse {p.stufe}"
+                                        <ListenZeile href="/knowledge/year-plans/{p.id}" titel={planTitel(p)}
                                             zusatz={zeilenZusatz(p)} entwurf={p.status === 'draft'}
                                             entwurfHinweis="Noch nicht beschlossen — lesen können ihn alle Lehrkräfte, bearbeiten die Fachschaft"
                                             bearbeitbar={darf} />
@@ -189,7 +189,7 @@
                             <summary class="cursor-pointer text-sm text-light-tx-2 dark:text-dark-tx-2">Archiv ({plaene.archiv.length})</summary>
                             <div class="mt-2 space-y-1.5">
                                 {#each plaene.archiv as p (p.id)}
-                                    <ListenZeile href="/knowledge/year-plans/{p.id}" titel="Klasse {p.stufe} · {p.schuljahr}"
+                                    <ListenZeile href="/knowledge/year-plans/{p.id}" titel="{planTitel(p)} · {p.schuljahr}"
                                         zusatz={zeilenZusatz(p)} entwurf={p.status === 'draft'} />
                                 {/each}
                             </div>

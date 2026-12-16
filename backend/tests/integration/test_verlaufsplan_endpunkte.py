@@ -463,3 +463,18 @@ async def test_variante_als_kopie_und_gesammelter_beschluss(db, welt):
         liste = (await c.get("/context/verlaufsplaene", params={"subject_id": welt["fach"].id})).json()["plaene"]
         assert {p["status"] for p in liste} == {"draft"}
 
+
+async def test_standard_wechseln_und_geschwister(db, welt):
+    std = (await _anlegen(db, welt)).json()
+    async with _client(db, FS()) as c:
+        v = (await c.post(f"/context/verlaufsplaene/{std['id']}/variante", json={"name": "Projekt"})).json()
+        d = (await c.get(f"/context/verlaufsplaene/{v['id']}")).json()
+        assert {x["variante"] for x in d["varianten"]} == {"Standard", "Projekt"}
+        # Standard wechselt: genau eine Standardvariante bleibt
+        r = await c.post(f"/context/verlaufsplaene/{v['id']}/standard")
+        assert r.status_code == 200 and r.json()["standard"] is True
+        liste = (await c.get("/context/verlaufsplaene", params={"subject_id": welt["fach"].id})).json()["plaene"]
+        assert sorted((p["variante"], p["standard"]) for p in liste) == [("Projekt", True), ("Standard", False)]
+        # Ein zweiter Aufruf ändert nichts
+        assert (await c.post(f"/context/verlaufsplaene/{v['id']}/standard")).status_code == 200
+

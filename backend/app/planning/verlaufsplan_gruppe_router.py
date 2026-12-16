@@ -36,7 +36,7 @@ async def _antwort(db: AsyncSession, group, user) -> dict:
     pg = await plan_der_gruppe(db, group)
     plan = await vp.voll(db, pg.plan, user) if pg.plan else None
     # Alle Varianten des Satzes; die Gruppe wählt nur unter den beschlossenen (BJ, F4)
-    varianten = [vp.kurz(p, None) for p in await vp.satz(db, pg.plan)] if pg.plan else []
+    varianten = [vp.kurz(p, None) for p in pg.varianten]
     return {
         "schuljahr": pg.schuljahr,
         "subject_id": group.subject_id,

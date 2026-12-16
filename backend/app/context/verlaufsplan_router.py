@@ -26,6 +26,7 @@ from app.context.curriculum_entwurf import ENTWURF, NUR_FACHSCHAFT
 from app.db.models import ContextNode, Subject
 from app.db.session import get_db
 from app.planning.calendar import ist_schuljahr
+from app.planning.verlaufsplan_gruppe import gruppen_je_plan
 
 router = APIRouter(prefix="/context/verlaufsplaene", tags=["verlaufsplaene"])
 lehrkraft = require_any_role(["teacher", "admin"])
@@ -109,6 +110,10 @@ async def verlaufsplaene_liste(
     zeilen = (await db.execute(stmt)).all()
     plaene = [vp.kurz(p, f) for p, f in zeilen]
     plaene.sort(key=lambda p: (p["schuljahr"] or "", -(p["stufe"] or 0)), reverse=True)
+    # Gruppenzahl je Plan (F6) — nur mit einem Fach, nur fürs laufende Schuljahr
+    zaehl = await gruppen_je_plan(db, subject_id, [p for p, _ in zeilen]) if subject_id is not None else {}
+    for p in plaene:
+        p["gruppen"] = zaehl.get(p["id"])
     darf = await vp.darf_bearbeiten(db, subject_id, user) if subject_id is not None else False
     return {"aktuelles_schuljahr": vp.aktuelles_schuljahr(), "plaene": plaene, "darf_anlegen": darf}
 
@@ -242,6 +247,27 @@ async def verlaufsplan_beschliessen(
         if p.status == ENTWURF:
             p.status = vp.BESCHLOSSEN
             p.metadata_ = {**(p.metadata_ or {}), "beschlossen_am": heute}
+    await db.commit()
+    await db.refresh(plan)
+    return await vp.voll(db, plan, user)
+
+
+@router.post("/{plan_id}/standard")
+async def verlaufsplan_standard_setzen(
+    plan_id: UUID, db: AsyncSession = Depends(get_db), user: JwtPayload = Depends(lehrkraft),
+):
+    """Diese Variante wird die Standardvariante ihres Satzes (F3). Die Gruppen ohne Wahl sehen sie
+    dann. Die bisherige Standardvariante verliert den Vermerk, nicht ihren Inhalt."""
+    plan = await _zum_schreiben(db, plan_id, user)
+    if (plan.metadata_ or {}).get("standard") is True:
+        return await vp.voll(db, plan, user)
+    satz = await vp.satz(db, plan)
+    for p in satz:
+        if p.id != plan.id and (p.metadata_ or {}).get("standard") is True:
+            p.metadata_ = {**(p.metadata_ or {}), "standard": False}
+    # Erst die alte Standardvariante lösen, dann die neue setzen: der Index erlaubt nur eine
+    await db.flush()
+    plan.metadata_ = {**(plan.metadata_ or {}), "standard": True}
     await db.commit()
     await db.refresh(plan)
     return await vp.voll(db, plan, user)

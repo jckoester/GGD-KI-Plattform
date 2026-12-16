@@ -225,7 +225,39 @@ export function zeilenZusatz(p) {
     }
     teile.push(`${p.wochen} ${p.wochen === 1 ? 'Woche' : 'Wochen'} geplant`)
     teile.push(p.planungsart === 'sequenz' ? 'sequenzgenau' : 'kapitelgenau')
+    // Übersicht je Stufe (F6): wie viele Gruppen diesen Plan fahren
+    if (p.gruppen != null) teile.push(`${p.gruppen} ${p.gruppen === 1 ? 'Gruppe' : 'Gruppen'}`)
     return ' · ' + teile.join(' · ')
+}
+
+/** Titel einer Zeile: „Klasse 9“, bei einer Variante „Klasse 9 · Projekt“ (die Standardvariante nennt
+ *  keinen Namen). */
+export function planTitel(p) {
+    const variante = p.variante && !p.standard && p.variante !== 'Standard' ? ` · ${p.variante}` : ''
+    return `Klasse ${p.stufe}${variante}`
+}
+
+/** Auswahl der Variante in der Spur des Planers: „Standardvariante“ (leerer Wert = keine Wahl) und die
+ *  übrigen; Entwürfe sind zu sehen, aber nicht wählbar (F4). Leer, wenn es nur einen Plan gibt. */
+export function variantenWahl(antwort) {
+    const varianten = antwort?.varianten ?? []
+    if (varianten.length < 2) return []
+    return varianten.map((v) => {
+        const beschlossen = v.status !== 'draft'
+        const name = v.standard ? `Standardvariante (${v.variante})` : v.variante
+        return {
+            wert: v.standard ? '' : v.id,
+            id: v.id,
+            text: beschlossen ? name : `${name} – noch nicht beschlossen`,
+            gesperrt: !beschlossen,
+        }
+    })
+}
+
+/** Der gewählte Wert der Auswahl: die Variante der Gruppe, sonst (`''`) die Standardvariante. */
+export function gewaehlterWert(antwort) {
+    const plan = antwort?.plan
+    return plan && antwort.verlaufsplan_id === plan.id && !plan.standard ? plan.id : ''
 }
 
 /**
@@ -301,6 +333,9 @@ export function spurOhnePlan(antwort, fachName = '') {
     if (antwort.grund === 'kein_plan') {
         return `Für Klasse ${antwort.stufe}${fach} gibt es im Schuljahr ${antwort.schuljahr} noch keinen Jahresverlaufsplan der Fachschaft.`
     }
+    if (antwort.grund === 'variante_waehlen') {
+        return `Für Klasse ${antwort.stufe}${fach} gibt es im Schuljahr ${antwort.schuljahr} mehrere Varianten, aber keine Standardvariante. Die Fachschaft legt eine fest.`
+    }
     if (antwort.grund === 'keine_stufe') {
         return 'Die Klassenstufe dieser Gruppe ist nicht bekannt, deshalb fehlt der Jahresverlaufsplan der Fachschaft. Du kannst sie unter Unterricht festlegen.'
     }
@@ -311,7 +346,7 @@ export function spurOhnePlan(antwort, fachName = '') {
 export function spurKopf(plan) {
     if (!plan) return ''
     const stand = plan.status === 'draft' ? 'Entwurf' : plan.beschlossen_am ? `beschlossen am ${tagText(plan.beschlossen_am)}` : 'beschlossen'
-    return `Klasse ${plan.stufe} · ${stand}`
+    return `${planTitel(plan)} · ${stand}`
 }
 
 /**

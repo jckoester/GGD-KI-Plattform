@@ -12,7 +12,8 @@
     import { onDestroy } from 'svelte'
     import { BookOpen, Check, CopyPlus, FileDown, Network, Pencil, Stamp, Trash2, Undo2 } from '@lucide/svelte'
     import {
-        beschliesseVerlaufsplan, deleteVerlaufsplan, exportVerlaufsplan, getVerlaufsplan, saveVerlaufsplan, uebernehmeVerlaufsplan,
+        beschliesseVerlaufsplan, deleteVerlaufsplan, exportVerlaufsplan, getVerlaufsplan, legeVerlaufsplanVarianteAn,
+        saveVerlaufsplan, setzeVerlaufsplanStandard, uebernehmeVerlaufsplan,
     } from '$lib/api.js'
     import {
         PLANUNGSARTEN, abschnittFarbe, bezugText, einheiten, entwurfHinweis, hinweise, uebernahmeZiele,
@@ -70,6 +71,7 @@
 
     // Zeile unter dem Titel; „Entwurf“ steht nicht darin, das sagt das Banner (Jan 26.11.2026).
     const kopfzeile = $derived(plan ? [
+        plan.varianten?.length > 1 && (plan.standard ? 'Standardvariante' : `Variante „${plan.variante}“`),
         plan.status !== 'draft' && (plan.beschlossen_am ? `beschlossen am ${plan.beschlossen_am.split('-').reverse().join('.')}` : 'beschlossen'),
         plan.archiviert && 'Archiv, nur lesbar',
         plan.wochenstunden && `${plan.wochenstunden} Wochenstunden`,
@@ -132,7 +134,11 @@
     }
 
     async function beschliessen() {
-        if (!confirm('Den Plan als beschlossen kennzeichnen? Ändern geht danach weiterhin.')) return
+        const mehrere = plan.varianten?.length > 1
+        const frage = mehrere
+            ? `Alle ${plan.varianten.length} Varianten dieser Stufe als beschlossen kennzeichnen? Ändern geht danach weiterhin.`
+            : 'Den Plan als beschlossen kennzeichnen? Ändern geht danach weiterhin.'
+        if (!confirm(frage)) return
         await speichern()
         try {
             uebernehmen(await beschliesseVerlaufsplan(plan.id))
@@ -146,6 +152,32 @@
         try {
             await deleteVerlaufsplan(plan.id)
             goto(`/knowledge/year-plans?fach=${plan.subject_id}`)
+        } catch (e) {
+            speicherFehler = e.message
+        }
+    }
+
+    // Varianten (BJ, Schritt 4): anlegen als Kopie, Standardvariante festlegen
+    let varianteName = $state('')
+    let varianteFehler = $state(null)
+    async function varianteAnlegen(ev) {
+        ev.preventDefault()
+        const name = varianteName.trim()
+        if (!name) return
+        varianteFehler = null
+        try {
+            const neu = await legeVerlaufsplanVarianteAn(plan.id, name)
+            goto(`/knowledge/year-plans/${neu.id}`)
+        } catch (e) {
+            varianteFehler = e.message
+        }
+    }
+
+    async function standardSetzen() {
+        if (!confirm(`„${plan.variante}“ als Standardvariante festlegen? Gruppen ohne Wahl sehen dann diese Variante.`)) return
+        await speichern()
+        try {
+            uebernehmen(await setzeVerlaufsplanStandard(plan.id))
         } catch (e) {
             speicherFehler = e.message
         }
@@ -393,6 +425,43 @@
             <VerlaufsplanBilanz lage={plan.lage} wochenstunden={plan.wochenstunden} {band}
                 planungsart={plan.planungsart} />
         </div>
+
+        {#if plan.varianten?.length > 1 || plan.darf_bearbeiten}
+            <section class="mt-8 mb-8" data-abschnitt="varianten">
+                <h2 class="text-base font-semibold text-light-tx dark:text-dark-tx">Varianten</h2>
+                <p class="mt-1 mb-3 text-sm text-light-tx-2 dark:text-dark-tx-2">
+                    Die Varianten einer Stufe und eines Schuljahrs werden gemeinsam beschlossen. Jede Gruppe wählt eine beschlossene davon; ohne Wahl gilt die Standardvariante.
+                </p>
+                <ul class="space-y-1.5 mb-3">
+                    {#each plan.varianten ?? [] as v (v.id)}
+                        <li class="text-sm flex flex-wrap items-center gap-2">
+                            {#if v.id === plan.id}
+                                <span class="font-semibold text-light-tx dark:text-dark-tx">{v.variante}</span>
+                            {:else}
+                                <a href="/knowledge/year-plans/{v.id}" class="underline text-light-bl dark:text-dark-bl">{v.variante}</a>
+                            {/if}
+                            {#if v.standard}<span class="text-xs text-light-tx-2 dark:text-dark-tx-2">Standardvariante</span>{/if}
+                            <span class="text-xs text-light-tx-2 dark:text-dark-tx-2">{v.status === 'draft' ? 'Entwurf' : 'beschlossen'}</span>
+                        </li>
+                    {/each}
+                </ul>
+                {#if plan.darf_bearbeiten}
+                    {#if !plan.standard}
+                        <button type="button" class={knopf} onclick={standardSetzen}>Als Standardvariante festlegen</button>
+                    {/if}
+                    <form class="mt-3 flex flex-wrap items-center gap-2" onsubmit={varianteAnlegen}>
+                        <label class="sr-only" for="variante-name">Name der neuen Variante</label>
+                        <input id="variante-name" type="text" maxlength="40" bind:value={varianteName} placeholder="Name der Variante"
+                            class="rounded border border-light-ui-3 dark:border-dark-ui-3 bg-light-bg dark:bg-dark-bg px-2 py-1.5 text-sm text-light-tx dark:text-dark-tx" />
+                        <button type="submit" class={knopf} disabled={!varianteName.trim()}>
+                            <CopyPlus class="w-4 h-4" /> Variante anlegen
+                        </button>
+                    </form>
+                    <p class="mt-2 text-xs text-light-tx-2 dark:text-dark-tx-2">Eine neue Variante ist eine Kopie dieses Plans. Sie wird als Entwurf angelegt, und der Beschluss der Stufe wird neu fällig.</p>
+                    {#if varianteFehler}<div class="mt-2"><ErrorBanner message={varianteFehler} /></div>{/if}
+                {/if}
+            </section>
+        {/if}
 
         <!-- Übernehmen (Schritt 6) als eigener Rahmen am Seitenende (zweiter Durchgang): Es betrifft
              das nächste Schuljahr, nicht die Arbeit am Plan. -->

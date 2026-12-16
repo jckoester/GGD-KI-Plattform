@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
     ENTWURF_HINWEIS, ENTWURF_NUR_LESEN, PUFFER_TITEL, pufferUmschalten, abschnittFarbe, bezugText, entwurfHinweis, bezugsfeld, bilanzStand, dauerVorschlag, einheiten, hinweise, neuerAbschnitt, schuljahreZumAnlegen, tagText, teilen,
     umsetzen, verschieben, wochenBisZuDenFerien, wochenText, zeitraumText, zumSpeichern, spurKopf, spurOhnePlan, wochenThemen, vorschauSumme, GRUND_TEXT, anlegenKnopf, laufMeldung, vorschlagHinweise, vorschlagStand,
+    planTitel, variantenWahl, gewaehlterWert, zeilenZusatz,
 } from './verlaufsplan.js'
 import { ueColorIndex } from './planner.js'
 
@@ -322,3 +323,43 @@ describe('themaNachWahl (0.64)', () => {
     expect(themaNachWahl(null, [], [], t)).toBe('')
   })
 })
+
+describe('Varianten (BJ, Schritt 4)', () => {
+    const std = { id: 'a', variante: 'Standard', standard: true, status: 'active' }
+    const projekt = { id: 'b', variante: 'Projekt', standard: false, status: 'active' }
+    const entwurf = { id: 'c', variante: 'Zwei', standard: false, status: 'draft' }
+
+    it('Titel nennt nur eine Nicht-Standard-Variante', () => {
+        expect(planTitel({ stufe: 9, variante: 'Standard', standard: true })).toBe('Klasse 9')
+        expect(planTitel({ stufe: 9, variante: 'Projekt', standard: false })).toBe('Klasse 9 · Projekt')
+        expect(spurKopf({ stufe: 9, variante: 'Projekt', standard: false, status: 'active', beschlossen_am: '2026-10-03' }))
+            .toBe('Klasse 9 · Projekt · beschlossen am 03.10.')
+    })
+
+    it('Auswahl nur bei mehreren Varianten; Entwürfe gesperrt; Standard mit leerem Wert', () => {
+        expect(variantenWahl({ varianten: [std] })).toEqual([])
+        const wahl = variantenWahl({ varianten: [std, projekt, entwurf] })
+        expect(wahl.map((o) => [o.wert, o.gesperrt])).toEqual([['', false], ['b', false], ['c', true]])
+        expect(wahl[2].text).toContain('noch nicht beschlossen')
+    })
+
+    it('Gewählter Wert: die Variante der Gruppe, sonst Standard', () => {
+        expect(gewaehlterWert({ plan: { id: 'b', standard: false }, verlaufsplan_id: 'b' })).toBe('b')
+        expect(gewaehlterWert({ plan: { id: 'a', standard: true }, verlaufsplan_id: null })).toBe('')
+        expect(gewaehlterWert({ plan: { id: 'a', standard: true }, verlaufsplan_id: 'a' })).toBe('')
+        expect(gewaehlterWert({ plan: null, verlaufsplan_id: 'b' })).toBe('')
+    })
+
+    it('Gruppenzahl in der Übersicht', () => {
+        expect(zeilenZusatz({ status: 'active', beschlossen_am: '2026-10-03', wochen: 10, planungsart: 'kapitel', gruppen: 3 }))
+            .toBe(' · beschlossen am 03.10.2026 · 10 Wochen geplant · kapitelgenau · 3 Gruppen')
+        expect(zeilenZusatz({ status: 'draft', wochen: 1, planungsart: 'sequenz', gruppen: 1 }))
+            .toBe(' · 1 Woche geplant · sequenzgenau · 1 Gruppe')
+    })
+
+    it('Ohne Standardvariante: Hinweis „Variante wählen“', () => {
+        expect(spurOhnePlan({ grund: 'variante_waehlen', stufe: 9, schuljahr: '2026/27' }, 'Mathe'))
+            .toContain('keine Standardvariante')
+    })
+})
+

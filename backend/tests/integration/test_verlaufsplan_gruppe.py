@@ -514,3 +514,17 @@ async def test_wahl_nur_fuer_lehrkraefte_der_gruppe(db, welt):
     g = await _gruppe(db, welt)
     assert (await _waehlen(db, g, {"verlaufsplan_id": None}, user=LK())).status_code == 403
 
+
+async def test_gruppenzahl_je_variante(db, welt):
+    std = (await _anlegen(db, welt)).json()
+    projekt = await _variante(db, welt, "Projekt")
+    a = await _gruppe(db, welt)            # ohne Wahl: Standard
+    b = await _gruppe(db, welt)            # gewählt: Projekt
+    b.verlaufsplan_id = projekt.id
+    await db.flush()
+    async with _client(db, FS()) as c:
+        r = await c.get("/context/verlaufsplaene", params={"subject_id": welt["fach"].id})
+    zahlen = {p["variante"]: p["gruppen"] for p in r.json()["plaene"]}
+    assert zahlen == {"Standard": 1, "Projekt": 1}, zahlen
+    assert std["variante"] == "Standard" and a.id != b.id
+
