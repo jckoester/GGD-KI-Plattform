@@ -134,7 +134,7 @@ async def verlaufsplan_anlegen(
         subject_id=daten.subject_id, min_grade=daten.stufe, max_grade=daten.stufe,
         read_scope="school", write_scope="subject", write_scope_group_id=gruppe,
         owner_pseudonym=user.sub,
-        metadata_=_metadata({"schuljahr": daten.schuljahr}, daten),
+        metadata_=_metadata({"schuljahr": daten.schuljahr, **vp.STANDARD_META}, daten),
     )
     try:
         async with db.begin_nested():
@@ -291,7 +291,7 @@ async def verlaufsplan_uebernehmen(
         subject_id=quelle.subject_id, min_grade=quelle.min_grade, max_grade=quelle.max_grade,
         read_scope="school", write_scope="subject", write_scope_group_id=gruppe,
         owner_pseudonym=user.sub,
-        metadata_={"schuljahr": daten.schuljahr, "abschnitte": abschnitte,
+        metadata_={"schuljahr": daten.schuljahr, **vp.STANDARD_META, "abschnitte": abschnitte,
                    "planungsart": vp.planungsart(quelle),
                    "uebernommen_aus": str(quelle.id)},
     )

@@ -48,6 +48,12 @@ BEZUGSTYP = {SEQUENZ: "lernsequenz", KAPITEL: "kapitel"}
 EIGENE_WEGE = frozenset({TYP})
 
 
+#: Variante (BJ, Alembic 0125): Name und Standardkennzeichen eines Plans. Bis Schritt 3 gibt es nur
+#: die Standardvariante; sie trägt alle Pläne, die vor 0125 entstanden sind.
+STANDARD_VARIANTE = "Standard"
+STANDARD_META = {"variante": STANDARD_VARIANTE, "standard": True}
+
+
 EIGENER_WEG = "Jahresverlaufspläne bearbeitest du in ihrer eigenen Ansicht in der Bibliothek."
 
 

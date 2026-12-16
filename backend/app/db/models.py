@@ -178,6 +178,11 @@ class Group(Base):
     # als früher — vor allen anderen Regeln, auch mit `sso_group_id` (`app/groups/aktualitaet.py`).
     # Gesetzt wird er „zum Halbjahr“: der Tag vor `halbjahreswechsel`.
     endet_am: Mapped[Optional[date]] = mapped_column(nullable=True)
+    # Gewählte Variante des Jahresverlaufsplans (Alembic 0125, BJ). Leer: die Standardvariante gilt.
+    # Bewusst ohne Fremdschlüssel auf context_nodes: ein CASCADE-TRUNCATE dort würde sonst die
+    # Gruppen mitleeren. Zeigt die ID ins Leere, fällt die Auswahl auf die Standardvariante zurück
+    # (Regel in `app/planning/verlaufsplan_gruppe.py`, Schritt 2).
+    verlaufsplan_id: Mapped[Optional[UUID]] = mapped_column(nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
     )
@@ -194,6 +199,8 @@ class Group(Base):
         ),
         Index("idx_groups_type", "type"),
         Index("idx_groups_subject_id", "subject_id"),
+        Index("idx_groups_verlaufsplan_id", "verlaufsplan_id",
+              postgresql_where=text("verlaufsplan_id IS NOT NULL")),
     )
 
 
@@ -1648,13 +1655,22 @@ class ContextNode(Base):
         # Nachschlagen nach Titel (Migrationen 0053/0054, im Modell seit 0.34, `alembic check`):
         # exakter Treffer und Teiltreffer auf dem normalisierten Titel. Der Ausdruck kommt aus
         # derselben Quelle wie die Abfrage — weichen beide ab, bleibt der Index ungenutzt.
-        # Ein Jahresverlaufsplan je Fach, Jahrgangsstufe und Schuljahr (BD, Alembic 0114).
-        # Gelöschte und archivierte zählen nicht mit.
+        # Jahresverlaufspläne (BD, Alembic 0114; Varianten BJ, Alembic 0125): je Fach, Stufe,
+        # Schuljahr und Variante höchstens einer; je Fach, Stufe und Schuljahr höchstens eine
+        # Standardvariante. Gelöschte und archivierte zählen nicht mit.
         Index(
             "uq_context_nodes_verlaufsplan", "subject_id", "min_grade",
-            text("(metadata ->> 'schuljahr')"),
+            text("(metadata ->> 'schuljahr')"), text("(metadata ->> 'variante')"),
             unique=True,
             postgresql_where=text("content_type = 'verlaufsplan' AND status IN ('draft','active')"),
+        ),
+        Index(
+            "uq_context_nodes_verlaufsplan_standard", "subject_id", "min_grade",
+            text("(metadata ->> 'schuljahr')"),
+            unique=True,
+            postgresql_where=text(
+                "content_type = 'verlaufsplan' AND status IN ('draft','active') "
+                "AND metadata ->> 'standard' = 'true'"),
         ),
         Index("idx_context_nodes_titel_nachschlagen", text(titel_normalisiert_sql("title"))),
         Index("idx_context_nodes_titel_trigramm",

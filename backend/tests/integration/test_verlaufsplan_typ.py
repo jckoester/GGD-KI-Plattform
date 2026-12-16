@@ -13,11 +13,14 @@ pytestmark = pytest.mark.asyncio
 TOKEN = uuid.uuid4().hex[:6]
 
 
-def _plan(fach, stufe=9, schuljahr="2026/27", status="draft", typ="verlaufsplan"):
-    return ContextNode(category="knowledge", content_type=typ, title=f"Plan {stufe} {schuljahr}",
+def _plan(fach, stufe=9, schuljahr="2026/27", status="draft", typ="verlaufsplan",
+          variante="Standard", standard=True):
+    # Metadaten wie beim Anlegen (Alembic 0125): Standardvariante, wenn nicht anders angegeben.
+    meta = {"schuljahr": schuljahr, "abschnitte": [], "variante": variante, "standard": standard}
+    return ContextNode(category="knowledge", content_type=typ, title=f"Plan {stufe} {schuljahr} {variante}",
                        status=status, subject_id=fach.id, min_grade=stufe, max_grade=stufe,
                        read_scope="school", write_scope="private", owner_pseudonym="test",
-                       metadata_={"schuljahr": schuljahr, "abschnitte": []})
+                       metadata_=meta)
 
 
 @pytest_asyncio.fixture
@@ -59,3 +62,25 @@ async def test_ein_plan_je_fach_stufe_schuljahr(db_session, fach):
 async def test_archivierte_zaehlen_nicht(db_session, fach):
     assert await _speichern(db_session, _plan(fach, status="archived"))
     assert await _speichern(db_session, _plan(fach, status="active"))
+
+
+async def test_varianten_je_stufe_mit_eigenem_namen(db_session, fach):
+    """BJ: neben der Standardvariante beliebig viele Varianten mit verschiedenen Namen."""
+    assert await _speichern(db_session, _plan(fach))
+    assert await _speichern(db_session, _plan(fach, variante="Schwimmen 1. Halbjahr", standard=False))
+    assert await _speichern(db_session, _plan(fach, variante="Schwimmen 2. Halbjahr", standard=False))
+
+
+async def test_gleicher_variantenname_zweimal_verboten(db_session, fach):
+    assert await _speichern(db_session, _plan(fach, variante="Schwimmen", standard=False))
+    assert not await _speichern(db_session, _plan(fach, variante="Schwimmen", standard=False))
+
+
+async def test_zwei_standardvarianten_je_stufe_verboten(db_session, fach):
+    assert await _speichern(db_session, _plan(fach))
+    assert not await _speichern(db_session, _plan(fach, variante="Anders"))
+
+
+async def test_standardvariante_und_variante_gleiche_stufe_ok(db_session, fach):
+    assert await _speichern(db_session, _plan(fach, variante="Schwimmen", standard=False))
+    assert await _speichern(db_session, _plan(fach))
