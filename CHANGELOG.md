@@ -3,6 +3,19 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
+## [Unreleased]
+
+### Geändert
+
+- Inhaltsrichtlinie (CSP): Die App setzt sie selbst, mit Hash für das Startskript. Skripte und Stile von fremden
+  Adressen werden blockiert; Bilder nur von der eigenen Adresse. nginx setzt keine eigene Richtlinie mehr.
+- Chat-Drossel: Schüler:innen 10 Anfragen je Minute, Lehrkräfte und Admins 60.
+- Beispiel-Konfiguration LiteLLM: vier Anbieter (OpenAI, Anthropic, Mistral, IONOS) mit Preisen.
+
+### Nach dem Update
+
+- `config/rate_limits.yaml` prüfen: Chat für Schüler:innen 10, Lehrkräfte und Admins 60.
+
 ## [0.89.0] – 2026-12-15
 
 ### Geändert

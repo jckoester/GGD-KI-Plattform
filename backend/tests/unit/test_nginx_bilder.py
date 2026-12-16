@@ -1,7 +1,7 @@
 """Bilder nur von der eigenen Adresse (Hilfe-Durchsicht Teil D, Schritt 11).
 
-Die CSP in `infra/nginx.conf.template` setzt `img-src 'self' data: blob:` — zweite Sicherung neben
-dem Renderer (`frontend/src/lib/fremde_quellen.js`). Damit ein Schullogo trotzdem erscheint, liefert
+Die CSP kommt seit BX Teil 1 aus der App (`kit.csp` in `frontend/svelte.config.js`) und setzt
+`img-src 'self' data: blob:` — zweite Sicherung neben dem Renderer (`frontend/src/lib/fremde_quellen.js`). Damit ein Schullogo trotzdem erscheint, liefert
 nginx `./static` unter `/static/` aus; Vorlage und Compose müssen dafür zusammenpassen. Docker läuft
 im Entwicklungsbetrieb nicht — der Test prüft den Text der Konfiguration.
 """
@@ -19,9 +19,10 @@ def _aktive_zeilen(text: str) -> str:
 
 
 def test_csp_laesst_nur_eigene_bilder_zu():
-    csp = re.findall(r'add_header Content-Security-Policy "([^"]+)"', _aktive_zeilen(VORLAGE))
-    assert len(csp) == 1
-    assert "img-src 'self' data: blob:" in csp[0]
+    svelte = (WURZEL / "frontend" / "svelte.config.js").read_text(encoding="utf-8")
+    assert "'img-src': ['self', 'data:', 'blob:']" in svelte
+    # nginx setzt keine eigene CSP mehr (sonst gelten zwei Köpfe nebeneinander).
+    assert "Content-Security-Policy" not in _aktive_zeilen(VORLAGE)
 
 
 def test_static_wird_ausgeliefert_und_eingebunden():

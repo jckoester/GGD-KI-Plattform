@@ -40,6 +40,20 @@ _UUID_OID = 2950
 
 
 @pytest.fixture(autouse=True)
+def _drossel_frisch():
+    """Jeder Test startet mit leerem Drosselzähler (BX Teil 1: Schülerlimit ist 10/min).
+
+    Der Zähler ist prozessweit; ohne Reset summieren sich Anfragen derselben Testperson über
+    mehrere Tests, und ein Test scheitert mit 429, der für sich allein gar nicht drosselt.
+    """
+    from app.ratelimit import store
+
+    store.reset()
+    yield
+    store.reset()
+
+
+@pytest.fixture(autouse=True)
 def _cron_status_im_tmp(monkeypatch, tmp_path_factory):
     """Statusdateien der Läufe (0.76) und der Stand des Budget-Wächters (0.86) landen je Test
     in einem eigenen Verzeichnis, nie in `data/cron_status/`. Sonst schriebe jeder Test, der
