@@ -430,3 +430,36 @@ async def test_export_pdf_und_docx(db, welt):
         assert (await c.get(f"/context/verlaufsplaene/{uuid.uuid4()}/export")).status_code == 404
     async with _client(db, _person("s-x", "student")) as c:
         assert (await c.get(f"/context/verlaufsplaene/{p['id']}/export")).status_code == 403
+
+
+async def test_variante_als_kopie_und_gesammelter_beschluss(db, welt):
+    std = (await _anlegen(db, welt)).json()
+    async with _client(db, FS()) as c:
+        r = await c.post(f"/context/verlaufsplaene/{std['id']}/variante", json={"name": "Projekt"})
+        assert r.status_code == 201, r.text
+        v = r.json()
+        assert (v["variante"], v["standard"], v["status"]) == ("Projekt", False, "draft")
+        assert [a["titel"] for a in v["abschnitte"]] == ["Ähnlichkeit", "Pythagoras"]
+        assert {a["id"] for a in v["abschnitte"]}.isdisjoint({a["id"] for a in std["abschnitte"]})
+        # Name Pflicht; doppelt und „Standard“ gehen nicht
+        assert (await c.post(f"/context/verlaufsplaene/{std['id']}/variante", json={"name": "  "})).status_code == 422
+        assert (await c.post(f"/context/verlaufsplaene/{std['id']}/variante", json={"name": "Projekt"})).status_code == 409
+        assert (await c.post(f"/context/verlaufsplaene/{std['id']}/variante", json={"name": "Standard"})).status_code == 409
+
+        # Beschluss über eine Variante gilt für den ganzen Satz
+        assert (await c.post(f"/context/verlaufsplaene/{v['id']}/beschliessen")).status_code == 200
+        liste = (await c.get("/context/verlaufsplaene", params={"subject_id": welt["fach"].id})).json()["plaene"]
+        assert {(p["variante"], p["status"]) for p in liste} == {("Standard", "active"), ("Projekt", "active")}
+
+        # Eine neue Variante nach dem Beschluss: der Satz wird wieder Entwurf
+        assert (await c.post(f"/context/verlaufsplaene/{std['id']}/variante", json={"name": "Zwei"})).status_code == 201
+        liste = (await c.get("/context/verlaufsplaene", params={"subject_id": welt["fach"].id})).json()["plaene"]
+        assert {p["status"] for p in liste} == {"draft"}
+
+        # Eine Änderung an einer Variante im Satz setzt ihn ebenfalls zurück
+        assert (await c.post(f"/context/verlaufsplaene/{std['id']}/beschliessen")).status_code == 200
+        r = await c.put(f"/context/verlaufsplaene/{v['id']}", json={"abschnitte": [{"titel": "X", "wochen": 3}]})
+        assert r.status_code == 200 and r.json()["status"] == "draft"
+        liste = (await c.get("/context/verlaufsplaene", params={"subject_id": welt["fach"].id})).json()["plaene"]
+        assert {p["status"] for p in liste} == {"draft"}
+

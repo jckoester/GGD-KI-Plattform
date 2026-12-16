@@ -421,10 +421,10 @@ async def test_anlegen_mit_auslassen_und_eigenem_titel(db, welt, monkeypatch):
     assert (await vg.anlegen(db, g, pg.plan, voll, _lk(), auslassen=[2]))["lauf_id"] is None
 
 
-async def _variante(db, welt, name, *, standard=False, schuljahr="2025/26", stufe=9):
+async def _variante(db, welt, name, *, standard=False, schuljahr="2025/26", stufe=9, status="draft"):
     """Ein Plan als Variante neben der Standardvariante (Päckchen BJ, Schritt 2)."""
     knoten = ContextNode(
-        category="knowledge", content_type="verlaufsplan", title=f"Plan {name}", status="draft",
+        category="knowledge", content_type="verlaufsplan", title=f"Plan {name}", status=status,
         subject_id=welt["fach"].id, min_grade=stufe, max_grade=stufe, read_scope="school",
         write_scope="private", owner_pseudonym="test",
         metadata_={"schuljahr": schuljahr, "abschnitte": [], "variante": name, "standard": standard},
@@ -477,3 +477,40 @@ async def test_mehrere_varianten_ohne_standard_verlangen_eine_wahl(db, welt):
     g.verlaufsplan_id = b.id
     await db.flush()
     assert (await _lesen(db, g)).json()["plan"]["id"] == str(b.id)
+
+
+async def _waehlen(db, g, body, user=None):
+    async with _gruppen_client(db, user or _lk()) as c:
+        return await c.put(f"/planning/groups/{g.id}/verlaufsplan/variante", json=body)
+
+
+async def test_gruppe_waehlt_nur_beschlossene_variante(db, welt):
+    std = (await _anlegen(db, welt)).json()
+    projekt = await _variante(db, welt, "Projekt")
+    anderes_jahr = await _variante(db, welt, "Projekt", schuljahr="2026/27", status="active")
+    g = await _gruppe(db, welt)
+    # Vor dem Beschluss ist nichts wählbar
+    assert (await _waehlen(db, g, {"verlaufsplan_id": str(projekt.id)})).status_code == 422
+    async with _client(db, FS()) as c:
+        assert (await c.post(f"/context/verlaufsplaene/{std['id']}/beschliessen")).status_code == 200
+    # Beschlossen: wählbar; die Gruppe sieht die Variante und alle Varianten des Satzes
+    r = await _waehlen(db, g, {"verlaufsplan_id": str(projekt.id)})
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["plan"]["id"] == str(projekt.id) and d["verlaufsplan_id"] == str(projekt.id)
+    assert {v["variante"] for v in d["varianten"]} == {"Standard", "Projekt"}
+    # Anderes Schuljahr und fremde ID: abgewiesen
+    assert (await _waehlen(db, g, {"verlaufsplan_id": str(anderes_jahr.id)})).status_code == 422
+    assert (await _waehlen(db, g, {"verlaufsplan_id": str(uuid.uuid4())})).status_code == 422
+    # Zurück zur Standardvariante
+    d = (await _waehlen(db, g, {"verlaufsplan_id": None})).json()
+    assert d["plan"]["id"] == std["id"] and d["verlaufsplan_id"] is None
+
+
+async def test_wahl_nur_fuer_lehrkraefte_der_gruppe(db, welt):
+    std = (await _anlegen(db, welt)).json()
+    async with _client(db, FS()) as c:
+        await c.post(f"/context/verlaufsplaene/{std['id']}/beschliessen")
+    g = await _gruppe(db, welt)
+    assert (await _waehlen(db, g, {"verlaufsplan_id": None}, user=LK())).status_code == 403
+

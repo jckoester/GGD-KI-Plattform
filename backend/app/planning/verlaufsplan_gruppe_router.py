@@ -13,6 +13,9 @@ Regeln in :mod:`app.planning.verlaufsplan_gruppe` und :mod:`app.planning.verlauf
 """
 from __future__ import annotations
 
+from typing import Optional
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -29,13 +32,11 @@ router = APIRouter(prefix="/planning/groups", tags=["planning", "verlaufsplaene"
 lehrkraft = require_any_role(["teacher", "admin"])
 
 
-@router.get("/{group_id}/verlaufsplan")
-async def verlaufsplan_der_gruppe(
-    group_id: int, db: AsyncSession = Depends(get_db), user: JwtPayload = Depends(lehrkraft),
-):
-    group = await require_group_teacher(group_id, user, db)
+async def _antwort(db: AsyncSession, group, user) -> dict:
     pg = await plan_der_gruppe(db, group)
     plan = await vp.voll(db, pg.plan, user) if pg.plan else None
+    # Alle Varianten des Satzes; die Gruppe wählt nur unter den beschlossenen (BJ, F4)
+    varianten = [vp.kurz(p, None) for p in await vp.satz(db, pg.plan)] if pg.plan else []
     return {
         "schuljahr": pg.schuljahr,
         "subject_id": group.subject_id,
@@ -43,7 +44,48 @@ async def verlaufsplan_der_gruppe(
         "grund": pg.grund,
         "plan": plan,
         "abschnitt_je_woche": abschnitt_je_woche(plan["lage"]) if plan else {},
+        "verlaufsplan_id": str(group.verlaufsplan_id) if group.verlaufsplan_id else None,
+        "varianten": [{"id": str(v["id"]), "variante": v["variante"], "standard": v["standard"],
+                       "status": v["status"]} for v in varianten],
     }
+
+
+@router.get("/{group_id}/verlaufsplan")
+async def verlaufsplan_der_gruppe(
+    group_id: int, db: AsyncSession = Depends(get_db), user: JwtPayload = Depends(lehrkraft),
+):
+    group = await require_group_teacher(group_id, user, db)
+    return await _antwort(db, group, user)
+
+
+class VarianteWaehlen(BaseModel):
+    # Leer: zurück zur Standardvariante
+    verlaufsplan_id: Optional[UUID] = None
+
+
+@router.put("/{group_id}/verlaufsplan/variante")
+async def verlaufsplan_variante_waehlen(
+    group_id: int, daten: VarianteWaehlen, db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(lehrkraft),
+):
+    """Die Gruppe wählt ihre Variante (BJ, F3/F4). Nur beschlossene Varianten ihres Fachs, ihrer
+    Stufe und des laufenden Schuljahrs."""
+    group = await require_group_teacher(group_id, user, db)
+    pg = await plan_der_gruppe(db, group)
+    if pg.grund in (vg.KEIN_FACH, vg.KEINE_STUFE):
+        raise HTTPException(status_code=422, detail="Die Gruppe hat kein Fach oder keine Klassenstufe.")
+    if daten.verlaufsplan_id is not None:
+        ziel = await vp.lade(db, daten.verlaufsplan_id)
+        passt = (ziel is not None and ziel.status == vp.BESCHLOSSEN
+                 and ziel.subject_id == group.subject_id and ziel.min_grade == pg.stufe
+                 and (ziel.metadata_ or {}).get("schuljahr") == pg.schuljahr)
+        if not passt:
+            raise HTTPException(status_code=422, detail=(
+                "Wählbar ist nur eine beschlossene Variante dieses Fachs und dieser Stufe im laufenden Schuljahr."))
+    group.verlaufsplan_id = daten.verlaufsplan_id
+    await db.commit()
+    await db.refresh(group)
+    return await _antwort(db, group, user)
 
 
 KEIN_PLAN = "Für diese Gruppe gibt es im laufenden Schuljahr keinen Jahresverlaufsplan der Fachschaft."

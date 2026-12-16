@@ -119,6 +119,32 @@ async def lade(db: AsyncSession, plan_id: UUID) -> Optional[ContextNode]:
     return plan
 
 
+async def satz(db: AsyncSession, plan: ContextNode) -> list[ContextNode]:
+    """Alle Varianten des Plans: Fach, Stufe und Schuljahr gleich (Päckchen BJ, F4). Der Beschluss
+    gilt für den ganzen Satz, nicht je Variante."""
+    meta = plan.metadata_ or {}
+    return list((await db.execute(
+        sa.select(ContextNode).where(
+            ContextNode.content_type == TYP, ContextNode.status.in_(LESBAR),
+            ContextNode.subject_id == plan.subject_id, ContextNode.min_grade == plan.min_grade,
+            ContextNode.metadata_["schuljahr"].as_string() == meta.get("schuljahr"),
+        ).order_by(ContextNode.created_at)
+    )).scalars().all())
+
+
+async def satz_zuruecksetzen(db: AsyncSession, plan: ContextNode) -> None:
+    """Hat der Satz mehrere Varianten und ist beschlossen, geht er zurück auf Entwurf (F4): nach
+    jeder Änderung an einer Variante oder dem Anlegen einer neuen. Ein einzelner Plan bleibt beim
+    Beschluss (F8)."""
+    satz_ = await satz(db, plan)
+    if len(satz_) < 2:
+        return
+    for p in satz_:
+        if p.status == BESCHLOSSEN:
+            p.status = ENTWURF
+            p.metadata_ = {k: v for k, v in (p.metadata_ or {}).items() if k != "beschlossen_am"}
+
+
 # ── Curriculum der Stufe ──────────────────────────────────────────────────────
 
 
@@ -371,6 +397,7 @@ def kurz(plan: ContextNode, fach: Optional[Subject]) -> dict:
         "id": plan.id, "titel": plan.title, "subject_id": plan.subject_id,
         "fach": fach.name if fach else None, "stufe": plan.min_grade,
         "schuljahr": meta.get("schuljahr"), "status": plan.status,
+        "variante": meta.get("variante"), "standard": meta.get("standard") is True,
         "beschlossen_am": meta.get("beschlossen_am"),
         "wochen": sum(int(a.get("wochen") or 0) for a in meta.get("abschnitte", [])),
         "planungsart": planungsart(meta),

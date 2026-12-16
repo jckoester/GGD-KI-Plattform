@@ -221,6 +221,7 @@ async def verlaufsplan_speichern(
                            kapitel_von=await vp.kapitel_der_sequenzen(db, bezug),
                            sequenzen_von=await vp.sequenzen_der_kapitel(db, bezug))
     plan.metadata_ = _metadata(alt, daten, roh)
+    await vp.satz_zuruecksetzen(db, plan)
     await vp.bezugskanten_abgleichen(db, plan)
     await db.commit()
     await db.refresh(plan)
@@ -231,12 +232,64 @@ async def verlaufsplan_speichern(
 async def verlaufsplan_beschliessen(
     plan_id: UUID, db: AsyncSession = Depends(get_db), user: JwtPayload = Depends(lehrkraft),
 ):
-    """Entwurf → beschlossen. Der Beschluss fällt in der Fachkonferenz; hier wird er vermerkt."""
+    """Entwurf → beschlossen. Der Beschluss fällt in der Fachkonferenz; hier wird er vermerkt.
+    Er gilt für **alle** Varianten des Fachs, der Stufe und des Schuljahrs zusammen (F4)."""
     plan = await _zum_schreiben(db, plan_id, user)
     if plan.status != ENTWURF:
         raise HTTPException(status_code=409, detail="Der Plan ist schon beschlossen.")
-    plan.status = vp.BESCHLOSSEN
-    plan.metadata_ = {**(plan.metadata_ or {}), "beschlossen_am": vp.heute().isoformat()}
+    heute = vp.heute().isoformat()
+    for p in await vp.satz(db, plan):
+        if p.status == ENTWURF:
+            p.status = vp.BESCHLOSSEN
+            p.metadata_ = {**(p.metadata_ or {}), "beschlossen_am": heute}
+    await db.commit()
+    await db.refresh(plan)
+    return await vp.voll(db, plan, user)
+
+
+class VarianteAnlegen(BaseModel):
+    name: str = Field(max_length=40)
+
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Der Name der Variante fehlt.")
+        return v
+
+
+@router.post("/{plan_id}/variante", status_code=201)
+async def verlaufsplan_variante_anlegen(
+    plan_id: UUID, daten: VarianteAnlegen,
+    db: AsyncSession = Depends(get_db), user: JwtPayload = Depends(lehrkraft),
+):
+    """Eine weitere Variante desselben Fachs, derselben Stufe und desselben Schuljahrs: eine Kopie
+    des angegebenen Plans als **Entwurf** mit eigenem Namen (BJ, F5). Der Satz wird damit neu
+    beschlossen."""
+    quelle = await _zum_schreiben(db, plan_id, user)
+    meta = quelle.metadata_ or {}
+    fach = await db.get(Subject, quelle.subject_id)
+    abschnitte = [{**a, "id": uuid4().hex[:12]} for a in meta.get("abschnitte", [])]
+    plan = ContextNode(
+        category="knowledge", content_type=vp.TYP, status=ENTWURF,
+        title=f"Jahresverlaufsplan {fach.name} Kl. {quelle.min_grade} {meta.get('schuljahr')} ({daten.name})",
+        subject_id=quelle.subject_id, min_grade=quelle.min_grade, max_grade=quelle.max_grade,
+        read_scope="school", write_scope="subject", write_scope_group_id=quelle.write_scope_group_id,
+        owner_pseudonym=user.sub,
+        metadata_={"schuljahr": meta.get("schuljahr"), "variante": daten.name, "standard": False,
+                   "abschnitte": abschnitte, "planungsart": vp.planungsart(meta)},
+    )
+    try:
+        async with db.begin_nested():
+            db.add(plan)
+            await db.flush()
+    except IntegrityError:
+        raise HTTPException(status_code=409, detail=(
+            f"Für {fach.name} Kl. {quelle.min_grade} gibt es {meta.get('schuljahr')} schon eine Variante "
+            f"„{daten.name}“.")) from None
+    await vp.satz_zuruecksetzen(db, plan)
+    await vp.bezugskanten_abgleichen(db, plan)
     await db.commit()
     await db.refresh(plan)
     return await vp.voll(db, plan, user)
