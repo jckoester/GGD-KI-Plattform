@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.context.embedding import eingabe_ohne_aliase, enqueue_embedding_job, vektor_veraltet
 from app.planning.ausfall import AUSFALL, setze_kategorie
+from app.planning.jetzt import NICHT_GEHALTEN
 from app.db.models import ContextNode, LessonSlot, ParkedLessonContent
 from app.planning.einordnung import ordne_entwurf_ein
 from app.planning.material_edges import synchronisiere_materialkanten
@@ -201,7 +202,7 @@ async def _validate(
 
         if isinstance(op, MoveContent):
             src, dst = slots.get(op.from_slot_id), slots.get(op.to_slot_id)
-            if dst is not None and dst.kategorie == "ausfall":
+            if dst is not None and dst.kategorie in NICHT_GEHALTEN:
                 errors.append(f"{ctx}: Ziel ist Ausfall — nimmt keinen Inhalt auf")
             if dst is not None and occ.get(op.to_slot_id):
                 errors.append(f"{ctx}: Ziel-Slot ist belegt")
@@ -213,13 +214,13 @@ async def _validate(
         elif isinstance(op, SwapContent):
             a, b = slots.get(op.slot_a), slots.get(op.slot_b)
             for s, other in ((a, b), (b, a)):
-                if s is not None and s.kategorie == "ausfall" and other is not None and occ.get(other.id):
+                if s is not None and s.kategorie in NICHT_GEHALTEN and other is not None and occ.get(other.id):
                     errors.append(f"{ctx}: Ausfall-Slot {s.id} nimmt keinen Inhalt auf")
             if a is not None and b is not None:
                 occ[op.slot_a], occ[op.slot_b] = occ.get(op.slot_b), occ.get(op.slot_a)
         elif isinstance(op, SetUnit):
             s = slots.get(op.slot_id)
-            if s is not None and s.kategorie == "ausfall" and op.unit_node_id is not None:
+            if s is not None and s.kategorie in NICHT_GEHALTEN and op.unit_node_id is not None:
                 errors.append(f"{ctx}: Ausfall-Slot nimmt keine UE auf")
             # Die ID kommt vom Modell — nur Einheiten dieser Gruppe (`zuordnung.py`).
             fehler = await zuordnung.fehler_fuer(db, group_id, "ue_node_id", op.unit_node_id)
@@ -227,7 +228,7 @@ async def _validate(
                 errors.append(f"{ctx}: {fehler}")
         elif isinstance(op, SetTopic):
             s = slots.get(op.slot_id)
-            if s is not None and s.kategorie == "ausfall" and op.thema:
+            if s is not None and s.kategorie in NICHT_GEHALTEN and op.thema:
                 errors.append(f"{ctx}: Ausfall-Slot nimmt kein Thema auf")
         elif isinstance(op, CancelLesson):
             s = slots.get(op.slot_id)
@@ -254,7 +255,7 @@ async def _validate(
             if eintrag is None:
                 errors.append(f"{ctx}: Parkplatz-Eintrag {op.parkplatz_id} nicht gefunden")
             dst = slots.get(op.to_slot_id)
-            if dst is not None and dst.kategorie == "ausfall":
+            if dst is not None and dst.kategorie in NICHT_GEHALTEN:
                 errors.append(f"{ctx}: Ziel ist Ausfall — nimmt keinen Inhalt auf")
             if dst is not None and occ.get(op.to_slot_id):
                 # E10: Sonst überschreibt der eine Inhalt den anderen, und das kaskadiert.
@@ -576,7 +577,7 @@ async def _pruefe_halben_umzug(
             await db.execute(
                 sa.select(LessonSlot).where(
                     LessonSlot.group_id == group_id,
-                    LessonSlot.kategorie == "ausfall",
+                    LessonSlot.kategorie.in_(NICHT_GEHALTEN),
                 )
             )
         ).scalars().all()

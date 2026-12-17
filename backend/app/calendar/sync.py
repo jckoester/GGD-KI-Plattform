@@ -84,11 +84,23 @@ class SlotChange:
     anpassung_noetig: bool
     notiz: str | None
     external_uid: str | None
+    # Verlegung (Päckchen F, Schritt 2): Ist dieser Slot der Ursprung einer Verlegung, steht
+    # hier die Position des Ziels `(group_id, datum, start_period)`. `verknuepft` sagt, ob
+    # die Verbindung in der Datenbank schon stimmt. `loese_verlegung` hebt eine Verlegung
+    # auf, die der Stundenplan zurückgenommen hat.
+    verlegt_nach: tuple | None = None
+    verknuepft: bool = False
+    loese_verlegung: bool = False
 
     @property
     def wirkt(self) -> bool:
         """Ob sich überhaupt etwas ändert — sonst ist der Schreibvorgang überflüssig."""
-        return self.von_kategorie != self.nach_kategorie or self.notiz is not None
+        return (
+            self.von_kategorie != self.nach_kategorie
+            or self.notiz is not None
+            or self.loese_verlegung
+            or (self.verlegt_nach is not None and not self.verknuepft)
+        )
 
 
 @dataclass(frozen=True)
@@ -145,6 +157,9 @@ class NeuerSlot:
     kategorie: str
     notiz: str | None
     external_uid: str | None
+    # Ist der neue Termin der Ursprung einer Verlegung, die Position des Ziels (siehe
+    # `SlotChange.verlegt_nach`).
+    verlegt_nach: tuple | None = None
 
 
 @dataclass(frozen=True)
@@ -193,6 +208,11 @@ class SlotRef:
     # Wer den Ausfall gesetzt hat (Alembic 0075). Ist es nicht der Stundenplan, darf der
     # Abgleich die **Kategorie** nicht überschreiben — die Notiz schon.
     ausfall_herkunft: str | None = None
+    # Ziel einer Verlegung, falls dieser Slot der Ursprung ist (Alembic 0126).
+    verlegt_auf_slot_id: object | None = None
+    # Ob die Lehrkraft an dem Termin schon etwas hinterlegt hat (Unterrichtseinheit,
+    # Stunde oder Thema). Bei einer Rücknahme entscheidet das, ob ein Hinweis nötig ist.
+    hat_inhalt: bool = False
     # Wie viele Stunden dieser Slot belegt. Eine Doppelstunde ist **eine** Zeile mit
     # `periods=2` — ohne diese Angabe hielte der Abgleich die zweite Hälfte für
     # ungedeckt.
@@ -322,12 +342,30 @@ def plan_sync(
         if ziel is None:
             continue
 
+        # Verlegung, Ursprungsseite (Päckchen F, Schritt 2). Der Ursprung ist nicht
+        # ausgefallen, die Stunde findet am Zieltermin statt: eigene Kategorie `verlegt`,
+        # verknüpft mit dem Ziel und ohne Umplanungsbedarf.
+        info = lesson.reschedule
+        ist_ursprung = (
+            info is not None and info.is_source and info.start_period is not None
+        )
+        if ist_ursprung and lesson.state == LessonState.CANCELLED:
+            ziel = "verlegt"
+
         for versatz in range(max(1, lesson.periods)):
             position = (group_id, lesson.date, lesson.start_period + versatz)
             if position in gesehen:
                 continue
             gesehen.add(position)
             slot = nach_position.get(position)
+            # Pro Stunde neu aus dem Stundenplan: Eine Überschreibung durch die eigene
+            # Ausfall-Regel (unten) gilt nur für diesen Slot, nicht für die nächste Stunde.
+            ziel_hier = ziel
+            verlegt_nach = (
+                (group_id, info.date, info.start_period + versatz)
+                if ziel_hier == "verlegt" and ist_ursprung
+                else None
+            )
 
             if slot is None:
                 # Kein Slot an dieser Stelle: Der Stundenplan kennt hier Unterricht, die
@@ -369,9 +407,10 @@ def plan_sync(
                         group_id=group_id,
                         datum=lesson.date,
                         start_period=lesson.start_period + versatz,
-                        kategorie=ziel,
+                        kategorie=ziel_hier,
                         notiz=_notiz_fuer(lesson),
                         external_uid=lesson.external_uid,
+                        verlegt_nach=verlegt_nach,
                     )
                 )
                 continue
@@ -414,7 +453,7 @@ def plan_sync(
                 slot.kategorie == "ausfall"
                 and slot.ausfall_herkunft in ("eigen", "assistent")
             )
-            if eigener_ausfall and ziel != slot.kategorie:
+            if eigener_ausfall and ziel_hier != slot.kategorie:
                 plan.conflicts.append(
                     SyncConflict(
                         group_id=group_id,
@@ -428,7 +467,39 @@ def plan_sync(
                         ),
                     )
                 )
-                ziel = slot.kategorie
+                ziel_hier = slot.kategorie
+                verlegt_nach = None
+
+            # Rücknahme: Der Stundenplan hat einen Ausfall oder eine Verlegung wieder
+            # zurückgenommen. Die Kategorie folgt ihm. Hat die Lehrkraft am Termin schon
+            # etwas hinterlegt, bleibt das Ergebnis zu prüfen — das sagt der Hinweis.
+            zurueckgenommen = slot.kategorie in ("ausfall", "verlegt") and ziel_hier not in (
+                "ausfall",
+                "verlegt",
+            )
+            if zurueckgenommen and slot.hat_inhalt:
+                plan.conflicts.append(
+                    SyncConflict(
+                        group_id=group_id,
+                        datum=slot.datum,
+                        start_period=slot.start_period,
+                        grund="zurueckgenommen_mit_inhalt",
+                        beschreibung=(
+                            "Der Stundenplan hat die frühere Meldung zurückgenommen — "
+                            f"jetzt {_ZUSTAND.get(lesson.state, lesson.state.value)}. "
+                            "Der Termin hat Inhalt; bitte prüfen, ob er noch stimmt."
+                        ),
+                    )
+                )
+
+            # Verknüpfung der Verlegung: stimmt sie schon, ist nichts zu schreiben.
+            verknuepft = False
+            if verlegt_nach is not None:
+                ziel_slot = nach_position.get(verlegt_nach)
+                if ziel_slot is not None:
+                    verknuepft = slot.verlegt_auf_slot_id == ziel_slot.id
+                else:
+                    verknuepft = slot.verlegt_auf_slot_id is not None
 
             notiz = _notiz_fuer(lesson)
             # Der eigene Text bleibt, die Importzeile wird ersetzt (siehe
@@ -445,12 +516,18 @@ def plan_sync(
                     datum=slot.datum,
                     start_period=slot.start_period,
                     von_kategorie=slot.kategorie,
-                    nach_kategorie=ziel,
+                    nach_kategorie=ziel_hier,
                     # Der Kern der Begriffsklärung (§2.1): Ausfall UND Vertretung lassen
-                    # das Stundenziel offen — beides fordert Umplanung an.
-                    anpassung_noetig=not lesson.delivers_planned_content,
+                    # das Stundenziel offen — beides fordert Umplanung an. Eine Verlegung
+                    # am Ursprung nicht: Die Stunde wird am Ziel gehalten.
+                    anpassung_noetig=(
+                        not lesson.delivers_planned_content and ziel_hier != "verlegt"
+                    ),
                     notiz=notiz,
                     external_uid=lesson.external_uid,
+                    verlegt_nach=verlegt_nach,
+                    verknuepft=verknuepft,
+                    loese_verlegung=slot.kategorie == "verlegt" and ziel_hier != "verlegt",
                 )
             )
 
@@ -607,6 +684,7 @@ def _meldungen(changes: list[SlotChange]) -> list[str]:
             "vertretung": "wird vertreten (Aufsicht, kein Unterricht)",
             "unterricht": "findet statt",
             "pruefung": "Prüfung",
+            "verlegt": "wird an einen anderen Termin verlegt",
         }.get(change.nach_kategorie, change.nach_kategorie)
         meldungen.append(
             f"{change.datum}, {change.start_period}. Stunde: {beschreibung}."
@@ -650,20 +728,29 @@ async def apply_sync(db, plan: SyncPlan) -> int:
         if change.notiz is not None:
             felder.append("note = :notiz")
             params["notiz"] = change.notiz
+        if change.loese_verlegung:
+            felder.append("verlegt_auf_slot_id = NULL")
         await db.execute(
             text(f"UPDATE lesson_slots SET {', '.join(felder)} WHERE id = :id"), params
         )
         geaendert += 1
+    # Ursprünge (vorhandene und gerade angelegte), deren Ziel sich geändert hat.
+    verlegungen: list[tuple[object, tuple]] = [
+        (c.slot_id, c.verlegt_nach)
+        for c in plan.wirksame_changes
+        if c.verlegt_nach is not None and not c.verknuepft
+    ]
     # Was der Stundenplan kennt und die Planung nicht — leer angelegt, damit der
     # Verschiebe-Dialog ein Ziel hat. Inhalt bringt nur die Lehrkraft dorthin.
     if plan.anzulegende:
         kalender = load_school_year()
         for neu in plan.anzulegende:
-            await db.execute(
+            ergebnis = await db.execute(
                 text(
                     "INSERT INTO lesson_slots (group_id, date, start_period, periods,"
                     " halbjahr, kategorie, source, external_uid, note)"
                     " VALUES (:gid, :datum, :sp, 1, :hj, :kat, 'import', :uid, :notiz)"
+                    " RETURNING id"
                 ),
                 {
                     "gid": neu.group_id,
@@ -677,6 +764,27 @@ async def apply_sync(db, plan: SyncPlan) -> int:
                 },
             )
             geaendert += 1
+            if neu.verlegt_nach is not None:
+                verlegungen.append((ergebnis.scalar_one(), neu.verlegt_nach))
+
+    # Verknüpfung der Verlegungen erst jetzt: Das Ziel kann in diesem Lauf entstanden sein.
+    # Findet sich am Ziel kein Termin, bleibt der Ursprung `verlegt` ohne Verweis — der Lauf
+    # meldet es nicht eigens, der Termin erscheint dann in der Hinweisliste der Lehrkraft.
+    for ursprung_id, (zg, zdatum, zstunde) in verlegungen:
+        ziel_id = (
+            await db.execute(
+                text(
+                    "SELECT id FROM lesson_slots WHERE group_id = :g AND date = :d"
+                    " AND start_period = :s ORDER BY id LIMIT 1"
+                ),
+                {"g": zg, "d": zdatum, "s": zstunde},
+            )
+        ).scalar_one_or_none()
+        if ziel_id is not None:
+            await db.execute(
+                text("UPDATE lesson_slots SET verlegt_auf_slot_id = :ziel WHERE id = :id"),
+                {"ziel": ziel_id, "id": ursprung_id},
+            )
 
     if geaendert:
         await db.commit()

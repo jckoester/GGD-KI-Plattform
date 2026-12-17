@@ -45,6 +45,7 @@ MAX_VORLAUF_TAGE = 42
 # Planung und geht sie nichts an.
 SCHUELER_HINWEISE = {
     "ausfall": "fällt aus",
+    "verlegt": "verlegt",
     "vertretung": "Vertretung",
     "pruefung": "Prüfung",
 }

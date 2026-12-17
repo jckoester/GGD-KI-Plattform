@@ -571,7 +571,7 @@ def test_echtes_verlegungspaar_aus_der_aufzeichnung():
 # ── Verlegung: der Termin am Ziel entsteht (AP4, 22.09.2026) ─────────────────
 
 
-def test_verlegung_legt_das_ziel_an_und_setzt_den_ursprung_auf_ausfall():
+def test_verlegung_legt_das_ziel_an_und_markiert_den_ursprung_als_verlegt():
     """Der Befund aus der Praxis, vollständig behoben.
 
     Vorher: Der Entfall am Ursprung wurde geschrieben, der Termin am Ziel nicht — die
@@ -588,8 +588,12 @@ def test_verlegung_legt_das_ziel_an_und_setzt_den_ursprung_auf_ausfall():
     ]
     plan = plan_sync(lessons, [slot(3)])
 
-    # Ursprung: Ausfall am vorhandenen Slot.
-    assert [c.nach_kategorie for c in plan.wirksame_changes] == ["ausfall"]
+    # Ursprung: `verlegt` am vorhandenen Slot, nicht Ausfall — die Stunde findet statt.
+    # Umplanungsbedarf entsteht dadurch nicht.
+    (ursprung,) = plan.wirksame_changes
+    assert ursprung.nach_kategorie == "verlegt"
+    assert ursprung.anpassung_noetig is False
+    assert ursprung.verlegt_nach == (1, ziel_tag, 6)
     # Ziel: ein neuer Termin, weil die Planung dort keinen kennt.
     assert len(plan.anzulegende) == 1
     neuer = plan.anzulegende[0]
@@ -612,7 +616,8 @@ def test_der_abgleich_verschiebt_keinen_inhalt():
 
     namen = {f.name for f in fields(NeuerSlot)}
     assert namen == {
-        "group_id", "datum", "start_period", "kategorie", "notiz", "external_uid"
+        "group_id", "datum", "start_period", "kategorie", "notiz", "external_uid",
+        "verlegt_nach",
     }
 
 
@@ -632,6 +637,8 @@ def test_slot_refs_lesen_die_spanne_mit():
         "id": "s1", "group_id": 7, "date": MONTAG, "start_period": 3,
         "kategorie": "unterricht", "pinned": False, "source": "pattern",
         "note": None, "periods": 2, "ausfall_herkunft": None,
+        "verlegt_auf_slot_id": None, "ue_node_id": None, "stunde_node_id": None,
+        "thema": None,
     }
     (ref,) = als_slot_refs([zeile])
     assert ref.periods == 2
@@ -639,6 +646,25 @@ def test_slot_refs_lesen_die_spanne_mit():
 
     # Abfrage und Abbildung dürfen nicht auseinanderlaufen.
     assert set(SLOT_SPALTEN) == set(zeile)
+
+
+def test_slot_refs_erkennen_inhalt_und_verlegung():
+    """Der Hinweis bei einer Rücknahme hängt an `hat_inhalt`; die Verknüpfung an der ID."""
+    from app.calendar.router import als_slot_refs
+
+    zeile = {
+        "id": "s1", "group_id": 7, "date": MONTAG, "start_period": 3,
+        "kategorie": "verlegt", "pinned": False, "source": "import", "note": None,
+        "periods": 1, "ausfall_herkunft": None, "verlegt_auf_slot_id": "ziel-1",
+        "ue_node_id": None, "stunde_node_id": None, "thema": "  ",
+    }
+    (ref,) = als_slot_refs([zeile])
+    assert ref.verlegt_auf_slot_id == "ziel-1"
+    assert ref.hat_inhalt is False, "Ein Leerzeichen-Thema ist kein Inhalt"
+
+    zeile["thema"] = "Bruchrechnung"
+    (ref,) = als_slot_refs([zeile])
+    assert ref.hat_inhalt is True
 
 
 def test_slot_refs_vertragen_leere_angaben():
@@ -649,7 +675,138 @@ def test_slot_refs_vertragen_leere_angaben():
         "id": "s1", "group_id": 7, "date": MONTAG, "start_period": None,
         "kategorie": "unterricht", "pinned": False, "source": "pattern",
         "note": None, "periods": None, "ausfall_herkunft": None,
+        "verlegt_auf_slot_id": None, "ue_node_id": None, "stunde_node_id": None,
+        "thema": None,
     }
     (ref,) = als_slot_refs([zeile])
     assert (ref.start_period, ref.periods) == (0, 1)
 
+
+
+# ── Verlegung: Ursprung als `verlegt`, Rücknahme (Päckchen F, Schritt 2) ─────
+
+
+def _ursprung(period, *, tag=MONTAG, ziel_tag, ziel_stunde, periods=1, uid="v-x"):
+    return verlegt(period, tag=tag, ziel_tag=ziel_tag, ziel_stunde=ziel_stunde,
+                   is_source=True, uid=uid, periods=periods)
+
+
+def test_verknuepfte_verlegung_ist_nichts_zu_schreiben():
+    """Stimmt die Verknüpfung schon, schreibt der nächste Lauf nichts — kein Dauerschreiben."""
+    ziel_tag = MONTAG + timedelta(days=2)
+    plan = plan_sync(
+        [(1, _ursprung(3, ziel_tag=ziel_tag, ziel_stunde=6))],
+        [_slot_mit(3, "verlegt", "U", verlegt_auf="Z"), slot(6, tag=ziel_tag, sid="Z")],
+    )
+    assert plan.wirksame_changes == []
+
+
+def test_unverknuepfte_verlegung_braucht_eine_verknuepfung():
+    ziel_tag = MONTAG + timedelta(days=2)
+    plan = plan_sync(
+        [(1, _ursprung(3, ziel_tag=ziel_tag, ziel_stunde=6))],
+        [_slot_mit(3, "unterricht", "U"), slot(6, tag=ziel_tag, sid="Z")],
+    )
+    (aenderung,) = plan.wirksame_changes
+    assert aenderung.nach_kategorie == "verlegt"
+    assert aenderung.verlegt_nach == (1, ziel_tag, 6)
+    assert aenderung.verknuepft is False
+
+
+def test_verlegung_ohne_ziel_slot_wird_trotzdem_verknuepft_angelegt():
+    """Ziel liegt außerhalb des Abrufs: die Verknüpfung entsteht erst beim Schreiben."""
+    ziel_tag = MONTAG + timedelta(days=9)
+    plan = plan_sync(
+        [(1, _ursprung(3, ziel_tag=ziel_tag, ziel_stunde=6))],
+        [_slot_mit(3, "unterricht", "U"), slot(8, sid="X")],
+        zeitraum=(MONTAG, MONTAG + timedelta(days=4)),
+    )
+    (aenderung,) = plan.wirksame_changes
+    assert aenderung.verlegt_nach == (1, ziel_tag, 6)
+    assert aenderung.verknuepft is False
+
+
+def test_doppelstunde_verknuepft_die_erste_stunde_des_ziels():
+    ziel_tag = MONTAG + timedelta(days=2)
+    plan = plan_sync(
+        [(1, _ursprung(3, ziel_tag=ziel_tag, ziel_stunde=6, periods=2))],
+        [_slot_mit(3, "unterricht", "U", periods=2), slot(6, tag=ziel_tag, sid="Z")],
+    )
+    (aenderung,) = plan.wirksame_changes
+    assert aenderung.verlegt_nach == (1, ziel_tag, 6)
+
+
+def test_rueckname_der_verlegung_loest_die_verknuepfung():
+    ziel_tag = MONTAG + timedelta(days=2)
+    regulaer = stunde(3, LessonState.REGULAR)
+    plan = plan_sync(
+        [(1, regulaer)],
+        [_slot_mit(3, "verlegt", "U", verlegt_auf="Z"), slot(6, tag=ziel_tag, sid="Z")],
+    )
+    (aenderung,) = plan.wirksame_changes
+    assert aenderung.nach_kategorie == "unterricht"
+    assert aenderung.loese_verlegung is True
+    assert plan.conflicts == []
+
+
+def test_rueckname_eines_ausfalls_mit_inhalt_wird_gemeldet():
+    """Die Lehrkraft hat am Termin gearbeitet; die Kategorie folgt dem Stundenplan, der
+    Hinweis sagt: prüfen."""
+    plan = plan_sync(
+        [(1, stunde(3, LessonState.REGULAR))],
+        [_slot_mit(3, "ausfall", "U", herkunft="stundenplan", inhalt=True)],
+    )
+    (aenderung,) = plan.wirksame_changes
+    assert aenderung.nach_kategorie == "unterricht"
+    (hinweis,) = plan.conflicts
+    assert hinweis.grund == "zurueckgenommen_mit_inhalt"
+
+
+def test_rueckname_ohne_inhalt_meldet_nichts():
+    plan = plan_sync(
+        [(1, stunde(3, LessonState.REGULAR))],
+        [_slot_mit(3, "ausfall", "U", herkunft="stundenplan", inhalt=False)],
+    )
+    assert plan.conflicts == []
+
+
+def test_eigener_ausfall_bleibt_auch_gegen_eine_verlegung():
+    """Die Lehrkraft hat selbst ausgetragen; eine Verlegung ändert daran nichts. Der
+    Hinweis kommt wie bisher als Konflikt, und es entsteht keine Verknüpfung."""
+    ziel_tag = MONTAG + timedelta(days=2)
+    plan = plan_sync(
+        [(1, _ursprung(3, ziel_tag=ziel_tag, ziel_stunde=6))],
+        [_slot_mit(3, "ausfall", "U", herkunft="eigen"), slot(6, tag=ziel_tag, sid="Z")],
+    )
+    assert all(c.nach_kategorie == "ausfall" and c.verlegt_nach is None for c in plan.changes)
+    assert any(c.grund == "eigener_ausfall" for c in plan.conflicts)
+
+
+def test_verlegung_ohne_slot_legt_ursprung_als_verlegt_an():
+    ziel_tag = MONTAG + timedelta(days=2)
+    plan = plan_sync(
+        [(1, _ursprung(3, ziel_tag=ziel_tag, ziel_stunde=6))],
+        [slot(9, sid="X")],
+    )
+    (neu,) = [n for n in plan.anzulegende if n.start_period == 3]
+    assert neu.kategorie == "verlegt"
+    assert neu.verlegt_nach == (1, ziel_tag, 6)
+
+
+def test_verlegte_stunde_ist_in_der_meldung_beschrieben():
+    ziel_tag = MONTAG + timedelta(days=2)
+    plan = plan_sync(
+        [(1, _ursprung(3, ziel_tag=ziel_tag, ziel_stunde=6))],
+        [_slot_mit(3, "unterricht", "U"), slot(6, tag=ziel_tag, sid="Z")],
+    )
+    assert any("verlegt" in m for m in plan.meldungen)
+
+
+def _slot_mit(period, kategorie, sid, *, verlegt_auf=None, herkunft=None, inhalt=False,
+              periods=1):
+    """Ein SlotRef mit den Feldern aus Schritt 1 (Alembic 0126)."""
+    return SlotRef(
+        id=sid, group_id=1, datum=MONTAG, start_period=period, kategorie=kategorie,
+        pinned=False, source="import", note=None, periods=periods,
+        ausfall_herkunft=herkunft, verlegt_auf_slot_id=verlegt_auf, hat_inhalt=inhalt,
+    )

@@ -50,6 +50,7 @@ from app.groups.jahrgang import jahrgang_aus
 from app.planning.calendar import ab_schultage, load_school_year
 from app.planning.curriculum_resolver import resolve_group_curricula
 from app.planning.material_edges import synchronisiere_materialkanten
+from app.planning.jetzt import NICHT_GEHALTEN
 from app.planning import ausfall as ausfall_modul
 from app.planning import jetzt as jetzt_modul
 from app.planning import mein_tag as mein_tag_modul
@@ -163,8 +164,9 @@ async def _build_balance(
 ) -> BalanceRead:
     # Ausgefallene Stunden zählen nicht zum Unterrichtsbudget: sie fanden nicht
     # statt. Die UE-Zuordnung bleibt am Slot erhalten (Nachvollziehbarkeit, einfaches
-    # Zurücksetzen), wird hier aber komplett aus der Bilanz herausgerechnet.
-    aktive_slots = [s for s in slots if s.kategorie != "ausfall"]
+    # Zurücksetzen), wird hier aber komplett aus der Bilanz herausgerechnet. Dasselbe gilt
+    # für den Ursprung einer Verlegung; gezählt wird am Zieltermin.
+    aktive_slots = [s for s in slots if s.kategorie not in NICHT_GEHALTEN]
     total_slots = len(aktive_slots)
     assigned_slot_ids: set[UUID] = set()
     items: list[UnitBalanceItem] = []

@@ -20,8 +20,9 @@ from uuid import UUID
 # Ein Ausfall ist kein Ort, an dem man stehengeblieben ist: Er zählt weder als letzte
 # noch als nächste Stunde und nicht in die Stundenzahl einer Einheit. Die übrigen
 # Kategorien (`unterricht`, `pruefung`, `puffer`, `vertretung`) zählen — auch der
-# Puffer, denn er ist verplante Zeit.
-NICHT_GEHALTEN = frozenset({"ausfall"})
+# Puffer, denn er ist verplante Zeit. Der Ursprung einer Verlegung (`verlegt`) findet
+# am Zieltermin statt und zählt deshalb hier nicht.
+NICHT_GEHALTEN = frozenset({"ausfall", "verlegt"})
 
 # Wie viele kommende Stunden der Block zeigt. Drei, weil die Skizze zwei zeigt und
 # eine dritte den Blick auf die Woche vervollständigt, ohne zu einer Liste zu werden.

@@ -122,7 +122,12 @@ def test_simulierter_lauf_ueber_die_echte_woche(woche):
             continue
         change = nach_position.get((gid, lesson.date, lesson.start_period))
 
-        if lesson.state is LessonState.CANCELLED:
+        if lesson.state is LessonState.CANCELLED and lesson.reschedule is not None:
+            # Ursprung einer Verlegung (Päckchen F, Schritt 2): findet am Ziel statt.
+            assert change is not None, f"Verlegung nicht übernommen: {lesson.date}"
+            assert change.nach_kategorie == "verlegt"
+            assert change.anpassung_noetig is False
+        elif lesson.state is LessonState.CANCELLED:
             assert change is not None, f"Ausfall nicht übernommen: {lesson.date}"
             assert change.nach_kategorie == "ausfall"
             assert change.anpassung_noetig
@@ -164,13 +169,22 @@ def test_lauf_ist_wiederholbar(woche):
 
     # Ergebnis des ersten Laufs auf die Slots anwenden.
     nach_id = {s.id: s for s in slots}
+    position_id = {(s.group_id, s.datum, s.start_period): s.id for s in slots}
     for change in erst.wirksame_changes:
         alt = nach_id[change.slot_id]
+        # Die Verknüpfung setzt `apply_sync` am Ziel auf dessen ID; so auch hier.
+        verlegt_auf = (
+            position_id.get(change.verlegt_nach) if change.verlegt_nach is not None
+            else alt.verlegt_auf_slot_id
+        )
+        if change.loese_verlegung:
+            verlegt_auf = None
         nach_id[alt.id] = SlotRef(
             id=alt.id, group_id=alt.group_id, datum=alt.datum,
             start_period=alt.start_period, kategorie=change.nach_kategorie,
             pinned=alt.pinned, source="untis",
             note=change.notiz if change.notiz is not None else alt.note,
+            verlegt_auf_slot_id=verlegt_auf,
         )
 
     zweit = plan_sync(_zugeordnet(woche), list(nach_id.values()))

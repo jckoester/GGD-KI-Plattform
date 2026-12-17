@@ -677,7 +677,8 @@ async def _stundenplan_abgleich(
 # Abbildung nicht auseinanderlaufen können.
 SLOT_SPALTEN = (
     "id", "group_id", "date", "start_period", "kategorie", "pinned", "source", "note",
-    "periods", "ausfall_herkunft",
+    "periods", "ausfall_herkunft", "verlegt_auf_slot_id", "ue_node_id", "stunde_node_id",
+    "thema",
 )
 
 
@@ -703,6 +704,8 @@ def als_slot_refs(zeilen) -> list[SlotRef]:
             note=z["note"],
             periods=z["periods"] or 1,
             ausfall_herkunft=z["ausfall_herkunft"],
+            verlegt_auf_slot_id=z["verlegt_auf_slot_id"],
+            hat_inhalt=bool(z["ue_node_id"] or z["stunde_node_id"] or (z["thema"] or "").strip()),
         )
         for z in zeilen
     ]
