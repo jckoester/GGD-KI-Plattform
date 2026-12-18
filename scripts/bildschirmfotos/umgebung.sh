@@ -19,6 +19,10 @@ FOTO_PORT="${FOTO_PORT:-8100}"
 
 dev_url="$(grep -E '^DATABASE_URL=' "$WURZEL/.env" | tail -1 | cut -d= -f2-)"
 export DATABASE_URL="${FOTO_DATABASE_URL:-${dev_url%/*}/ggd_ki_foto}"
+# Unterprozesse (Bildungsplan-Import) laufen aus der Wurzel und finden die .env dort nicht; ihre Pflicht-Secrets
+# kommen deshalb aus der Umgebung. Die Foto-Datenbank ist lokal, die Werte bleiben in der .env.
+export SCHOOL_SECRET="$(grep -E '^SCHOOL_SECRET=' "$WURZEL/.env" | tail -1 | cut -d= -f2-)"
+export JWT_SECRET="$(grep -E '^JWT_SECRET=' "$WURZEL/.env" | tail -1 | cut -d= -f2-)"
 case "$DATABASE_URL" in
   */*foto*) ;;
   *) echo "DATABASE_URL der Foto-Umgebung muss „foto“ im Namen tragen — abgebrochen." >&2; exit 1 ;;

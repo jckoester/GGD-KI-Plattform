@@ -25,7 +25,6 @@ Szene, erfundene Namen. Die Chat-Antworten nimmt das Foto-Werkzeug auf (`fotogra
 """
 from __future__ import annotations
 
-from app.core.betreiber_konfiguration import laden_vor_skript
 import asyncio
 import json
 import os
@@ -36,6 +35,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+# Die Bereiche melden sich beim Import ihres Moduls an; ohne diese Zeilen übernähme der Vorlauf nichts.
+import app.budget.konfiguration  # noqa: E402,F401
+import app.planning.calendar  # noqa: E402,F401
+from app.core.betreiber_konfiguration import laden_vor_skript  # noqa: E402
 import sqlalchemy as sa  # noqa: E402
 import yaml  # noqa: E402
 from sqlalchemy.engine import make_url  # noqa: E402
@@ -88,6 +91,22 @@ def _lauf(befehl: list[str], cwd: Path) -> None:
     subprocess.run(befehl, cwd=cwd, check=True, env=os.environ.copy())
 
 
+def _bildungsplan_importieren(fach: str) -> None:
+    """Der Bildungsplan-Import braucht das Schuljahr aus der Datenbank, und die Konfiguration lädt er
+    nicht selbst. Deshalb lädt dieser Vorlauf sie und führt das Skript dann in demselben Prozess aus.
+    Datenbank aus DATABASE_URL; Lauf aus der Wurzel, wie das Skript es verlangt."""
+    code = (
+        "import runpy, sys\n"
+        f"sys.path.insert(0, {str(BACKEND)!r})\n"
+        "import app.budget.konfiguration, app.planning.calendar\n"
+        "from app.core.betreiber_konfiguration import laden_vor_skript\n"
+        "laden_vor_skript()\n"
+        f"sys.argv = ['import_bildungsplan.py', '--fach', {fach!r}]\n"
+        f"runpy.run_path({str(WURZEL / 'scripts' / 'import_bildungsplan.py')!r}, run_name='__main__')\n"
+    )
+    _lauf([PY, "-c", code], WURZEL)
+
+
 # ── aufbauen ─────────────────────────────────────────────────────────────────
 
 async def _neue_datenbank(url: str) -> None:
@@ -132,12 +151,14 @@ async def aufbauen() -> None:
     url = _pruefe_umgebung()
     await _neue_datenbank(url)
     _lauf([str(BACKEND / "venv/bin/alembic"), "upgrade", "head"], BACKEND)
+    # Die Betreiber-Konfiguration kommt erst nach dem Schema in die frisch angelegte Datenbank.
+    _lauf([PY, "-c", "import app.budget.konfiguration, app.planning.calendar; from app.core.betreiber_konfiguration import laden_vor_skript; laden_vor_skript()"], BACKEND)
     _lauf([PY, "scripts/seed_subjects.py"], BACKEND)
     _lauf([PY, "scripts/seed_exchange_rate.py", "--rate", "1.08"], BACKEND)
     # Physik und Biologie für Querverweise und Vernetzung (Hilfe). Die Reihenfolge zählt: Ein
     # Querverweis wird nur angelegt, wenn sein Ziel schon eingespielt ist.
     for fach in ("M", "PH", "BIO", "CH"):
-        _lauf([PY, "scripts/import_bildungsplan.py", "--fach", fach], WURZEL)  # Datenbank aus DATABASE_URL
+        _bildungsplan_importieren(fach)
     _lauf([PY, "scripts/seed_methodik.py"], BACKEND)
     # Die mitgelieferten Assistenten, wie bei einer neuen Schule (nicht die Dev-Auswahl).
     _lauf([PY, "scripts/seed_assistants.py", "--config", str(WURZEL / "config/assistants.example.yaml")], BACKEND)
@@ -810,8 +831,9 @@ def backend() -> None:
 
 
 if __name__ == "__main__":
-    laden_vor_skript()
     was = sys.argv[1] if len(sys.argv) > 1 else ""
+    if was != "aufbauen":  # aufbauen lädt nach dem Schema (siehe dort)
+        laden_vor_skript()
     if was == "aufbauen":
         asyncio.run(aufbauen())
     elif was == "fuellen":
