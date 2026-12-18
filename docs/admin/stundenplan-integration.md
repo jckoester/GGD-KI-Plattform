@@ -253,16 +253,16 @@ beendet sie die Gruppe, nimmt der Server den Eintrag sofort heraus.
   selbst mit `[Stundenplan]` markiert hat. Der Marker macht ihn zugleich wiederholbar.
 - Den Inhalt eines Slots. Thema, Einheit und Stundenentwurf rührt er nicht an.
 
-**Verlegungen** erscheinen als Vorschlag, nicht als Änderung. Eine Verlegung ist in WebUntis
-ein Paar (Ursprung entfällt, Ziel entsteht); die Plattform bündelt es zu einem Vorschlag
-(`verlegungen` in der Antwort). Die Vorschau zeigt ihn an; den Verschiebe-Dialog öffnet sie
-nicht, das tut die Lehrkraft im Jahresplan selbst.
+**Verlegungen** werden als ein Vorgang eingetragen. Eine Verlegung ist in WebUntis ein Paar
+(Ursprung entfällt, Ziel entsteht); die Plattform markiert den Ursprung als verlegt, verknüpft
+ihn mit dem Ziel und legt ein fehlendes Ziel leer an (`verlegungen` in der Antwort). Den Inhalt
+verschiebt die Lehrkraft selbst im Planer. Nimmt WebUntis die Verlegung zurück, löst der
+Abgleich die Verknüpfung und entfernt einen leeren, von ihm angelegten Zieltermin wieder.
 
-**Vorschau vor dem Übernehmen (seit 0.80).** Der Handabgleich ruft zuerst
-`GET /calendar/sync/preview` auf, der denselben Plan rechnet wie `POST /calendar/sync`, aber
-nichts schreibt, und zeigt das Ergebnis zur Bestätigung. Erst „Übernehmen“ ruft
-`POST /calendar/sync`; der rechnet neu, statt die Vorschau zu übernehmen. Die Quelle wird je
-Handabgleich also zweimal abgefragt. Der nächtliche Lauf übernimmt weiterhin ohne Rückfrage.
+**Handabgleich (seit 0.93 ohne Vorschau).** Der Knopf ruft direkt `POST /calendar/sync` auf und
+zeigt danach, was sich geändert hat und was nicht übernommen wurde. Die Vorschau von 0.80
+(`GET /calendar/sync/preview`) ist entfallen: Sie bot keine echte Wahl, denn der nächtliche Lauf
+schreibt dieselben Änderungen ohne Rückfrage.
 
 ### Was ein Neuaufbau verschont
 

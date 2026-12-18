@@ -19,6 +19,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Der Abgleich setzt bei einer Verlegung die alte Stunde auf „Verlegt“, nicht auf „Ausfall“.
 - Ein von Hand eingetragener Ausfall bleibt beim Abgleich stehen; eine spätere Meldung erscheint als Hinweis.
 - Die Ausfall-Zeile zeigt, woher der Ausfall stammt: Stundenplan, du oder der Assistent.
+- Abgleich von Hand ohne Vorschau: Er übernimmt sofort und zeigt danach „Was sich geändert hat“, nach Art geordnet. Festgehaltene Stunden lassen sich dort entsperren.
+- Nimmt der Stundenplan eine Verlegung zurück, entfernt der Abgleich einen leeren Zieltermin wieder; einen Zieltermin mit Inhalt meldet er zum Prüfen.
 
 ### Nach dem Update
 

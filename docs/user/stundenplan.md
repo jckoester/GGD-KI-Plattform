@@ -186,15 +186,19 @@ wenige Minuten vor Unterrichtsbeginn gepflegt, und über den Vormittag kommt Wei
 Der morgendliche Lauf sieht das erst am nächsten Tag. Wenn du weißt, dass sich etwas
 geändert hat — insbesondere bei einer **Verlegung** —, holst du es dir mit einem Klick.
 
-**Erst siehst du, was sich ändern würde.** Der Knopf zeigt eine Vorschau, nach Datum
-geordnet: welche Stunden entfallen, vertreten werden oder neu dazukommen, welche Verlegungen
-der Stundenplan meldet und was er **nicht** anfasst (festgehaltene oder von Hand gesetzte
-Stunden). In der Jahresübersicht stehen die Stunden der Gruppe, die du gerade planst, oben; die
-anderen Gruppen siehst du darunter, denn übernommen wird für alle. Erst mit **„Übernehmen“**
-ändert sich deine Planung — danach zeigt der Dialog, was tatsächlich geändert wurde. Gibt es
-nichts zu übernehmen, kommt kein Dialog, nur die Meldung.
+**Danach siehst du, was sich geändert hat.** Der Knopf gleicht sofort ab — derselbe Abgleich,
+den die Plattform auch morgens macht. Anschließend zeigt ein Fenster **„Was sich geändert hat“**,
+geordnet nach Art: Ausfälle, Verlegungen, Stunden, die wieder stattfinden, neue Stunden, weitere
+Änderungen wie Vertretungen, und was **nicht übernommen** wurde. In der Jahresübersicht stehen die
+Stunden der Gruppe, die du gerade planst, jeweils oben; die anderen Gruppen siehst du darunter,
+denn abgeglichen wird für alle. Hat sich nichts geändert, kommt kein Fenster, nur die Meldung.
 
-![Vorschau des Abgleichs mit dem Stundenplan — Ausfall, Vertretung, Verlegung und was unverändert bleibt](/help-images/stundenplan/abgleich.png)
+**Nicht übernommen** wird, was du selbst entschieden hast: eine festgehaltene Stunde oder ein
+Ausfall, den du selbst eingetragen hast. Bei einer festgehaltenen Stunde steht der Knopf
+**„Termin entsperren“**. Er hebt das Festhalten auf und gleicht sofort neu ab; dann gilt, was der
+Stundenplan meldet.
+
+![Was sich geändert hat — Ausfälle, Verlegungen und eine festgehaltene Stunde mit „Termin entsperren“](/help-images/stundenplan/abgleich.png)
 
 Darunter steht, wann zuletzt abgeglichen wurde. War der letzte automatische Lauf gestört,
 siehst du auch das.
@@ -235,8 +239,9 @@ bleibt stehen.
 **Sie legt nur an, was der Stundenplan zusätzlich ansetzt.**
 Wird eine Stunde auf einen Termin verlegt, an dem deine Gruppe sonst keinen Unterricht hat,
 entsteht dort ein Termin — sonst verlöre deine Planung diese Stunde. Der Termin ist leer:
-**Den Inhalt bringt nur der Verschiebe-Dialog dorthin, nicht der Abgleich.** Für Gruppen
-ohne Jahresplanung wird nichts angelegt; dort bleibt es beim Hinweis.
+**Den Inhalt bringst du dorthin**, mit **„Inhalte verschieben“** in der Liste
+[„Was der Stundenplan geändert hat“](#was-der-stundenplan-geändert-hat), nicht der Abgleich.
+Für Gruppen ohne Jahresplanung wird nichts angelegt; dort bleibt es beim Hinweis.
 
 **Sie plant nicht für dich um.**
 Fällt eine Stunde aus, wird sie als Ausfall markiert und bekommt die Marke **„Anpassung“**.
@@ -272,17 +277,20 @@ verlegte Doppelstunde bleibt eine Meldung.
 Fehlt der Zieltermin in deiner Jahresplanung, wird er angelegt — leer. So bleibt die
 Stundenzahl stimmig; den Stoff verschiebst du selbst.
 
-In der Vorschau des Abgleichs steht die Verlegung als „verlegt auf …“. Von dort öffnet sich
-der Verschiebe-Assistent nicht. Den Weg findest du nach dem Übernehmen in der Jahresübersicht:
-War an der entfallenen Stunde etwas geplant, steht an ihrer Zeile **„Geplante Inhalte:
-entfallen lassen · verschieben · umplanen“**. **„verschieben“** öffnet den Assistenten, der den
-Stoff auf den neuen Termin bringt ([Was mit den Inhalten geschieht](unterrichtsplanung.md#was-mit-den-inhalten-geschieht)).
-Den Hinweis dazu findest du in der Liste **„Was der Stundenplan geändert hat“** im Planer
-([siehe oben](#was-der-stundenplan-geändert-hat)).
+Nach dem Abgleich steht die Verlegung unter **„Was sich geändert hat“** als „Verlegt auf …“.
+War an der entfallenen Stunde etwas geplant, kümmerst du dich im Planer darum: In der Liste
+**„Was der Stundenplan geändert hat“** ([siehe oben](#was-der-stundenplan-geändert-hat)) bringt
+**„Inhalte verschieben“** den Stoff auf den neuen Termin. An der Zeile der entfallenen Stunde steht
+außerdem **„Geplante Inhalte: entfallen lassen · verschieben · umplanen“**
+([Was mit den Inhalten geschieht](unterrichtsplanung.md#was-mit-den-inhalten-geschieht)).
 
 Die entfallene Stunde trägt im Planer die Marke **„Verlegt“**. Ihre Zeile ist blass und sagt
 „Findet an einem anderen Termin statt“; sie lässt sich nicht verschieben. Am Zieltermin steht
 die Stunde ganz normal.
+
+**Nimmt der Stundenplan eine Verlegung zurück**, findet die Stunde wieder am alten Termin statt.
+Ein leerer Zieltermin, den der Abgleich angelegt hatte, verschwindet wieder. Hattest du dort schon
+etwas geplant, bleibt der Termin stehen und erscheint in der Liste mit **„Geprüft“**.
 
 **Verlegungen und zusätzliche Stunden** kommen nur aus dem Vertretungsplan. Von Hand lassen sie sich
 nicht eintragen; ist der Stundenplan nicht im Bilde, gleicht der nächste Abgleich das nach.

@@ -14,9 +14,9 @@ Plan: `Plaene/Stundenplan-Abgleich-Lehrkraft-Plan.md` (Päckchen F), Schritte 1 
 |---|---|
 | `app/calendar/sync.py` | `plan_sync` rechnet den Abgleich (ohne Schreiben), `apply_sync` schreibt. Die Verlegung bündelt Ursprung und Ziel zu einem Vorgang. |
 | `app/calendar/groups.py` | `match_groups` ordnet Lerngruppen den Gruppen zu. Eine gespeicherte Zuordnung gilt vor dem Raten. |
-| `app/calendar/router.py` | `GET /calendar/sync/preview` (rechnet live gegen WebUntis), `PUT`/`DELETE /calendar/group-mapping`, `/calendar/week-patterns` |
+| `app/calendar/router.py` | `POST /calendar/sync` (Handabgleich, liefert das Ergebnis für die Übersicht), `PUT`/`DELETE /calendar/group-mapping`, `/calendar/week-patterns` |
 | `app/planning/ausfall.py` | Reine Regeln: `plane_ausfall`, `plane_ruecknahme`, `setze_kategorie`, `hat_inhalt`. Dazu die Datenbankfunktionen `wende_ausfall_an`, `nimm_ausfall_zurueck`. |
-| `app/planning/umplanung.py` | Ein Dienst für Oberfläche und MCP: Ausfall eintragen und zurücknehmen, Verlegung eintragen, zusätzlichen Termin anlegen. Vor jeder Änderung ein Snapshot. |
+| `app/planning/umplanung.py` | Ein Dienst für Oberfläche und MCP: Ausfall eintragen und zurücknehmen. Vor jeder Änderung ein Snapshot. Verlegungen und zusätzliche Termine kommen nur aus dem Abgleich (seit 0.93). |
 | `app/planning/hinweise.py` | `stundenplan_hinweise(slots)`: die offenen Folgen aus den Daten, ohne eigene Tabelle |
 | `app/mcp/planung.py`, `planung_schreiben.py` | `abgleich_lesen` (lesend); Ausfall schreibend, über `umplanung` |
 
@@ -44,8 +44,8 @@ Hinweis sichtbar (Entscheidung „nur melden“, 16.12.2026).
 | `verlegung_ohne_ziel` | Ursprung `verlegt`, Ziel fehlt in der Planung | nur Text |
 | `zurueckgenommen` | Unterricht, Anpassung nötig, Inhalt am Termin | Knopf „Geprüft“ (setzt `anpassung_noetig` zurück) |
 
-Die Liste hat keine Tabelle: Sie verschwindet, sobald die Lehrkraft den Termin ändert. Die Live-Vorschau
-gegen WebUntis fließt **nicht** in den Planer ein, damit das Laden der Seite keine Schulabfrage auslöst.
+Die Liste hat keine Tabelle: Sie verschwindet, sobald die Lehrkraft den Termin ändert. Sie liest nur
+gespeicherte Termine; das Laden des Planers löst keine Abfrage beim Stundenplan aus.
 
 Endpunkt: `GET /planning/groups/{group_id}/stundenplan-hinweise` (nur Gruppenlehrkräfte,
 `require_group_teacher`).
