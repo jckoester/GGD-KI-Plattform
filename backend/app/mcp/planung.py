@@ -197,6 +197,5 @@ async def abgleich_lesen(db: AsyncSession, user, gruppe_id: int) -> dict:
         ],
         "hinweis": "Die Plattform benachrichtigt niemanden. Offen ist, was hier steht; geklärt ist es, "
                    "sobald der Inhalt verschoben oder die Folge geklärt ist. Änderungen trägt die "
-                   "Lehrkraft über ausfall_eintragen, verlegung_eintragen, zusatztermin_anlegen oder "
-                   "plan_umbauen ein.",
+                   "Lehrkraft über ausfall_eintragen oder plan_umbauen ein.",
     })

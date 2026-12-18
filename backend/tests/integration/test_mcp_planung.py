@@ -379,30 +379,6 @@ async def test_ausfall_ueber_mcp_und_rueckgaengig(db, welt):
         assert slot.kategorie == "unterricht"
 
 
-async def test_verlegung_und_zusatztermin_ueber_mcp(db, welt):
-    from datetime import timedelta as td
-
-    slot = await _termin(db, welt["eigen"], date.today() + td(days=400))
-    async with _verbunden(db, SCHREIBEN) as ruf:
-        aus, fehler = await ruf("verlegung_eintragen", gruppe_id=welt["eigen"].id, termin_id=str(slot.id),
-                                ziel_datum=(slot.date + td(days=1)).isoformat(), ziel_stunde=3)
-        assert not fehler, aus
-        assert aus["ziel_neu"] is True
-        await db.refresh(slot)
-        assert slot.kategorie == "verlegt" and str(slot.verlegt_auf_slot_id) == aus["ziel_id"]
-
-        aus, fehler = await ruf("zusatztermin_anlegen", gruppe_id=welt["eigen"].id,
-                                datum=(slot.date + td(days=2)).isoformat(), stunde=5, notiz="Vertretung")
-        assert not fehler, aus
-        assert aus["termin_id"]
-
-        # Ein Termin einer fremden Gruppe ist für diese Verbindung nicht da.
-        fremd = await _termin(db, welt["fremd"], slot.date)
-        text, fehler = await ruf("verlegung_eintragen", gruppe_id=welt["eigen"].id, termin_id=str(fremd.id),
-                                 ziel_datum=(slot.date + td(days=1)).isoformat(), ziel_stunde=2)
-        assert fehler and "nicht gefunden" in text
-
-
 async def test_abgleich_lesen_zeigt_offene_folgen(db, welt):
     slot = await _termin(db, welt["eigen"], date.today() + timedelta(days=401),
                          kategorie="ausfall", source="import", anpassung_noetig=True, thema="Titration")

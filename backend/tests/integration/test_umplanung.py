@@ -2,11 +2,12 @@
 
 Was die Endpunkte zusagen:
 
-* Ausfall, Verlegung und zusätzlicher Termin wirken nur in **eigenen** Unterrichtsgruppen
-  (404 für fremde Gruppen und fremde Termine, 403 für eine bekannte fremde Gruppe).
-* Eine Verlegung setzt den Ursprung auf `verlegt` mit Verweis auf den Zieltermin, ohne
-  Umplanungsbedarf; der Inhalt wandert nicht mit.
-* Von Hand eingetragene Fakten tragen `source='manual'`, damit der Abgleich sie nur meldet.
+* Ausfall wirkt nur in **eigenen** Unterrichtsgruppen (404 für fremde Gruppen und fremde
+  Termine, 403 für eine bekannte fremde Gruppe).
+* Verlegungen und zusätzliche Stunden kommen nur aus dem Stundenplan-Import; von Hand
+  eingetragen werden sie nicht mehr.
+* Von Hand eingetragene Ausfälle tragen `source='manual'`, damit der Abgleich sie nur meldet.
+* Den Inhalt einer verlegten Stunde verschiebt `inhalt-verschieben` auf einen leeren Termin.
 * Vor jeder Änderung liegt ein Snapshot der Gruppe.
 """
 from datetime import date, timedelta
@@ -120,115 +121,6 @@ async def test_ausfall_von_hand_bekommt_source_manual(
     assert _snapshots(sync_conn, GRUPPE) == before + 1
 
 
-async def test_verlegung_legt_leeren_zieltermin_an_und_verknuepft(
-    test_client, auth_lehrkraft, sync_conn
-):
-    ursprung = _slot(sync_conn, thema="Bruchrechnung")
-    ziel_datum = DATUM + timedelta(days=1)
-    resp = await test_client.post(
-        "/planning/transfers",
-        json={"ursprung_id": str(ursprung), "ziel_datum": ziel_datum.isoformat(),
-              "ziel_start_period": 4, "notiz": "Klassenfahrt-Vorbereitung"},
-        headers=auth_lehrkraft,
-    )
-    assert resp.status_code == 201, resp.text
-    body = resp.json()
-    assert body["ziel_neu"] is True
-
-    kategorie, source, anpassung, verweis, note, _, _ = _lese(sync_conn, ursprung)
-    assert (kategorie, source, anpassung) == ("verlegt", "manual", False)
-    assert str(verweis) == body["ziel_id"]
-    assert note == "Klassenfahrt-Vorbereitung"
-
-    ziel = _lese(sync_conn, body["ziel_id"])
-    assert ziel[0] == "unterricht"
-    assert ziel[1] == "manual"
-    assert ziel[5] == 4 and ziel[6] == ziel_datum
-
-
-async def test_verlegung_auf_leeren_bestehenden_termin_nutzt_ihn(
-    test_client, auth_lehrkraft, sync_conn
-):
-    ursprung = _slot(sync_conn)
-    ziel = _slot(sync_conn, datum=DATUM + timedelta(days=2), sp=1, source="pattern")
-    resp = await test_client.post(
-        "/planning/transfers",
-        json={"ursprung_id": str(ursprung), "ziel_datum": (DATUM + timedelta(days=2)).isoformat(),
-              "ziel_start_period": 1},
-        headers=auth_lehrkraft,
-    )
-    assert resp.status_code == 201, resp.text
-    assert resp.json() == {"ursprung_id": str(ursprung), "ziel_id": str(ziel), "ziel_neu": False}
-    assert str(_lese(sync_conn, ursprung)[3]) == str(ziel)
-
-
-async def test_verlegung_auf_belegten_termin_wird_abgewiesen(
-    test_client, auth_lehrkraft, sync_conn
-):
-    ursprung = _slot(sync_conn)
-    _slot(sync_conn, datum=DATUM + timedelta(days=2), sp=1, thema="Schon geplant")
-    resp = await test_client.post(
-        "/planning/transfers",
-        json={"ursprung_id": str(ursprung), "ziel_datum": (DATUM + timedelta(days=2)).isoformat(),
-              "ziel_start_period": 1},
-        headers=auth_lehrkraft,
-    )
-    assert resp.status_code == 409, resp.text
-    assert _lese(sync_conn, ursprung)[0] == "unterricht"
-
-
-async def test_verlegung_einer_ausgefallenen_stunde_wird_abgewiesen(
-    test_client, auth_lehrkraft, sync_conn
-):
-    ursprung = _slot(sync_conn, kategorie="ausfall")
-    resp = await test_client.post(
-        "/planning/transfers",
-        json={"ursprung_id": str(ursprung), "ziel_datum": (DATUM + timedelta(days=1)).isoformat(),
-              "ziel_start_period": 1},
-        headers=auth_lehrkraft,
-    )
-    assert resp.status_code == 409, resp.text
-
-
-async def test_verlegung_fremder_termin_ist_nicht_gefunden(
-    test_client, auth_lehrkraft, sync_conn
-):
-    fremd = _slot(sync_conn, gid=FREMDE_GRUPPE)
-    resp = await test_client.post(
-        "/planning/transfers",
-        json={"ursprung_id": str(fremd), "ziel_datum": (DATUM + timedelta(days=1)).isoformat(),
-              "ziel_start_period": 1},
-        headers=auth_lehrkraft,
-    )
-    assert resp.status_code == 404, resp.text
-    assert _lese(sync_conn, fremd)[0] == "unterricht"
-
-
-async def test_zusatztermin_anlegen_und_doppelt_abweisen(
-    test_client, auth_lehrkraft, sync_conn
-):
-    body = {"group_id": GRUPPE, "datum": DATUM.isoformat(), "start_period": 5,
-            "notiz": "Vertretung"}
-    resp = await test_client.post("/planning/extra-slots", json=body, headers=auth_lehrkraft)
-    assert resp.status_code == 201, resp.text
-    kategorie, source, _, _, note, sp, datum = _lese(sync_conn, resp.json()["slot_id"])
-    assert (kategorie, source, note, sp, datum) == ("unterricht", "manual", "Vertretung", 5, DATUM)
-
-    zweimal = await test_client.post("/planning/extra-slots", json=body, headers=auth_lehrkraft)
-    assert zweimal.status_code == 409, zweimal.text
-
-
-async def test_zusatztermin_in_fremder_gruppe_ist_verboten(
-    test_client, auth_lehrkraft, sync_conn
-):
-    resp = await test_client.post(
-        "/planning/extra-slots",
-        json={"group_id": FREMDE_GRUPPE, "datum": DATUM.isoformat(), "start_period": 1},
-        headers=auth_lehrkraft,
-    )
-    assert resp.status_code == 403, resp.text
-
-
 async def test_ausfall_zuruecknehmen_nach_handeintrag(
     test_client, auth_lehrkraft, sync_conn
 ):
@@ -272,30 +164,21 @@ async def test_stundenplan_hinweise_nur_fuer_eigene_gruppen(
 async def test_verlegten_inhalt_ohne_assistent_verschieben(
     test_client, auth_lehrkraft, sync_conn
 ):
-    ursprung = _slot(sync_conn, thema="Prozentrechnung")
-    ziel_datum = DATUM + timedelta(days=2)
-    resp = await test_client.post(
-        "/planning/transfers",
-        json={"ursprung_id": str(ursprung), "ziel_datum": ziel_datum.isoformat(),
-              "ziel_start_period": 3},
-        headers=auth_lehrkraft,
-    )
-    assert resp.status_code == 201, resp.text
-    ziel_id = resp.json()["ziel_id"]
+    ursprung = _slot(sync_conn, thema="Prozentrechnung", source="import")
+    ziel = _slot(sync_conn, datum=DATUM + timedelta(days=2), sp=3, source="import")
+    _verlegung_importiert(sync_conn, ursprung, ziel)
 
     resp = await test_client.post(
         f"/planning/slots/{ursprung}/inhalt-verschieben",
-        json={"to_slot_id": ziel_id},
+        json={"to_slot_id": str(ziel)},
         headers=auth_lehrkraft,
     )
     assert resp.status_code == 200, resp.text
 
     _, _, anpassung, _, _, _, _ = _lese(sync_conn, ursprung)
     assert anpassung is False
-    thema_ursprung = _leses_thema(sync_conn, ursprung)
-    thema_ziel = _leses_thema(sync_conn, ziel_id)
-    assert thema_ursprung is None
-    assert thema_ziel == "Prozentrechnung"
+    assert _leses_thema(sync_conn, ursprung) is None
+    assert _leses_thema(sync_conn, ziel) == "Prozentrechnung"
 
 
 async def test_verschieben_auf_belegten_termin_wird_abgewiesen(
@@ -313,6 +196,17 @@ async def test_verschieben_auf_belegten_termin_wird_abgewiesen(
     assert _leses_thema(sync_conn, belegt) == "Anderes"
 
 
+def _verlegung_importiert(conn, ursprung, ziel):
+    """Eine Verlegung so anlegen, wie der Stundenplan-Import sie hinterlässt."""
+    conn.rollback()
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE lesson_slots SET kategorie='verlegt', verlegt_auf_slot_id=%s WHERE id=%s",
+            (str(ziel), str(ursprung)),
+        )
+    conn.commit()
+
+
 def _leses_thema(conn, sid):
     conn.rollback()
     with conn.cursor() as cur:
@@ -324,17 +218,10 @@ async def test_verlegung_offen_bleibt_bis_zur_pruefung_durch_die_lehrkraft(
     test_client, auth_lehrkraft, sync_conn
 ):
     # Der Hinweis gilt für Verlegungen aus dem Stundenplan (source='import'); von Hand
-    # eingetragene stehen nicht in der Liste. Darum hier eine importierte Verlegung.
+    # eingetragene gibt es nicht mehr.
     ursprung = _slot(sync_conn, thema="Mittelwert", sp=7, source="import")
     ziel = _slot(sync_conn, sp=7, datum=DATUM + timedelta(days=3), source="import")
-    conn = sync_conn
-    conn.rollback()
-    with conn.cursor() as cur:
-        cur.execute(
-            "UPDATE lesson_slots SET kategorie='verlegt', verlegt_auf_slot_id=%s WHERE id=%s",
-            (str(ziel), str(ursprung)),
-        )
-    conn.commit()
+    _verlegung_importiert(sync_conn, ursprung, ziel)
 
     async def offene_arten():
         r = await test_client.get(f"/planning/groups/{GRUPPE}/stundenplan-hinweise",

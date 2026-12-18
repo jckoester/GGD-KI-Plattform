@@ -18,7 +18,7 @@ Plan: `Plaene/Stundenplan-Abgleich-Lehrkraft-Plan.md` (Päckchen F), Schritte 1 
 | `app/planning/ausfall.py` | Reine Regeln: `plane_ausfall`, `plane_ruecknahme`, `setze_kategorie`, `hat_inhalt`. Dazu die Datenbankfunktionen `wende_ausfall_an`, `nimm_ausfall_zurueck`. |
 | `app/planning/umplanung.py` | Ein Dienst für Oberfläche und MCP: Ausfall eintragen und zurücknehmen, Verlegung eintragen, zusätzlichen Termin anlegen. Vor jeder Änderung ein Snapshot. |
 | `app/planning/hinweise.py` | `stundenplan_hinweise(slots)`: die offenen Folgen aus den Daten, ohne eigene Tabelle |
-| `app/mcp/planung.py`, `planung_schreiben.py` | `abgleich_lesen` (lesend); Ausfall, Verlegung und Zusatztermin schreibend, über `umplanung` |
+| `app/mcp/planung.py`, `planung_schreiben.py` | `abgleich_lesen` (lesend); Ausfall schreibend, über `umplanung` |
 
 ## Regeln
 
@@ -63,12 +63,10 @@ Kontolöschung entfernt, `test_doku_deckt_wirklichkeit.py` und die Betriebsdoku 
 
 ## Umplanung
 
-Oberfläche: Ausfall `POST /planning/absences` (Rücknahme `DELETE /planning/absences`), Verlegung
-`POST /planning/transfers` (Menü „Verlegen …“, `VerlegungDialog.svelte`), Zusatztermin
-`POST /planning/extra-slots` (Kopfzeile „+ Stunde“, `ZusatzterminDialog.svelte`). Der Hinweis
-„Verlegung mit Inhalt“ öffnet `VerlegungHinweisDialog.svelte`; dort steht der Assistent als eigener Knopf. MCP: `ausfall_eintragen`,
-`ausfall_zuruecknehmen`, `verlegung_eintragen`, `zusatztermin_anlegen`; jede Änderung legt einen
-Snapshot mit Herkunft `mcp` an, `rueckgaengig` nimmt sie zurück.
+Oberfläche: Ausfall `POST /planning/absences` (Rücknahme `DELETE /planning/absences`). Verlegungen und
+zusätzliche Stunden entstehen nur aus dem Import; von Hand gibt es sie nicht mehr (Entscheidung 18.12.).
+Der Hinweis „Verlegung mit Inhalt“ öffnet `VerlegungHinweisDialog.svelte`. MCP: `ausfall_eintragen`,
+`ausfall_zuruecknehmen`; jede Änderung legt einen Snapshot mit Herkunft `mcp` an, `rueckgaengig` nimmt sie zurück.
 
 Gruppenbezug: Ein Werkzeug arbeitet nur in der angegebenen Gruppe. Die Verlegung bewegt über MCP den
 Inhalt nicht; dafür bleibt `plan_umbauen` zuständig.
@@ -78,7 +76,7 @@ Inhalt nicht; dafür bleibt `plan_umbauen` zuständig.
 - Unit: `tests/unit/test_calendar_sync.py`, `test_calendar_groups.py`, `test_stundenplan_hinweise.py`,
   `test_mcp_nur_lesend.py` (Wächter über Schreib- und Lesewerkzeuge)
 - Integration: `tests/integration/test_umplanung.py`, `test_calendar_group_mapping.py`,
-  `test_mcp_planung.py` (Ausfall mit Rückgängig, Verlegung, Zusatztermin, `abgleich_lesen`)
+  `test_mcp_planung.py` (Ausfall mit Rückgängig, `abgleich_lesen`)
 - Frontend: `stundenplan_abgleich.test.js`, `mein_tag.test.js`
 
 ## Bekannte Grenzen (Stand 0.93.0)
@@ -86,8 +84,8 @@ Inhalt nicht; dafür bleibt `plan_umbauen` zuständig.
 - **Quittieren einer Verlegung** setzt `lesson_slots.verlegung_geprueft` (Migration 0128, Feld in `SlotUpdate`). Das ist eine eigene Entscheidung der Lehrkraft; `anpassung_noetig` taugt dafür nicht, weil der Abgleich es bei Verlegungen selbst auf „nein“ setzt. Von Hand eingetragene Verlegungen stehen nicht in der Hinweisliste (`source = 'manual'`).
 - **Inhalte wandern über zwei Wege.** Der Knopf „Inhalte verschieben“ im Verlegungs-Dialog ruft
   `POST /planning/slots/{id}/inhalt-verschieben` auf; dahinter steht die Operation `move_content` (Snapshot,
-  Undo, Anpassungsbedarf am Ursprung wird abgeräumt). Eine Verlegung von Hand trägt nur den Fakt ein, nicht
-  den Stoff. Der Assistent bleibt daneben für Fälle, in denen der Stoff umgebaut werden soll.
+  Undo, Anpassungsbedarf am Ursprung wird abgeräumt). Der Assistent bleibt daneben für Fälle, in denen der
+  Stoff umgebaut werden soll.
 - **Zurücknahme eines von Hand eingetragenen Ausfalls** lässt `source = 'manual'` am Slot stehen; der
   Abgleich meldet danach nur noch. Offen, nicht entschieden.
 - **`zurueckgenommen`** liest `anpassung_noetig` an Unterrichtsslots. Andere Abläufe (Verschieben,

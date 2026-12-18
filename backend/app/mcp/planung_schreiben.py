@@ -223,36 +223,6 @@ async def ausfall_zuruecknehmen(db, user, gruppe_id: int, datum: str, reichweite
     return {"betroffen": e.betroffen, "termin_ids": [str(i) for i in e.slot_ids]}
 
 
-async def verlegung_eintragen(db, user, gruppe_id: int, termin_id: str, ziel_datum: str, ziel_stunde: int,
-                              notiz: str | None):
-    """Eine Stunde auf einen anderen Termin derselben Gruppe verlegen. Der Inhalt bleibt, wo er ist."""
-    from app.db.models import LessonSlot
-
-    _scope(user)
-    slot = await db.get(LessonSlot, _id(termin_id, "den Termin"))
-    if slot is None or slot.group_id != gruppe_id:
-        raise ToolError("Termin nicht gefunden — nur Termine der eigenen Gruppe (planung_lesen).")
-    tag = _datum(ziel_datum, "das Ziel")
-    if ziel_stunde < 1:
-        raise ToolError("Die Stunde des Ziels muss mindestens 1 sein.")
-    e = await _umplanen(db, user, gruppe_id, lambda: umplanung.verlegung_eintragen(
-        db, user, ursprung_id=slot.id, ziel_datum=tag, ziel_start_period=ziel_stunde, notiz=notiz))
-    return {"ursprung_id": str(e.ursprung_id), "ziel_id": str(e.ziel_id), "ziel_neu": e.ziel_neu,
-            "hinweis": "Der Inhalt bleibt am Ursprung. Ihn zieht plan_umbauen (Operation verlegen) auf den Ziel-Termin."
-            if not e.ziel_neu else
-            "Am Zieltermin gab es keine Stunde; eine leere wurde angelegt. Den Inhalt zieht plan_umbauen dorthin."}
-
-
-async def zusatztermin_anlegen(db, user, gruppe_id: int, datum: str, stunde: int, notiz: str | None):
-    """Eine zusätzliche, leere Stunde anlegen, z. B. bei Vertretung. Den Inhalt plant die Lehrkraft."""
-    tag = _datum(datum, "den Termin")
-    if stunde < 1:
-        raise ToolError("Die Stunde muss mindestens 1 sein.")
-    sid = await _umplanen(db, user, gruppe_id, lambda: umplanung.zusatztermin_anlegen(
-        db, user, group_id=gruppe_id, datum=tag, start_period=stunde, notiz=notiz))
-    return {"termin_id": str(sid)}
-
-
 async def plan_umbauen(db, user, gruppe_id: int, operationen: list[dict], zusammenfassung: str):
     from app.planning.assistant_tools import _handle_apply_plan_operations as h
     return await _ausfuehren(db, user, gruppe_id, h, {"operations": operationen, "summary": zusammenfassung})

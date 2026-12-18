@@ -755,28 +755,6 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
     _schreib(ausfall_zuruecknehmen, "Nimmt die eigenen Ausfälle dieses Tages zurück — auch einzeln gesetzte. "
                                     "Ausfälle aus dem Stundenplan bleiben.")
 
-    async def verlegung_eintragen(
-        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
-        termin_id: Annotated[str, Field(description="Kennung (id) des Ursprungs aus planung_lesen.")],
-        ziel_datum: Annotated[str, Field(description="Zieltermin, JJJJ-MM-TT.")],
-        ziel_stunde: Annotated[int, Field(description="Stunde des Zieltermins (1 = erste Stunde).")],
-        notiz: Annotated[str | None, Field(description="Notiz zur Verlegung (optional).")] = None,
-    ) -> dict:
-        return await ausfuehren(ps.verlegung_eintragen, gruppe_id, termin_id, ziel_datum, ziel_stunde, notiz)
-    _schreib(verlegung_eintragen, "Verlegt eine Stunde auf einen anderen Termin der Gruppe. Der Ursprung wird "
-                                  "„verlegt“ und zeigt auf den Ziel-Termin; der Inhalt bleibt, wo er ist. Den "
-                                  "Inhalt zieht plan_umbauen um.")
-
-    async def zusatztermin_anlegen(
-        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
-        datum: Annotated[str, Field(description="Datum, JJJJ-MM-TT.")],
-        stunde: Annotated[int, Field(description="Stunde (1 = erste Stunde).")],
-        notiz: Annotated[str | None, Field(description="Notiz (optional).")] = None,
-    ) -> dict:
-        return await ausfuehren(ps.zusatztermin_anlegen, gruppe_id, datum, stunde, notiz)
-    _schreib(zusatztermin_anlegen, "Legt eine zusätzliche, leere Stunde an, z. B. bei einer Vertretung. Den Inhalt "
-                                   "plant die Lehrkraft selbst (stunden_anlegen, plan_umbauen).")
-
     async def nachbereitung_eintragen(
         termin_id: Annotated[str, Field(description="Kennung (id) des Termins aus planung_lesen.")],
         phasen_status: Annotated[dict[str, str], Field(description="Phasen-id → erledigt, offen oder gestrichen.")],

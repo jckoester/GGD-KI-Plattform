@@ -22,8 +22,6 @@
     createLessonForSlot,
     setzeAusfall,
     nimmAusfallZurueck,
-    setzeVerlegung,
-    legeZusatztermin,
     verlegtenInhaltVerschieben,
   } from '$lib/api.js'
   import SubjectIcon from '$lib/components/SubjectIcon.svelte'
@@ -39,8 +37,6 @@
   import UnitDialog from '$lib/components/planner/UnitDialog.svelte'
   import KopierenDialog from '$lib/components/planner/KopierenDialog.svelte'
   import AusfallDialog from '$lib/components/planner/AusfallDialog.svelte'
-  import VerlegungDialog from '$lib/components/planner/VerlegungDialog.svelte'
-  import ZusatzterminDialog from '$lib/components/planner/ZusatzterminDialog.svelte'
   import VerlegungHinweisDialog from '$lib/components/planner/VerlegungHinweisDialog.svelte'
   import PatternEditor from '$lib/components/planner/PatternEditor.svelte'
   import ReflowAssistbar from '$lib/components/planner/ReflowAssistbar.svelte'
@@ -520,40 +516,8 @@
     ausfallDialog = { modus: 'zuruecknehmen', datum: slot.date, slotId: slot.id }
   }
 
-  // Verlegung von Hand und zusätzliche Stunde (0.93.0). Der Hinweis „Verlegung mit Inhalt“
-  // öffnet einen Dialog; der Assistent hat dort einen eigenen Knopf.
-  let verlegung = $state(null)          // { ursprung } — Dialog „Verlegen“
-  let verlegungZiel = $state(null)      // Zeile, für den Fokus nach dem Schließen
-  let verlegungFehler = $state(null)
-  let verlegungHinweis = $state(null)   // Hinweis „Verlegung mit Inhalt“
-  let zusatzDialog = $state(false)
-  let zusatzFehler = $state(null)
-
-  function verlegenEintragen(slot) {
-    verlegung = { ursprung: slot }
-    verlegungZiel = slot.id
-    verlegungFehler = null
-  }
-
-  async function verlegungBestaetigt({ ziel_datum, ziel_start_period, notiz }) {
-    try {
-      await setzeVerlegung({ ursprung_id: verlegung.ursprung.id, ziel_datum, ziel_start_period, notiz })
-      verlegung = null
-      await refreshVomServer()
-    } catch (e) {
-      verlegungFehler = e.message
-    }
-  }
-
-  async function zusatzBestaetigt({ datum, start_period, notiz }) {
-    try {
-      await legeZusatztermin({ groupId, datum, start_period, notiz })
-      zusatzDialog = false
-      await refreshVomServer()
-    } catch (e) {
-      zusatzFehler = e.message
-    }
-  }
+  // Hinweis „Verlegung mit Inhalt“ (0.93.0): öffnet den Verlegungs-Dialog.
+  let verlegungHinweis = $state(null)
 
   /** Inhalt der verlegten Stunde auf den neuen Termin — ohne Assistent. Der Server räumt den Hinweis ab. */
   async function verlegungHinweisVerschieben(h) {
@@ -1102,7 +1066,6 @@
     units={overview.units}
     balance={overview.balance}
     onCreateUnit={() => { editUnit = null; showUnitDialog = true }}
-    onCreateStunde={() => { zusatzFehler = null; zusatzDialog = true }}
     onEditUnit={openEditUnit}
     onCopyUnit={(unit) => (kopieren = { art: 'einheit', quelle: { id: unit.id, titel: unit.title } })}
     onSelectUnit={(unit) => plannerTable?.scrollToUnit(unit.id)}
@@ -1129,7 +1092,6 @@
       onAusfallTag={ausfallEintragen}
       onAusfallZurueck={ausfallZurueck}
       onAusfallWeg={ausfallWegZeile}
-      onVerlegen={verlegenEintragen}
       onReview={handleReview}
       onTeilen={teilen}
       onZusammenlegen={zusammenlegen}
@@ -1151,23 +1113,6 @@
   onConfirm={ausfallBestaetigt}
   onClose={() => { ausfallDialog = null }}
   fokusZurueck={() => document.querySelector(`[data-slot="${ausfallZiel}"] [aria-label="Weitere Aktionen"]`)}
-/>
-
-<VerlegungDialog
-  open={!!verlegung}
-  ursprung={verlegung?.ursprung ?? null}
-  fehler={verlegungFehler}
-  onConfirm={verlegungBestaetigt}
-  onClose={() => { verlegung = null }}
-  fokusZurueck={() => document.querySelector(`[data-slot="${verlegungZiel}"] [aria-label="Weitere Aktionen"]`)}
-/>
-
-<ZusatzterminDialog
-  open={zusatzDialog}
-  gruppenname={group?.name ?? ''}
-  fehler={zusatzFehler}
-  onConfirm={zusatzBestaetigt}
-  onClose={() => { zusatzDialog = false }}
 />
 
 <VerlegungHinweisDialog

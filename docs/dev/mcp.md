@@ -143,7 +143,7 @@ Zwei Module neben `werkzeuge.py`, beide **Hüllen um die Handler der Planungsass
 | `plan_umbauen` | `planning:write` | `apply_plan_operations` |
 | `einheiten_aus_verlaufsplan`, `verlaufsplan_anlegen_zuruecknehmen`, `rueckgaengig` | `planning:write` | `verlaufsplan_einheiten_anlegen`, `verlaufsplan_anlegen_zuruecknehmen`, `undo_last_change` |
 | `nachbereitung_eintragen` | `planning:write` | `review_service.complete_review` (wie im Planer) |
-| `ausfall_eintragen`, `ausfall_zuruecknehmen`, `verlegung_eintragen`, `zusatztermin_anlegen` | `planning:write` | `app.planning.umplanung` (dieselben Regeln wie die Oberfläche, Schritt 4); Snapshot unter `mcp` wie bei den anderen Werkzeugen |
+| `ausfall_eintragen`, `ausfall_zuruecknehmen` | `planning:write` | `app.planning.umplanung` (dieselben Regeln wie die Oberfläche, Schritt 4); Snapshot unter `mcp` wie bei den anderen Werkzeugen |
 
 - **Lesen** (`planung.py`): Scope, dann `require_group_teacher` + `gruppe_ist_aktuell` (bei
   Einheit/Stunde für deren Gruppe); kein Zugang = „nicht gefunden“. `ohne_nachbereitung` entfernt

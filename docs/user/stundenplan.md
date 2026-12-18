@@ -284,12 +284,8 @@ Die entfallene Stunde trägt im Planer die Marke **„Verlegt“**. Ihre Zeile i
 „Findet an einem anderen Termin statt“; sie lässt sich nicht verschieben. Am Zieltermin steht
 die Stunde ganz normal.
 
-**Verlegen von Hand:** Ist der Stundenplan nicht im Bilde, trägst du die Verlegung selbst ein.
-Im Menü **⋯** einer Stunde steht **„Verlegen …“**. Du nennst den neuen Termin und die Stunde; ist
-der Zieltermin in deiner Planung besetzt, sagt die Plattform es dir und ändert nichts.
-
-**Zusätzliche Stunde:** Eine Stunde, die der Stundenplan nicht kennt, legst du über **„+ Stunde“**
-in der Kopfzeile des Planers an. Sie entsteht leer.
+**Verlegungen und zusätzliche Stunden** kommen nur aus dem Vertretungsplan. Von Hand lassen sie sich
+nicht eintragen; ist der Stundenplan nicht im Bilde, gleicht der nächste Abgleich das nach.
 
 ---
 

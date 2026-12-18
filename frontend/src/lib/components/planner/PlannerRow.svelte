@@ -10,7 +10,6 @@
           // AP5: die drei Wege, wenn an dieser Zeile noch etwas offen ist.
           onAusfallWeg = null,
           // Verlegung von Hand (0.93.0) — optional wie oben.
-          onVerlegen = null,
           // Doppelstunde teilen / wieder zusammenlegen (0.19) — optional wie oben.
           onTeilen = null, onZusammenlegen = null } = $props()
 
@@ -507,14 +506,6 @@
               class="w-full text-left px-3 py-1.5 text-sm hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors text-light-tx dark:text-dark-tx"
             >
               Ich falle aus …
-            </button>
-          {/if}
-          {#if onVerlegen && slot.kategorie !== 'verlegt' && slot.kategorie !== 'ausfall'}
-            <button
-              onclick={() => { onVerlegen(slot); menuOpen = false }}
-              class="w-full text-left px-3 py-1.5 text-sm hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors text-light-tx dark:text-dark-tx"
-            >
-              Verlegen …
             </button>
           {/if}
           <div class="border-t border-light-ui-3 dark:border-dark-ui-3 my-1"></div>

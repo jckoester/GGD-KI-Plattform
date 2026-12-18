@@ -18,7 +18,7 @@ from uuid import UUID
 
 import sqlalchemy as sa
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user, require_any_role
@@ -2577,70 +2577,6 @@ async def ausfall_eintragen(
         slot_ids=ergebnis.slot_ids,
         mit_inhalt=ergebnis.mit_inhalt,
     )
-
-
-class VerlegungRequest(BaseModel):
-    ursprung_id: UUID
-    ziel_datum: date
-    ziel_start_period: int = Field(ge=1)
-    notiz: Optional[str] = None
-
-
-class VerlegungRead(BaseModel):
-    ursprung_id: UUID
-    ziel_id: UUID
-    ziel_neu: bool
-
-
-@router.post("/transfers", response_model=VerlegungRead, status_code=201)
-async def verlegung_eintragen(
-    payload: VerlegungRequest,
-    db: AsyncSession = Depends(get_db),
-    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
-):
-    """Eine Stunde auf einen anderen Termin der Gruppe verlegen.
-
-    Der Ursprung wird `verlegt`; der Inhalt wandert nicht mit. Den verschiebt die
-    Lehrkraft danach über `POST /planning/slots/{id}/inhalt-verschieben` oder im Assistenten.
-    """
-    try:
-        ergebnis = await umplanung.verlegung_eintragen(
-            db, user, ursprung_id=payload.ursprung_id, ziel_datum=payload.ziel_datum,
-            ziel_start_period=payload.ziel_start_period, notiz=payload.notiz,
-        )
-    except umplanung.UmplanungsFehler as fehler:
-        raise HTTPException(fehler.status, fehler.detail) from None
-    return VerlegungRead(
-        ursprung_id=ergebnis.ursprung_id, ziel_id=ergebnis.ziel_id, ziel_neu=ergebnis.ziel_neu
-    )
-
-
-class ZusatzterminRequest(BaseModel):
-    group_id: int
-    datum: date
-    start_period: int = Field(ge=1)
-    notiz: Optional[str] = None
-
-
-class ZusatzterminRead(BaseModel):
-    slot_id: UUID
-
-
-@router.post("/extra-slots", response_model=ZusatzterminRead, status_code=201)
-async def zusatztermin_anlegen(
-    payload: ZusatzterminRequest,
-    db: AsyncSession = Depends(get_db),
-    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
-):
-    """Eine zusätzliche, leere Stunde anlegen (z. B. bei Vertretung). Inhalt plant die Lehrkraft."""
-    try:
-        slot_id = await umplanung.zusatztermin_anlegen(
-            db, user, group_id=payload.group_id, datum=payload.datum,
-            start_period=payload.start_period, notiz=payload.notiz,
-        )
-    except umplanung.UmplanungsFehler as fehler:
-        raise HTTPException(fehler.status, fehler.detail) from None
-    return ZusatzterminRead(slot_id=slot_id)
 
 
 @router.delete("/absences", response_model=AusfallRead)

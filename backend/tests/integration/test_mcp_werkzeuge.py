@@ -33,7 +33,7 @@ WERKZEUGE = {"leitlinien", "leitperspektiven", "leitlinie_uebersicht", "curricul
 SCHREIBENDE = {"einheit_anlegen", "termine_zuordnen", "themen_setzen", "kategorie_setzen", "stunden_anlegen",
                "stunde_schreiben", "plan_umbauen", "einheiten_aus_verlaufsplan", "verlaufsplan_anlegen_zuruecknehmen",
                "rueckgaengig", "nachbereitung_eintragen", "stunde_einplanen",
-               "ausfall_eintragen", "ausfall_zuruecknehmen", "verlegung_eintragen", "zusatztermin_anlegen"}
+               "ausfall_eintragen", "ausfall_zuruecknehmen"}
 WERKZEUGE |= SCHREIBENDE
 
 
