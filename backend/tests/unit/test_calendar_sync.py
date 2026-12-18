@@ -123,6 +123,21 @@ def test_hinweis_nennt_gruppe_und_zustand_auf_deutsch():
     assert "cancelled" not in hinweis.beschreibung
 
 
+def test_konflikt_nennt_termin_und_meldung_fuer_die_uebersicht():
+    """Seit 0.93 (F, Schritt 8): Die Übersicht bietet bei einer festgehaltenen Stunde
+    „Termin entsperren“ an — dazu braucht sie die Kennung des Termins und, für ihren
+    eigenen Satz, was der Stundenplan meldet."""
+    plan = plan_sync(
+        [(1, stunde(3, LessonState.CANCELLED))], [slot(3, pinned=True, sid="s-3")]
+    )
+    assert plan.conflicts[0].slot_id == "s-3"
+    assert plan.conflicts[0].stundenplan == "Entfall"
+
+    ohne = plan_sync([(1, stunde(7, LessonState.CANCELLED))], [])
+    assert ohne.conflicts[0].slot_id is None
+    assert ohne.conflicts[0].stundenplan == "Entfall"
+
+
 def test_manuell_gesetzter_slot_bleibt_unveraendert():
     plan = plan_sync(
         [(1, stunde(3, LessonState.CANCELLED))], [slot(3, source="manual")]

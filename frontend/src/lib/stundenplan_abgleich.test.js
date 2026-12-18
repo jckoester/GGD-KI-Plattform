@@ -331,62 +331,95 @@ describe("wahlWirkung", () => {
     })
 })
 
-// ── Vorschau vor dem Übernehmen (F, 0.80) ───────────────────────────────────
+// ── Übersicht „Was sich geändert hat“ (F, 0.93) ─────────────────────────────
 
-import { aenderungText, tagKurz, vorschauHatAenderungen, vorschauZeilen } from "./stundenplan_abgleich.js"
+import { abgleichUebersicht, tagKurz, uebersichtHatInhalt } from "./stundenplan_abgleich.js"
 
-describe("Vorschau des Abgleichs", () => {
-  const VORSCHAU = {
+describe("Übersicht nach dem Abgleich", () => {
+  const ERGEBNIS = {
     aenderungen: [
-      { group_id: 2, datum: "2026-12-09", stunde: 1, von: "unterricht", nach: "vertretung", anpassung_noetig: true, notiz: "[Stundenplan] Vertretung: Raum 104" },
+      { group_id: 2, datum: "2026-12-09", stunde: 1, von: "unterricht", nach: "vertretung", anpassung_noetig: true, notiz: "[Stundenplan] Raum 104" },
       { group_id: 1, datum: "2026-12-08", stunde: 3, von: "unterricht", nach: "ausfall", anpassung_noetig: true, notiz: null },
+      { group_id: 1, datum: "2026-12-07", stunde: 2, von: "unterricht", nach: "verlegt", anpassung_noetig: false, notiz: null },
+      { group_id: 2, datum: "2026-12-14", stunde: 4, von: "unterricht", nach: "verlegt", anpassung_noetig: false, notiz: null },
+      { group_id: 1, datum: "2026-12-15", stunde: 1, von: "ausfall", nach: "unterricht", anpassung_noetig: false, notiz: null },
+      { group_id: 1, datum: "2026-12-16", stunde: 1, von: "unterricht", nach: "unterricht", anpassung_noetig: false, notiz: "[Stundenplan] Raum 3" },
     ],
     angelegte: [{ group_id: 1, datum: "2026-12-10", stunde: 5, kategorie: "unterricht" }],
-    verlegungen: [{ group_id: 1, slot_id: "x", von_datum: "2026-12-08", von_stunde: 3, nach_datum: "2026-12-10", nach_stunde: 5, periods: 1, vorgezogen: false }],
-    konflikte: [{ group_id: 2, datum: "2026-12-11", stunde: 2, grund: "pinned", beschreibung: "Termin ist festgehalten — der Stundenplan meldet Entfall, geändert wurde nichts." }],
+    verlegungen: [{ group_id: 1, slot_id: "x", von_datum: "2026-12-07", von_stunde: 2, nach_datum: "2026-12-10", nach_stunde: 5, periods: 1, vorgezogen: false }],
+    konflikte: [
+      { group_id: 2, datum: "2026-12-11", stunde: 2, grund: "pinned", slot_id: "s1", stundenplan: "Entfall" },
+      { group_id: 1, datum: "2026-12-12", stunde: 1, grund: "eigener_ausfall", slot_id: "s2", stundenplan: "Unterricht" },
+      { group_id: 3, datum: "2026-12-12", stunde: 1, grund: "kein_slot", stundenplan: "Unterricht" },
+    ],
     neu_erzeugen: [{ group_id: 3, halbjahr: 2, stunden: 4, ab: "2027-02-01" }],
     beenden_vorschlag: [4],
   }
   const namen = { 1: "9C Chemie", 2: "NwT 10", 3: "Abi 28", 4: "Kurs 6d" }
   const name = (id) => namen[id]
+  const gruppe = (g, titel) => g.find((x) => x.titel === titel)
 
   it("Tag mit Wochentag", () => {
     expect(tagKurz("2026-12-08")).toBe("Di 08.12.")
     expect(tagKurz("2027-02-01")).toBe("Mo 01.02.")
   })
 
-  it("Änderung in Worten, ohne Marker der Notiz", () => {
-    expect(aenderungText(VORSCHAU.aenderungen[0])).toBe("Vertretung (Vertretung: Raum 104) – Planung anpassen")
-    expect(aenderungText({ von: "unterricht", nach: "unterricht", notiz: "[Stundenplan] Raum 3", anpassung_noetig: false }))
-      .toBe("Hinweis aus dem Stundenplan: Raum 3")
-  })
-
-  it("Zeilen nach Datum und Stunde, mit Gruppennamen", () => {
-    const z = vorschauZeilen(VORSCHAU, { name })
-    expect(z.aenderungen.map((r) => `${r.tag} ${r.stunde} ${r.gruppe}: ${r.text}`)).toEqual([
-      "Di 08.12. 3 9C Chemie: Entfall – Planung anpassen",
-      "Mi 09.12. 1 NwT 10: Vertretung (Vertretung: Raum 104) – Planung anpassen",
-      "Do 10.12. 5 9C Chemie: neue Stunde",
+  it("Gruppen in fester Reihenfolge, je Zeile ein ganzer Satz", () => {
+    const g = abgleichUebersicht(ERGEBNIS, { name })
+    expect(g.map((x) => x.titel)).toEqual([
+      "Ausfälle", "Verlegungen", "Finden wieder statt", "Neue Stunden",
+      "Weitere Änderungen", "Nicht übernommen", "Zum Halbjahr",
     ])
-    expect(z.verlegungen[0].text).toBe("verlegt auf Do 10.12., 5. Std.")
-    expect(z.nichtAngefasst[0].gruppe).toBe("NwT 10")
-    expect(z.halbjahr.map((r) => r.gruppe)).toEqual(["Kurs 6d", "Abi 28"])
+    expect(gruppe(g, "Ausfälle").zeilen[0]).toMatchObject({
+      gruppe: "9C Chemie", tag: "Di 08.12.", stunde: 3,
+      text: "Fällt aus. Die Stunde hatte Inhalt – bitte umplanen.",
+    })
+    expect(gruppe(g, "Weitere Änderungen").zeilen.map((z) => z.text)).toEqual([
+      "Vertretung (Raum 104). Die Stunde hatte Inhalt – bitte umplanen.",
+      "Hinweis aus dem Stundenplan: Raum 3.",
+    ])
+    expect(gruppe(g, "Neue Stunden").zeilen[0].text).toBe("Neue Stunde aus dem Stundenplan.")
+    expect(gruppe(g, "Zum Halbjahr").zeilen.map((z) => z.gruppe)).toEqual(["Kurs 6d", "Abi 28"])
   })
 
-  it("F5: die Gruppe des Planers zuerst, die übrigen bleiben sichtbar", () => {
-    const z = vorschauZeilen(VORSCHAU, { name, eigeneGruppe: 2 })
-    expect(z.aenderungen.map((r) => r.gruppe)).toEqual(["NwT 10", "9C Chemie", "9C Chemie"])
-    expect(z.aenderungen[0].eigene).toBe(true)
+  it("eine Verlegung steht nur einmal, auch wenn sie zugleich als Änderung kommt", () => {
+    const z = gruppe(abgleichUebersicht(ERGEBNIS, { name }), "Verlegungen").zeilen
+    expect(z.map((r) => `${r.tag} ${r.gruppe}: ${r.text}`)).toEqual([
+      "Mo 07.12. 9C Chemie: Verlegt auf Do 10.12., 5. Stunde.",
+      "Mo 14.12. NwT 10: Wird an einem anderen Termin gehalten.",
+    ])
   })
 
-  it("F2: nur geänderte oder angelegte Stunden brauchen eine Bestätigung", () => {
-    expect(vorschauHatAenderungen(VORSCHAU)).toBe(true)
-    expect(vorschauHatAenderungen({ aenderungen: [], angelegte: [], konflikte: VORSCHAU.konflikte, verlegungen: VORSCHAU.verlegungen })).toBe(false)
-    expect(vorschauHatAenderungen({ aenderungen: [], angelegte: [{}] })).toBe(true)
-    expect(vorschauHatAenderungen(null)).toBe(false)
+  it("Nicht übernommen: verständlicher Satz, entsperren nur bei festgehaltenen Stunden", () => {
+    const z = gruppe(abgleichUebersicht(ERGEBNIS, { name }), "Nicht übernommen").zeilen
+    const fest = z.find((r) => r.gruppe === "NwT 10")
+    expect(fest.text).toBe("Du hast diese Stunde festgehalten. Der Stundenplan meldet Entfall; geändert wurde nichts.")
+    expect(fest).toMatchObject({ aktion: "entsperren", slot_id: "s1" })
+    const eigen = z.find((r) => r.gruppe === "9C Chemie")
+    expect(eigen.text).toBe("Hier hast du selbst einen Ausfall eingetragen. Der Stundenplan meldet Unterricht; dein Eintrag bleibt.")
+    expect(eigen.aktion).toBeNull()
+    expect(z.find((r) => r.gruppe === "Abi 28").text).toMatch(/Wochenmuster/)
+  })
+
+  it("festgehalten ohne slot_id: keine Aktion", () => {
+    const g = abgleichUebersicht({ konflikte: [{ group_id: 1, datum: "2026-12-11", stunde: 2, grund: "pinned" }] })
+    expect(g[0].zeilen[0].aktion).toBeNull()
+    expect(g[0].zeilen[0].text).toMatch(/meldet etwas anderes/)
+  })
+
+  it("die Gruppe des Planers zuerst, die übrigen bleiben sichtbar", () => {
+    const z = gruppe(abgleichUebersicht(ERGEBNIS, { name, eigeneGruppe: 2 }), "Verlegungen").zeilen
+    expect(z.map((r) => r.gruppe)).toEqual(["NwT 10", "9C Chemie"])
+    expect(z[0].eigene).toBe(true)
+  })
+
+  it("leere Gruppen fallen weg; ohne Inhalt keine Übersicht", () => {
+    expect(abgleichUebersicht({ aenderungen: [], angelegte: [] })).toEqual([])
+    expect(uebersichtHatInhalt(abgleichUebersicht(null))).toBe(false)
+    expect(uebersichtHatInhalt(abgleichUebersicht(ERGEBNIS))).toBe(true)
   })
 
   it("ohne Namen ein Platzhalter", () => {
-    expect(vorschauZeilen({ aenderungen: [VORSCHAU.aenderungen[1]] }).aenderungen[0].gruppe).toBe("Gruppe 1")
+    expect(abgleichUebersicht({ angelegte: [ERGEBNIS.angelegte[0]] })[0].zeilen[0].gruppe).toBe("Gruppe 1")
   })
 })

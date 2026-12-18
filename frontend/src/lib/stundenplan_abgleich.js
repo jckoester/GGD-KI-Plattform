@@ -242,7 +242,12 @@ export function wahlWirkung(g, erbt) {
         : "Teilgruppe — Schüler:innen treten über einen Code bei"
 }
 
-// ── Vorschau vor dem Übernehmen (F, 0.80) ───────────────────────────────────
+// ── Übersicht nach dem Abgleich (F, Schritt 8) ──────────────────────────────
+//
+// Bis 0.93 zeigte ein Dialog vor dem Übernehmen eine Vorschau. Eine echte Wahl war das nicht:
+// Was die Lehrkraft abbrach, schrieb der nächtliche Lauf trotzdem. Jetzt gleicht der Knopf
+// sofort ab, und die Übersicht sagt in kurzen Sätzen, was geschah. Eine Entscheidung bleibt
+// nur bei festgehaltenen Terminen — dort steht ein Knopf.
 
 const WOCHENTAG = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"]
 
@@ -254,36 +259,70 @@ export function tagKurz(iso) {
     return `${WOCHENTAG[d.getUTCDay()]} ${String(t).padStart(2, "0")}.${String(m).padStart(2, "0")}.`
 }
 
-const NACH = {
-    ausfall: "Entfall",
-    vertretung: "Vertretung",
-    pruefung: "Prüfung",
-    unterricht: "wieder Unterricht",
-    puffer: "Puffer",
+/** Notiz aus dem Stundenplan ohne den Präfix, den der Abgleich davorsetzt. */
+function notizText(notiz) {
+    return (notiz ?? "").replace(/^\[Stundenplan\]\s*/, "").trim()
 }
 
-/** Was mit einer Stunde geschieht, in Worten. */
-export function aenderungText(a) {
-    let text = a.von === a.nach ? "Hinweis aus dem Stundenplan" : (NACH[a.nach] ?? a.nach)
-    const notiz = (a.notiz ?? "").replace(/^\[Stundenplan\]\s*/, "").trim()
-    if (notiz && a.von === a.nach) text += `: ${notiz}`
-    else if (notiz) text += ` (${notiz})`
-    if (a.anpassung_noetig) text += " – Planung anpassen"
-    return text
+function mitNotiz(text, notiz) {
+    const n = notizText(notiz)
+    return n ? `${text} (${n})` : text
+}
+
+const UMPLANEN = " Die Stunde hatte Inhalt – bitte umplanen."
+
+/** Was einer Stunde geschah, als ganzer Satz. */
+function aenderungSatz(a) {
+    if (a.von === a.nach) return `Hinweis aus dem Stundenplan: ${notizText(a.notiz) || "ohne Text"}.`
+    switch (a.nach) {
+        case "ausfall":
+            return mitNotiz("Fällt aus", a.notiz) + "." + (a.anpassung_noetig ? UMPLANEN : "")
+        case "vertretung":
+            return mitNotiz("Vertretung", a.notiz) + "." + (a.anpassung_noetig ? UMPLANEN : "")
+        case "pruefung":
+            return mitNotiz("Prüfung", a.notiz) + "."
+        case "unterricht":
+            return "Findet wieder statt." + (a.anpassung_noetig ? " Bitte prüfen, ob die Planung noch passt." : "")
+        case "verlegt":
+            return "Wird an einem anderen Termin gehalten."
+        default:
+            return mitNotiz(a.nach, a.notiz) + "."
+    }
+}
+
+/** Ein Konflikt als Satz, den eine Lehrkraft versteht; `aktion` nur, wo sie etwas tun kann. */
+function konfliktSatz(k) {
+    const meldet = k.stundenplan ? `Der Stundenplan meldet ${k.stundenplan}` : "Der Stundenplan meldet etwas anderes"
+    switch (k.grund) {
+        case "pinned":
+            return {
+                text: `Du hast diese Stunde festgehalten. ${meldet}; geändert wurde nichts.`,
+                aktion: k.slot_id ? "entsperren" : null,
+            }
+        case "manual":
+        case "eigener_ausfall":
+            return { text: `Hier hast du selbst einen Ausfall eingetragen. ${meldet}; dein Eintrag bleibt.`, aktion: null }
+        case "zurueckgenommen_mit_inhalt":
+            return { text: "Der Stundenplan hat eine frühere Meldung zurückgenommen. Die Stunde hat Inhalt – bitte prüfen.", aktion: null }
+        case "kein_slot":
+            return { text: "Für diese Gruppe gibt es noch keine Planung. Richte zuerst das Wochenmuster ein.", aktion: null }
+        default:
+            return { text: k.beschreibung ?? "", aktion: null }
+    }
 }
 
 /**
- * Die Vorschau eines Abgleichs als Zeilen für den Dialog.
+ * Das Ergebnis eines Abgleichs als Gruppen für die Übersicht.
  *
- * Nach Gruppe des Planers (F5: die eigene oben, die übrigen darunter — übernommen wird
- * immer alles, und was man nicht gesehen hat, soll nicht unbemerkt mitgehen), dann nach
- * Datum und Stunde.
+ * Jede Gruppe: `{ titel, zeilen }`, leere Gruppen fallen weg. Eine Zeile trägt Tag, Stunde,
+ * Gruppenname und einen Satz; `eigene` markiert die Gruppe des Planers, sie steht vorn.
+ * `aktion: "entsperren"` mit `slot_id` nur bei festgehaltenen Stunden.
  *
- * @param {object} ergebnis  Antwort von `GET /calendar/sync/preview` oder `POST /calendar/sync`
+ * @param {object} ergebnis  Antwort von `POST /calendar/sync`
  * @param {{name?: (id:number)=>string, eigeneGruppe?: number|null}} [optionen]
  */
-export function vorschauZeilen(ergebnis, { name = (id) => `Gruppe ${id}`, eigeneGruppe = null } = {}) {
-    const zeile = (group_id, datum, stunde, text) => ({
+export function abgleichUebersicht(ergebnis, { name = (id) => `Gruppe ${id}`, eigeneGruppe = null } = {}) {
+    const zeile = (group_id, datum, stunde, text, extra = {}) => ({
         group_id,
         gruppe: group_id != null ? name(group_id) : "",
         eigene: eigeneGruppe != null && group_id === eigeneGruppe,
@@ -291,6 +330,7 @@ export function vorschauZeilen(ergebnis, { name = (id) => `Gruppe ${id}`, eigene
         datum,
         stunde,
         text,
+        ...extra,
     })
     const ordnen = (zeilen) =>
         zeilen.sort(
@@ -299,41 +339,66 @@ export function vorschauZeilen(ergebnis, { name = (id) => `Gruppe ${id}`, eigene
                 (a.datum ?? "").localeCompare(b.datum ?? "") ||
                 (a.stunde ?? 0) - (b.stunde ?? 0),
         )
-    const aenderungen = [
-        ...(ergebnis?.aenderungen ?? []).map((a) => zeile(a.group_id, a.datum, a.stunde, aenderungText(a))),
-        ...(ergebnis?.angelegte ?? []).map((n) => zeile(n.group_id, n.datum, n.stunde, "neue Stunde")),
-    ]
+    const aenderungen = ergebnis?.aenderungen ?? []
+    const art = (nach) => aenderungen.filter((a) => a.von !== a.nach && a.nach === nach)
+
     const verlegungen = (ergebnis?.verlegungen ?? []).map((v) =>
         zeile(
             v.group_id,
             v.von_datum,
             v.von_stunde,
-            `${v.vorgezogen ? "vorgezogen" : "verlegt"} auf ${tagKurz(v.nach_datum)}` +
-                (v.nach_stunde ? `, ${v.nach_stunde}. Std.` : ""),
+            `${v.vorgezogen ? "Vorgezogen" : "Verlegt"} auf ${tagKurz(v.nach_datum)}` +
+                (v.nach_stunde ? `, ${v.nach_stunde}. Stunde.` : "."),
         ),
     )
-    const nichtAngefasst = (ergebnis?.konflikte ?? []).map((k) => zeile(k.group_id, k.datum, k.stunde, k.beschreibung))
-    const halbjahr = [
-        ...(ergebnis?.neu_erzeugen ?? []).map((e) => ({
-            ...zeile(e.group_id, e.ab, null, `neuer Stundenplan ab ${tagKurz(e.ab)}: Halbjahr neu erzeugen`),
-        })),
-        ...(ergebnis?.beenden_vorschlag ?? []).map((id) =>
-            zeile(id, null, null, "steht ab dem 2. Halbjahr nicht mehr im Stundenplan: zum Halbjahr beenden?"),
-        ),
-    ]
-    return {
-        aenderungen: ordnen(aenderungen),
-        verlegungen: ordnen(verlegungen),
-        nichtAngefasst: ordnen(nichtAngefasst),
-        halbjahr: ordnen(halbjahr),
+    // Ein Ursprung, der `verlegt` wurde, steht meist schon in `verlegungen` — nicht doppelt.
+    const schon = new Set(verlegungen.map((z) => `${z.group_id}|${z.datum}|${z.stunde}`))
+    for (const a of art("verlegt")) {
+        if (!schon.has(`${a.group_id}|${a.datum}|${a.stunde}`)) {
+            verlegungen.push(zeile(a.group_id, a.datum, a.stunde, aenderungSatz(a)))
+        }
     }
+
+    const weitere = aenderungen.filter(
+        (a) => a.von === a.nach || !["ausfall", "verlegt", "unterricht"].includes(a.nach),
+    )
+
+    const gruppen = [
+        ["Ausfälle", art("ausfall").map((a) => zeile(a.group_id, a.datum, a.stunde, aenderungSatz(a)))],
+        ["Verlegungen", verlegungen],
+        ["Finden wieder statt", art("unterricht").map((a) => zeile(a.group_id, a.datum, a.stunde, aenderungSatz(a)))],
+        [
+            "Neue Stunden",
+            (ergebnis?.angelegte ?? []).map((n) =>
+                zeile(n.group_id, n.datum, n.stunde, "Neue Stunde aus dem Stundenplan."),
+            ),
+        ],
+        ["Weitere Änderungen", weitere.map((a) => zeile(a.group_id, a.datum, a.stunde, aenderungSatz(a)))],
+        [
+            "Nicht übernommen",
+            (ergebnis?.konflikte ?? []).map((k) => {
+                const { text, aktion } = konfliktSatz(k)
+                return zeile(k.group_id, k.datum, k.stunde, text, { aktion, slot_id: k.slot_id ?? null })
+            }),
+        ],
+        [
+            "Zum Halbjahr",
+            [
+                ...(ergebnis?.neu_erzeugen ?? []).map((e) =>
+                    zeile(e.group_id, e.ab, null, `Neuer Stundenplan ab ${tagKurz(e.ab)}: Halbjahr neu erzeugen.`),
+                ),
+                ...(ergebnis?.beenden_vorschlag ?? []).map((id) =>
+                    zeile(id, null, null, "Steht ab dem 2. Halbjahr nicht mehr im Stundenplan. Zum Halbjahr beenden?"),
+                ),
+            ],
+        ],
+    ]
+    return gruppen
+        .map(([titel, zeilen]) => ({ titel, zeilen: ordnen(zeilen) }))
+        .filter((g) => g.zeilen.length)
 }
 
-/**
- * Ob die Vorschau etwas zu übernehmen hat (F2): Nur geänderte und angelegte Stunden werden
- * geschrieben. Verlegungen sind Vorschläge, Hinweise sind das, was **nicht** geschieht —
- * dafür braucht es keine Bestätigung.
- */
-export function vorschauHatAenderungen(ergebnis) {
-    return (ergebnis?.aenderungen?.length ?? 0) + (ergebnis?.angelegte?.length ?? 0) > 0
+/** Ob die Übersicht etwas zu zeigen hat. Ohne Inhalt genügt die Meldung am Knopf. */
+export function uebersichtHatInhalt(gruppen) {
+    return (gruppen ?? []).some((g) => g.zeilen.length)
 }

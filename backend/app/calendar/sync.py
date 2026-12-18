@@ -114,6 +114,10 @@ class SyncConflict:
     # Für die Vorschau (F, 0.80): Ohne Gruppe ist „Di 08.12., 3. Std.“ bei mehreren Gruppen
     # nicht zuzuordnen. Mit Vorgabe, damit vorhandene Aufrufe weiter passen.
     group_id: int | None = None
+    # Für die Übersicht nach dem Abgleich (F, Schritt 8): welcher Termin, damit „Termin
+    # entsperren“ ihn trifft, und was der Stundenplan dort meldet — in Worten.
+    slot_id: object | None = None
+    stundenplan: str | None = None
 
 
 @dataclass(frozen=True)
@@ -386,6 +390,7 @@ def plan_sync(
                             datum=lesson.date,
                             start_period=lesson.start_period + versatz,
                             grund="kein_slot",
+                        stundenplan=_ZUSTAND.get(lesson.state, lesson.state.value),
                             beschreibung=(
                                 "Für diese Gruppe ist noch keine Planung angelegt — "
                                 "zuerst das Wochenmuster einrichten."
@@ -424,6 +429,8 @@ def plan_sync(
                         datum=slot.datum,
                         start_period=slot.start_period,
                         grund=grund,
+                        slot_id=slot.id,
+                        stundenplan=_ZUSTAND.get(lesson.state, lesson.state.value),
                         beschreibung=(
                             f"Termin ist {warum} — der Stundenplan meldet "
                             f"{_ZUSTAND.get(lesson.state, lesson.state.value)}, "
@@ -460,6 +467,8 @@ def plan_sync(
                         datum=slot.datum,
                         start_period=slot.start_period,
                         grund="eigener_ausfall",
+                        slot_id=slot.id,
+                        stundenplan=_ZUSTAND.get(lesson.state, lesson.state.value),
                         beschreibung=(
                             "Selbst eingetragener Ausfall — der Stundenplan meldet "
                             f"{_ZUSTAND.get(lesson.state, lesson.state.value)}, "
@@ -484,6 +493,8 @@ def plan_sync(
                         datum=slot.datum,
                         start_period=slot.start_period,
                         grund="zurueckgenommen_mit_inhalt",
+                        slot_id=slot.id,
+                        stundenplan=_ZUSTAND.get(lesson.state, lesson.state.value),
                         beschreibung=(
                             "Der Stundenplan hat die frühere Meldung zurückgenommen — "
                             f"jetzt {_ZUSTAND.get(lesson.state, lesson.state.value)}. "

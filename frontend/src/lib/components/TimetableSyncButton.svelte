@@ -10,20 +10,21 @@
    * nicht auseinanderlaufen. `kompakt` schaltet auf die schmale Fassung für die
    * Werkzeugleiste des Jahresplans.
    *
-   * **Seit 0.80 (F) erst die Vorschau:** Der Knopf fragt `GET /calendar/sync/preview` und
-   * zeigt im Dialog, was sich ändern würde; übernommen wird erst auf „Übernehmen“. Findet
-   * die Vorschau nichts zu schreiben, gleicht er ohne Dialog ab — damit „zuletzt
-   * abgeglichen“ stimmt (F2). `groupId` (im Planer) stellt die Zeilen dieser Gruppe nach
-   * oben; gezeigt werden alle, weil auch alle übernommen werden (F5).
+   * **Seit 0.93 (F, Schritt 8) ohne Vorschau:** Der Knopf gleicht sofort ab und zeigt danach
+   * „Was sich geändert hat“. Die Vorschau von 0.80 bot keine echte Wahl — der nächtliche Lauf
+   * schrieb dieselben Änderungen. Gibt es nichts zu zeigen, genügt die Meldung am Knopf.
+   * `groupId` (im Planer) stellt die Zeilen dieser Gruppe nach oben; gezeigt werden alle,
+   * weil auch alle übernommen werden.
    */
   import { RefreshCw, X } from "@lucide/svelte";
-  import { getSyncPreview, getSyncStatus, runTimetableSync } from "$lib/api.js";
+  import { getSyncStatus, runTimetableSync, updateSlot } from "$lib/api.js";
   import {
+    abgleichUebersicht,
     abgleichZusammenfassung,
     fehlendesRaster,
-    vorschauHatAenderungen,
+    uebersichtHatInhalt,
   } from "$lib/stundenplan_abgleich.js";
-  import AbgleichVorschauDialog from "./AbgleichVorschauDialog.svelte";
+  import AbgleichErgebnisDialog from "./AbgleichErgebnisDialog.svelte";
   import { onMount } from "svelte";
   import ErrorBanner from "./ErrorBanner.svelte";
   import SuccessBanner from "./SuccessBanner.svelte";
@@ -40,10 +41,7 @@
     status = await getSyncStatus();
   });
 
-  // Vorschau im Dialog (F): `vorschau` ist die Antwort der Vorschau, nach dem Übernehmen
-  // die des Abgleichs — dann mit `uebernommen`.
-  let vorschau = $state(null);
-  let uebernommen = $state(false);
+  // Übersicht „Was sich geändert hat“ nach dem Abgleich.
   let dialogOffen = $state(false);
 
   // Nur kompakt: die schwebende Meldung. Ein Erfolg verschwindet von selbst, ein Fehler
@@ -65,19 +63,12 @@
     ergebnis = null;
     meldungOffen = true;
     try {
-      const v = await getSyncPreview(1);
-      if (v.hinweis) {
-        fehler = v.hinweis;
-        return;
-      }
-      if (!vorschauHatAenderungen(v)) {
-        // F2: nichts zu schreiben — ohne Rückfrage abgleichen, damit der Zeitpunkt stimmt.
-        await uebernehmen();
-        return;
-      }
-      vorschau = v;
-      uebernommen = false;
-      dialogOffen = true;
+      ergebnis = await runTimetableSync(1);
+      status = await getSyncStatus();
+      // Der Jahresplan muss sich neu laden — die Slot-Kategorien können sich geändert
+      // haben, und eine Anzeige, die den alten Stand zeigt, ist schlimmer als keine.
+      onFertig?.(ergebnis);
+      dialogOffen = !fehlendesRaster(ergebnis) && uebersichtHatInhalt(abgleichUebersicht(ergebnis));
     } catch (err) {
       fehler = err.message;
     } finally {
@@ -85,22 +76,18 @@
     }
   }
 
-  async function uebernehmen() {
+  // Eine festgehaltene Stunde freigeben und gleich neu abgleichen, damit der Stundenplan sie
+  // übernimmt. Ohne den zweiten Lauf bliebe die Änderung bis zur Nacht aus.
+  async function entsperren(slotId) {
     laeuft = true;
     fehler = "";
     try {
+      await updateSlot(slotId, { pinned: false });
       ergebnis = await runTimetableSync(1);
       status = await getSyncStatus();
-      if (dialogOffen) {
-        vorschau = ergebnis;
-        uebernommen = true;
-      }
-      // Der Jahresplan muss sich neu laden — die Slot-Kategorien können sich geändert
-      // haben, und eine Anzeige, die den alten Stand zeigt, ist schlimmer als keine.
       onFertig?.(ergebnis);
     } catch (err) {
       fehler = err.message;
-      dialogOffen = false;
     } finally {
       laeuft = false;
     }
@@ -108,7 +95,6 @@
 
   function schliessen() {
     dialogOffen = false;
-    vorschau = null;
   }
 
   function zeitpunkt(iso) {
@@ -214,13 +200,12 @@
     <div class="mt-3">{@render meldung()}</div>
   {/if}
 
-  <AbgleichVorschauDialog
+  <AbgleichErgebnisDialog
     open={dialogOffen}
-    ergebnis={vorschau}
-    {uebernommen}
+    {ergebnis}
     {laeuft}
     eigeneGruppe={groupId}
-    onUebernehmen={uebernehmen}
+    onEntsperren={entsperren}
     onClose={schliessen}
   />
 {/if}

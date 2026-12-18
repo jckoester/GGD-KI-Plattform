@@ -846,6 +846,8 @@ def _plan_als_json(plan, kontext) -> dict:
                 "stunde": k.start_period,
                 "grund": k.grund,
                 "beschreibung": k.beschreibung,
+                "slot_id": str(k.slot_id) if k.slot_id else None,
+                "stundenplan": k.stundenplan,
             }
             for k in plan.conflicts
         ],
@@ -892,26 +894,6 @@ async def sync_status(
         "kuerzel": kuerzel or None,
         "letzter_lauf": await letzter_status(db, _current.sub),
     }
-
-
-@router.get("/sync/preview")
-async def sync_preview(
-    wochen: int = Query(1, ge=1, le=12),
-    bis: date | None = None,
-    db: AsyncSession = Depends(get_db),
-    _user=Depends(require_any_role(["teacher", "admin"])),
-    _current=Depends(get_current_user),
-) -> dict:
-    """Was der Abgleich ändern würde — **ohne** zu schreiben."""
-    if not is_configured():
-        return {"configured": False}
-    try:
-        plan, kontext, fehler = await _stundenplan_abgleich(db, _current.sub, wochen, bis)
-    except CalendarSourceError as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from None
-    if fehler:
-        return {"configured": True, "hinweis": fehler, "aenderungen": []}
-    return {"configured": True, **_plan_als_json(plan, kontext)}
 
 
 @router.post("/sync")
