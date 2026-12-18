@@ -10,7 +10,8 @@ from datetime import date, timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.config import SsoConfig
@@ -18,6 +19,8 @@ from app.auth.dependencies import get_current_user, get_sso_config, require_any_
 from app.calendar.base import CalendarSourceError
 from app.calendar.sync import SlotRef
 from app.calendar.groups import (
+    _eigene_gruppen,
+    gespeicherte_zuordnung,
     kein_unterricht_codes,
     klassenkarte,
     lege_gruppe_aus_vorschlag_an,
@@ -31,7 +34,7 @@ from app.calendar.service import (
     is_configured,
     list_kuerzel,
 )
-from app.db.models import Group
+from app.db.models import CalendarGroupMapping, Group
 from app.db.session import get_db
 from app.groups.aktualitaet import (
     gruppen_mit_beleg,
@@ -269,7 +272,10 @@ async def _musterlage(
     # Die erkannten Lerngruppen gegen die Unterrichtsgruppen der Plattform abgleichen.
     # Erst damit wird aus einem Muster ein schreibbarer Vorschlag — und erst hier fällt
     # auf, wenn ein Fachkürzel keinem Fach zugeordnet ist.
-    abgleich = await match_groups(db, [p.key for p in result.proposals], pseudonym=pseudonym)
+    abgleich = await match_groups(
+        db, [p.key for p in result.proposals], pseudonym=pseudonym,
+        gespeichert=await gespeicherte_zuordnung(db, pseudonym),
+    )
     return _Musterlage(result=result, abgleich=abgleich, halbjahr=halbjahr,
                        warnungen=warnungen)
 
@@ -399,6 +405,22 @@ async def week_patterns(
             *abgleich.mehrdeutig,
             *verschwunden,
         ],
+        # Lerngruppen, die auf mehrere eigene Gruppen passen: die Lehrkraft wählt (PUT
+        # `/calendar/group-mapping`). Gleicher Befund wie in `hinweise`, aber zum Auswählen.
+        "zuordnungswahl": [
+            {
+                "lerngruppe": w.lerngruppe,
+                "name": w.name,
+                "subject_id": w.subject_id,
+                "kandidaten": [{"id": k.id, "name": k.name} for k in w.kandidaten],
+            }
+            for w in abgleich.wahl
+        ],
+        # Bereits bestätigte Zuordnungen, damit man sie wieder aufheben kann.
+        "zuordnungen_gespeichert": [
+            {"lerngruppe": kennung, "group_id": gid}
+            for kennung, gid in sorted((await gespeicherte_zuordnung(db, _current.sub)).items())
+        ],
     }
 
 
@@ -493,6 +515,74 @@ async def gruppe_aus_stundenplan_anlegen(
     }
 
 
+class GruppenZuordnung(BaseModel):
+    """Eine Lerngruppe des Stundenplans von Hand einer eigenen Unterrichtsgruppe zuordnen."""
+
+    lerngruppe: str        # `GroupKey.label`, wie in `zuordnungswahl.lerngruppe`
+    group_id: int          # aus `zuordnungswahl.kandidaten`
+    subject_id: int        # zur Absicherung: muss zum Fach der Gruppe passen
+
+
+@router.put("/group-mapping")
+async def gruppe_zuordnen(
+    body: GruppenZuordnung,
+    db: AsyncSession = Depends(get_db),
+    user=Depends(require_any_role(["teacher", "admin"])),
+    _current=Depends(get_current_user),
+) -> dict:
+    """Eine Zuordnung bestätigen und speichern — sie wird ab dann nicht mehr geraten.
+
+    Nur **eigene** Unterrichtsgruppen (dieselbe Bedingung wie beim Abgleich). Eine
+    gespeicherte Zuordnung gilt je Lehrkraft; eine zweite Lerngruppe auf dieselbe Gruppe
+    lässt der Abgleich trotzdem nicht zu.
+    """
+    kennung = body.lerngruppe.strip()
+    if not kennung:
+        raise HTTPException(422, "Die Lerngruppe fehlt.")
+    eigene = {k.id: k for k in await _eigene_gruppen(db, _current.sub)}
+    gruppe = eigene.get(body.group_id)
+    if gruppe is None or gruppe.subject_id != body.subject_id:
+        raise HTTPException(
+            404,
+            "Diese Unterrichtsgruppe gehört dir nicht oder passt nicht zum Fach.",
+        )
+    await db.execute(
+        pg_insert(CalendarGroupMapping)
+        .values(
+            pseudonym=_current.sub,
+            lerngruppen_kennung=kennung,
+            group_id=body.group_id,
+        )
+        .on_conflict_do_update(
+            constraint="uq_calendar_group_mapping",
+            set_={"group_id": body.group_id, "erstellt_am": func.now()},
+        )
+    )
+    await db.commit()
+    logger.info(
+        "gruppen_zuordnung pseudonym=%s gruppe=%s id=%s", _current.sub, kennung, body.group_id,
+    )
+    return {"ok": True}
+
+
+@router.delete("/group-mapping")
+async def gruppe_zuordnung_aufheben(
+    lerngruppe: str = Query(..., min_length=1, max_length=200),
+    db: AsyncSession = Depends(get_db),
+    user=Depends(require_any_role(["teacher", "admin"])),
+    _current=Depends(get_current_user),
+) -> dict:
+    """Eine gespeicherte Zuordnung wieder aufheben; der Abgleich rät dann wie vorher."""
+    ergebnis = await db.execute(
+        delete(CalendarGroupMapping).where(
+            CalendarGroupMapping.pseudonym == _current.sub,
+            CalendarGroupMapping.lerngruppen_kennung == lerngruppe.strip(),
+        )
+    )
+    await db.commit()
+    return {"ok": True, "entfernt": ergebnis.rowcount or 0}
+
+
 async def _nicht_mehr_im_stundenplan(db: AsyncSession, kandidaten) -> list[str]:
     """Hinweise zu eigenen Gruppen, die der Stundenplan nicht mehr nennt.
 
@@ -571,6 +661,8 @@ async def _stundenplan_abgleich(
     from sqlalchemy import text
 
     from app.calendar.groups import (
+    _eigene_gruppen,
+    gespeicherte_zuordnung,
     kein_unterricht_codes,
     klassenkarte,
     lege_gruppe_aus_vorschlag_an,
@@ -606,7 +698,10 @@ async def _stundenplan_abgleich(
         timegrid=raster,
         kein_unterricht=kein_unterricht_codes(),
     )
-    abgleich = await match_groups(db, [p.key for p in muster.proposals], pseudonym=pseudonym)
+    abgleich = await match_groups(
+        db, [p.key for p in muster.proposals], pseudonym=pseudonym,
+        gespeichert=await gespeicherte_zuordnung(db, pseudonym),
+    )
 
     # Nur Stunden, deren Lerngruppe einer vorhandenen Unterrichtsgruppe entspricht —
     # ohne `group_id` gibt es keinen Slot, den man ändern könnte.

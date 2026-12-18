@@ -731,3 +731,47 @@ def test_kettenaufloesung_ueber_mehrere_runden():
     # Die beiden übrigen bleiben untereinander mehrdeutig — das ist richtig so.
     assert sorted(rest) == [1, 2]
     assert all(len(r) == 2 for r in rest.values())
+
+
+# ── Gespeicherte Zuordnung (Päckchen F, Schritt 3) ──────────────────────────
+#
+# Bestätigt die Lehrkraft eine Zuordnung, gilt sie vor dem Raten. Die Regeln: nur eigene
+# Gruppen, und jede Gruppe höchstens einmal.
+
+
+@pytest.mark.asyncio
+async def test_gespeicherte_zuordnung_loest_die_mehrdeutigkeit():
+    """Zwei eigene Gruppen passen auf 5C — ohne Speicherung bleibt es offen, mit ihr gilt die Wahl."""
+    db = FakeDB(SUBJECTS, groups=[gruppe(10, "Mathematik 5c", 1), gruppe(11, "Mathematik 5c B", 1)])
+    k = key("M", ("5C",))
+
+    ohne = await match_groups(db, [k], pseudonym=LEHRKRAFT)
+    assert ohne.zuordnung == {}
+    assert [w.lerngruppe for w in ohne.wahl] == [k.label]
+    assert [c.id for c in ohne.wahl[0].kandidaten] == [10, 11]
+
+    mit = await match_groups(db, [k], pseudonym=LEHRKRAFT, gespeichert={k.label: 11})
+    assert mit.zuordnung == {k: 11}
+    assert mit.wahl == [] and mit.mehrdeutig == []
+
+
+@pytest.mark.asyncio
+async def test_gespeicherte_zuordnung_auf_fremde_gruppe_wird_ignoriert():
+    """Eine Zuordnung auf eine Gruppe, die nicht mehr der Lehrkraft gehört, gilt nicht."""
+    db = FakeDB(SUBJECTS, groups=[gruppe(10, "Mathematik 5c", 1, lehrkraft=KOLLEGIN)])
+    k = key("M", ("5C",))
+    ergebnis = await match_groups(db, [k], pseudonym=LEHRKRAFT, gespeichert={k.label: 10})
+    assert ergebnis.zuordnung == {}
+    assert len(ergebnis.fehlend) == 1
+
+
+@pytest.mark.asyncio
+async def test_gespeicherte_zuordnung_gibt_jede_gruppe_nur_einmal_her():
+    """Zwei Lerngruppen mit derselben gespeicherten Gruppe: die zweite bekommt sie nicht."""
+    db = FakeDB(SUBJECTS, groups=[gruppe(10, "Mathematik 5c", 1)])
+    a, b = key("M", ("5C",)), key("M", ("5D",))
+    ergebnis = await match_groups(
+        db, [a, b], pseudonym=LEHRKRAFT, gespeichert={a.label: 10, b.label: 10}
+    )
+    assert list(ergebnis.zuordnung.values()) == [10]
+    assert len(ergebnis.fehlend) == 1

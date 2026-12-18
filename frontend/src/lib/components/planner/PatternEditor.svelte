@@ -1,5 +1,12 @@
 <script>
-  import { setWeekPattern, generateSlots, getWeekPatternProposals, getAbWochen } from '$lib/api.js'
+  import {
+    setWeekPattern,
+    generateSlots,
+    getWeekPatternProposals,
+    getAbWochen,
+    setGroupMapping,
+    clearGroupMapping,
+  } from '$lib/api.js'
   import { terminzeile } from '$lib/ab_wochen.js'
   import {
     diagnose,
@@ -103,6 +110,49 @@
   // nur „nichts gefunden" mit geratenen Ursachen.
   let befund = $state(null)
   let befundOffen = $state(false)
+  // Auswahl je Lerngruppe (Kennung → `groups.id`), bevor sie gespeichert wird.
+  let zuordnungWahl = $state({})
+  let zuordnungFehler = $state(null)
+  let zuordnungSpeichert = $state(null)
+
+  // Den Befund neu lesen, ohne die Zeilen des Editors anzufassen — eine Zuordnung ändert
+  // nur, was der Abruf meldet; was in den Zeilen steht, entscheidet die Lehrkraft.
+  async function befundNeuLesen() {
+    const data = await getWeekPatternProposals(4)
+    befund = diagnose(data, groupId)
+    // Offen lassen: Die Rückmeldung zur Zuordnung steht im Befund.
+    befundOffen = true
+  }
+
+  async function zuordnen(w) {
+    const gewaehlt = Number(zuordnungWahl[w.lerngruppe])
+    zuordnungFehler = null
+    zuordnungSpeichert = null
+    if (!gewaehlt) {
+      zuordnungFehler = `Bitte für „${w.lerngruppe}“ eine Gruppe wählen.`
+      return
+    }
+    try {
+      await setGroupMapping(w.lerngruppe, gewaehlt, w.subject_id)
+      zuordnungWahl = { ...zuordnungWahl, [w.lerngruppe]: '' }
+      await befundNeuLesen()
+      zuordnungSpeichert =
+        `Zuordnung für „${w.lerngruppe}“ gespeichert. Jetzt „Aus Stundenplan übernehmen“ erneut klicken, dann stehen die Termine in den Zeilen.`
+    } catch (e) {
+      zuordnungFehler = e.message
+    }
+  }
+
+  async function zuordnungAufheben(lerngruppe) {
+    zuordnungFehler = null
+    zuordnungSpeichert = null
+    try {
+      await clearGroupMapping(lerngruppe)
+      await befundNeuLesen()
+    } catch (e) {
+      zuordnungFehler = e.message
+    }
+  }
 
   async function ausStundenplan() {
     holeVorschlag = true
@@ -339,6 +389,65 @@
                       {/each}
                     </ul>
                   </div>
+                {/if}
+
+                {#if befund.wahl.length}
+                  <div>
+                    <p class="font-medium text-light-tx dark:text-dark-tx">Zuordnung wählen</p>
+                    <p class="mt-1 text-xs">
+                      Diese Lerngruppen passen auf mehrere deiner Gruppen. Wähle die richtige; die
+                      Wahl gilt ab dann, ohne weiteres Raten.
+                    </p>
+                    <ul class="mt-2 space-y-2">
+                      {#each befund.wahl as w}
+                        <li class="flex flex-wrap items-center gap-2">
+                          <span class="text-light-tx dark:text-dark-tx">{w.name}</span>
+                          <select
+                            class="auswahl"
+                            aria-label={`Unterrichtsgruppe für ${w.name}`}
+                            bind:value={zuordnungWahl[w.lerngruppe]}
+                          >
+                            <option value="">— wählen —</option>
+                            {#each w.kandidaten as k}
+                              <option value={String(k.id)}>{k.name}</option>
+                            {/each}
+                          </select>
+                          <button
+                            onclick={() => zuordnen(w)}
+                            class="knopf-zweit px-3 py-1 text-sm rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
+                          >
+                            Zuordnen
+                          </button>
+                        </li>
+                      {/each}
+                    </ul>
+                  </div>
+                {/if}
+
+                {#if befund.gespeichert.length}
+                  <div>
+                    <p class="font-medium text-light-tx dark:text-dark-tx">Gespeicherte Zuordnungen</p>
+                    <ul class="mt-1 space-y-1">
+                      {#each befund.gespeichert as g}
+                        <li class="flex flex-wrap items-center gap-2">
+                          <span class="text-light-tx dark:text-dark-tx">{g.lerngruppe}</span>
+                          <button
+                            onclick={() => zuordnungAufheben(g.lerngruppe)}
+                            class="knopf-zweit px-2 py-0.5 text-xs rounded-lg hover:bg-light-bg-2 dark:hover:bg-dark-bg-2 transition-colors"
+                          >
+                            Aufheben
+                          </button>
+                        </li>
+                      {/each}
+                    </ul>
+                  </div>
+                {/if}
+
+                {#if zuordnungFehler}
+                  <p class="text-light-re dark:text-dark-re">{zuordnungFehler}</p>
+                {/if}
+                {#if zuordnungSpeichert}
+                  <p>{zuordnungSpeichert}</p>
                 {/if}
 
                 {#if befund.fehlend.length}

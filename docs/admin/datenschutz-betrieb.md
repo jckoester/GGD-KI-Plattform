@@ -213,6 +213,7 @@ Personenbezug und bleibt.
 | `pseudonym_audit` | gelöscht — die Kontozeile selbst (Rolle, Jahrgangsstufe, letzter Login); damit endet das Konto |
 | `user_preferences` | gelöscht; darin auch das Stundenplan-Kürzel |
 | `calendar_sync_status` | gelöscht — der Abrufstatus des Stundenplans |
+| `calendar_group_mapping` | gelöscht — die bestätigten Zuordnungen von Stundenplan-Lerngruppen zu den eigenen Unterrichtsgruppen |
 | `personal_access_tokens` | gelöscht — seit 0.55 auch die Verbindungen zu KI-Programmen per OAuth, ihre Token (`oauth_tokens`) mit |
 | `oauth_codes` | gelöscht — noch nicht eingelöste Autorisierungscodes (gelten ohnehin nur Minuten) |
 | `jwt_revocations` | gelöscht |

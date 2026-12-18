@@ -126,6 +126,9 @@ export function diagnose(antwort, groupId) {
         })),
         unbekannt: antwort?.unbekannte_faecher ?? [],
         hinweise: antwort?.hinweise ?? [],
+        // Lerngruppen mit mehreren möglichen Gruppen: die Lehrkraft wählt (Schritt 3).
+        wahl: antwort?.zuordnungswahl ?? [],
+        gespeichert: antwort?.zuordnungen_gespeichert ?? [],
     }
 }
 
@@ -136,7 +139,9 @@ export function diagnoseHatInhalt(d) {
             (d.lerngruppen.length ||
                 d.fehlend.length ||
                 d.unbekannt.length ||
-                d.hinweise.length),
+                d.hinweise.length ||
+                d.wahl.length ||
+                d.gespeichert.length),
     )
 }
 

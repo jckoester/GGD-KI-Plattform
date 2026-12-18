@@ -71,6 +71,7 @@ AUSGENOMMEN: dict[str, str] = {
     "generated_images": "gehen mit ihrem Chat; einzeln löschen lassen sie sich nicht",
     "user_preferences": "Einstellungen werden geändert, nicht gelöscht — außer über „inhalte“",
     "calendar_sync_status": "technischer Stand des Abgleichs, entsteht beim nächsten Lauf neu",
+    "calendar_group_mapping": "bestätigte Zuordnung zu einer eigenen Gruppe; aufheben lässt sie sich im Planer, sonst geht sie mit dem Konto",
     "budget_accrual": "Budget, keine Inhalte; wird nie auf Wunsch gelöscht",
     "budget_grants": "Budget, keine Inhalte; wird nie auf Wunsch gelöscht",
     "context_nodes": "Arbeitsmaterial der Lehrkräfte (F4: nicht c); sonst über „inhalte“",

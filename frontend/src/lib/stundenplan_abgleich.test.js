@@ -120,6 +120,28 @@ describe("diagnose", () => {
         hinweise: ["Nicht als Unterricht gewertet: PRÄS."],
     }
 
+    it("reicht Wahl und gespeicherte Zuordnungen durch", () => {
+        const d = diagnose(
+            {
+                ...ANTWORT,
+                zuordnungswahl: [
+                    {
+                        lerngruppe: "M 9C",
+                        name: "mathematik 9C",
+                        subject_id: 3,
+                        kandidaten: [{ id: 11, name: "Mathe 9c" }, { id: 12, name: "Mathe 9c (2)" }],
+                    },
+                ],
+                zuordnungen_gespeichert: [{ lerngruppe: "CH 9D", group_id: 49 }],
+            },
+            49,
+        )
+        expect(d.wahl).toHaveLength(1)
+        expect(d.wahl[0].kandidaten.map((k) => k.id)).toEqual([11, 12])
+        expect(d.gespeichert).toEqual([{ lerngruppe: "CH 9D", group_id: 49 }])
+        expect(diagnoseHatInhalt(d)).toBe(true)
+    })
+
     it("führt jede Lerngruppe einmal, nicht jeden Termin", () => {
         const d = diagnose(ANTWORT, 49)
         expect(d.lerngruppen.map((l) => l.label)).toEqual(["CH 9D", "M 9C", "CH2_11"])

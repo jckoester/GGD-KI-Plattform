@@ -93,6 +93,7 @@ _TABELLE = {
     "PseudonymAudit": "pseudonym_audit",
     "UserPreference": "user_preferences",
     "CalendarSyncStatus": "calendar_sync_status",
+    "CalendarGroupMapping": "calendar_group_mapping",
     "PersonalAccessToken": "personal_access_tokens",
     "OAuthCode": "oauth_codes",
     "JwtRevocation": "jwt_revocations",

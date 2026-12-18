@@ -27,6 +27,7 @@ from app.db.models import (
     Artifact,
     BudgetAccrual,
     BudgetGrant,
+    CalendarGroupMapping,
     CalendarSyncStatus,
     ContextNode,
     Conversation,
@@ -146,6 +147,12 @@ async def loesche_konto_lokal(
         await db.execute(
             delete(CalendarSyncStatus).where(
                 CalendarSyncStatus.pseudonym == pseudonym
+            )
+        )
+        # Bestätigte Zuordnungen Stundenplan → Unterrichtsgruppe (Päckchen F, Schritt 3).
+        await db.execute(
+            delete(CalendarGroupMapping).where(
+                CalendarGroupMapping.pseudonym == pseudonym
             )
         )
         # Merkposten der wöchentlichen Budget-Zuteilung. Reine
@@ -447,6 +454,9 @@ async def loesche_inhalte(
 
         await db.execute(delete(UserPreference).where(UserPreference.pseudonym == pseudonym))
         await db.execute(delete(CalendarSyncStatus).where(CalendarSyncStatus.pseudonym == pseudonym))
+        await db.execute(
+            delete(CalendarGroupMapping).where(CalendarGroupMapping.pseudonym == pseudonym)
+        )
         await db.execute(
             delete(TeacherGroupExclusion).where(TeacherGroupExclusion.pseudonym == pseudonym)
         )

@@ -65,6 +65,10 @@ SPALTEN: dict[str, Spalte] = {
     "calendar_sync_status.pseudonym": Spalte(
         LOESCHEN, "Abrufstatus des Stundenplans",
         "Stand des Stundenplan-Abgleichs", MIT_DEM_KONTO, zeit="updated_at"),
+    "calendar_group_mapping.pseudonym": Spalte(
+        LOESCHEN, "Zuordnungen des Stundenplans",
+        "Bestätigte Zuordnungen Stundenplan-Lerngruppe → eigene Unterrichtsgruppe",
+        MIT_DEM_KONTO, zeit="erstellt_am"),
     "budget_accrual.pseudonym": Spalte(
         LOESCHEN, "Buchführung ohne Fremdbezug",
         "Wöchentliche Budget-Zuteilung", MIT_DEM_KONTO, zeit="aktualisiert_am"),

@@ -2224,6 +2224,36 @@ class CalendarSyncStatus(Base):
     )
 
 
+# 23a. calendar_group_mapping — gespeicherte Zuordnung Stundenplan-Lerngruppe → Unterrichtsgruppe
+# (Päckchen F, Schritt 3; Alembic 0127)
+class CalendarGroupMapping(Base):
+    """Eine bestätigte Zuordnung, je Lehrkraft und Lerngruppen-Kennung.
+
+    Gilt nur für das Pseudonym, das sie angelegt hat. Die Zuordnung wird nicht gegen den
+    Stundenplan geprüft, sobald sie steht — die Lehrkraft hat sie bestätigt. Ob die Gruppe
+    noch der Lehrkraft gehört, prüft der Abgleich bei jedem Lauf (`match_groups`).
+    """
+
+    __tablename__ = "calendar_group_mapping"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    pseudonym: Mapped[str] = mapped_column(Text, nullable=False)
+    lerngruppen_kennung: Mapped[str] = mapped_column(Text, nullable=False)
+    group_id: Mapped[int] = mapped_column(
+        ForeignKey("groups.id", ondelete="CASCADE"), nullable=False
+    )
+    erstellt_am: Mapped[datetime] = mapped_column(
+        TIMESTAMP(timezone=True), server_default=text("now()"), nullable=False
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "pseudonym", "lerngruppen_kennung", name="uq_calendar_group_mapping"
+        ),
+        Index("idx_calendar_group_mapping_group", "group_id"),
+    )
+
+
 # 24. personal_access_tokens — Zugang für Clients außerhalb des Browsers
 class PersonalAccessToken(Base):
     """Ein persönliches Zugangstoken, z. B. für den Unterrichtsplanungs-Sync.

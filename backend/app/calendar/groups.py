@@ -20,7 +20,9 @@ from sqlalchemy.orm import aliased
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.calendar.patterns import GroupKey
-from app.db.models import Group, GroupMembership, GroupSourceClass, Subject
+from app.db.models import (
+    CalendarGroupMapping, Group, GroupMembership, GroupSourceClass, Subject,
+)
 from app.auth.vorschau import mitglied
 
 logger = logging.getLogger(__name__)
@@ -186,6 +188,19 @@ class UnresolvedSubject:
 
 
 @dataclass
+class Zuordnungswahl:
+    """Eine Lerngruppe, die auf mehrere eigene Gruppen passt — die Lehrkraft wählt.
+
+    `lerngruppe` ist die Kennung, unter der die Auswahl gespeichert wird (`GroupKey.label`).
+    """
+
+    lerngruppe: str
+    name: str
+    subject_id: int
+    kandidaten: tuple[Kandidat, ...]
+
+
+@dataclass
 class GroupMatchResult:
     vorhanden: list[GroupKey] = field(default_factory=list)
     fehlend: list[GroupSuggestion] = field(default_factory=list)
@@ -203,6 +218,21 @@ class GroupMatchResult:
     # anderen Halbjahres oder eines Vorjahres steht hier genauso drin wie eine, die
     # gerade aus dem Stundenplan gefallen ist.
     nicht_im_stundenplan: list[Kandidat] = field(default_factory=list)
+    # Lerngruppen, die noch auf mehrere eigene Gruppen passen. Die Oberfläche bietet sie zur
+    # Wahl an; gewählt wird über `POST /calendar/group-mapping`.
+    wahl: list[Zuordnungswahl] = field(default_factory=list)
+
+
+async def gespeicherte_zuordnung(db: AsyncSession, pseudonym: str) -> dict[str, int]:
+    """Bestätigte Zuordnungen dieser Lehrkraft: Lerngruppen-Kennung → `groups.id`.
+
+    Ob die Gruppe noch eigen ist, prüft `match_groups`, nicht diese Abfrage.
+    """
+    zeilen = await db.execute(
+        select(CalendarGroupMapping.lerngruppen_kennung, CalendarGroupMapping.group_id)
+        .where(CalendarGroupMapping.pseudonym == pseudonym)
+    )
+    return {kennung: gid for kennung, gid in zeilen.all()}
 
 
 def _gruppenidentitaet(
@@ -231,7 +261,11 @@ def _gruppenidentitaet(
 
 
 async def match_groups(
-    db: AsyncSession, keys: list[GroupKey], *, pseudonym: str
+    db: AsyncSession,
+    keys: list[GroupKey],
+    *,
+    pseudonym: str,
+    gespeichert: dict[str, int] | None = None,
 ) -> GroupMatchResult:
     """Abgeglichene und fehlende Unterrichtsgruppen zu den erkannten Lerngruppen.
 
@@ -243,6 +277,10 @@ async def match_groups(
     ausschließlich unter den **eigenen** Unterrichtsgruppen. Bis zum 15.09.2026 lief die
     Suche schulweit — ein Vorschlag konnte auf die Gruppe einer Kollegin zeigen, und der
     tägliche Abgleich hätte Entfall und Vertretung in deren Jahresplanung geschrieben.
+
+    `gespeichert` sind die bestätigten Zuordnungen der Lehrkraft (`gespeicherte_zuordnung`).
+    Sie gehen vor dem Raten: Eine bestätigte Zuordnung gilt, solange die Gruppe der Lehrkraft
+    gehört und keine andere Lerngruppe sie schon hat. Sonst bleibt es beim Raten.
     """
     ergebnis = GroupMatchResult()
     unbekannt: dict[str, list[GroupKey]] = {}
@@ -282,10 +320,29 @@ async def match_groups(
 
     eintraege = list(gebuendelt.values())
     kandidaten = await _eigene_gruppen(db, pseudonym)
-    treffer, rest = zuordnen(
-        [(e["subject_id"], e["class_names"], e["kursart"]) for e in eintraege],
-        kandidaten,
+    eigene_ids = {k.id for k in kandidaten}
+
+    # Bestätigte Zuordnungen zuerst. Jede Gruppe höchstens einmal, sonst zeigte zwei
+    # Lerngruppen auf dieselbe Unterrichtsgruppe.
+    treffer: dict[int, int] = {}
+    belegt: set[int] = set()
+    for i, eintrag in enumerate(eintraege):
+        for key in eintrag["keys"]:
+            gid = (gespeichert or {}).get(key.label)
+            if gid in eigene_ids and gid not in belegt:
+                treffer[i] = gid
+                belegt.add(gid)
+                break
+
+    offen = [i for i in range(len(eintraege)) if i not in treffer]
+    offene_gruppen = [k for k in kandidaten if k.id not in belegt]
+    raten, rest_roh = zuordnen(
+        [(eintraege[i]["subject_id"], eintraege[i]["class_names"], eintraege[i]["kursart"])
+         for i in offen],
+        offene_gruppen,
     )
+    treffer.update({offen[j]: gid for j, gid in raten.items()})
+    rest = {offen[j]: kandidaten_j for j, kandidaten_j in rest_roh.items()}
 
     for i, eintrag in enumerate(eintraege):
         subject_id = eintrag["subject_id"]
@@ -307,6 +364,14 @@ async def match_groups(
                 f"{name}: keine eindeutige Zuordnung — infrage kommen "
                 + ", ".join(f"„{k.name}“" for k in rest[i])
                 + ". Bitte von Hand zuordnen."
+            )
+            ergebnis.wahl.append(
+                Zuordnungswahl(
+                    lerngruppe=eintrag["keys"][0].label,
+                    name=name,
+                    subject_id=subject_id,
+                    kandidaten=tuple(rest[i]),
+                )
             )
 
         zusatz = KURSART_LABEL[art]

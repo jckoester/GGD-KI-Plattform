@@ -3694,6 +3694,35 @@ export async function joinGroupByCode(code) {
   return body;
 }
 
+// Eine Stundenplan-Lerngruppe von Hand einer eigenen Unterrichtsgruppe zuordnen (Schritt 3).
+// Gespeichert gilt sie ab dann, der Abgleich rät für diese Lerngruppe nicht mehr.
+export async function setGroupMapping(lerngruppe, groupId, subjectId) {
+  const res = await fetch(`${BASE}/calendar/group-mapping`, {
+    method: "PUT",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ lerngruppe, group_id: groupId, subject_id: subjectId }),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body?.detail || `Zuordnung konnte nicht gespeichert werden (${res.status})`);
+  }
+  return body;
+}
+
+// Eine gespeicherte Zuordnung wieder aufheben.
+export async function clearGroupMapping(lerngruppe) {
+  const res = await fetch(
+    `${BASE}/calendar/group-mapping?lerngruppe=${encodeURIComponent(lerngruppe)}`,
+    { method: "DELETE", credentials: "include" },
+  );
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body?.detail || `Zuordnung konnte nicht aufgehoben werden (${res.status})`);
+  }
+  return body;
+}
+
 // Eine im Stundenplan gefundene, auf der Plattform fehlende Gruppe anlegen (AP3).
 // `gruppe` ist der Schlüssel aus `fehlende_gruppen`; Name, Fach und Klassen bestimmt
 // der Server aus dem eigenen Stundenplan neu — hier geht nur mit, **welche** gemeint ist.
