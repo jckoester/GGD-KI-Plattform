@@ -203,7 +203,7 @@ async def _validate(
         if isinstance(op, MoveContent):
             src, dst = slots.get(op.from_slot_id), slots.get(op.to_slot_id)
             if dst is not None and dst.kategorie in NICHT_GEHALTEN:
-                errors.append(f"{ctx}: Ziel ist Ausfall — nimmt keinen Inhalt auf")
+                errors.append(f"{ctx}: Ziel ist ausgefallen oder verlegt — nimmt keinen Inhalt auf")
             if dst is not None and occ.get(op.to_slot_id):
                 errors.append(f"{ctx}: Ziel-Slot ist belegt")
             if src is not None and not occ.get(op.from_slot_id):
@@ -256,7 +256,7 @@ async def _validate(
                 errors.append(f"{ctx}: Parkplatz-Eintrag {op.parkplatz_id} nicht gefunden")
             dst = slots.get(op.to_slot_id)
             if dst is not None and dst.kategorie in NICHT_GEHALTEN:
-                errors.append(f"{ctx}: Ziel ist Ausfall — nimmt keinen Inhalt auf")
+                errors.append(f"{ctx}: Ziel ist ausgefallen oder verlegt — nimmt keinen Inhalt auf")
             if dst is not None and occ.get(op.to_slot_id):
                 # E10: Sonst überschreibt der eine Inhalt den anderen, und das kaskadiert.
                 # Mit Datum, weil beim Umplanen aus dem Parkplatz genau der Termin die

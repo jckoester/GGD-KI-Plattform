@@ -67,6 +67,11 @@ class Ruecknahme:
     zurueck_auf: str
 
 
+def hat_inhalt(s: SlotArtig) -> bool:
+    """Ob an der Stunde etwas geplant ist (Einheit, Stunde oder Thema)."""
+    return bool(s.ue_node_id or s.stunde_node_id or (s.thema or "").strip())
+
+
 def plane_ausfall(
     slots: Iterable[SlotArtig],
     *,
@@ -93,7 +98,7 @@ def plane_ausfall(
             slot_id=s.id,
             group_id=s.group_id,
             vorher=s.kategorie,
-            mit_inhalt=bool(s.ue_node_id or s.stunde_node_id or (s.thema or "").strip()),
+            mit_inhalt=hat_inhalt(s),
         )
         for s in slots
         if s.date == datum

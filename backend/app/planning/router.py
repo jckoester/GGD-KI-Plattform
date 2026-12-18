@@ -18,7 +18,7 @@ from uuid import UUID
 
 import sqlalchemy as sa
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import get_current_user, require_any_role
@@ -52,6 +52,7 @@ from app.planning.curriculum_resolver import resolve_group_curricula
 from app.planning.material_edges import synchronisiere_materialkanten
 from app.planning.jetzt import NICHT_GEHALTEN
 from app.planning import ausfall as ausfall_modul
+from app.planning import umplanung
 from app.planning import jetzt as jetzt_modul
 from app.planning import mein_tag as mein_tag_modul
 from app.planning import vorbedingung
@@ -2522,38 +2523,82 @@ async def ausfall_eintragen(
     am Rest des Halbjahres. Das ist Arbeit der Lehrkraft; die Oberfläche bietet die drei
     Wege danach an (AP5).
     """
-    if payload.reichweite not in ausfall_modul.REICHWEITEN:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Reichweite muss {' oder '.join(ausfall_modul.REICHWEITEN)} sein",
+    try:
+        ergebnis = await umplanung.ausfall_eintragen(
+            db, user, datum=payload.datum, reichweite=payload.reichweite,
+            group_id=payload.group_id, notiz=payload.notiz,
         )
-    if payload.reichweite == "gruppe":
-        if payload.group_id is None:
-            raise HTTPException(422, "Reichweite 'gruppe' verlangt eine group_id")
-        await require_group_teacher(payload.group_id, user, db)
-
-    slots = await ausfall_modul.lade_slots_am_tag(
-        db, user.sub, payload.datum,
-        group_id=payload.group_id if payload.reichweite == "gruppe" else None,
-    )
-    markierungen = ausfall_modul.plane_ausfall(
-        slots, datum=payload.datum, reichweite=payload.reichweite,
-        group_id=payload.group_id,
-    )
-    if markierungen:
-        # Ein Snapshot je betroffener Gruppe — der Rückweg über „Stand
-        # wiederherstellen" soll auch dann tragen, wenn der Tag mehrere Gruppen trifft.
-        for gid in {m.group_id for m in markierungen}:
-            await create_snapshot(db, gid, reason="edit", created_by=user.sub)
-        await ausfall_modul.wende_ausfall_an(
-            db, slots, markierungen, herkunft="eigen", notiz=payload.notiz
-        )
-        await db.commit()
+    except umplanung.UmplanungsFehler as fehler:
+        raise HTTPException(fehler.status, fehler.detail) from None
     return AusfallRead(
-        betroffen=len(markierungen),
-        slot_ids=[m.slot_id for m in markierungen],
-        mit_inhalt=sum(1 for m in markierungen if m.mit_inhalt),
+        betroffen=ergebnis.betroffen,
+        slot_ids=ergebnis.slot_ids,
+        mit_inhalt=ergebnis.mit_inhalt,
     )
+
+
+class VerlegungRequest(BaseModel):
+    ursprung_id: UUID
+    ziel_datum: date
+    ziel_start_period: int = Field(ge=1)
+    notiz: Optional[str] = None
+
+
+class VerlegungRead(BaseModel):
+    ursprung_id: UUID
+    ziel_id: UUID
+    ziel_neu: bool
+
+
+@router.post("/transfers", response_model=VerlegungRead, status_code=201)
+async def verlegung_eintragen(
+    payload: VerlegungRequest,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Eine Stunde auf einen anderen Termin der Gruppe verlegen.
+
+    Der Ursprung wird `verlegt`; der Inhalt wandert nicht mit — das macht der
+    Verschiebe-Dialog (`/planning/groups/{id}/...`, Schritt 5).
+    """
+    try:
+        ergebnis = await umplanung.verlegung_eintragen(
+            db, user, ursprung_id=payload.ursprung_id, ziel_datum=payload.ziel_datum,
+            ziel_start_period=payload.ziel_start_period, notiz=payload.notiz,
+        )
+    except umplanung.UmplanungsFehler as fehler:
+        raise HTTPException(fehler.status, fehler.detail) from None
+    return VerlegungRead(
+        ursprung_id=ergebnis.ursprung_id, ziel_id=ergebnis.ziel_id, ziel_neu=ergebnis.ziel_neu
+    )
+
+
+class ZusatzterminRequest(BaseModel):
+    group_id: int
+    datum: date
+    start_period: int = Field(ge=1)
+    notiz: Optional[str] = None
+
+
+class ZusatzterminRead(BaseModel):
+    slot_id: UUID
+
+
+@router.post("/extra-slots", response_model=ZusatzterminRead, status_code=201)
+async def zusatztermin_anlegen(
+    payload: ZusatzterminRequest,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Eine zusätzliche, leere Stunde anlegen (z. B. bei Vertretung). Inhalt plant die Lehrkraft."""
+    try:
+        slot_id = await umplanung.zusatztermin_anlegen(
+            db, user, group_id=payload.group_id, datum=payload.datum,
+            start_period=payload.start_period, notiz=payload.notiz,
+        )
+    except umplanung.UmplanungsFehler as fehler:
+        raise HTTPException(fehler.status, fehler.detail) from None
+    return ZusatzterminRead(slot_id=slot_id)
 
 
 @router.delete("/absences", response_model=AusfallRead)
@@ -2575,29 +2620,10 @@ async def ausfall_zuruecknehmen(
 
     Ausfälle aus dem Stundenplan bleiben unberührt: Sie gehören dem Abgleich.
     """
-    if reichweite not in ausfall_modul.REICHWEITEN:
-        raise HTTPException(
-            status_code=422,
-            detail=f"Reichweite muss {' oder '.join(ausfall_modul.REICHWEITEN)} sein",
+    try:
+        ergebnis = await umplanung.ausfall_zuruecknehmen(
+            db, user, datum=datum, reichweite=reichweite, group_id=group_id,
         )
-    if reichweite == "gruppe":
-        if group_id is None:
-            raise HTTPException(422, "Reichweite 'gruppe' verlangt eine group_id")
-        await require_group_teacher(group_id, user, db)
-
-    slots = await ausfall_modul.lade_slots_am_tag(
-        db, user.sub, datum,
-        group_id=group_id if reichweite == "gruppe" else None,
-    )
-    ruecknahmen = ausfall_modul.plane_ruecknahme(
-        slots, datum=datum, reichweite=reichweite,
-        group_id=group_id,
-    )
-    if ruecknahmen:
-        for gid in {r.group_id for r in ruecknahmen}:
-            await create_snapshot(db, gid, reason="edit", created_by=user.sub)
-        await ausfall_modul.nimm_ausfall_zurueck(db, slots, ruecknahmen)
-        await db.commit()
-    return AusfallRead(
-        betroffen=len(ruecknahmen), slot_ids=[r.slot_id for r in ruecknahmen]
-    )
+    except umplanung.UmplanungsFehler as fehler:
+        raise HTTPException(fehler.status, fehler.detail) from None
+    return AusfallRead(betroffen=ergebnis.betroffen, slot_ids=ergebnis.slot_ids)
