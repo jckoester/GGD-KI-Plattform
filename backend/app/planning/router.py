@@ -2600,8 +2600,8 @@ async def verlegung_eintragen(
 ):
     """Eine Stunde auf einen anderen Termin der Gruppe verlegen.
 
-    Der Ursprung wird `verlegt`; der Inhalt wandert nicht mit — das macht der
-    Verschiebe-Dialog (`/planning/groups/{id}/...`, Schritt 5).
+    Der Ursprung wird `verlegt`; der Inhalt wandert nicht mit. Den verschiebt die
+    Lehrkraft danach über `POST /planning/slots/{id}/inhalt-verschieben` oder im Assistenten.
     """
     try:
         ergebnis = await umplanung.verlegung_eintragen(

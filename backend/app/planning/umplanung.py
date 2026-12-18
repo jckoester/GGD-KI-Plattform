@@ -194,7 +194,8 @@ async def verlegung_eintragen(
     """Eine Stunde auf einen anderen Termin derselben Gruppe verlegen.
 
     Der Ursprung wird `verlegt` und zeigt auf den Ziel-Termin; er braucht keine Umplanung.
-    Der Inhalt wandert **nicht** mit — das macht die Lehrkraft im Verschiebe-Dialog.
+    Der Inhalt wandert **nicht** mit — ihn verschiebt die Lehrkraft danach über den
+    Verlegungs-Hinweis (`inhalt-verschieben`) oder im Assistenten.
     Gibt es am Zieltermin noch keine Stunde, wird eine leere angelegt.
     """
     ursprung = await _eigener_slot(db, user, ursprung_id)

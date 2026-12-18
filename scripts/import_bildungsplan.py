@@ -1286,6 +1286,15 @@ def main() -> None:
         logger.error("Kein --db-url und DATABASE_URL nicht gesetzt")
         sys.exit(1)
 
+    # Die Schuljahre liegen in der Betreiberkonfiguration (Datenbank). Ohne Laden findet
+    # der Import keins und bricht mit „Das Schuljahr ist nicht eingerichtet“ ab. Die
+    # Bereiche registrieren sich erst beim Import ihrer Module — darum vorher importieren.
+    import app.budget.konfiguration  # noqa: F401
+    import app.planning.calendar  # noqa: F401
+    from app.core.betreiber_konfiguration import laden_vor_skript
+
+    laden_vor_skript()
+
     run_import(
         args.subjects, args.input, args.db_url, args.dry_run, args.fach,
         args.prune_subjects, args.log_dir,
