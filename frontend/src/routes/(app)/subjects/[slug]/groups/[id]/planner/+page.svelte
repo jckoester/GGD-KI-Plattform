@@ -37,7 +37,6 @@
   import UnitDialog from '$lib/components/planner/UnitDialog.svelte'
   import KopierenDialog from '$lib/components/planner/KopierenDialog.svelte'
   import AusfallDialog from '$lib/components/planner/AusfallDialog.svelte'
-  import VerlegungHinweisDialog from '$lib/components/planner/VerlegungHinweisDialog.svelte'
   import PatternEditor from '$lib/components/planner/PatternEditor.svelte'
   import ReflowAssistbar from '$lib/components/planner/ReflowAssistbar.svelte'
   import StundenplanHinweise from '$lib/components/planner/StundenplanHinweise.svelte'
@@ -516,12 +515,8 @@
     ausfallDialog = { modus: 'zuruecknehmen', datum: slot.date, slotId: slot.id }
   }
 
-  // Hinweis „Verlegung mit Inhalt“ (0.93.0): öffnet den Verlegungs-Dialog.
-  let verlegungHinweis = $state(null)
-
   /** Inhalt der verlegten Stunde auf den neuen Termin — ohne Assistent. Der Server räumt den Hinweis ab. */
   async function verlegungHinweisVerschieben(h) {
-    verlegungHinweis = null
     try {
       await verlegtenInhaltVerschieben(h.slot_id, h.ziel_id)
       await refreshVomServer()
@@ -532,7 +527,6 @@
 
   /** „Geprüft, passt so“: die Lehrkraft bestätigt, dass am alten Termin nichts mehr zu tun ist. */
   async function verlegungHinweisGeprueft(h) {
-    verlegungHinweis = null
     try {
       await updateSlot(h.slot_id, { verlegung_geprueft: true })
       await refreshVomServer()
@@ -960,7 +954,8 @@
   hinweise={stundenplanHinweise}
   hrefFuer={hinweisLink}
   onErledigt={hinweisErledigt}
-  onVerlegungDialog={(h) => { verlegungHinweis = h }}
+  onVerschieben={verlegungHinweisVerschieben}
+  onVerlegungGeprueft={verlegungHinweisGeprueft}
 />
 
 <!-- Ansage für Screenreader: eine Region, die immer da ist — erst mit dem Text eingefügt, ginge sie
@@ -1113,15 +1108,6 @@
   onConfirm={ausfallBestaetigt}
   onClose={() => { ausfallDialog = null }}
   fokusZurueck={() => document.querySelector(`[data-slot="${ausfallZiel}"] [aria-label="Weitere Aktionen"]`)}
-/>
-
-<VerlegungHinweisDialog
-  open={!!verlegungHinweis}
-  hinweis={verlegungHinweis}
-  assistentHref={verlegungHinweis ? hinweisLink(verlegungHinweis) : null}
-  onVerschieben={verlegungHinweisVerschieben}
-  onGeprueft={verlegungHinweisGeprueft}
-  onClose={() => { verlegungHinweis = null }}
 />
 
 <KopierenDialog

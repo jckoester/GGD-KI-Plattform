@@ -6,10 +6,17 @@
    * Sie verschwindet, sobald die Lehrkraft erledigt hat, was offen war; gespeichert wird
    * dafür nichts. Die Knöpfe führen in den Assistenten oder bestätigen den Termin.
    */
-  let { hinweise = [], hrefFuer = () => null, onErledigt = () => {}, onVerlegungDialog = null } = $props()
+  let {
+    hinweise = [],
+    hrefFuer = () => null,
+    onErledigt = () => {},
+    onVerschieben = () => {},
+    onVerlegungGeprueft = () => {},
+  } = $props()
 
   const BESCHRIFTUNG = {
     ausfall_offen: 'Inhalte klären (Assistent)',
+    verlegung_offen: 'Inhalte anpassen (Assistent)',
   }
 
   function tagKurz(iso) {
@@ -34,13 +41,14 @@
               <span class="font-medium">{tagKurz(h.datum)}, {h.start_period}. Stunde:</span>
               {h.text}
             </span>
-            {#if h.art === 'verlegung_offen' && onVerlegungDialog}
+            {#if h.art === 'verlegung_offen'}
               <button
                 type="button"
-                onclick={() => onVerlegungDialog(h)}
+                onclick={() => onVerschieben(h)}
                 class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md bg-primary dark:bg-primary-dark text-on-fill font-medium hover:opacity-90 transition-opacity"
-              >Verlegung ansehen</button>
-            {:else if hrefFuer(h)}
+              >Inhalte verschieben</button>
+            {/if}
+            {#if hrefFuer(h)}
               <a
                 href={hrefFuer(h)}
                 class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md bg-primary dark:bg-primary-dark text-on-fill font-medium hover:opacity-90 transition-opacity"
@@ -52,6 +60,13 @@
                 class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs"
                 onclick={() => onErledigt(h)}
               >Geprüft</button>
+            {/if}
+            {#if h.art === 'verlegung_offen'}
+              <button
+                type="button"
+                class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs"
+                onclick={() => onVerlegungGeprueft(h)}
+              >Geprüft, passt so</button>
             {/if}
           </li>
         {/each}

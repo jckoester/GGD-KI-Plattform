@@ -207,10 +207,10 @@ was in deiner Planung nach einem Abgleich noch offen ist, je Termin:
 - **Ausfall mit Inhalt:** Die Stunde fällt aus und war geplant. Der Knopf **„Inhalte klären
   (Assistent)“** öffnet den Chat mit einer vorbereiteten Frage zu diesem Tag.
 - **Verlegung mit Inhalt:** Die Inhalte stehen noch an der alten Stunde, der neue Termin ist leer.
-  Der Knopf **„Verlegung ansehen“** öffnet einen Dialog. Dort hast du drei Wege: **„Inhalte verschieben“**
-  legt den Stoff ohne Chat auf den neuen Termin. **„Inhalte anpassen (Assistent)“** öffnet den Chat mit
-  einer vorbereiteten Frage, etwa für eine andere Uhrzeit oder einen anderen Raum. **„Geprüft, passt so“**
-  bestätigt, dass am alten Termin nichts mehr zu tun ist; erst dann verschwindet der Hinweis.
+  Der Hinweis zeigt drei Knöpfe in seiner Zeile: **„Inhalte verschieben“** legt den Stoff ohne Chat auf
+  den neuen Termin. **„Inhalte anpassen (Assistent)“** öffnet den Chat mit einer vorbereiteten Frage, etwa
+  für eine andere Uhrzeit oder einen anderen Raum. **„Geprüft, passt so“** bestätigt, dass am alten Termin
+  nichts mehr zu tun ist; erst dann verschwindet der Hinweis.
 - **Zurückgenommene Meldung:** Der Stundenplan hat eine frühere Meldung zurückgenommen. Mit
   **„Geprüft“** bestätigst du, dass der Inhalt noch stimmt.
 
