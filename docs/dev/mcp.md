@@ -137,11 +137,13 @@ Zwei Module neben `werkzeuge.py`, beide **Hüllen um die Handler der Planungsass
 | `planung_lesen` | `planning:read` | `get_lesson_slots` + `get_plan_balance` |
 | `einheit_lesen` / `stunde_lesen` | `planning:read` | `get_unit_detail` / `get_lesson_detail` (mit `vokabular`) |
 | `kapitel_lesen` / `umplanung_lesen` | `planning:read` | `get_curriculum_chapters` / `get_reflow_context` |
+| `abgleich_lesen` | `planning:read` | `app.planning.hinweise.stundenplan_hinweise` (offene Folgen des Stundenplan-Abgleichs, nur lesen) |
 | `einheit_anlegen`, `termine_zuordnen`, `themen_setzen`, `kategorie_setzen` | `planning:write` | `create_teaching_unit`, `assign_slots_to_unit`, `set_slot_topics`, `set_slot_category` |
 | `stunden_anlegen`, `stunde_einplanen`, `stunde_schreiben` | `planning:write` | `create_lessons`, `stunde_einplanen` (`service.stunde_einplanen`, Regeln wie „Einplanen“), `update_lesson_phases` |
 | `plan_umbauen` | `planning:write` | `apply_plan_operations` |
 | `einheiten_aus_verlaufsplan`, `verlaufsplan_anlegen_zuruecknehmen`, `rueckgaengig` | `planning:write` | `verlaufsplan_einheiten_anlegen`, `verlaufsplan_anlegen_zuruecknehmen`, `undo_last_change` |
 | `nachbereitung_eintragen` | `planning:write` | `review_service.complete_review` (wie im Planer) |
+| `ausfall_eintragen`, `ausfall_zuruecknehmen`, `verlegung_eintragen`, `zusatztermin_anlegen` | `planning:write` | `app.planning.umplanung` (dieselben Regeln wie die Oberfläche, Schritt 4); Snapshot unter `mcp` wie bei den anderen Werkzeugen |
 
 - **Lesen** (`planung.py`): Scope, dann `require_group_teacher` + `gruppe_ist_aktuell` (bei
   Einheit/Stunde für deren Gruppe); kein Zugang = „nicht gefunden“. `ohne_nachbereitung` entfernt

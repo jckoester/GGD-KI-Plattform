@@ -52,6 +52,8 @@ ERLAUBT: dict[tuple[str, str], str] = {
     ("app.mcp", "planung"): "eigenes Paket",
     ("app.auth.vorschau", "mitglied"): "Leseregel für Mitgliedschaften",
     ("app.chat.tools", "ToolContext"): "Datentyp für die Lesefunktionen",
+    ("app.db.models", "LessonSlot"): "Lesen der Termine für den Stundenplan-Abgleich (abgleich_lesen, Schritt 6)",
+    ("app.planning.hinweise", "stundenplan_hinweise"): "reine Ableitung der offenen Folgen (Schritt 5)",
     ("app.db.models", "Group"): "Abfragen",
     ("app.db.models", "GroupMembership"): "Abfragen",
     ("app.groups.aktualitaet", "gruppe_ist_aktuell"): "liest (laufendes Schuljahr)",
@@ -153,12 +155,14 @@ PLANUNG_ERLAUBT = {
     ("app.planning.assistant_tools", "_handle_undo_last_change"): "Rückgängig (nur eigene Änderung)",
     ("app.planning.assistant_tools", "_handle_verlaufsplan_einheiten_anlegen"): "Einheiten aus dem Verlaufsplan",
     ("app.planning.assistant_tools", "_handle_verlaufsplan_anlegen_zuruecknehmen"): "dessen Rücknahme",
+    ("app.planning", "umplanung"): "Ausfall, Verlegung, Zusatztermin, Rücknahme — dieselben Regeln wie in der Oberfläche (Schritt 4)",
 }
 
 #: Die schreibenden Werkzeuge (Annotation read_only=False, destructive=False).
 SCHREIBENDE_WERKZEUGE = {"einheit_anlegen", "termine_zuordnen", "themen_setzen", "kategorie_setzen",
                          "stunden_anlegen", "stunde_schreiben", "plan_umbauen", "einheiten_aus_verlaufsplan",
-                         "verlaufsplan_anlegen_zuruecknehmen", "rueckgaengig", "nachbereitung_eintragen", "stunde_einplanen"}
+                         "verlaufsplan_anlegen_zuruecknehmen", "rueckgaengig", "nachbereitung_eintragen", "stunde_einplanen",
+                         "ausfall_eintragen", "ausfall_zuruecknehmen", "verlegung_eintragen", "zusatztermin_anlegen"}
 
 #: Was `oauth.py` aus `app.*` holen darf.
 OAUTH_ERLAUBT = {

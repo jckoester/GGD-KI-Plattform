@@ -169,3 +169,34 @@ async def umplanung_lesen(db: AsyncSession, user, gruppe_id: int, anlass: str, t
     await _gruppe(db, user, gruppe_id)
     args = {"trigger": anlass, **({"slot_ids": termin_ids} if termin_ids else {})}
     return _ergebnis(await _handle_get_reflow_context(args, _kontext(db, user, gruppe_id)))
+
+
+async def abgleich_lesen(db: AsyncSession, user, gruppe_id: int) -> dict:
+    """Was der Stundenplan-Abgleich in dieser Gruppe gemeldet hat und in der Planung noch offen ist.
+
+    Nur lesen (Schritt 6, Entscheidung 16.12.2026): Die Änderungen trägt die Lehrkraft selbst ein.
+    """
+    from app.db.models import LessonSlot
+    from app.planning.hinweise import stundenplan_hinweise
+
+    _scope(user)
+    await _gruppe(db, user, gruppe_id)
+    slots = (await db.execute(sa.select(LessonSlot).where(LessonSlot.group_id == gruppe_id))).scalars().all()
+    return _ergebnis({
+        "hinweise": [
+            {
+                "art": h.art,
+                "termin_id": str(h.slot_id),
+                "datum": h.datum.isoformat(),
+                "stunde": h.start_period,
+                "text": h.text,
+                **({"ziel_termin_id": str(h.ziel_id), "ziel_datum": h.ziel_datum.isoformat(),
+                    "ziel_stunde": h.ziel_start_period} if h.ziel_id else {}),
+            }
+            for h in stundenplan_hinweise(slots)
+        ],
+        "hinweis": "Die Plattform benachrichtigt niemanden. Offen ist, was hier steht; geklärt ist es, "
+                   "sobald der Inhalt verschoben oder die Folge geklärt ist. Änderungen trägt die "
+                   "Lehrkraft über ausfall_eintragen, verlegung_eintragen, zusatztermin_anlegen oder "
+                   "plan_umbauen ein.",
+    })

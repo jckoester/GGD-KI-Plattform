@@ -26,13 +26,14 @@ HOST = "ki.schule.test"
 KOPF = {"accept": "application/json, text/event-stream", "content-type": "application/json"}
 WERKZEUGE = {"leitlinien", "leitperspektiven", "leitlinie_uebersicht", "curricula_finden",
              "gruppen_finden", "planung_lesen", "einheit_lesen", "stunde_lesen", "kapitel_lesen",
-             "umplanung_lesen",
+             "umplanung_lesen", "abgleich_lesen",
              "curriculum_lesen", "curriculum_abdeckung", "bildungsplan_kompetenzen",
              "curriculum_yaml", "curriculum_yaml_pruefen", "verlaufsplaene_finden", "verlaufsplan_lesen"}
 #: Planung ändern (0.75, BC Stufe 2): sichtbar für jeden Zugang, wirksam nur mit `planning:write`.
 SCHREIBENDE = {"einheit_anlegen", "termine_zuordnen", "themen_setzen", "kategorie_setzen", "stunden_anlegen",
                "stunde_schreiben", "plan_umbauen", "einheiten_aus_verlaufsplan", "verlaufsplan_anlegen_zuruecknehmen",
-               "rueckgaengig", "nachbereitung_eintragen", "stunde_einplanen"}
+               "rueckgaengig", "nachbereitung_eintragen", "stunde_einplanen",
+               "ausfall_eintragen", "ausfall_zuruecknehmen", "verlegung_eintragen", "zusatztermin_anlegen"}
 WERKZEUGE |= SCHREIBENDE
 
 

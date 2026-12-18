@@ -29,6 +29,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.mcp.planung import PAT_HINWEIS, _gruppe, _id, _kontext, _knoten_der_gruppe
+from app.planning import umplanung
 
 SCOPE_AENDERN = "planning:write"
 #: Marke an Stunden und Einheiten, die ein KI-Programm geändert hat.
@@ -165,6 +166,91 @@ async def stunde_schreiben(db, user, stunde_id: str, phasen: list[dict], stunden
     args = {"node_id": str(s.id), "phasen": phasen, **({"stundenziel": stundenziel} if stundenziel is not None else {}),
             **({"refs": refs} if refs is not None else {})}
     return await _ausfuehren(db, user, s.write_scope_group_id, h, args)
+
+
+def _datum(roh: str, was: str):
+    from datetime import date
+
+    try:
+        return date.fromisoformat(roh)
+    except (TypeError, ValueError):
+        raise ToolError(f"Ungültiges Datum für {was}: {roh!r}. Erwartet: JJJJ-MM-TT.") from None
+
+
+async def _umplanen(db: AsyncSession, user, gruppe_id: int, aufruf):
+    """Der gemeinsame Weg der Umplanungen über MCP (Schritt 6): Zugang, Herkunft, Fehler.
+
+    Die Regeln stehen in `app.planning.umplanung`, dieselben wie in der Oberfläche. Hier
+    kommt nur hinzu, dass der Stand als Änderung eines KI-Programms gesichert wird.
+    """
+    _scope(user)
+    await _gruppe(db, user, gruppe_id)
+    name = await programm(db, user)
+    try:
+        with _herkunft(name):
+            return await aufruf()
+    except umplanung.UmplanungsFehler as e:
+        await db.rollback()
+        raise ToolError(e.detail) from None
+
+
+def _reichweite(reichweite: str) -> str:
+    if reichweite not in ("gruppe", "tag"):
+        raise ToolError("Reichweite muss gruppe oder tag sein: gruppe = diese Unterrichtsgruppe, "
+                        "tag = alle eigenen Gruppen an diesem Tag.")
+    return reichweite
+
+
+async def ausfall_eintragen(db, user, gruppe_id: int, datum: str, reichweite: str, notiz: str | None):
+    """Einen eigenen Ausfall eintragen. Markiert nur — was daraus folgt, entscheidet die Lehrkraft."""
+    tag = _datum(datum, "den Ausfall")
+    if notiz is not None and len(notiz) > 500:
+        raise ToolError("Der Grund ist zu lang (höchstens 500 Zeichen).")
+    e = await _umplanen(db, user, gruppe_id, lambda: umplanung.ausfall_eintragen(
+        db, user, datum=tag, reichweite=_reichweite(reichweite), group_id=gruppe_id, notiz=notiz))
+    return {"betroffen": e.betroffen, "mit_inhalt": e.mit_inhalt,
+            "termin_ids": [str(i) for i in e.slot_ids],
+            "hinweis": "Stunden mit geplanten Inhalten brauchen eine Entscheidung der Lehrkraft "
+                       "(entfallen lassen, verschieben oder umplanen): plan_umbauen."
+            if e.mit_inhalt else None}
+
+
+async def ausfall_zuruecknehmen(db, user, gruppe_id: int, datum: str, reichweite: str):
+    """Die eigenen Ausfälle dieses Tages zurücknehmen — auch einzeln gesetzte."""
+    tag = _datum(datum, "die Rücknahme")
+    e = await _umplanen(db, user, gruppe_id, lambda: umplanung.ausfall_zuruecknehmen(
+        db, user, datum=tag, reichweite=_reichweite(reichweite), group_id=gruppe_id))
+    return {"betroffen": e.betroffen, "termin_ids": [str(i) for i in e.slot_ids]}
+
+
+async def verlegung_eintragen(db, user, gruppe_id: int, termin_id: str, ziel_datum: str, ziel_stunde: int,
+                              notiz: str | None):
+    """Eine Stunde auf einen anderen Termin derselben Gruppe verlegen. Der Inhalt bleibt, wo er ist."""
+    from app.db.models import LessonSlot
+
+    _scope(user)
+    slot = await db.get(LessonSlot, _id(termin_id, "den Termin"))
+    if slot is None or slot.group_id != gruppe_id:
+        raise ToolError("Termin nicht gefunden — nur Termine der eigenen Gruppe (planung_lesen).")
+    tag = _datum(ziel_datum, "das Ziel")
+    if ziel_stunde < 1:
+        raise ToolError("Die Stunde des Ziels muss mindestens 1 sein.")
+    e = await _umplanen(db, user, gruppe_id, lambda: umplanung.verlegung_eintragen(
+        db, user, ursprung_id=slot.id, ziel_datum=tag, ziel_start_period=ziel_stunde, notiz=notiz))
+    return {"ursprung_id": str(e.ursprung_id), "ziel_id": str(e.ziel_id), "ziel_neu": e.ziel_neu,
+            "hinweis": "Der Inhalt bleibt am Ursprung. Ihn zieht plan_umbauen (Operation verlegen) auf den Ziel-Termin."
+            if not e.ziel_neu else
+            "Am Zieltermin gab es keine Stunde; eine leere wurde angelegt. Den Inhalt zieht plan_umbauen dorthin."}
+
+
+async def zusatztermin_anlegen(db, user, gruppe_id: int, datum: str, stunde: int, notiz: str | None):
+    """Eine zusätzliche, leere Stunde anlegen, z. B. bei Vertretung. Den Inhalt plant die Lehrkraft."""
+    tag = _datum(datum, "den Termin")
+    if stunde < 1:
+        raise ToolError("Die Stunde muss mindestens 1 sein.")
+    sid = await _umplanen(db, user, gruppe_id, lambda: umplanung.zusatztermin_anlegen(
+        db, user, group_id=gruppe_id, datum=tag, start_period=stunde, notiz=notiz))
+    return {"termin_id": str(sid)}
 
 
 async def plan_umbauen(db, user, gruppe_id: int, operationen: list[dict], zusammenfassung: str):

@@ -628,6 +628,14 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
     ) -> dict:
         return await ausfuehren(planung.umplanung_lesen, gruppe_id, anlass, termin_ids)
 
+    @server.tool(annotations=LESEND, structured_output=False, description=(
+        "Stundenplan-Abgleich lesen: was der Stundenplan in dieser Gruppe geändert hat und in der Planung noch "
+        "offen ist (Ausfall mit Inhalt, Verlegung mit Inhalt am Ursprung, Rücknahme mit Inhalt). Nur lesen."))
+    async def abgleich_lesen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+    ) -> dict:
+        return await ausfuehren(planung.abgleich_lesen, gruppe_id)
+
     # ── Eigene Unterrichtsplanung ändern (0.75, BC Stufe 2; Scope planning:write) ───────────
     from app.mcp import planung_schreiben as ps
 
@@ -727,6 +735,47 @@ def registrieren(server: MCPServer, sitzung: Callable[[], AsyncSession] | None =
         return await ausfuehren(ps.rueckgaengig, gruppe_id)
     _schreib(rueckgaengig, "Nimmt die letzte Änderung zurück, beim nächsten Aufruf die davor — nur Änderungen über ein "
                            "KI-Programm; Änderungen in der Plattform nimmt die Lehrkraft im Planer zurück.")
+
+    async def ausfall_eintragen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        datum: Annotated[str, Field(description="Datum des Ausfalls, JJJJ-MM-TT.")],
+        reichweite: Annotated[str, Field(description="gruppe = diese Unterrichtsgruppe, tag = alle eigenen Gruppen an diesem Tag.")] = "gruppe",
+        notiz: Annotated[str | None, Field(description="Grund, Freitext (z. B. Fortbildung, Krankheit).")] = None,
+    ) -> dict:
+        return await ausfuehren(ps.ausfall_eintragen, gruppe_id, datum, reichweite, notiz)
+    _schreib(ausfall_eintragen, "Trägt einen eigenen Ausfall ein. Er markiert nur; was aus ihm folgt, entscheidet die "
+                                "Lehrkraft. Aus dem Stundenplan kommende Ausfälle ändert diese Funktion nicht.")
+
+    async def ausfall_zuruecknehmen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        datum: Annotated[str, Field(description="Datum, JJJJ-MM-TT.")],
+        reichweite: Annotated[str, Field(description="gruppe oder tag, wie beim Eintragen.")] = "gruppe",
+    ) -> dict:
+        return await ausfuehren(ps.ausfall_zuruecknehmen, gruppe_id, datum, reichweite)
+    _schreib(ausfall_zuruecknehmen, "Nimmt die eigenen Ausfälle dieses Tages zurück — auch einzeln gesetzte. "
+                                    "Ausfälle aus dem Stundenplan bleiben.")
+
+    async def verlegung_eintragen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        termin_id: Annotated[str, Field(description="Kennung (id) des Ursprungs aus planung_lesen.")],
+        ziel_datum: Annotated[str, Field(description="Zieltermin, JJJJ-MM-TT.")],
+        ziel_stunde: Annotated[int, Field(description="Stunde des Zieltermins (1 = erste Stunde).")],
+        notiz: Annotated[str | None, Field(description="Notiz zur Verlegung (optional).")] = None,
+    ) -> dict:
+        return await ausfuehren(ps.verlegung_eintragen, gruppe_id, termin_id, ziel_datum, ziel_stunde, notiz)
+    _schreib(verlegung_eintragen, "Verlegt eine Stunde auf einen anderen Termin der Gruppe. Der Ursprung wird "
+                                  "„verlegt“ und zeigt auf den Ziel-Termin; der Inhalt bleibt, wo er ist. Den "
+                                  "Inhalt zieht plan_umbauen um.")
+
+    async def zusatztermin_anlegen(
+        gruppe_id: Annotated[int, Field(description="Kennung aus gruppen_finden.")],
+        datum: Annotated[str, Field(description="Datum, JJJJ-MM-TT.")],
+        stunde: Annotated[int, Field(description="Stunde (1 = erste Stunde).")],
+        notiz: Annotated[str | None, Field(description="Notiz (optional).")] = None,
+    ) -> dict:
+        return await ausfuehren(ps.zusatztermin_anlegen, gruppe_id, datum, stunde, notiz)
+    _schreib(zusatztermin_anlegen, "Legt eine zusätzliche, leere Stunde an, z. B. bei einer Vertretung. Den Inhalt "
+                                   "plant die Lehrkraft selbst (stunden_anlegen, plan_umbauen).")
 
     async def nachbereitung_eintragen(
         termin_id: Annotated[str, Field(description="Kennung (id) des Termins aus planung_lesen.")],

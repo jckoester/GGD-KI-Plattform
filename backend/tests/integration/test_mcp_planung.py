@@ -347,3 +347,71 @@ async def test_zugangstoken_bekommt_keine_planung(db, welt):
             assert fehler and text.endswith(PAT_HINWEIS), (name, text)
         aus, fehler = await ruf("leitlinien")
         assert not fehler
+
+
+async def _termin(db, gruppe, datum, **felder):
+    slot = LessonSlot(group_id=gruppe.id, date=datum, start_period=1, periods=1, halbjahr=1, **felder)
+    db.add(slot)
+    await db.flush()
+    return slot
+
+
+async def test_ausfall_ueber_mcp_und_rueckgaengig(db, welt):
+    """Schritt 6: Ein Ausfall über MCP kommt als Änderung des Programms in den Verlauf und lässt sich
+    über rueckgaengig zurücknehmen — wie das Schreiben einer Stunde."""
+    from sqlalchemy import select
+
+    slot = (await db.execute(select(LessonSlot).where(LessonSlot.group_id == welt["eigen"].id))).scalar_one()
+    async with _verbunden(db, SCHREIBEN) as ruf:
+        aus, fehler = await ruf("ausfall_eintragen", gruppe_id=welt["eigen"].id,
+                                datum=slot.date.isoformat(), reichweite="gruppe", notiz="Fortbildung")
+        assert not fehler, aus
+        assert aus["betroffen"] == 1 and aus["mit_inhalt"] == 1
+        await db.refresh(slot)
+        assert (slot.kategorie, slot.source, slot.anpassung_noetig) == ("ausfall", "manual", True)
+        assert slot.note == "Fortbildung"
+        snap = (await _snapshots(db, welt["eigen"].id))[-1]
+        assert (snap.reason, snap.label) == ("mcp", "Claude")
+
+        aus, fehler = await ruf("rueckgaengig", gruppe_id=welt["eigen"].id)
+        assert not fehler, aus
+        await db.refresh(slot)
+        assert slot.kategorie == "unterricht"
+
+
+async def test_verlegung_und_zusatztermin_ueber_mcp(db, welt):
+    from datetime import timedelta as td
+
+    slot = await _termin(db, welt["eigen"], date.today() + td(days=400))
+    async with _verbunden(db, SCHREIBEN) as ruf:
+        aus, fehler = await ruf("verlegung_eintragen", gruppe_id=welt["eigen"].id, termin_id=str(slot.id),
+                                ziel_datum=(slot.date + td(days=1)).isoformat(), ziel_stunde=3)
+        assert not fehler, aus
+        assert aus["ziel_neu"] is True
+        await db.refresh(slot)
+        assert slot.kategorie == "verlegt" and str(slot.verlegt_auf_slot_id) == aus["ziel_id"]
+
+        aus, fehler = await ruf("zusatztermin_anlegen", gruppe_id=welt["eigen"].id,
+                                datum=(slot.date + td(days=2)).isoformat(), stunde=5, notiz="Vertretung")
+        assert not fehler, aus
+        assert aus["termin_id"]
+
+        # Ein Termin einer fremden Gruppe ist für diese Verbindung nicht da.
+        fremd = await _termin(db, welt["fremd"], slot.date)
+        text, fehler = await ruf("verlegung_eintragen", gruppe_id=welt["eigen"].id, termin_id=str(fremd.id),
+                                 ziel_datum=(slot.date + td(days=1)).isoformat(), ziel_stunde=2)
+        assert fehler and "nicht gefunden" in text
+
+
+async def test_abgleich_lesen_zeigt_offene_folgen(db, welt):
+    slot = await _termin(db, welt["eigen"], date.today() + timedelta(days=401),
+                         kategorie="ausfall", source="import", anpassung_noetig=True, thema="Titration")
+    async with _verbunden(db, [SCOPE, "planning:read"]) as ruf:
+        aus, fehler = await ruf("abgleich_lesen", gruppe_id=welt["eigen"].id)
+        assert not fehler, aus
+        arten = [(h["art"], h["termin_id"]) for h in aus["hinweise"]]
+        assert ("ausfall_offen", str(slot.id)) in arten
+        # Nur lesen: Ohne planning:write nimmt die Verbindung keine Änderung vor.
+        text, fehler = await ruf("ausfall_zuruecknehmen", gruppe_id=welt["eigen"].id,
+                                 datum=slot.date.isoformat())
+        assert fehler and "nicht ändern" in text
