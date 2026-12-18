@@ -695,6 +695,38 @@ def _meldungen(changes: list[SlotChange]) -> list[str]:
     return meldungen
 
 
+async def _zielterm_nach_stornierung(db, ziel) -> int:
+    """Räumt den Zieltermin einer zurückgenommenen Verlegung auf. Gibt 1 zurück, wenn er sich änderte."""
+    from sqlalchemy import text
+
+    zeile = (await db.execute(
+        text("SELECT source, ue_node_id, stunde_node_id, thema FROM lesson_slots WHERE id = :id"),
+        {"id": ziel},
+    )).first()
+    if zeile is None:
+        return 0
+    source, ue, stunde, thema = zeile
+    if ue or stunde or (thema or "").strip():
+        # Mit Inhalt: Hinweis „zurückgenommen“. `source='import'` gehört dazu — sonst zeigt die
+        # Hinweisliste nur Termine aus dem Stundenplan und der Hinweis fehlte bei Musterslots.
+        # Zugleich überlebt der Termin so einen Neuaufbau.
+        await db.execute(
+            text("UPDATE lesson_slots SET anpassung_noetig = true, source = 'import',"
+                 " updated_at = now() WHERE id = :id"),
+            {"id": ziel},
+        )
+        return 1
+    if source != "import":
+        return 0  # Musterslot: gehört dem Muster, nicht dem Abgleich.
+    verweise = (await db.execute(
+        text("SELECT count(*) FROM lesson_slots WHERE verlegt_auf_slot_id = :id"), {"id": ziel},
+    )).scalar_one()
+    if verweise:
+        return 0
+    await db.execute(text("DELETE FROM lesson_slots WHERE id = :id"), {"id": ziel})
+    return 1
+
+
 async def apply_sync(db, plan: SyncPlan) -> int:
     """Den Plan ausführen. Gibt die Zahl geänderter **und angelegter** Slots zurück.
 
@@ -714,6 +746,9 @@ async def apply_sync(db, plan: SyncPlan) -> int:
     from app.planning.calendar import load_school_year
 
     geaendert = 0
+    # Ziele zurückgenommener Verlegungen, vor dem Lösen gemerkt (siehe unten).
+    aufgeloeste_ziele: list = []
+    beruehrt = {c.slot_id for c in plan.wirksame_changes}
     for change in plan.wirksame_changes:
         felder = [
             "kategorie = :kategorie",
@@ -732,11 +767,26 @@ async def apply_sync(db, plan: SyncPlan) -> int:
             felder.append("note = :notiz")
             params["notiz"] = change.notiz
         if change.loese_verlegung:
+            ziel = (await db.execute(
+                text("SELECT verlegt_auf_slot_id FROM lesson_slots WHERE id = :id"),
+                {"id": change.slot_id},
+            )).scalar_one_or_none()
+            if ziel is not None:
+                aufgeloeste_ziele.append(ziel)
             felder.append("verlegt_auf_slot_id = NULL")
+            # Eine neue Verlegung auf demselben Termin beginnt ungeprüft.
+            felder.append("verlegung_geprueft = false")
         await db.execute(
             text(f"UPDATE lesson_slots SET {', '.join(felder)} WHERE id = :id"), params
         )
         geaendert += 1
+    # Der Stundenplan hat die Verlegung zurückgenommen. Ein Zieltermin, den er nicht mehr
+    # braucht, verschwindet, wenn er leer ist und der Abgleich ihn angelegt hat. Trägt er
+    # schon Inhalt (die Lehrkraft hat verschoben), meldet die Hinweisliste ihn.
+    for ziel in aufgeloeste_ziele:
+        if ziel not in beruehrt:
+            geaendert += await _zielterm_nach_stornierung(db, ziel)
+
     # Ursprünge (vorhandene und gerade angelegte), deren Ziel sich geändert hat.
     verlegungen: list[tuple[object, tuple]] = [
         (c.slot_id, c.verlegt_nach)

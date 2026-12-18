@@ -209,3 +209,80 @@ async def test_rueckname_loest_den_verweis(sync_conn, async_engine):
         str(ursprung),
     )[0]
     assert (kat, verweis) == ("unterricht", None)
+
+
+# ── Stornierte Verlegung: Was mit dem Zieltermin geschieht (Päckchen F, Schritt 7) ──────────
+
+def _verlegt(sync_conn, *, ziel_source="import", ziel_thema=None, geprueft=False):
+    """Ursprung (verlegt) und Ziel, verknüpft. Gibt (ursprung, ziel) zurück."""
+    ziel = _slot_an(sync_conn, DIENSTAG, 6)
+    ursprung = _slot_an(sync_conn, DATUM, 3, kategorie="verlegt")
+    sync_conn.rollback()
+    with sync_conn.cursor() as cur:
+        cur.execute("UPDATE lesson_slots SET source = %s, thema = %s WHERE id = %s",
+                    (ziel_source, ziel_thema, str(ziel)))
+        cur.execute("UPDATE lesson_slots SET verlegt_auf_slot_id = %s, verlegung_geprueft = %s"
+                    " WHERE id = %s", (str(ziel), geprueft, str(ursprung)))
+    sync_conn.commit()
+    return ursprung, ziel
+
+
+async def _storniere(async_engine, ursprung, *weitere):
+    plan = SyncPlan(changes=[_aenderung(ursprung, von="verlegt", nach="unterricht",
+                                        loese_verlegung=True), *weitere])
+    factory = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
+    async with factory() as db:
+        await apply_sync(db, plan)
+
+
+def _ziel(sync_conn, ziel):
+    return _lese_alle(
+        sync_conn, "SELECT anpassung_noetig, source, thema FROM lesson_slots WHERE id = %s",
+        str(ziel),
+    )
+
+
+async def test_stornierung_entfernt_den_leeren_zieltermin(sync_conn, async_engine):
+    ursprung, ziel = _verlegt(sync_conn)
+    await _storniere(async_engine, ursprung)
+    assert _ziel(sync_conn, ziel) == []
+
+
+async def test_stornierung_meldet_einen_zieltermin_mit_inhalt(sync_conn, async_engine):
+    # Häufiger Fall: Ziel war ein Musterslot, die Lehrkraft hat den Inhalt schon verschoben.
+    ursprung, ziel = _verlegt(sync_conn, ziel_source="pattern", ziel_thema="Redoxreihe")
+    await _storniere(async_engine, ursprung)
+    assert _ziel(sync_conn, ziel) == [(True, "import", "Redoxreihe")]
+
+
+async def test_stornierung_laesst_einen_leeren_musterslot_stehen(sync_conn, async_engine):
+    ursprung, ziel = _verlegt(sync_conn, ziel_source="pattern")
+    await _storniere(async_engine, ursprung)
+    assert _ziel(sync_conn, ziel) == [(False, "pattern", None)]
+
+
+async def test_stornierung_laesst_ein_ziel_stehen_auf_das_noch_ein_termin_zeigt(sync_conn, async_engine):
+    ursprung, ziel = _verlegt(sync_conn)
+    anderer = _slot_an(sync_conn, DATUM, 5, kategorie="verlegt")
+    sync_conn.rollback()
+    with sync_conn.cursor() as cur:
+        cur.execute("UPDATE lesson_slots SET verlegt_auf_slot_id = %s WHERE id = %s",
+                    (str(ziel), str(anderer)))
+    sync_conn.commit()
+    await _storniere(async_engine, ursprung)
+    assert len(_ziel(sync_conn, ziel)) == 1
+
+
+async def test_stornierung_laesst_ein_ziel_stehen_das_der_plan_selbst_aendert(sync_conn, async_engine):
+    ursprung, ziel = _verlegt(sync_conn)
+    await _storniere(async_engine, ursprung, _aenderung(ziel, von="unterricht", nach="ausfall"))
+    assert len(_ziel(sync_conn, ziel)) == 1
+
+
+async def test_stornierung_setzt_die_pruefung_am_ursprung_zurueck(sync_conn, async_engine):
+    ursprung, _ = _verlegt(sync_conn, geprueft=True)
+    await _storniere(async_engine, ursprung)
+    (geprueft,) = _lese_alle(
+        sync_conn, "SELECT verlegung_geprueft FROM lesson_slots WHERE id = %s", str(ursprung),
+    )[0]
+    assert geprueft is False
