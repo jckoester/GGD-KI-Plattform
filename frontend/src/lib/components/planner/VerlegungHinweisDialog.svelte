@@ -1,7 +1,8 @@
 <script>
   /**
-   * Der Hinweis „Verlegung mit Inhalt“ (0.93.0) öffnet diesen Dialog. Der Assistent hat hier
-   * einen eigenen Knopf; daneben steht die Entscheidung, die Inhalte entfallen zu lassen.
+   * Der Hinweis „Verlegung mit Inhalt“ (0.93.0) öffnet diesen Dialog. Die Inhalte verschiebt
+   * die Lehrkraft ohne Chat oder mit dem Assistenten (Anpassung an Uhrzeit, Raum und ähnliches).
+   * „Geprüft, passt so“ bestätigt, dass am alten Termin nichts mehr zu tun ist.
    */
   import { datumKurz } from '$lib/verlegung.js'
   import Dialog from '$lib/components/Dialog.svelte'
@@ -11,7 +12,7 @@
     hinweis = null,
     assistentHref = null,
     onVerschieben,
-    onEntfallen,
+    onGeprueft,
     onClose,
     fokusZurueck = null,
   } = $props()
@@ -35,13 +36,13 @@
       {#if assistentHref}
         <a
           href={assistentHref}
-          class="px-4 py-2 text-sm rounded-lg font-medium text-center bg-primary dark:bg-primary-dark text-on-fill hover:opacity-90 transition-opacity"
-        >Inhalte verschieben (Assistent)</a>
+          class="knopf-zweit px-4 py-2 text-sm rounded-lg text-center"
+        >Inhalte anpassen (Assistent)</a>
       {/if}
       <button
-        onclick={() => onEntfallen(hinweis)}
+        onclick={() => onGeprueft(hinweis)}
         class="knopf-zweit px-4 py-2 text-sm rounded-lg"
-      >Inhalte entfallen lassen</button>
+      >Geprüft, passt so</button>
     </div>
 
     <div class="flex justify-end">

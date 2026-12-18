@@ -318,3 +318,39 @@ def _leses_thema(conn, sid):
     with conn.cursor() as cur:
         cur.execute("SELECT thema FROM lesson_slots WHERE id = %s", (str(sid),))
         return cur.fetchone()[0]
+
+
+async def test_verlegung_offen_bleibt_bis_zur_pruefung_durch_die_lehrkraft(
+    test_client, auth_lehrkraft, sync_conn
+):
+    # Der Hinweis gilt für Verlegungen aus dem Stundenplan (source='import'); von Hand
+    # eingetragene stehen nicht in der Liste. Darum hier eine importierte Verlegung.
+    ursprung = _slot(sync_conn, thema="Mittelwert", sp=7, source="import")
+    ziel = _slot(sync_conn, sp=7, datum=DATUM + timedelta(days=3), source="import")
+    conn = sync_conn
+    conn.rollback()
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE lesson_slots SET kategorie='verlegt', verlegt_auf_slot_id=%s WHERE id=%s",
+            (str(ziel), str(ursprung)),
+        )
+    conn.commit()
+
+    async def offene_arten():
+        r = await test_client.get(f"/planning/groups/{GRUPPE}/stundenplan-hinweise",
+                                  headers=auth_lehrkraft)
+        assert r.status_code == 200, r.text
+        return [h["art"] for h in r.json() if str(h["slot_id"]) == str(ursprung)]
+
+    assert await offene_arten() == ["verlegung_offen"]
+
+    resp = await test_client.patch(
+        f"/planning/slots/{ursprung}",
+        json={"verlegung_geprueft": True},
+        headers=auth_lehrkraft,
+    )
+    assert resp.status_code == 200, resp.text
+    assert await offene_arten() == []
+
+    # Quittieren ist keine Verschiebung: der Inhalt bleibt am Ursprung.
+    assert _leses_thema(sync_conn, ursprung) == "Mittelwert"

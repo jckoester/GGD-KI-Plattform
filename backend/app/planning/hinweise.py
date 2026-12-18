@@ -76,7 +76,8 @@ def stundenplan_hinweise(slots: Iterable) -> list[Stundenplanhinweis]:
                          "in der Planung.",
                     **basis,
                 ))
-            elif inhalt and not ausfall_modul.hat_inhalt(ziel) and ziel.kategorie not in NICHT_GEHALTEN:
+            elif (inhalt and not s.verlegung_geprueft and not ausfall_modul.hat_inhalt(ziel)
+                  and ziel.kategorie not in NICHT_GEHALTEN):
                 hinweise.append(Stundenplanhinweis(
                     art=VERLEGUNG_OFFEN,
                     text=f"Verlegt auf {_tag(ziel.date)}, {ziel.start_period}. Stunde. "

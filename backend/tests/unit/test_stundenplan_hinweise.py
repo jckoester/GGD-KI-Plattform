@@ -4,7 +4,7 @@ Die Hinweise ergeben sich aus dem Zustand der Termine. Diese Tests prüfen die R
 nicht die Datenbank: Erledigt die Lehrkraft etwas, muss der Hinweis verschwinden, und
 von Hand Eingetragenes gehört nicht in die Liste.
 """
-from datetime import date
+from datetime import date, timedelta
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -20,11 +20,11 @@ TAG = date(2027, 3, 10)
 
 
 def termin(sp=1, *, kategorie="unterricht", source="import", anpassung=False, thema=None,
-           verlegt_auf=None, tag=TAG):
+           verlegt_auf=None, tag=TAG, geprueft=False):
     return SimpleNamespace(
         id=uuid4(), group_id=1, date=tag, start_period=sp, kategorie=kategorie,
         source=source, anpassung_noetig=anpassung, thema=thema, ue_node_id=None,
-        stunde_node_id=None, verlegt_auf_slot_id=verlegt_auf,
+        stunde_node_id=None, verlegt_auf_slot_id=verlegt_auf, verlegung_geprueft=geprueft,
     )
 
 
@@ -45,6 +45,15 @@ def test_verlegung_mit_inhalt_am_ursprung_zeigt_den_zieltermin():
     (h,) = stundenplan_hinweise([ursprung, ziel])
     assert h.art == VERLEGUNG_OFFEN
     assert h.ziel_id == ziel.id and h.ziel_datum == ziel.date and h.ziel_start_period == 4
+
+
+def test_verlegung_mit_inhalt_verschwindet_erst_nach_pruefung_durch_die_lehrkraft():
+    ziel = termin(sp=4, tag=TAG + timedelta(days=1))
+    ursprung = termin(kategorie="verlegt", thema="Bruchrechnung", verlegt_auf=ziel.id)
+    assert [h.art for h in stundenplan_hinweise([ursprung, ziel])] == [VERLEGUNG_OFFEN]
+
+    geprueft = termin(kategorie="verlegt", thema="Bruchrechnung", verlegt_auf=ziel.id, geprueft=True)
+    assert stundenplan_hinweise([geprueft, ziel]) == []
 
 
 def test_verlegung_ist_erledigt_sobald_der_inhalt_am_ziel_steht():

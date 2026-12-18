@@ -566,10 +566,11 @@
     }
   }
 
-  async function verlegungHinweisEntfallen(h) {
+  /** „Geprüft, passt so“: die Lehrkraft bestätigt, dass am alten Termin nichts mehr zu tun ist. */
+  async function verlegungHinweisGeprueft(h) {
     verlegungHinweis = null
     try {
-      await updateSlot(h.slot_id, { anpassung_noetig: false })
+      await updateSlot(h.slot_id, { verlegung_geprueft: true })
       await refreshVomServer()
     } catch (e) {
       error = e.message
@@ -1174,7 +1175,7 @@
   hinweis={verlegungHinweis}
   assistentHref={verlegungHinweis ? hinweisLink(verlegungHinweis) : null}
   onVerschieben={verlegungHinweisVerschieben}
-  onEntfallen={verlegungHinweisEntfallen}
+  onGeprueft={verlegungHinweisGeprueft}
   onClose={() => { verlegungHinweis = null }}
 />
 

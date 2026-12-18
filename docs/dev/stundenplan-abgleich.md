@@ -40,7 +40,7 @@ Hinweis sichtbar (Entscheidung „nur melden“, 16.12.2026).
 | Art | Bedingung | Oberfläche |
 |---|---|---|
 | `ausfall_offen` | Ausfall, Anpassung nötig, Inhalt am Termin | Knopf „Inhalte klären (Assistent)“ |
-| `verlegung_offen` | Ursprung `verlegt` mit Inhalt, Ziel leer und nicht ausgefallen | Knopf „Verlegung übernehmen (Assistent)“ |
+| `verlegung_offen` | Ursprung `verlegt` aus dem Import mit Inhalt, Ziel leer, nicht ausgefallen und nicht `verlegung_geprueft` | Dialog mit „Inhalte verschieben“, „Inhalte anpassen (Assistent)“, „Geprüft, passt so“ |
 | `verlegung_ohne_ziel` | Ursprung `verlegt`, Ziel fehlt in der Planung | nur Text |
 | `zurueckgenommen` | Unterricht, Anpassung nötig, Inhalt am Termin | Knopf „Geprüft“ (setzt `anpassung_noetig` zurück) |
 
@@ -83,6 +83,7 @@ Inhalt nicht; dafür bleibt `plan_umbauen` zuständig.
 
 ## Bekannte Grenzen (Stand 0.93.0)
 
+- **Quittieren einer Verlegung** setzt `lesson_slots.verlegung_geprueft` (Migration 0128, Feld in `SlotUpdate`). Das ist eine eigene Entscheidung der Lehrkraft; `anpassung_noetig` taugt dafür nicht, weil der Abgleich es bei Verlegungen selbst auf „nein“ setzt. Von Hand eingetragene Verlegungen stehen nicht in der Hinweisliste (`source = 'manual'`).
 - **Inhalte wandern über zwei Wege.** Der Knopf „Inhalte verschieben“ im Verlegungs-Dialog ruft
   `POST /planning/slots/{id}/inhalt-verschieben` auf; dahinter steht die Operation `move_content` (Snapshot,
   Undo, Anpassungsbedarf am Ursprung wird abgeräumt). Eine Verlegung von Hand trägt nur den Fakt ein, nicht

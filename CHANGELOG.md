@@ -12,7 +12,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Wochenmuster: Eine Lerngruppe lässt sich einer eigenen Gruppe zuordnen. Die Zuordnung gilt bei jedem Abgleich.
 - Ausfall selbst eintragen und zurücknehmen (⋯ an der Zeile, für eine Stunde oder einen ganzen Tag).
 - Verlegung von Hand eintragen (⋯ „Verlegen …“) und zusätzliche Stunde anlegen („+ Stunde“).
-- Der Hinweis „Verlegung mit Inhalt“ öffnet einen Dialog mit dem Knopf „Inhalte verschieben“ und eigenem Assistenten-Knopf.
+- Der Hinweis „Verlegung mit Inhalt“ öffnet einen Dialog: „Inhalte verschieben“, „Inhalte anpassen (Assistent)“ und „Geprüft, passt so“. Erst das Quittieren nimmt den Hinweis weg.
 - Programme (MCP): `abgleich_lesen`; `ausfall_eintragen`, `ausfall_zuruecknehmen`, `verlegung_eintragen` und `zusatztermin_anlegen`, alle mit `rueckgaengig`.
 
 ### Geändert
@@ -23,7 +23,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ### Nach dem Update
 
-- Keine Handarbeit. Die Migrationen 0126 und 0127 laufen automatisch.
+- Keine Handarbeit. Die Migrationen 0126 bis 0128 laufen automatisch.
 
 ## [0.92.0] – 2026-12-16
 

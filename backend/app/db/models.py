@@ -1976,6 +1976,13 @@ class LessonSlot(Base):
     verlegt_auf_slot_id: Mapped[Optional[UUIDType]] = mapped_column(
         ForeignKey("lesson_slots.id", ondelete="SET NULL"), nullable=True
     )
+    # Die Lehrkraft hat am Ursprung einer Verlegung geprüft: „Geprüft, passt so“. Solange
+    # das nicht gesetzt ist, meldet der Hinweis „Verlegung offen“, sofern Inhalt geblieben
+    # ist. Das ist eine eigene Entscheidung und nicht `anpassung_noetig`, das der Abgleich
+    # bei Verlegungen selbst auf „nein“ setzt.
+    verlegung_geprueft: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, server_default=text("false")
+    )
     nachbereitet_at: Mapped[Optional[datetime]] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )

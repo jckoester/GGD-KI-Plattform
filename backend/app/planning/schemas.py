@@ -128,6 +128,7 @@ class SlotUpdate(BaseModel):
     note: Optional[str] = None
     pinned: Optional[bool] = None
     anpassung_noetig: Optional[bool] = None
+    verlegung_geprueft: Optional[bool] = None
     ue_node_id: Optional[UUID] = None
     stunde_node_id: Optional[UUID] = None
     start_period: Optional[int] = None
