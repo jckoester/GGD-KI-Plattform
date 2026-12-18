@@ -751,6 +751,48 @@ async def unpark_eintrag(
     return {"ok": True}
 
 
+class VerlegtInhaltRequest(BaseModel):
+    to_slot_id: UUID
+
+
+@router.post("/slots/{slot_id}/inhalt-verschieben", response_model=dict)
+async def verlegten_inhalt_verschieben(
+    slot_id: UUID,
+    payload: VerlegtInhaltRequest,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Verschiebt den Inhalt einer verlegten Stunde auf deren neuen Termin.
+
+    Gegenstück zum Assistenten-Knopf im Verlegungs-Hinweis, ohne Chat: Die Operation
+    `move_content` leert die Ursprungsstunde, setzt den Inhalt auf den leeren Zieltermin
+    und räumt den Anpassungsbedarf ab — mit Snapshot und Undo wie jede Planänderung.
+    Das Ziel muss ein leerer Termin derselben Gruppe sein; sonst 409.
+    """
+    slot = await db.get(LessonSlot, slot_id)
+    if slot is None:
+        raise HTTPException(status_code=404, detail="Stunde nicht gefunden")
+
+    await require_group_teacher(slot.group_id, user, db)
+
+    ergebnis = await apply_operations(
+        db,
+        slot.group_id,
+        parse_operations([
+            {
+                "op": "move_content",
+                "from_slot_id": str(slot_id),
+                "to_slot_id": str(payload.to_slot_id),
+            }
+        ]),
+        summary="Inhalte der verlegten Stunde verschoben",
+        created_by=user.sub,
+    )
+    if ergebnis.errors:
+        raise HTTPException(status_code=409, detail=" · ".join(ergebnis.errors))
+    return {"ok": True}
+
+
 @router.delete("/parkplatz/{parkplatz_id}", response_model=dict)
 async def delete_parkplatz_eintrag(
     parkplatz_id: UUID,

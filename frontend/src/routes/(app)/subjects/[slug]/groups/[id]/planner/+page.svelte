@@ -24,6 +24,7 @@
     nimmAusfallZurueck,
     setzeVerlegung,
     legeZusatztermin,
+    verlegtenInhaltVerschieben,
   } from '$lib/api.js'
   import SubjectIcon from '$lib/components/SubjectIcon.svelte'
   import ErrorBanner from '$lib/components/ErrorBanner.svelte'
@@ -551,6 +552,17 @@
       await refreshVomServer()
     } catch (e) {
       zusatzFehler = e.message
+    }
+  }
+
+  /** Inhalt der verlegten Stunde auf den neuen Termin — ohne Assistent. Der Server räumt den Hinweis ab. */
+  async function verlegungHinweisVerschieben(h) {
+    verlegungHinweis = null
+    try {
+      await verlegtenInhaltVerschieben(h.slot_id, h.ziel_id)
+      await refreshVomServer()
+    } catch (e) {
+      error = e.message
     }
   }
 
@@ -1161,6 +1173,7 @@
   open={!!verlegungHinweis}
   hinweis={verlegungHinweis}
   assistentHref={verlegungHinweis ? hinweisLink(verlegungHinweis) : null}
+  onVerschieben={verlegungHinweisVerschieben}
   onEntfallen={verlegungHinweisEntfallen}
   onClose={() => { verlegungHinweis = null }}
 />

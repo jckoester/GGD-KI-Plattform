@@ -83,8 +83,10 @@ Inhalt nicht; dafür bleibt `plan_umbauen` zuständig.
 
 ## Bekannte Grenzen (Stand 0.93.0)
 
-- **Inhalte bewegt die Oberfläche nur über den Assistenten.** Eine Verlegung von Hand trägt den Fakt
-  ein, nicht den Stoff; der Stoff wandert im Assistenten oder per Hand.
+- **Inhalte wandern über zwei Wege.** Der Knopf „Inhalte verschieben“ im Verlegungs-Dialog ruft
+  `POST /planning/slots/{id}/inhalt-verschieben` auf; dahinter steht die Operation `move_content` (Snapshot,
+  Undo, Anpassungsbedarf am Ursprung wird abgeräumt). Eine Verlegung von Hand trägt nur den Fakt ein, nicht
+  den Stoff. Der Assistent bleibt daneben für Fälle, in denen der Stoff umgebaut werden soll.
 - **Zurücknahme eines von Hand eingetragenen Ausfalls** lässt `source = 'manual'` am Slot stehen; der
   Abgleich meldet danach nur noch. Offen, nicht entschieden.
 - **`zurueckgenommen`** liest `anpassung_noetig` an Unterrichtsslots. Andere Abläufe (Verschieben,

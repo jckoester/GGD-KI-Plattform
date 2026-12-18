@@ -3091,6 +3091,18 @@ export async function setzeVerlegung({ ursprung_id, ziel_datum, ziel_start_perio
     return res.json()
 }
 
+/** Den Inhalt einer verlegten Stunde auf deren neuen Termin verschieben (ohne Assistent). */
+export async function verlegtenInhaltVerschieben(slotId, toSlotId) {
+    const res = await fetch(`${BASE}/planning/slots/${slotId}/inhalt-verschieben`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_slot_id: toSlotId }),
+    })
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Die Inhalte konnten nicht verschoben werden')
+    return res.json()
+}
+
 /** Eine zusätzliche Stunde anlegen, die der Stundenplan nicht kennt — leer. */
 export async function legeZusatztermin({ groupId, datum, start_period, notiz = null }) {
     const res = await fetch(`${BASE}/planning/extra-slots`, {

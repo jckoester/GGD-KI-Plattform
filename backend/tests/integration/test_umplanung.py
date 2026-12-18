@@ -267,3 +267,54 @@ async def test_stundenplan_hinweise_nur_fuer_eigene_gruppen(
     fremd = await test_client.get(f"/planning/groups/{GRUPPE}/stundenplan-hinweise",
                                   headers={"Cookie": f"session={token}"})
     assert fremd.status_code == 403, fremd.text
+
+
+async def test_verlegten_inhalt_ohne_assistent_verschieben(
+    test_client, auth_lehrkraft, sync_conn
+):
+    ursprung = _slot(sync_conn, thema="Prozentrechnung")
+    ziel_datum = DATUM + timedelta(days=2)
+    resp = await test_client.post(
+        "/planning/transfers",
+        json={"ursprung_id": str(ursprung), "ziel_datum": ziel_datum.isoformat(),
+              "ziel_start_period": 3},
+        headers=auth_lehrkraft,
+    )
+    assert resp.status_code == 201, resp.text
+    ziel_id = resp.json()["ziel_id"]
+
+    resp = await test_client.post(
+        f"/planning/slots/{ursprung}/inhalt-verschieben",
+        json={"to_slot_id": ziel_id},
+        headers=auth_lehrkraft,
+    )
+    assert resp.status_code == 200, resp.text
+
+    _, _, anpassung, _, _, _, _ = _lese(sync_conn, ursprung)
+    assert anpassung is False
+    thema_ursprung = _leses_thema(sync_conn, ursprung)
+    thema_ziel = _leses_thema(sync_conn, ziel_id)
+    assert thema_ursprung is None
+    assert thema_ziel == "Prozentrechnung"
+
+
+async def test_verschieben_auf_belegten_termin_wird_abgewiesen(
+    test_client, auth_lehrkraft, sync_conn
+):
+    ursprung = _slot(sync_conn, thema="Dreisatz", sp=5)
+    belegt = _slot(sync_conn, thema="Anderes", sp=6)
+    resp = await test_client.post(
+        f"/planning/slots/{ursprung}/inhalt-verschieben",
+        json={"to_slot_id": str(belegt)},
+        headers=auth_lehrkraft,
+    )
+    assert resp.status_code == 409, resp.text
+    assert _leses_thema(sync_conn, ursprung) == "Dreisatz"
+    assert _leses_thema(sync_conn, belegt) == "Anderes"
+
+
+def _leses_thema(conn, sid):
+    conn.rollback()
+    with conn.cursor() as cur:
+        cur.execute("SELECT thema FROM lesson_slots WHERE id = %s", (str(sid),))
+        return cur.fetchone()[0]

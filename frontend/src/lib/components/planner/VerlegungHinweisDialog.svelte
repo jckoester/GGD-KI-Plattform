@@ -10,6 +10,7 @@
     open = false,
     hinweis = null,
     assistentHref = null,
+    onVerschieben,
     onEntfallen,
     onClose,
     fokusZurueck = null,
@@ -27,6 +28,10 @@
     </p>
 
     <div class="flex flex-col gap-2 mb-4">
+      <button
+        onclick={() => onVerschieben(hinweis)}
+        class="px-4 py-2 text-sm rounded-lg font-medium bg-primary dark:bg-primary-dark text-on-fill hover:opacity-90 transition-opacity"
+      >Inhalte verschieben</button>
       {#if assistentHref}
         <a
           href={assistentHref}
