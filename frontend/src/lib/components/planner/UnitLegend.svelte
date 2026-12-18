@@ -8,6 +8,7 @@
     onEditUnit = null,
     onSelectUnit = null,
     onCopyUnit = null,
+    onCreateStunde = null,
   } = $props()
 
   function balanceForUnit(unitId) {
@@ -45,6 +46,15 @@
             <span class="font-medium">{balance.stunden_unzugewiesen}</span> nicht zugewiesen
           </span>
         {/if}
+      {/if}
+      {#if onCreateStunde}
+        <button
+          onclick={onCreateStunde}
+          title="Eine Stunde anlegen, die der Stundenplan nicht kennt"
+          class="px-2.5 py-1 rounded-md text-xs font-medium knopf-zweit"
+        >
+          + Stunde
+        </button>
       {/if}
       <button
         onclick={onCreateUnit}

@@ -11,6 +11,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Verlegte Stunden tragen im Planer die Marke „Verlegt“ und lassen sich nicht verschieben.
 - Wochenmuster: Eine Lerngruppe lässt sich einer eigenen Gruppe zuordnen. Die Zuordnung gilt bei jedem Abgleich.
 - Ausfall selbst eintragen und zurücknehmen (⋯ an der Zeile, für eine Stunde oder einen ganzen Tag).
+- Verlegung von Hand eintragen (⋯ „Verlegen …“) und zusätzliche Stunde anlegen („+ Stunde“).
+- Der Hinweis „Verlegung mit Inhalt“ öffnet einen Dialog mit eigenem Assistenten-Knopf.
 - Programme (MCP): `abgleich_lesen`; `ausfall_eintragen`, `ausfall_zuruecknehmen`, `verlegung_eintragen` und `zusatztermin_anlegen`, alle mit `rueckgaengig`.
 
 ### Geändert

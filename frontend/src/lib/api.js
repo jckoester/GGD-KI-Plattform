@@ -3079,6 +3079,30 @@ export async function setWeekPattern(groupId, halbjahr, patterns) {
 // zweite Halbjahr, das zu Schuljahresbeginn aus dem Raster des ersten entsteht.
 // `dryRun` rechnet nur: Wie viele Stunden würden umgehängt, wie viele lägen danach auf
 // dem Parkplatz? Ohne diese Zahlen ist die Rückfrage vor dem Neuaufbau eine Zumutung.
+/** Eine Verlegung von Hand eintragen: die Stunde entfällt, der Zieltermin nimmt sie auf. */
+export async function setzeVerlegung({ ursprung_id, ziel_datum, ziel_start_period, notiz = null }) {
+    const res = await fetch(`${BASE}/planning/transfers`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ursprung_id, ziel_datum, ziel_start_period, notiz }),
+    })
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Die Verlegung konnte nicht eingetragen werden')
+    return res.json()
+}
+
+/** Eine zusätzliche Stunde anlegen, die der Stundenplan nicht kennt — leer. */
+export async function legeZusatztermin({ groupId, datum, start_period, notiz = null }) {
+    const res = await fetch(`${BASE}/planning/extra-slots`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ group_id: groupId, datum, start_period, notiz }),
+    })
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Die Stunde konnte nicht angelegt werden')
+    return res.json()
+}
+
 export async function generateSlots(groupId, halbjahr, regenerate = false, vorlaeufig = false, dryRun = false) {
     const res = await fetch(`${BASE}/planning/groups/${groupId}/slots/generate`, {
         method: 'POST',

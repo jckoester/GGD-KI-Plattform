@@ -24,6 +24,7 @@
         onAusfallTag = null,
         onAusfallZurueck = null,
         onAusfallWeg = null,
+        onVerlegen = null,
         // Thema des Jahresverlaufsplans je Woche (BD Teil B): {'2026-W38': {nr, titel, puffer, farbe}}
         wochenThemen = {},
     } = $props();
@@ -208,6 +209,7 @@
                             {onAusfallTag}
                             {onAusfallZurueck}
                             {onAusfallWeg}
+                            {onVerlegen}
                         />
                     {:else}
                         <SpecialDayRow

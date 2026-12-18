@@ -64,7 +64,9 @@ Kontolöschung entfernt, `test_doku_deckt_wirklichkeit.py` und die Betriebsdoku 
 ## Umplanung
 
 Oberfläche: Ausfall `POST /planning/absences` (Rücknahme `DELETE /planning/absences`), Verlegung
-`POST /planning/transfers`, Zusatztermin `POST /planning/extra-slots`. MCP: `ausfall_eintragen`,
+`POST /planning/transfers` (Menü „Verlegen …“, `VerlegungDialog.svelte`), Zusatztermin
+`POST /planning/extra-slots` (Kopfzeile „+ Stunde“, `ZusatzterminDialog.svelte`). Der Hinweis
+„Verlegung mit Inhalt“ öffnet `VerlegungHinweisDialog.svelte`; dort steht der Assistent als eigener Knopf. MCP: `ausfall_eintragen`,
 `ausfall_zuruecknehmen`, `verlegung_eintragen`, `zusatztermin_anlegen`; jede Änderung legt einen
 Snapshot mit Herkunft `mcp` an, `rueckgaengig` nimmt sie zurück.
 
@@ -81,8 +83,8 @@ Inhalt nicht; dafür bleibt `plan_umbauen` zuständig.
 
 ## Bekannte Grenzen (Stand 0.93.0)
 
-- **Kein Oberflächenknopf für eine Verlegung oder einen zusätzlichen Termin.** Die Hinweisliste führt
-  bei Verlegungen in den Assistenten. Den Zusatztermin legen nur MCP und Assistent an.
+- **Inhalte bewegt die Oberfläche nur über den Assistenten.** Eine Verlegung von Hand trägt den Fakt
+  ein, nicht den Stoff; der Stoff wandert im Assistenten oder per Hand.
 - **Zurücknahme eines von Hand eingetragenen Ausfalls** lässt `source = 'manual'` am Slot stehen; der
   Abgleich meldet danach nur noch. Offen, nicht entschieden.
 - **`zurueckgenommen`** liest `anpassung_noetig` an Unterrichtsslots. Andere Abläufe (Verschieben,
