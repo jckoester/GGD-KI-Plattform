@@ -3,6 +3,26 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
+## [0.93.0] – 2026-12-18
+
+### Neu
+
+- Planer: „Was der Stundenplan geändert hat“ zeigt je Termin die offenen Folgen des Abgleichs: Ausfall mit Inhalt, Verlegung mit Inhalt, zurückgenommene Meldung.
+- Verlegte Stunden tragen im Planer die Marke „Verlegt“ und lassen sich nicht verschieben.
+- Wochenmuster: Eine Lerngruppe lässt sich einer eigenen Gruppe zuordnen. Die Zuordnung gilt bei jedem Abgleich.
+- Ausfall selbst eintragen und zurücknehmen (⋯ an der Zeile, für eine Stunde oder einen ganzen Tag).
+- Programme (MCP): `abgleich_lesen`; `ausfall_eintragen`, `ausfall_zuruecknehmen`, `verlegung_eintragen` und `zusatztermin_anlegen`, alle mit `rueckgaengig`.
+
+### Geändert
+
+- Der Abgleich setzt bei einer Verlegung die alte Stunde auf „Verlegt“, nicht auf „Ausfall“.
+- Ein von Hand eingetragener Ausfall bleibt beim Abgleich stehen; eine spätere Meldung erscheint als Hinweis.
+- Die Ausfall-Zeile zeigt, woher der Ausfall stammt: Stundenplan, du oder der Assistent.
+
+### Nach dem Update
+
+- Keine Handarbeit. Die Migrationen 0126 und 0127 laufen automatisch.
+
 ## [0.92.0] – 2026-12-16
 
 ### Neu

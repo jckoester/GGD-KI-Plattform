@@ -199,6 +199,21 @@ nichts zu übernehmen, kommt kein Dialog, nur die Meldung.
 Darunter steht, wann zuletzt abgeglichen wurde. War der letzte automatische Lauf gestört,
 siehst du auch das.
 
+### Was der Stundenplan geändert hat
+
+Im Planer deiner Gruppe steht oben die Liste **„Was der Stundenplan geändert hat“**. Sie zeigt,
+was in deiner Planung nach einem Abgleich noch offen ist, je Termin:
+
+- **Ausfall mit Inhalt:** Die Stunde fällt aus und war geplant. Der Knopf **„Inhalte klären
+  (Assistent)“** öffnet den Chat mit einer vorbereiteten Frage zu diesem Tag.
+- **Verlegung mit Inhalt:** Die Inhalte stehen noch an der alten Stunde, der neue Termin ist leer.
+  Der Knopf **„Verlegung übernehmen (Assistent)“** öffnet den Chat mit einer vorbereiteten Frage.
+- **Zurückgenommene Meldung:** Der Stundenplan hat eine frühere Meldung zurückgenommen. Mit
+  **„Geprüft“** bestätigst du, dass der Inhalt noch stimmt.
+
+Die Liste verschwindet von einem Termin, sobald du erledigt hast, was dort offen war. Gespeichert
+wird dafür nichts. Die Plattform benachrichtigt niemanden: Die Liste steht nur hier im Planer.
+
 ---
 
 ## Was die Übernahme nicht tut
@@ -259,6 +274,12 @@ der Verschiebe-Assistent nicht. Den Weg findest du nach dem Übernehmen in der J
 War an der entfallenen Stunde etwas geplant, steht an ihrer Zeile **„Geplante Inhalte:
 entfallen lassen · verschieben · umplanen“**. **„verschieben“** öffnet den Assistenten, der den
 Stoff auf den neuen Termin bringt ([Was mit den Inhalten geschieht](unterrichtsplanung.md#was-mit-den-inhalten-geschieht)).
+Schneller geht es über die Liste **„Was der Stundenplan geändert hat“** im Planer
+([siehe oben](#was-der-stundenplan-geändert-hat)).
+
+Die entfallene Stunde trägt im Planer die Marke **„Verlegt“**. Ihre Zeile ist blass und sagt
+„Findet an einem anderen Termin statt“; sie lässt sich nicht verschieben. Am Zieltermin steht
+die Stunde ganz normal.
 
 ---
 

@@ -213,7 +213,13 @@ die Cron-Überwachung täglich, obwohl nichts zu tun ist. Die Fehlschläge stehe
 ### Was der Abgleich ändert — und was nicht
 
 **Er ändert** die Kategorie vorhandener Slots (`unterricht` → `ausfall` / `vertretung` /
-`pruefung`) und setzt bei Ausfall und Vertretung das Kennzeichen „Anpassung nötig".
+`pruefung`) und setzt bei Ausfall und Vertretung das Kennzeichen „Anpassung nötig". Bei einer
+Verlegung erhält der Ursprung die Kategorie `verlegt` und verweist auf den Zieltermin
+(`verlegt_auf_slot_id`, Migration 0126).
+
+**Er ändert keinen von Hand eingetragenen Ausfall.** Ein Ausfall, den eine Lehrkraft selbst
+eingetragen hat (`source = 'manual'`), bleibt stehen. Meldet der Stundenplan später dieselbe
+Stunde, erscheint das nur als Hinweis in der Planung der Lehrkraft.
 
 **Er legt fehlende Slots an** — seit 09/2026. Kennt der Stundenplan Unterricht, für den die
 Jahresplanung keinen Termin hat, entsteht dieser Termin mit `source='import'`, der
@@ -335,7 +341,10 @@ Abgleich meldet unbekannte Kürzel mit Häufigkeit.
 
 **Gruppe wird als `mehrdeutig` gemeldet** — es gibt Basis- und Leistungskurs desselben
 Fachs, aber die vorhandene Gruppe trägt die Kursart nicht im Namen. Die Plattform rät hier
-bewusst nicht; Gruppe umbenennen.
+bewusst nicht. Die Lehrkraft ordnet die Lerngruppe im Wochenmuster ihrer Gruppe selbst zu
+(„Zuordnung wählen“). Die Wahl wird in der Tabelle `calendar_group_mapping` gespeichert und
+gilt bei jedem späteren Abgleich, ohne erneutes Raten. Eine gespeicherte Zuordnung hebt die
+Lehrkraft im selben Dialog wieder auf. Umbenennen ist dafür nicht mehr nötig.
 
 ---
 

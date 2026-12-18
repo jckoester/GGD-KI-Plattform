@@ -102,6 +102,7 @@ cd frontend && npm install && npm run dev
 
 ### Schnittstellen
 
+- [Stundenplan-Abgleich in Lehrkraft-Hand](stundenplan-abgleich.md) — Fakt und Folge, Verlegung, Hinweisliste im Planer, Zuordnung der Lerngruppen, Umplanungs-Dienst, bekannte Grenzen (seit 0.93)
 - [MCP-Server für KI-Abos](mcp.md) — Aufbau, Schutzschichten, neun lesende Werkzeuge, OAuth-Autorisierungsserver (seit 0.55), Wächter, Tests (seit 0.54)
 - [Curriculum aus YAML importieren](curriculum-yaml-import.md) — Format, Bereinigung und Grenzen, Entwurfsmodus des Imports, Vorschau im Savepoint, Endpunkte, MCP-Prüfung (seit 0.56)
 

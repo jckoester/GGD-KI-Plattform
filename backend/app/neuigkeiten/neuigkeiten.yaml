@@ -865,3 +865,15 @@
     wählst du eine beschlossene Variante für deine Gruppe; ohne Wahl gilt die Standardvariante. Der
     Vergleich zeigt die Varianten Woche für Woche.
   link: /help/jahresverlaufsplan
+
+- id: "0.93-stundenplan-abgleich"
+  version: "0.93.0"
+  datum: 2026-12-18
+  rollen: [teacher]
+  titel: "Stundenplan-Abgleich: was offen ist"
+  text: >-
+    Im Planer deiner Gruppe steht oben, was der Stundenplan geändert hat und was du noch klären
+    musst: ein Ausfall oder eine Verlegung mit Inhalt, eine zurückgenommene Meldung. Verlegte
+    Stunden sind als „Verlegt“ markiert. Im Wochenmuster ordnest du eine Lerngruppe deiner Gruppe
+    zu; die Zuordnung bleibt gespeichert.
+  link: /help/stundenplan
