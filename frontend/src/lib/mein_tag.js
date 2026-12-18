@@ -9,6 +9,7 @@
 /** Kategorien, die eine Stunde als besonders kennzeichnen. */
 const KENNZEICHEN = {
     ausfall: "Ausfall",
+    verlegt: "Verlegt",
     vertretung: "Vertretung",
     pruefung: "Klassenarbeit",
     puffer: "Puffer",
@@ -255,7 +256,7 @@ export function plannerLink(s) {
  * entscheidet die Kachel: ohne Kandidaten kein Symbol in jeder Zeile.
  */
 export function zeigtAssistent(s) {
-    return !!s?.slot_id && !!s?.group_id && s.kategorie !== "ausfall"
+    return !!s?.slot_id && !!s?.group_id && s.kategorie !== "ausfall" && s.kategorie !== "verlegt"
 }
 
 /**

@@ -2906,6 +2906,13 @@ export async function getPlanningOverhang(groupId) {
     return res.json()
 }
 
+/** Was der Stundenplan-Abgleich in dieser Gruppe gemeldet hat und noch offen ist (Schritt 5). */
+export async function getStundenplanHinweise(groupId) {
+    const res = await fetch(`${BASE}/planning/groups/${groupId}/stundenplan-hinweise`, { credentials: 'include' })
+    if (!res.ok) return []
+    return res.json()
+}
+
 export async function updateSlot(slotId, updates) {
     const res = await fetch(`${BASE}/planning/slots/${slotId}`, {
         method: 'PATCH',

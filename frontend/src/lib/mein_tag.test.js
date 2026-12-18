@@ -294,3 +294,13 @@ describe("zeigtAssistent", () => {
         expect(zeigtAssistent(null)).toBe(false)
     })
 })
+
+describe("verlegte Stunde", () => {
+    it("trägt das Kennzeichen Verlegt", () => {
+        expect(kennzeichen({ kategorie: "verlegt" })).toBe("Verlegt")
+    })
+
+    it("bietet keinen Assistenten an — die Stunde findet hier nicht statt", () => {
+        expect(zeigtAssistent({ slot_id: "s", group_id: 1, kategorie: "verlegt" })).toBe(false)
+    })
+})

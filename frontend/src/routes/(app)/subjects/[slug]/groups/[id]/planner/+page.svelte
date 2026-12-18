@@ -38,6 +38,8 @@
   import AusfallDialog from '$lib/components/planner/AusfallDialog.svelte'
   import PatternEditor from '$lib/components/planner/PatternEditor.svelte'
   import ReflowAssistbar from '$lib/components/planner/ReflowAssistbar.svelte'
+  import StundenplanHinweise from '$lib/components/planner/StundenplanHinweise.svelte'
+  import { getStundenplanHinweise } from '$lib/api.js'
   import Parkplatz from '$lib/components/planner/Parkplatz.svelte'
   import { getParkplatz, unparkEintrag } from '$lib/api.js'
   import { getSyncStatus } from '$lib/api.js'
@@ -158,6 +160,9 @@
   let restoringId = $state(null)
   let overhang = $state([])   // UP-6 Schritt 8: Überhang-Befunde für die Assistbar
   let reflowBanner = $state(null)  // UP-6 Schritt 6: Ausfall-mit-Inhalt → Verschiebe-Angebot
+  // Offene Folgen aus dem Stundenplan-Abgleich (Päckchen F, Schritt 5). Kein Speicher:
+  // die Liste ergibt sich aus den Terminen und wird beim Laden neu gelesen.
+  let stundenplanHinweise = $state([])
   // Was der letzte Neuaufbau ergeben hat — Sätze aus dem Umhängen (AP3/AP5).
   let umhaengen = $state(null)
   let parkplatz = $state({ items: [], ueberhang: [] })
@@ -175,6 +180,41 @@
       + `ohne Termin übrig geblieben. Bitte hilf mir, sie durch Kürzen oder Umplanen `
       + `wieder einzugliedern.`
     return neuerChatPfad({ groupId, faehigkeit: 'planning', frage: p })
+  }
+
+  // ── Stundenplan-Hinweise (Schritt 5) ───────────────────────────────────────
+  function ladeStundenplanHinweise() {
+    const id = groupId
+    getStundenplanHinweise(id)
+      .then((h) => { if (id === groupId) stundenplanHinweise = h })
+      .catch(() => { if (id === groupId) stundenplanHinweise = [] })
+  }
+
+  // Der Knopf je Hinweis: Inhalte klären bzw. Verlegung übernehmen — beide im Assistenten,
+  // mit Ursprung und Ziel schon im Satz. Den Verschiebe-Dialog bietet der Assistent an.
+  function hinweisLink(h) {
+    const fmt = (iso) => { const [, m, d] = iso.split('-'); return `${+d}.${+m}.` }
+    if (h.art === 'ausfall_offen') return reflowDeepLink({ date: h.datum })
+    if (h.art === 'verlegung_offen') {
+      const p = `Die Stunde am ${fmt(h.datum)}, ${h.start_period}. Stunde, ist auf den `
+        + `${fmt(h.ziel_datum)}, ${h.ziel_start_period}. Stunde, verlegt. Bitte hilf mir, `
+        + `die geplanten Inhalte vom ${fmt(h.datum)} auf den ${fmt(h.ziel_datum)} zu verschieben — `
+        + `mit Unterrichtseinheit und Stundenentwurf, nicht nur dem Thema.`
+      return neuerChatPfad({ groupId, faehigkeit: 'planning', frage: p })
+    }
+    return null
+  }
+
+  // „Geprüft": Der Stundenplan hat eine Rücknahme gemeldet, die Lehrkraft hat den Termin
+  // angesehen. Das Feld räumt den Hinweis ab.
+  async function hinweisErledigt(h) {
+    try {
+      await updateSlot(h.slot_id, { anpassung_noetig: false })
+    } catch (e) {
+      patchError = e.message
+      return
+    }
+    ladeStundenplanHinweise()
   }
 
   function reflowDeepLink(b) {
@@ -258,6 +298,7 @@
       overview = data
       slots = [...data.slots]
       getPlanningOverhang(groupId).then((f) => { overhang = f }).catch(() => { overhang = [] })
+      ladeStundenplanHinweise()
       // Geparktes überlebt die Sitzung — es muss beim Öffnen sichtbar sein, nicht
       // erst nach dem nächsten Neuaufbau.
       ladeParkplatz()
@@ -297,6 +338,7 @@
     try {
       const updated = await updateSlot(slotId, updates)
       slots[idx] = updated
+      if ('kategorie' in updates) ladeStundenplanHinweise()
       // Ausfall einer Stunde mit Inhalt → Verschiebe-Dialog anbieten (UP-6 Schritt 6).
       if (updates.kategorie === 'ausfall'
           && (prev.ue_node_id || prev.stunde_node_id || prev.thema)) {
@@ -494,6 +536,7 @@
     const refreshed = await getPlanningOverview(groupId)
     overview = refreshed
     slots = refreshed.slots
+    ladeStundenplanHinweise()
   }
 
   async function onUnitCreated() {
@@ -885,6 +928,8 @@
     </div>
   </div>
 {/if}
+
+<StundenplanHinweise hinweise={stundenplanHinweise} hrefFuer={hinweisLink} onErledigt={hinweisErledigt} />
 
 <!-- Ansage für Screenreader: eine Region, die immer da ist — erst mit dem Text eingefügt, ginge sie
      oft verloren, zumal der Fokus gerade aus dem Dialog zurückspringt. -->

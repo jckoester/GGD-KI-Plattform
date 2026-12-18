@@ -758,6 +758,8 @@ def test_rueckname_eines_ausfalls_mit_inhalt_wird_gemeldet():
     )
     (aenderung,) = plan.wirksame_changes
     assert aenderung.nach_kategorie == "unterricht"
+    # Die Planung zeigt den Termin offen, bis die Lehrkraft ihn geprüft hat (Schritt 5).
+    assert aenderung.anpassung_noetig is True
     (hinweis,) = plan.conflicts
     assert hinweis.grund == "zurueckgenommen_mit_inhalt"
 

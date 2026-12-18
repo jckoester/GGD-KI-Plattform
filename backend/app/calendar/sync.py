@@ -520,8 +520,11 @@ def plan_sync(
                     # Der Kern der Begriffsklärung (§2.1): Ausfall UND Vertretung lassen
                     # das Stundenziel offen — beides fordert Umplanung an. Eine Verlegung
                     # am Ursprung nicht: Die Stunde wird am Ziel gehalten.
+                    # Rücknahme mit Inhalt (Szenario 4) bleibt offen, bis die Lehrkraft den
+                    # Termin geprüft hat: Die Hinweisliste im Planer liest genau dieses Feld.
                     anpassung_noetig=(
-                        not lesson.delivers_planned_content and ziel_hier != "verlegt"
+                        (not lesson.delivers_planned_content and ziel_hier != "verlegt")
+                        or (zurueckgenommen and slot.hat_inhalt)
                     ),
                     notiz=notiz,
                     external_uid=lesson.external_uid,

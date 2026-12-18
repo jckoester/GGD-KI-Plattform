@@ -2627,3 +2627,40 @@ async def ausfall_zuruecknehmen(
     except umplanung.UmplanungsFehler as fehler:
         raise HTTPException(fehler.status, fehler.detail) from None
     return AusfallRead(betroffen=ergebnis.betroffen, slot_ids=ergebnis.slot_ids)
+
+
+# ── Hinweise aus dem Stundenplan (Päckchen F, Schritt 5) ──────────────────────
+
+
+class StundenplanHinweisRead(BaseModel):
+    art: str
+    slot_id: UUID
+    datum: date
+    start_period: int
+    text: str
+    ziel_id: Optional[UUID] = None
+    ziel_datum: Optional[date] = None
+    ziel_start_period: Optional[int] = None
+
+
+@router.get("/groups/{group_id}/stundenplan-hinweise", response_model=list[StundenplanHinweisRead])
+async def stundenplan_hinweise_lesen(
+    group_id: int,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Was der Stundenplan-Abgleich in dieser Gruppe gemeldet hat und noch offen ist."""
+    from app.planning.hinweise import stundenplan_hinweise
+
+    await require_group_teacher(group_id, user, db)
+    slots = (
+        await db.execute(sa.select(LessonSlot).where(LessonSlot.group_id == group_id))
+    ).scalars().all()
+    return [
+        StundenplanHinweisRead(
+            art=h.art, slot_id=h.slot_id, datum=h.datum, start_period=h.start_period,
+            text=h.text, ziel_id=h.ziel_id, ziel_datum=h.ziel_datum,
+            ziel_start_period=h.ziel_start_period,
+        )
+        for h in stundenplan_hinweise(slots)
+    ]

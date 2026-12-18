@@ -246,3 +246,24 @@ async def test_ausfall_zuruecknehmen_nach_handeintrag(
     assert weg.json()["betroffen"] == 1
     kategorie, _, anpassung, _, _, _, _ = _lese(sync_conn, sid)
     assert (kategorie, anpassung) == ("unterricht", False)
+
+
+async def test_stundenplan_hinweise_nur_fuer_eigene_gruppen(
+    test_client, auth_lehrkraft, sync_conn, jwt_service
+):
+    """Der Hinweis aus dem Abgleich erscheint der Lehrkraft der Gruppe — einer fremden nicht."""
+    sid = _slot(sync_conn, kategorie="ausfall", thema="Titration", source="import")
+    with sync_conn.cursor() as cur:
+        cur.execute("UPDATE lesson_slots SET anpassung_noetig = true WHERE id = %s", (str(sid),))
+    sync_conn.commit()
+
+    resp = await test_client.get(f"/planning/groups/{GRUPPE}/stundenplan-hinweise",
+                                 headers=auth_lehrkraft)
+    assert resp.status_code == 200, resp.text
+    assert [h["art"] for h in resp.json()] == ["ausfall_offen"]
+    assert resp.json()[0]["slot_id"] == str(sid)
+
+    token, _ = jwt_service.issue(pseudonym=FREMD, roles=["teacher"], grade=None)
+    fremd = await test_client.get(f"/planning/groups/{GRUPPE}/stundenplan-hinweise",
+                                  headers={"Cookie": f"session={token}"})
+    assert fremd.status_code == 403, fremd.text

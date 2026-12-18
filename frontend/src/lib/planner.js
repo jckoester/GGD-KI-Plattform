@@ -89,6 +89,7 @@ export const KATEGORIE_LABELS = {
     pruefung: 'Prüfung',
     puffer: 'Puffer',
     ausfall: 'Ausfall',
+    verlegt: 'Verlegt',
     vertretung: 'Vertretung',
 }
 

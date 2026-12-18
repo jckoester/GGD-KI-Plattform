@@ -79,7 +79,7 @@
 
   // Drag & Drop
   function onDragStart(e) {
-    if (slot.pinned || slot.kategorie === 'ausfall') { e.preventDefault(); return }
+    if (slot.pinned || nichtVerschiebbar) { e.preventDefault(); return }
     e.dataTransfer.effectAllowed = 'move'
     e.dataTransfer.setData('text/plain', slot.id)
   }
@@ -156,9 +156,15 @@
   const herkunft = $derived(herkunftText(slot))
   const eigenerAusfall = $derived(darfZurueckgenommenWerden(slot))
 
+  // Ausfall und Verlegung: Die Stunde findet hier nicht statt. Inhalt zieht die Lehrkraft
+  // über den Assistenten um, nicht per Drag & Drop.
+  const nichtVerschiebbar = $derived(slot.kategorie === 'ausfall' || slot.kategorie === 'verlegt')
+
   const rowExtra = $derived(
     slot.kategorie === 'ausfall'
       ? `${dim('opacity-60')} planner-ausfall-band`
+      : slot.kategorie === 'verlegt'
+        ? dim('opacity-60')
       : slot.kategorie === 'pruefung'
         ? 'planner-pruefung-band'
         : slot.kategorie === 'puffer'
@@ -173,7 +179,7 @@
   role="none"
   data-slot={slot.id}
   class="{rowBase} {rowCols} {rowExtra} {popoverOpen ? 'z-30' : ''}"
-  draggable={!slot.pinned && slot.kategorie !== 'ausfall'}
+  draggable={!slot.pinned && !nichtVerschiebbar}
   ondragstart={onDragStart}
   ondragover={onDragOver}
   ondrop={onDrop}
@@ -264,6 +270,12 @@
     {#if herkunft}
       <div class="text-xs text-light-tx-2 dark:text-dark-tx-2 truncate mt-0.5">
         Ausfall {herkunft}
+      </div>
+    {/if}
+
+    {#if slot.kategorie === 'verlegt'}
+      <div class="text-xs text-light-tx-2 dark:text-dark-tx-2 truncate mt-0.5">
+        Findet an einem anderen Termin statt
       </div>
     {/if}
 
