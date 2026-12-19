@@ -3,11 +3,12 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
-## [Unveröffentlicht]
+## [0.94.0] – 2026-12-19
 
 ### Geändert
 
-- Admin-Oberfläche: verbliebene englische Wörter ersetzt (Statistik „Nachrichten“ und „Nutzerkreis“, „Letzte Anmeldung“, „Gestaltung“ bei den Export-Vorlagen); Rückmeldungen heißen in Oberfläche, Hilfe, „Meine Daten“ und der Benachrichtigungs-Mail einheitlich „Feedback“.
+- Admin-Oberfläche: verbliebene englische Wörter ersetzt (Statistik „Nachrichten“ und „Nutzerkreis“, „Letzte Anmeldung“, „Gestaltung“ bei den Export-Vorlagen).
+- Einheitliche Begriffe für alle: „Feedback“ statt „Rückmeldung“ (Oberfläche, Hilfe, „Meine Daten“, Benachrichtigungs-Mail), „Anmeldung“ statt „Login“, „Konto“ statt „Account“.
 - Zahlen an Admin-Einträgen einheitlich in Seitenleiste und Nutzermenü; die offenen Freigaben stehen jetzt auch im Nutzermenü.
 
 ### Behoben
