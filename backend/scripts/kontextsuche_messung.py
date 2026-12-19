@@ -93,9 +93,35 @@ def main() -> None:
     schueler = zeile[0]
     token = get_jwt_service().issue(pseudonym=schueler, roles=["student"], grade=args.stufe)[0]
 
+    # Seit 0.51 verwirft das Backend die Modellwahl von Schüler:innen im Assistenten-Chat
+    # (`wahl_im_assistenten`). Gemessen wird deshalb über das Modell des Assistenten selbst: je
+    # Arm umstellen, am Ende zurück (Befund BZ, 19.12.2026 — vorher lief jeder Arm auf dem Modell
+    # des Assistenten).
+    with conn.cursor() as cur:
+        cur.execute("SELECT model FROM assistants WHERE id = %s", (args.assistent,))
+        zeile = cur.fetchone()
+    if not zeile:
+        raise SystemExit(f"Assistent {args.assistent} fehlt.")
+    modell_vorher = zeile[0]
+
     ergebnisse: list[dict] = []
+    try:
+        _messen(conn, args, fragen, token, ergebnisse)
+    finally:
+        with conn.cursor() as cur:
+            cur.execute("UPDATE assistants SET model = %s WHERE id = %s", (modell_vorher, args.assistent))
+    fremd = [x for x in ergebnisse if x.get("modell_genutzt") and x["modell_genutzt"] != x["modell"]]
+    if fremd:
+        print(f"⚠️ {len(fremd)} Antworten kamen von einem anderen Modell als gemessen "
+              f"(z. B. {fremd[0]['modell_genutzt']} statt {fremd[0]['modell']}).", flush=True)
+    _auswerten(conn, args, fragen, schueler, ergebnisse)
+
+
+def _messen(conn, args, fragen: list[str], token: str, ergebnisse: list[dict]) -> None:
     with httpx.Client(base_url=args.basis, timeout=300.0, headers={"Cookie": f"session={token}"}) as client:
         for modell in args.modelle:
+            with conn.cursor() as cur:
+                cur.execute("UPDATE assistants SET model = %s WHERE id = %s", (modell, args.assistent))
             for frage in fragen:
                 for lauf in range(1, args.laeufe + 1):
                     try:
@@ -117,6 +143,8 @@ def main() -> None:
                     print(f"{modell:30} {frage[:40]:40} {lauf}  Suche {len(such)} · Angebot {angebot} · "
                           f"{'✓' if treffer else '✗'} · {_sek(e.get('t_ende'))}", flush=True)
 
+
+def _auswerten(conn, args, fragen: list[str], schueler: str, ergebnisse: list[dict]) -> None:
     # Kosten (das Backend trägt sie im Hintergrund nach), dann aufräumen.
     ids = [r["konversation"] for r in ergebnisse if r.get("konversation")]
     ende = time.monotonic() + 60

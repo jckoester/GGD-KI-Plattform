@@ -240,7 +240,8 @@ def block(gid: int) -> str | None:
                 arbeit = await get_exam_scope(db, gid, today=heute)
                 if thema is None and arbeit is None:
                     return None
-                return render_topic_block(thema, await _group_label(db, gid), arbeit)
+                # Schüler-Sicht wie im Chat: seit 07.12.2026 nur das Fach, ohne Klasse.
+                return render_topic_block(thema, await _group_label(db, gid, mit_klasse=False), arbeit)
         finally:
             await engine.dispose()
     return asyncio.run(lesen())

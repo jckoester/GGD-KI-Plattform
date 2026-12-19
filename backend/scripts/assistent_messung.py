@@ -74,6 +74,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.core.betreiber_konfiguration import laden_vor_skript
 from app.auth.dependencies import get_jwt_service
 from app.config import settings
+# Vor `laden_vor_skript()` importieren: Erst der Import meldet den Bereich `schuljahr` an.
+# Lazy importiert lädt der Start kein Schuljahr, und `planung_aufbauen` bricht mit KeinSchuljahr ab.
+from app.planning.calendar import load_school_year
 
 HIER = Path(__file__).resolve().parent
 REPO = HIER.parent.parent
@@ -449,8 +452,6 @@ def planung_aufbauen(conn, jwt, planung: dict, schueler: str, basis: str, heute)
     (`student_context.get_exam_scope`), unabhängig von anderen Terminen. Liefert die Gruppe und
     den Block „Aktueller Unterricht", wie ihn der Chat sieht."""
     from datetime import timedelta
-
-    from app.planning.calendar import load_school_year
 
     entfall.abbauen(conn, MESSGRUPPE)
     gid = MESSGRUPPE["id"]
@@ -870,6 +871,10 @@ def hauptprogramm(szenarien: Path | None = None) -> None:
     p.add_argument("--behalten", action="store_true", help="Konversationen nicht löschen")
     p.add_argument("--modell", default=None,
                    help="Modell-Alias je Anfrage (z. B. chat-komplex); ohne = Modell des Assistenten bzw. Standard")
+    p.add_argument("--assistent-modell", default=None, dest="assistent_modell",
+                   help="Modell des Assistenten statt `modell:` im Kopf (Modellvergleich, BZ). Seit 0.51 "
+                        "nimmt das Backend im Assistenten-Chat einer Schüler:in das Modell des Assistenten — "
+                        "--modell wirkt dort nicht. Der nächste Lauf ohne die Option stellt den Kopf wieder her.")
     p.add_argument("--prompt", type=Path, default=None, help="Promptvariante statt der im Kopf (Experiment)")
     p.add_argument("--systemtext-zusatz", action="store_true", dest="systemtext_zusatz",
                    help="Feld `systemtext_zusatz` eines Falls an den Prompt des Assistenten hängen (nur für "
@@ -884,6 +889,13 @@ def hauptprogramm(szenarien: Path | None = None) -> None:
 
     profil, faelle = profil_laden(args.szenarien, kopf_aus=args.kopf_aus, frei=args.frei, vorlage=args.vorlage)
     args.frei = profil is None   # auch über `lage: frei` der Vorlage
+    if args.frei and args.assistent_modell:
+        p.error("--assistent-modell gilt nur mit Assistent; im freien Chat wählt --modell das Modell.")
+    if args.assistent_modell:
+        profil["modell"] = args.assistent_modell
+    elif args.modell and not args.frei:
+        print(f"⚠️  --modell {args.modell} wirkt im Assistenten-Chat nicht (seit 0.51 gilt das Modell des "
+              f"Assistenten: {profil['modell']}). Für einen Modellvergleich --assistent-modell nehmen.")
     if args.frei and (args.prompt or args.systemtext_zusatz or args.ohne is not None):
         p.error("Der freie Chat verträgt sich nicht mit --prompt, --systemtext-zusatz und --ohne-augmentierung.")
     vorlauf = ([str(t) for t in yaml.safe_load(args.vorlauf.read_text(encoding="utf-8"))]
@@ -965,6 +977,8 @@ def hauptprogramm(szenarien: Path | None = None) -> None:
         conn.close()
 
     modelle = sorted({z["modell"] for f in ergebnisse for z in f["zuege"] if z.get("modell")})
+    if args.assistent_modell and modelle and modelle != [args.assistent_modell]:
+        print(f"⚠️  Gewünscht war {args.assistent_modell}, geantwortet haben: {', '.join(modelle)}")
     kopf = {"lauf": args.lauf, "datum": datetime.now(timezone.utc).astimezone().strftime("%d.%m.%Y, %H:%M"),
             "modell": ", ".join(modelle) or "?", "assistent": kennung,
             "szenarien": str(args.szenarien.resolve().relative_to(REPO))

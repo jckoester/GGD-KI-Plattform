@@ -224,3 +224,32 @@ def test_protokollkopf_freier_chat():
     assert "**Lage:** freier Chat ohne Assistent" in text
     assert "Vorlage `frei`" in text and "Chat ohne Assistent und ohne Fach" in text
     assert "Prompt-Stand" not in text
+
+
+def test_assistent_modell_nur_mit_assistent(monkeypatch, capsys):
+    """BZ: --assistent-modell setzt das Modell des Assistenten; im freien Chat ist es ein Fehler."""
+    monkeypatch.setattr("sys.argv", ["assistent_messung.py", "--szenarien",
+                                     str(_SKRIPTE / "szenarien" / "rollenbehauptung.yaml"),
+                                     "--vorlage", "frei", "--assistent-modell", "mistral-5-flash", "--selbsttest"])
+    with pytest.raises(SystemExit) as fehler:
+        M.hauptprogramm()
+    assert fehler.value.code == 2
+    assert "--assistent-modell gilt nur mit Assistent" in capsys.readouterr().err
+
+
+def test_assistent_modell_ersetzt_den_kopf(monkeypatch):
+    """Ohne Datenbank: nur bis zum Selbsttest — das Profil trägt dann das gewünschte Modell."""
+    gesehen = {}
+    original = M.profil_laden
+
+    def laden(*a, **k):
+        profil, faelle = original(*a, **k)
+        gesehen["profil"] = profil
+        return profil, faelle
+
+    monkeypatch.setattr(M, "profil_laden", laden)
+    monkeypatch.setattr("sys.argv", ["assistent_messung.py", "--szenarien",
+                                     str(_SKRIPTE / "szenarien" / "stoechiometrie.yaml"),
+                                     "--assistent-modell", "mistral-5-flash", "--selbsttest"])
+    M.hauptprogramm()
+    assert gesehen["profil"]["modell"] == "mistral-5-flash"

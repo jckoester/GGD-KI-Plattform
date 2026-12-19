@@ -53,6 +53,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.auth.dependencies import get_jwt_service
 from app.auth.jwt import JwtPayload
 from app.config import settings
+from app.core.betreiber_konfiguration import laden_vor_skript
+# Vor `laden_vor_skript()` importieren: Erst der Import meldet den Bereich `schuljahr` an. Ohne
+# ihn bricht der Entwurf mit Absprachen (Zeitspannen im Schuljahr) mit KeinSchuljahr ab.
+import app.planning.calendar  # noqa: F401
 
 HIER = Path(__file__).resolve().parent
 REPO = HIER.parent.parent
@@ -983,4 +987,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    laden_vor_skript()
     main()

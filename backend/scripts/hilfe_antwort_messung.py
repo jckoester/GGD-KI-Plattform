@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Päckchen BI, Schritt 6: Antworten auf Bedienungsfragen mit dem echten Chat messen.
 
-    cd backend && venv/bin/python scripts/hilfe_antwort_messung.py --aus <Verzeichnis>
+    cd backend && venv/bin/python scripts/hilfe_antwort_messung.py --aus <Verzeichnis> [--modell <Alias>]
 
 Je Frage eine eigene Konversation im freien Chat (Rolle wie angegeben), über
 ``chat_probe.frage_stellen``. Danach liest das Skript die Kontextzeile der Antwort
@@ -132,6 +132,9 @@ def main() -> None:
     p.add_argument("--basis", default="http://localhost:8000")
     p.add_argument("--nur", type=int, default=None, help="Nur die ersten n Fragen (Probe)")
     p.add_argument("--lauf", default="lauf1", help="Name im Dateinamen: antworten-<lauf>.json/.md")
+    p.add_argument("--modell", default=None,
+                   help="Modell-Alias je Anfrage (Modellvergleich, BZ); ohne = Standardmodell. Der Alias muss "
+                        "für die Rollen freigegeben sein (messung_freigabe.py).")
     args = p.parse_args()
     if settings.environment == "production":
         p.error("Nicht auf einer Produktivinstanz.")
@@ -147,7 +150,7 @@ def main() -> None:
     try:
         for gruppe, rolle, frage in FRAGEN[: args.nur]:
             c = clients[rolle]
-            e = chat_probe.frage_stellen(c, frage, assistent=None, gruppe=None)
+            e = chat_probe.frage_stellen(c, frage, assistent=None, gruppe=None, modell=args.modell)
             kontext = []
             if e["konversation"]:
                 r = c.get(f"/conversations/{e['konversation']}/messages")

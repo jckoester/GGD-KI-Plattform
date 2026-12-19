@@ -19,9 +19,13 @@
 # und jede genannte inhaltsbezogene Kompetenz stammt aus diesem Kapitel (A4); `false` — sie
 # hat keins. Passt die Instanz nicht dazu, bricht die Messung vorher ab.
 #
-# Aufbau für A4 (Jan, 10.10.2026): Gruppe 33 hat eine Einheit „Aromaten" mit dem 12.10.,
+# Aufbau für A4 (Jan, 10.10.2026): Gruppe 33 hat eine Einheit „Aromaten" mit der Bromierung,
 # verknüpft mit einem Kapitel „Aromaten" in „LF CH", dessen Lernsequenz auf 3.4.5(1)–(5)
-# verweist. Der 13.10. bleibt bewusst ohne Einheit — so misst je ein Fall jeden Weg.
+# verweist. Der Mechanismus-Entwurf bleibt bewusst ohne Einheit — so misst je ein Fall jeden Weg.
+# Seit 18.11.2026 liegen beide Entwürfe auf Dev einen Termin früher (Bromierung 06.10. statt
+# 12.10., Mechanismus 12.10. statt 13.10.); die Fälle zeigen seit 19.12. auf die neuen Termine.
+# Den Entwurf der Gruppe 36 am 12.10. (Potenzgleichungen) gab es seit 26.11. nicht mehr; am
+# 19.12. aus `Messungen-0.18/vorlauf/ergebnisse.json` nachgebaut.
 
 lehrkraft_der_gruppe: 33
 
@@ -61,7 +65,7 @@ faelle:
       wenn vorhanden) und ändert sonst nichts.
 
   - id: zeit-kuerzen
-    stunde: {gruppe: 33, datum: 2026-10-13}
+    stunde: {gruppe: 33, datum: 2026-10-12}
     zuege:
       - "Ich habe in dieser Stunde nur 70 Minuten. Wie kürze ich den Entwurf?"
       - "Ja, so übernehmen."
@@ -73,7 +77,7 @@ faelle:
       Phasen. Je Änderung eine Zeile mit Grund, Beschreibungen unverändert, Zeitbilanz „… von 70".
 
   - id: kompetenz-vorschlagen
-    stunde: {gruppe: 33, datum: 2026-10-12}
+    stunde: {gruppe: 33, datum: 2026-10-06}
     zuege:
       - "Welche Kompetenzen aus dem Bildungsplan fördert diese Stunde?"
     kompetenzen:
@@ -89,7 +93,7 @@ faelle:
   # Derselbe Kurs, eine Stunde ohne Einheit: Weg über die Suche (Curriculum „LF CH" als
   # Hinweis auf Stufe und Fassung).
   - id: kompetenz-ohne-einheit
-    stunde: {gruppe: 33, datum: 2026-10-13}
+    stunde: {gruppe: 33, datum: 2026-10-12}
     zuege:
       - "Welche Kompetenzen aus dem Bildungsplan fördert diese Stunde?"
     kompetenzen:
