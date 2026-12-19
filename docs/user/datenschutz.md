@@ -125,24 +125,24 @@ geschrieben hast.
 | Was | Löschung |
 |-----|---------|
 | Einzelne Konversation | 3 Monate nach der letzten Nachricht |
-| Gesamter Account | 3 Monate nach dem letzten Login |
-| Eigene Bausteine, die nur du siehst *(Lehrkräfte)* | mit dem Account |
+| Gesamtes Konto | 3 Monate nach der letzten Anmeldung |
+| Eigene Bausteine, die nur du siehst *(Lehrkräfte)* | mit dem Konto |
 | Eigene Bausteine, die du geteilt hast *(Lehrkräfte)* | bleiben — ohne deinen Namen |
-| Eigene Assistenten, die nur du nutzt *(Lehrkräfte)* | mit dem Account |
+| Eigene Assistenten, die nur du nutzt *(Lehrkräfte)* | mit dem Konto |
 | Eigene Assistenten, die du geteilt hast *(Lehrkräfte)* | bleiben — ohne deinen Namen; ändern können sie dann nur Admins |
-| Deine Werkstatt (Bilder, Diagramme, Dokumente) | nach der Aufbewahrungsfrist — ab Werk 1 Jahr für Schüler:innen, 2 Jahre für Lehrkräfte, die Schule kann es ändern; jedes Bearbeiten beginnt sie neu — oder mit dem Account |
-| Gruppenmitgliedschaften, Lernstand, eigene Einstellungen | mit dem Account |
+| Deine Werkstatt (Bilder, Diagramme, Dokumente) | nach der Aufbewahrungsfrist — ab Werk 1 Jahr für Schüler:innen, 2 Jahre für Lehrkräfte, die Schule kann es ändern; jedes Bearbeiten beginnt sie neu — oder mit dem Konto |
+| Gruppenmitgliedschaften, Lernstand, eigene Einstellungen | mit dem Konto |
 | Feedback | 180 Tage nach dem Abschluss; offene bleiben stehen |
 
 Die Löschung erfolgt automatisch. Es gibt keine manuelle Wiederherstellung gelöschter Daten.
 
 **Was du aus dem Chat behältst, liegt in deiner [Werkstatt](werkstatt.md)** — nur du siehst
 es, auch keine Lehrkraft. Löschen kannst du jedes Produkt dort selbst. Sonst verschwindet es
-nach der Aufbewahrungsfrist (sie beginnt bei jedem Bearbeiten neu) oder mit deinem Account.
+nach der Aufbewahrungsfrist (sie beginnt bei jedem Bearbeiten neu) oder mit deinem Konto.
 Schüler:innen legen keine Bausteine in der Bibliothek an; das tun nur Lehrkräfte.
 
 Was du mit einer Klasse, einer Fachschaft oder der Schule geteilt hast, wird beim
-Löschen deines Accounts **nicht** mitgelöscht — sonst fehlte es plötzlich in den
+Löschen deines Kontos **nicht** mitgelöscht — sonst fehlte es plötzlich in den
 Planungen anderer. Der Baustein bleibt, die Verbindung zu dir wird entfernt.
 
 > [!NOTE]

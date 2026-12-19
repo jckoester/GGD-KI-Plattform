@@ -7,7 +7,7 @@ dabei mit deinen Daten passiert.
 
 ## Was ist das hier?
 
-Ein Zugang zu künstlicher Intelligenz — aus der Schule heraus, ohne eigenen Account bei
+Ein Zugang zu künstlicher Intelligenz — aus der Schule heraus, ohne eigenes Konto bei
 einem Anbieter und ohne dass du deine Daten dort hinterlässt. Du schreibst eine Frage in
 das Eingabefeld, und du bekommst eine Antwort.
 
@@ -25,7 +25,7 @@ statt dir die Lösung hinzulegen.
 Wenn du für ein bestimmtes Fach oder eine bestimmte Aufgabe einen **Assistenten** findest
 (in der Seitenleiste), nimm ihn: Er weiß schon, worum es geht.
 
-Beim ersten Login führt dich die **Einrichtung** in fünf kurzen Seiten durch das Wichtigste
+Bei der ersten Anmeldung führt dich die **Einrichtung** in fünf kurzen Seiten durch das Wichtigste
 (siehe [unten](#die-einrichtung)).
 
 Mehr dazu: [Erste Schritte](erste-schritte.md) · [Chat nutzen](chat.md)

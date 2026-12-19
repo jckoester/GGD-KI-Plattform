@@ -9,13 +9,13 @@ Gespeichert wird sofort. Neben der Überschrift einer Einstellung steht dann kur
 Einen Speichern-Knopf gibt es nicht, weil es keinen braucht.
 
 > [!NOTE]
-> **Einrichtung (Lehrkräfte).** Oben steht der Kasten „Einrichtung“: Er öffnet den Dialog vom
-> ersten Login noch einmal — Erscheinungsbild, Umfang der Oberfläche, Stundenplan und Gruppen
+> **Einrichtung (Lehrkräfte).** Oben steht der Kasten „Einrichtung“: Er öffnet den Dialog von der
+> ersten Anmeldung noch einmal — Erscheinungsbild, Umfang der Oberfläche, Stundenplan und Gruppen
 > in einem Durchgang. Hast du ihn mit „Später“ verlassen, zeigt der Kasten, wie weit du warst,
 > und setzt dort fort. Siehe [Für Lehrkräfte](erste-30-minuten.md#die-einrichtung).
 >
 > **Einrichtung (Schüler:innen).** Auch für dich steht oben der Kasten „Einrichtung“: Er zeigt
-> die Seiten vom ersten Login noch einmal — Erscheinungsbild, was du wissen solltest, deine
+> die Seiten von der ersten Anmeldung noch einmal — Erscheinungsbild, was du wissen solltest, deine
 > Fächer. Siehe [Für Schüler:innen](schueler.md#die-einrichtung).
 
 > [!NOTE]

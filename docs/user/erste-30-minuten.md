@@ -3,7 +3,7 @@
 Ein Weg statt einer Liste: Was du einmal einrichtest, damit die Plattform deinen Unterricht
 kennt — und was danach von allein geht. Die Einzelheiten stehen jeweils auf der verlinkten
 Seite; hier geht es um die **Reihenfolge**. Zum Nachschlagen stehen außerdem hier: die
-[Einrichtung](#die-einrichtung) beim ersten Login und die Kacheln deiner
+[Einrichtung](#die-einrichtung) bei der ersten Anmeldung und die Kacheln deiner
 [Startseite](#6-den-tag-auf-der-startseite-beginnen-2-minuten).
 
 > [!TIP]
@@ -11,7 +11,7 @@ Seite; hier geht es um die **Reihenfolge**. Zum Nachschlagen stehen außerdem hi
 > Schritt ist für sich nützlich, und du kannst jederzeit aufhören.
 
 > [!TIP]
-> **Die Einrichtung nimmt dir die Schritte 3 und 4 zum Teil ab.** Beim ersten Login führt
+> **Die Einrichtung nimmt dir die Schritte 3 und 4 zum Teil ab.** Bei der ersten Anmeldung führt
 > sie dich durch Erscheinungsbild, Umfang der Oberfläche, Stundenplan-Kürzel und
 > Unterrichtsgruppen. Hast du sie übersprungen: Kasten „Einrichtung“ unter **Unterricht** (Nutzermenü unten links)
 > oder oben im **Profil**. Mehr dazu: [Die Einrichtung](#die-einrichtung)

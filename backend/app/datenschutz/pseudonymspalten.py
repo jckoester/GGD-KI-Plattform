@@ -26,7 +26,7 @@ LOESCHEN, NULL, CASCADE, BEHALTEN = "löschen", "null", "cascade", "behalten"
 
 #: Fristen in Klartext. Die Zahlen kommen aus den Läufen selbst (`app/crons/cleanup_service.py`),
 #: der Wächter `test_doku_deckt_wirklichkeit` hält die Betriebsdoku daran fest.
-MIT_DEM_KONTO = "wird mit dem Konto gelöscht, 90 Tage nach dem letzten Login"
+MIT_DEM_KONTO = "wird mit dem Konto gelöscht, 90 Tage nach der letzten Anmeldung"
 VERLIERT_PSEUDONYM = "bleibt bestehen; der Bezug zu dir wird mit dem Konto entfernt"
 
 
@@ -51,7 +51,7 @@ KEIN_PSEUDONYM: dict[str, str] = {
 SPALTEN: dict[str, Spalte] = {
     "pseudonym_audit.pseudonym": Spalte(
         LOESCHEN, "die Kontozeile selbst; mit ihr endet das Konto",
-        "Konto: Rolle, Jahrgangsstufe, letzter Login", MIT_DEM_KONTO, zeit="last_login_at"),
+        "Konto: Rolle, Jahrgangsstufe, letzte Anmeldung", MIT_DEM_KONTO, zeit="last_login_at"),
     "conversations.pseudonym": Spalte(
         LOESCHEN, "Chats samt Nachrichten",
         "Chats mit allen Nachrichten und Anhängen",

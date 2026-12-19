@@ -59,7 +59,7 @@ Jede Nutzerin und jeder Nutzer hat ein Budget für KI-Anfragen, das **jede Unter
 Ja — über „Letzte Chats" in der Seitenleiste. Gespräche bleiben bis zu 3 Monate nach der letzten Nachricht gespeichert, danach werden sie automatisch gelöscht.
 
 **Kann die KI meine Hausaufgaben sehen?**
-Die KI sieht nur das, was du ihr direkt schickst — also den Text, den du eingibst, und eventuelle Dateien, die du anhängst. Es gibt keinen automatischen Zugriff auf andere Dateien, deinen E-Mail-Account oder sonstige Schulinhalte.
+Die KI sieht nur das, was du ihr direkt schickst — also den Text, den du eingibst, und eventuelle Dateien, die du anhängst. Es gibt keinen automatischen Zugriff auf andere Dateien, dein E-Mail-Konto oder sonstige Schulinhalte.
 
 **Ist die Plattform auch für private Geräte nutzbar?**
 Ja, die Plattform läuft im Browser und ist über die Schuladresse auch von zu Hause erreichbar, sofern das die Schule freigeschaltet hat.
