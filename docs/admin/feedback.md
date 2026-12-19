@@ -1,8 +1,8 @@
-# Rückmeldungen sichten
+# Feedback sichten
 
 Die Plattform hat einen eigenen Rückkanal: Schüler:innen und Lehrkräfte melden Fehler
 und Vorschläge aus der Anwendung heraus, die Administration sichtet sie unter
-**`/feedback/manage`**. Grundlage ist ADR-020.
+**Feedback** (`/feedback/manage`, in der Seitenleiste und im Nutzermenü). Grundlage ist ADR-020.
 
 Diese Seite beschreibt die Triage — also die Handarbeit, die den Wert des Kanals
 ausmacht —, die **bekannten Probleme** (seit 0.31) und die Auswertung der **Daumen** an

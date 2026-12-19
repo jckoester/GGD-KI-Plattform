@@ -322,7 +322,7 @@ OPS_NOTIFY_TO=["it@schule.de"]
 > Rückmeldung ist eine Fehlermeldung, kein Hinweis auf eine Notlage. Leer ist hier —
 > anders als oben — ein zulässiger Betriebszustand. Was in dieser Mail steht:
 > Kategorie, Rolle, Version und die ersten 200 Zeichen; **nicht** Pseudonym,
-> Kontaktangabe oder ein angehängter Chat. Siehe [Rückmeldungen sichten](feedback.md).
+> Kontaktangabe oder ein angehängter Chat. Siehe [Feedback sichten](feedback.md).
 
 **Warum die Empfänger in der Konfiguration stehen und nicht in der Datenbank:** Die
 Plattform kennt keine E-Mail-Adressen. Nur Pseudonyme verlassen die Anmeldung — es

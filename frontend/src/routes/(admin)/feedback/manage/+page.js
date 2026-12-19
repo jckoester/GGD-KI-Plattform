@@ -1,6 +1,6 @@
 export function load() {
   return {
-    title: 'Rückmeldungen',
+    title: 'Feedback',
     sidebarSection: 'feedback'
   }
 }

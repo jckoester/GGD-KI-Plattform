@@ -71,6 +71,6 @@
 
 <p class="mt-3 text-xs text-light-tx-2 dark:text-dark-tx-2">
     Ist der Bericht veraltet oder der Filter gestört, zählt das als Problem im Betrieb und geht in
-    die tägliche Mail an OPS_NOTIFY_TO. Für ein Monitoring von außen bleibt der Endpunkt
+    die tägliche Mail an OPS_NOTIFY_TO. Für eine Überwachung von außen bleibt der Endpunkt
     <span class="font-mono">/api/admin/guardrail/health</span>.
 </p>

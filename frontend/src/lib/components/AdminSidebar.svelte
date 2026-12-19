@@ -271,7 +271,7 @@
         <div class="mt-2 border-t border-light-ui-3 dark:border-dark-ui-3 pt-3">
             <SidebarLink href="/feedback/manage" haupt aktiv={istPfad("/feedback/manage")}>
                 <Inbox class="w-4 h-4 text-light-bl dark:text-dark-bl" />
-                Rückmeldungen
+                Feedback
                 {#if $offeneFeedbackCount > 0}
                     <span class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
                                  bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">
@@ -301,7 +301,7 @@
             <div class="mt-1 space-y-1 pl-5">
                 <SidebarLink href="/statistics/prompts" aktiv={istPfad("/statistics/prompts")}>
                     <ChartColumn class="w-4 h-4" />
-                    Prompts
+                    Nachrichten
                 </SidebarLink>
                 <SidebarLink href="/statistics/costs" aktiv={istPfad("/statistics/costs")}>
                     <ReceiptEuro class="w-4 h-4" />

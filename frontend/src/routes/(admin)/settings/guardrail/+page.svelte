@@ -260,8 +260,8 @@
         LiteLLM-Guardrails
       </h2>
       <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-4">
-        Diese Guardrails sind in der LiteLLM-Konfiguration hinterlegt und können nur
-        per Deployment geändert werden.
+        Diese Guardrails sind in der LiteLLM-Konfiguration hinterlegt und lassen sich nur
+        dort auf dem Server ändern.
         <a href="/help/guardrails" class="underline hover:text-light-tx dark:hover:text-dark-tx">
           Hinweise zur Konfiguration →
         </a>

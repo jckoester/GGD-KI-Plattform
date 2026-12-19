@@ -74,11 +74,11 @@
 <div class="space-y-5">
     <div class="flex items-center gap-2 text-light-tx dark:text-dark-tx">
         <Users class="w-6 h-6" />
-        <h1 class="text-2xl font-semibold">Nutzer & Sitzungen</h1>
+        <h1 class="text-2xl font-semibold">Nutzer:innen und Sitzungen</h1>
     </div>
 
     <InfoBanner
-        message="Wurde einer Person im Schulkonto eine Rolle entzogen (z. B. Administration), wirkt das erst beim nächsten Login. Über „Sitzungen beenden“ werden alle aktiven Sitzungen sofort ungültig — die Person muss sich neu anmelden, wobei die Rollen neu bewertet werden."
+        message="Wurde einer Person im Schulkonto eine Rolle entzogen (z. B. Administration), wirkt das erst bei der nächsten Anmeldung. Über „Sitzungen beenden“ werden alle aktiven Sitzungen sofort ungültig — die Person muss sich neu anmelden, wobei die Rollen neu bewertet werden."
     />
 
     {#if actionError}<ErrorBanner message={actionError} />{/if}
@@ -126,7 +126,7 @@
                             <th class="text-left font-medium px-3 py-2">Pseudonym</th>
                             <th class="text-left font-medium px-3 py-2">Rollen</th>
                             <th class="text-left font-medium px-3 py-2">Klasse</th>
-                            <th class="text-left font-medium px-3 py-2">Letzter Login</th>
+                            <th class="text-left font-medium px-3 py-2">Letzte Anmeldung</th>
                             <th class="text-right font-medium px-3 py-2">Aktion</th>
                         </tr>
                     </thead>

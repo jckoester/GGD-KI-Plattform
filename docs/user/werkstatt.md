@@ -176,7 +176,7 @@ die aktuelle Fassung.
   Frist noch läuft. Sie waren ohnehin nur für dich sichtbar. Was erhalten bleiben soll,
   gehört als [Baustein](bibliothek.md#aus-einem-chat-ergebnis-einen-baustein-machen) mit einer
   geteilten Sichtbarkeit in die Bibliothek.
-- **PDF** übernimmt das schulweite Layout (sofern eingerichtet); **Word/ODT** nutzen eine
+- **PDF** übernimmt die schulweite Gestaltung (sofern eingerichtet); **Word/ODT** nutzen eine
   schulweite Formatvorlage. PDF- und Word-Layout sehen ähnlich, aber nicht identisch aus — das ist
   technisch bedingt.
 - **Formeln** werden in Word zu echten, bearbeitbaren Word-Formeln.

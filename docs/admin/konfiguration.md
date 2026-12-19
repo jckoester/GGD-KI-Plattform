@@ -335,7 +335,7 @@ Empfohlen sind für den Pfad der Plattform trotzdem `proxy_http_version 1.1;` un
 Bewusst **getrennt** von `CRISIS_NOTIFY_TO` und ohne Rückfall darauf: Das eine ist eine
 Fehlermeldung über eine Schaltfläche, das andere ein Hinweis auf eine mögliche Notlage.
 Beides in dieselbe Liste zu legen, stumpfte die Aufmerksamkeit für das Zweite ab.
-Sichtung und Triage: [Rückmeldungen sichten](feedback.md).
+Sichtung und Triage: [Feedback sichten](feedback.md).
 
 ### Stundenplan (optional)
 

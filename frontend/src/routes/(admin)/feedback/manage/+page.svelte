@@ -421,7 +421,7 @@
                                         </div>
                                         {#if zielgruppe !== "none"}
                                             <p class="text-xs text-light-tx-2 dark:text-dark-tx-2">
-                                                Erscheint unter „Bekannte Probleme“ und im Feedback-Dialog —
+                                                Erscheint unter „Bekannte Probleme“ und im Dialog „Feedback geben“ —
                                                 nur dieser Titel, nie der Text der Meldung. Bitte ohne Namen.
                                                 Nach „Erledigt“ bleibt der Eintrag 30 Tage als behoben stehen.
                                             </p>

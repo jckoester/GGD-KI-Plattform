@@ -89,11 +89,11 @@
         <h1 class="text-2xl font-semibold">Export-Vorlagen</h1>
     </div>
     <p class="mb-4 text-sm text-light-tx-2 dark:text-dark-tx-2">
-        Schulweites Layout für exportierte Dokumente. Fehlt eine Vorlage, greift die eingebaute
-        Standard-Optik (A4).
+        Schulweite Gestaltung für exportierte Dokumente. Fehlt eine Vorlage, greift die eingebaute
+        Gestaltung (A4).
     </p>
 
-    <InfoBanner message="PDF-Exporte werden über CSS gestaltet; Word/ODT über ein hochgeladenes Referenzdokument (dessen Formatvorlagen Pandoc übernimmt). PDF- und Word-Layout lassen sich nicht exakt angleichen." />
+    <InfoBanner message="PDF-Exporte werden über CSS gestaltet; Word/ODT über ein hochgeladenes Referenzdokument (dessen Formatvorlagen Pandoc übernimmt). PDF und Word sehen deshalb ähnlich, aber nicht genau gleich aus." />
 
     {#if error}<div class="mt-4"><ErrorBanner message={error} /></div>{/if}
     {#if success}<div class="mt-4"><SuccessBanner message={success} /></div>{/if}
@@ -133,7 +133,7 @@
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2 mb-2">
                 Ergänzt/überschreibt die Standard-Vorlage (z. B. Schriftart, Farben, Kopf-/Fußzeile).
                 Gilt nur für Dokumente der Werkstatt; Stundenentwurf und Curriculum haben
-                ein eigenes PDF-Layout.
+                eine eigene PDF-Gestaltung.
             </p>
             <textarea
                 bind:value={css}
@@ -174,7 +174,7 @@
                                 border border-light-ui-3 dark:border-dark-ui-3">
                         <span class="font-medium text-light-tx dark:text-dark-tx w-40">{r.label}</span>
                         <span class="text-sm {present ? 'text-light-gr dark:text-dark-gr' : 'text-light-tx-3 dark:text-dark-tx-3'}">
-                            {present ? 'hochgeladen' : 'Standard-Optik'}
+                            {present ? 'hochgeladen' : 'eingebaute Vorlage'}
                         </span>
                         <label class="ml-auto inline-flex items-center gap-1 text-sm px-2 py-1 rounded cursor-pointer
                                       text-light-tx-2 dark:text-dark-tx-2

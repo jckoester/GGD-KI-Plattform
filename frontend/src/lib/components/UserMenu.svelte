@@ -121,7 +121,7 @@
             class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <Inbox class="w-4 h-4 mr-3 text-light-bl dark:text-dark-bl" />
-            Rückmeldungen
+            Feedback
             {#if $offeneFeedbackCount > 0}
                 <span class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
                              bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">

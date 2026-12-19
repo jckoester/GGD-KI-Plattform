@@ -309,7 +309,7 @@ async def update_budget_grades(
     if unknown:
         raise HTTPException(
             status_code=422,
-            detail=f"Unbekannte Keys: {sorted(unknown)}"
+            detail=f"Unbekannte Schlüssel: {sorted(unknown)}"
         )
 
     # 3. Neuen Stand bilden: der aktuelle Wert, die Beträge der Auswahl eingesetzt.

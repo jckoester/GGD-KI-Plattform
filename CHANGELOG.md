@@ -3,6 +3,12 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
+## [Unveröffentlicht]
+
+### Geändert
+
+- Admin-Oberfläche: verbliebene englische Wörter ersetzt (Statistik „Nachrichten“ und „Nutzerkreis“, „Letzte Anmeldung“, „Gestaltung“ bei den Export-Vorlagen); der Bereich für Rückmeldungen heißt „Feedback“.
+
 ## [0.93.0] – 2026-12-19
 
 ### Neu

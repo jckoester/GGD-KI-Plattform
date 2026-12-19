@@ -116,3 +116,37 @@ describe("Seitentitel deutsch", () => {
         expect(treffer).toEqual([])
     })
 })
+
+/**
+ * Admin-Oberfläche (Päckchen BK, 19.12.2026): Englische Wörter, die dort ersetzt wurden, kommen
+ * nicht zurück. Bewusst erlaubt bleiben die Fachwörter Guardrail, Prompt (die Formulierung),
+ * Issue, Update und Audit-Log (Plan BK, F1–F6). „Feedback“ statt „Rückmeldungen“ (F9).
+ * Durchsucht werden die Seiten unter `routes/(admin)` und die Komponenten, die nur dort stehen.
+ */
+const ADMIN_WORTE = /(?<![A-Za-z])(Heatmap|Login|Deployment|Monitoring|Layout|Standard-Optik|Team:|Alle Teams|Prompts|Rückmeldungen|Nutzer & Sitzungen|Limit)(?![A-Za-z])/
+const ADMIN_KOMPONENTEN = [
+    "AdminSidebar", "UserMenu", "ModelMatrixTable", "GuardrailZustand", "FreigabeWarteschlange",
+    "FachbegriffImportDialog", "ZuschlagAufbuchen", "WochenbetragTabelle", "SchultopfVerwalten",
+    "HaushaltsAnsatz", "BudgetVerlauf",
+].map((n) => join(SRC, "lib", "components", `${n}.svelte`))
+
+describe("Admin-Oberfläche deutsch (BK)", () => {
+    it("keine ersetzten englischen Wörter in den Admin-Seiten", () => {
+        const pfade = [...dateien(join(SRC, "routes", "(admin)")), ...ADMIN_KOMPONENTEN]
+        const treffer = []
+        for (const pfad of pfade) {
+            lesbar(readFileSync(pfad, "utf8")).split("\n").forEach((zeile, i) => {
+                const m = zeile.match(ADMIN_WORTE)
+                if (m) treffer.push(`${relative(SRC, pfad)}:${i + 1}: ${m[1]}`)
+            })
+        }
+        expect(treffer).toEqual([])
+    })
+
+    it("der Wächter erkennt ein ersetztes Wort, aber keinen Bezeichner", () => {
+        expect(ADMIN_WORTE.test("Letzter Login")).toBe(true)
+        expect(ADMIN_WORTE.test("<option>Alle Teams</option>")).toBe(true)
+        expect(ADMIN_WORTE.test("await getHeatmap(team)")).toBe(false)
+        expect(ADMIN_WORTE.test("Schulweiter Guardrail-Prompt")).toBe(false)
+    })
+})

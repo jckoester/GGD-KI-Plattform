@@ -87,7 +87,7 @@
                 Schulweiter Prompt-Rahmen und LiteLLM-Schutzfilter
             </div>
         </a>
-        <!-- Nutzer & Sitzungen -->
+        <!-- Nutzer:innen und Sitzungen -->
         <a
             href="/settings/users"
             class="bg-light-ui dark:bg-dark-ui border border-light-ui-3 dark:border-dark-ui-3
@@ -95,7 +95,7 @@
                     block no-underline"
         >
             <Users class="w-6 h-6 mb-2 text-light-tx-2 dark:text-dark-tx-2" />
-            <div class="font-medium text-light-tx dark:text-dark-tx">Nutzer & Sitzungen</div>
+            <div class="font-medium text-light-tx dark:text-dark-tx">Nutzer:innen und Sitzungen</div>
             <div class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
                 Rollen einsehen, Sitzungen nach Rollenentzug beenden
             </div>
@@ -110,7 +110,7 @@
             <FileText class="w-6 h-6 mb-2 text-light-tx-2 dark:text-dark-tx-2" />
             <div class="font-medium text-light-tx dark:text-dark-tx">Export-Vorlagen</div>
             <div class="text-sm text-light-tx-2 dark:text-dark-tx-2 mt-1">
-                Schulweites Layout für PDF/Word/ODT der Werkstatt
+                Schulweite Gestaltung für PDF, Word und ODT der Werkstatt
             </div>
         </a>
         <!-- Fachbegriffe in jedes Fach (0.15.2) -->

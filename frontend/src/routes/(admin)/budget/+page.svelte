@@ -271,7 +271,7 @@
         <div class="mt-4 rounded border border-light-tx-2 dark:border-dark-tx-2 bg-light-ui dark:bg-dark-ui px-4 py-3 text-sm text-light-tx-2 dark:text-dark-tx-2 space-y-1">
             <p><strong class="text-light-tx dark:text-dark-tx">Wirkung einer Budgetänderung:</strong></p>
             <ul class="list-disc list-inside space-y-0.5">
-                <li>Das neue Limit gilt sofort für alle bereits angemeldeten Nutzer des Jahrgangs.</li>
+                <li>Der neue Betrag gilt sofort für alle bereits Angemeldeten des Jahrgangs.</li>
                 <li>Der bisher verbrauchte Betrag bleibt unverändert — nur die Obergrenze wird angepasst.</li>
                 <li>Nutzer, die sich erstmals anmelden, erhalten automatisch das neue Budget.</li>
                 <li>

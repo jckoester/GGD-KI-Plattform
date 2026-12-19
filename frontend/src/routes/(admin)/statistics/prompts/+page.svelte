@@ -57,7 +57,7 @@
 </script>
 
 <svelte:head>
-    <title>Anzahl Prompts</title>
+    <title>Anzahl Nachrichten</title>
 </svelte:head>
 <PageBody breit>
 <ZurueckLink href="/statistics" label="Statistiken" />
@@ -66,7 +66,7 @@
     <div class="flex items-center">
         <div class="flex items-center gap-2 text-light-tx dark:text-dark-tx">
             <ChartColumn class="w-6 h-6" />
-            <h1 class="text-2xl font-semibold">Anzahl Prompts</h1>
+            <h1 class="text-2xl font-semibold">Anzahl Nachrichten</h1>
         </div>
     </div>
 
@@ -78,7 +78,7 @@
                         for="team-select"
                         class="text-light-tx-2 dark:text-dark-tx-2 shrink-0"
                     >
-                        Team:
+                        Nutzerkreis:
                     </label>
                     <select
                         id="team-select"
@@ -89,7 +89,7 @@
                         }}
                         class="auswahl border-light-tx-2 dark:border-dark-tx-2 bg-light-ui dark:bg-dark-ui px-2 py-1 text-sm min-w-[10rem]"
                     >
-                        <option value="">Alle Teams</option>
+                        <option value="">Alle</option>
                         {#each teams as t}
                             <option value={t.id}>{t.label}</option>
                         {/each}

@@ -7,7 +7,7 @@ export async function load() {
     redirect(302, "/");
   }
   return {
-    title: "Anzahl Prompts",
+    title: "Anzahl Nachrichten",
     headerColor: "bg-light-gr dark:bg-dark-gr",
     headerTextColor: "text-dark-tx dark:text-light-tx-1",
     sidebarSection: "statistics",

@@ -88,9 +88,9 @@ Zwei Mechanismen adressieren das:
    reduzierten Rollen. (Reine Hochstufungen lösen das nicht aus, da eine alte
    Sitzung dann nur *weniger* Rechte hätte — kein Sicherheitsproblem.)
 
-2. **Manuell sofort — „Nutzer & Sitzungen":** Unter **Einstellungen → Nutzer &
-   Sitzungen** (`/settings/users`) sehen Admins alle Konten mit ihren aktuellen
-   Rollen und dem letzten Login. Über **„Sitzungen beenden"** werden alle aktiven
+2. **Manuell sofort — „Nutzer:innen und Sitzungen":** Unter **Einstellungen → Nutzer:innen
+   und Sitzungen** (`/settings/users`) sehen Admins alle Konten mit ihren aktuellen
+   Rollen und der letzten Anmeldung. Über **„Sitzungen beenden"** werden alle aktiven
    Sitzungen eines Kontos sofort ungültig; die Person muss sich neu anmelden,
    wobei die Rollen frisch aus dem SSO bewertet werden. Nutze das, wenn der
    Rollenentzug **nicht** bis zum nächsten (freiwilligen) Login der Person warten

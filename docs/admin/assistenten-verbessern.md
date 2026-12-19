@@ -102,7 +102,7 @@ Die Ausgabe enthält nur Zahlen, keine Texte und keine Pseudonyme.
 ## 5. Rückmeldungen auswerten
 
 Lehrkräfte und Schüler:innen melden auffällige Antworten über den Feedback-Kanal. Wie Sie
-die Meldungen sichten, steht unter [Rückmeldungen sichten](feedback.md). Zu den Assistenten
+die Meldungen sichten, steht unter [Feedback sichten](feedback.md). Zu den Assistenten
 sind drei Fälle zu erwarten, die als bekannte Eigenschaften gelten:
 
 - **Korrektur-Reflex:** Bei einem falschen Schritt nennt der Assistent oft gleich das

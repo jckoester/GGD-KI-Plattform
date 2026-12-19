@@ -28,7 +28,7 @@ Pandoc läuft mit `--sandbox` (kein Datei-/Netzzugriff), der Reader ist `commonm
 > printf '# Titel\n\nText.\n' | pandoc -f commonmark_x -t docx --sandbox -o /tmp/probe.docx
 > ```
 
-## Export-Vorlagen (schulweites Layout)
+## Export-Vorlagen (schulweite Gestaltung)
 
 Unter **Einstellungen → Export-Vorlagen** (`/settings/export`, nur Admin):
 

@@ -13,7 +13,7 @@
         hilfe:
             "Ein Kasten „Von deiner Schule“ oben auf der Übersicht der Hilfe, für alle Rollen — etwa wer bei Fragen hilft und wie man den IT-Support erreicht. Leer: kein Kasten.",
         einrichtung_hinweis:
-            "Ein Absatz „Von deiner Schule“ auf der Seite „Gut zu wissen“ der Einrichtung, die neue Lehrkräfte beim ersten Login durchgehen. Leer: kein Absatz.",
+            "Ein Absatz „Von deiner Schule“ auf der Seite „Gut zu wissen“ der Einrichtung, die neue Lehrkräfte bei der ersten Anmeldung durchgehen. Leer: kein Absatz.",
         einrichtung_hinweis_schueler:
             "Derselbe Absatz in der Einrichtung neuer Schüler:innen — an sie schreibt die Schule eigens. Leer: kein Absatz.",
         zugang_abgeschaltet:
