@@ -11,9 +11,8 @@
     import { refreshConversationCounts } from "$lib/stores/conversationCounts.js";
     import { refreshGroupsConfig } from "$lib/stores/groupsConfig.js";
     import { refreshUiLevels } from '$lib/stores/uiLevel.js';
-    import { refreshCrisisAlerts } from "$lib/stores/crisisAlerts.js";
-    import { refreshBetriebAlerts } from "$lib/stores/betriebAlerts.js";
-    import Sidebar from "$lib/components/Sidebar.svelte";
+    import { ladeAdminZaehler } from "$lib/stores/adminZaehler.js";
+        import Sidebar from "$lib/components/Sidebar.svelte";
     import FeedbackDialog from "$lib/components/FeedbackDialog.svelte";
     import { feedbackDialog, schliesseFeedback } from "$lib/stores/feedbackDialog.js";
     import AppHeader from "$lib/components/AppHeader.svelte";
@@ -66,8 +65,7 @@
             refreshConversationCounts(); // NEU — für Chat-Anzahl in Sidebar
             refreshGroupsConfig(); // NEU — für allow_manual_teaching_groups Flag
             refreshUiLevels();     // Zuschnitt der Darstellungsstufen
-            refreshCrisisAlerts(); // Hinweis auf offene Krisen-Fälle (admin/review)
-            refreshBetriebAlerts(); // Zahl an „Betrieb“ (admin, 0.76)
+            ladeAdminZaehler(); // Zahlen an Krise, Betrieb, Feedback, Freigabe (BK; jeder prüft die Rolle)
             // Einrichtung (0.43): nur für Rollen mit Einrichtung; in der Vorschau ist sie nie fällig.
             einrichtungsRolle_ = einrichtungsRolle(me.roles);
             if (einrichtungsRolle_) ladeEinrichtung();

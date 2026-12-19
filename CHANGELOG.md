@@ -8,6 +8,11 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Geändert
 
 - Admin-Oberfläche: verbliebene englische Wörter ersetzt (Statistik „Nachrichten“ und „Nutzerkreis“, „Letzte Anmeldung“, „Gestaltung“ bei den Export-Vorlagen); der Bereich für Rückmeldungen heißt „Feedback“.
+- Zahlen an Admin-Einträgen einheitlich in Seitenleiste und Nutzermenü; die offenen Freigaben stehen jetzt auch im Nutzermenü.
+
+### Behoben
+
+- Die Zahl an „Feedback“ im Nutzermenü blieb außerhalb des Admin-Bereichs auf 0.
 
 ## [0.93.0] – 2026-12-19
 

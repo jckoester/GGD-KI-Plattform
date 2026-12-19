@@ -33,28 +33,22 @@
     import { TEXTGRUPPEN, textAusTab } from "$lib/seitentexte.js";
     import SidebarBereich from "./SidebarBereich.svelte";
     import { hasAnyRole } from "$lib/stores/user.js";
-    import { pendingCount, refreshPendingCount } from "$lib/stores/pendingAssistants.js";
+    import { pendingCount } from "$lib/stores/pendingAssistants.js";
+    import ZaehlerMarke from "./ZaehlerMarke.svelte";
     import { onMount } from "svelte";
     import {
         calendarConfigured,
         refreshCalendarStatus,
     } from "$lib/stores/calendarStatus.js";
-    import {
-        offeneFeedbackCount,
-        refreshFeedbackAlerts,
-    } from "$lib/stores/feedbackAlerts.js";
-    import { betriebProbleme, refreshBetriebAlerts } from "$lib/stores/betriebAlerts.js";
+    import { offeneFeedbackCount } from "$lib/stores/feedbackAlerts.js";
+    import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
     import { identificationCount } from "$lib/stores/crisisAlerts.js";
 
     // Der Ferienkalender erscheint nur, wenn eine Stundenplanquelle eingerichtet ist —
     // eine Schule ohne WebUntis soll den Menüpunkt gar nicht sehen (Plan §0).
     onMount(refreshCalendarStatus);
-    // Einmal beim Laden; danach zieht die Sichtungsseite den Zähler nach jedem
-    // Statuswechsel selbst nach. Eine Abfrageschleife wäre für Rückmeldungen,
-    // die einzeln über den Tag eintreffen, verschwendete Last.
-    onMount(refreshFeedbackAlerts);
-    onMount(refreshBetriebAlerts);
-    onMount(refreshPendingCount);
+    // Die Zahlen an den Einträgen lädt das Layout einmal (`ladeAdminZaehler`, BK); danach ziehen
+    // die Seiten, die etwas erledigen, ihren Zähler selbst nach. Keine Abfrageschleife.
 
     const canSeeSettings   = hasAnyRole(['admin']);
     const canSeeStatistics = hasAnyRole(['statistics', 'admin']);
@@ -152,6 +146,10 @@
             >
                 <Settings class="w-4 h-4 text-light-re dark:text-dark-re" />
                 Einstellungen
+                <!-- Zugeklappt trägt der Bereich die Zahl der Freigabe, sonst steht sie am Eintrag. -->
+                {#if !einstellungenOffen}
+                    <ZaehlerMarke zahl={$pendingCount} art="freigabe" titel="Assistenten warten auf Freigabe" />
+                {/if}
             </SidebarBereich>
         </div>
         {#if einstellungenOffen}
@@ -167,12 +165,7 @@
                 <SidebarLink href="/settings/assistants" aktiv={istPfad("/settings/assistants")}>
                     <Check class="w-4 h-4" />
                     Assistenten-Freigabe
-                    {#if $pendingCount > 0}
-                        <span class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                     bg-light-ye/30 dark:bg-dark-ye/30 text-light-ye dark:text-dark-ye">
-                            {$pendingCount}
-                        </span>
-                    {/if}
+                    <ZaehlerMarke zahl={$pendingCount} art="freigabe" titel="Assistenten warten auf Freigabe" />
                 </SidebarLink>
                 <SidebarLink href="/settings/guardrail" aktiv={istPfad("/settings/guardrail")}>
                     <ShieldCheck class="w-4 h-4" />
@@ -226,13 +219,7 @@
             >
                 <ServerCog class="w-4 h-4 text-light-re dark:text-dark-re" />
                 Betrieb
-                {#if $betriebProbleme > 0}
-                    <span title="Probleme im Betrieb"
-                          class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                 bg-light-ye/30 dark:bg-dark-ye/30 text-light-ye dark:text-dark-ye">
-                        {$betriebProbleme}
-                    </span>
-                {/if}
+                <ZaehlerMarke zahl={$betriebProbleme} art="betrieb" titel="Probleme im Betrieb" />
             </SidebarBereich>
         </div>
         {#if openSection === "operations"}
@@ -255,29 +242,18 @@
             <SidebarLink href="/flags" haupt aktiv={istPfad("/flags")}>
                 <UserSearch class="w-4 h-4 text-light-re dark:text-dark-re" />
                 Identifizierung
-                {#if $identificationCount > 0}
-                    <span title="offene Aufträge"
-                          class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                 bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
-                        {$identificationCount}
-                    </span>
-                {/if}
+                <ZaehlerMarke zahl={$identificationCount} art="krise" titel="offene Aufträge" />
             </SidebarLink>
         </div>
         {/if}
 
-        <!-- Rückmeldungen (operativer Bereich wie die Identifizierung) -->
+        <!-- Feedback (operativer Bereich wie die Identifizierung) -->
         {#if $canSeeSettings}
         <div class="mt-2 border-t border-light-ui-3 dark:border-dark-ui-3 pt-3">
             <SidebarLink href="/feedback/manage" haupt aktiv={istPfad("/feedback/manage")}>
                 <Inbox class="w-4 h-4 text-light-bl dark:text-dark-bl" />
                 Feedback
-                {#if $offeneFeedbackCount > 0}
-                    <span class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                 bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">
-                        {$offeneFeedbackCount}
-                    </span>
-                {/if}
+                <ZaehlerMarke zahl={$offeneFeedbackCount} art="feedback" titel="offenes Feedback" />
             </SidebarLink>
         </div>
         {/if}

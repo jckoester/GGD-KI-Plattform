@@ -5,9 +5,8 @@
     import { getMe, getPreferences } from "$lib/api.js";
     import { user } from "$lib/stores/user.js";
     import { themePref } from "$lib/stores/theme.js";
-    import { refreshCrisisAlerts } from "$lib/stores/crisisAlerts.js";
-    import { refreshBetriebAlerts } from "$lib/stores/betriebAlerts.js";
-    import { refreshBudget } from "$lib/stores/budget.js";
+    import { ladeAdminZaehler } from "$lib/stores/adminZaehler.js";
+        import { refreshBudget } from "$lib/stores/budget.js";
     import Sidebar from "$lib/components/AdminSidebar.svelte";
     import FeedbackDialog from "$lib/components/FeedbackDialog.svelte";
     import { feedbackDialog, schliesseFeedback } from "$lib/stores/feedbackDialog.js";
@@ -30,8 +29,7 @@
                     me.display_name ?? sessionStorage.getItem("display_name") ?? me.pseudonym,
             });
             themePref.syncFromServer(prefs.theme ?? "system");
-            refreshCrisisAlerts(); // Hinweis auf offene Krisen-Fälle (admin/review)
-            refreshBetriebAlerts(); // Zahl an „Betrieb“ (admin, 0.76)
+            ladeAdminZaehler(); // Zahlen an Krise, Betrieb, Feedback, Freigabe (BK; jeder prüft die Rolle)
             // Kurs und Einheiten für die Kostenangaben im Modellwähler — seit 0.27 steht der
             // Assistenten-Editor im Admin-Bereich.
             refreshBudget();

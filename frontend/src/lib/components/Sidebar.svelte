@@ -44,6 +44,7 @@
     import { aufmerksamkeit, refreshAufmerksamkeit } from "$lib/stores/meineBausteine.js"
     import SidebarSubjectItem from "./SidebarSubjectItem.svelte"
     import SidebarLink from "./SidebarLink.svelte"
+    import ZaehlerMarke from "./ZaehlerMarke.svelte"
     import SidebarBereich from "./SidebarBereich.svelte"
     import ConversationMenu from "$lib/components/ConversationMenu.svelte";
     import { getPlanungsgruppen } from "$lib/api.js";
@@ -289,10 +290,7 @@
                                 <SidebarLink href="/settings/assistants">
                                     <Check class="w-4 h-4" />
                                     Freigaben
-                                    <span class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                         bg-light-ye/30 dark:bg-dark-ye/30 text-light-ye dark:text-dark-ye">
-                                        {$pendingCount}
-                                    </span>
+                                    <ZaehlerMarke zahl={$pendingCount} art="freigabe" titel="Assistenten warten auf Freigabe" />
                                 </SidebarLink>
                             {/if}
                         {/if}

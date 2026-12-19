@@ -24,6 +24,8 @@
     import { kannVorschauBetreten } from "$lib/vorschau.js";
     import { offeneFeedbackCount } from "$lib/stores/feedbackAlerts.js";
     import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
+    import { pendingCount } from "$lib/stores/pendingAssistants.js";
+    import ZaehlerMarke from "./ZaehlerMarke.svelte";
     import {
         openFlagCount,
         inReviewFlagCount,
@@ -72,6 +74,7 @@
         >
             <Settings class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Einstellungen
+            <ZaehlerMarke zahl={$pendingCount} art="freigabe" titel="Assistenten warten auf Freigabe" />
         </a>
     {/if}
 
@@ -84,13 +87,7 @@
         >
             <ServerCog class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Betrieb
-            {#if $betriebProbleme > 0}
-                <span title="Probleme im Betrieb"
-                      class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                             bg-light-ye/30 dark:bg-dark-ye/30 text-light-ye dark:text-dark-ye">
-                    {$betriebProbleme}
-                </span>
-            {/if}
+            <ZaehlerMarke zahl={$betriebProbleme} art="betrieb" titel="Probleme im Betrieb" />
         </a>
     {/if}
 
@@ -103,17 +100,11 @@
         >
             <UserSearch class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Identifizierung
-            {#if $identificationCount > 0}
-                <span title="offene Aufträge"
-                      class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                             bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
-                    {$identificationCount}
-                </span>
-            {/if}
+            <ZaehlerMarke zahl={$identificationCount} art="krise" titel="offene Aufträge" />
         </a>
     {/if}
 
-    <!-- Rückmeldungen sichten (nur bei admin-Rolle) -->
+    <!-- Feedback sichten (nur bei admin-Rolle) -->
     {#if $user?.roles.includes("admin")}
         <a
             href="/feedback/manage"
@@ -121,13 +112,8 @@
             class="flex items-center px-4 py-2 text-sm text-light-tx dark:text-dark-tx hover:bg-light-ui-2 dark:hover:bg-dark-ui-2"
         >
             <Inbox class="w-4 h-4 mr-3 text-light-bl dark:text-dark-bl" />
-            Feedback
-            {#if $offeneFeedbackCount > 0}
-                <span class="ml-auto text-xs font-semibold px-1.5 py-0.5 rounded-full
-                             bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">
-                    {$offeneFeedbackCount}
-                </span>
-            {/if}
+            Feedback sichten
+            <ZaehlerMarke zahl={$offeneFeedbackCount} art="feedback" titel="offenes Feedback" />
         </a>
     {/if}
 
@@ -141,20 +127,8 @@
             <TriangleAlert class="w-4 h-4 mr-3 text-light-re dark:text-dark-re" />
             Krisenteam
             <span class="ml-auto flex items-center gap-1">
-                {#if $openFlagCount > 0}
-                    <span title="neu"
-                          class="text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                 bg-light-re/20 dark:bg-dark-re/20 text-light-re dark:text-dark-re">
-                        {$openFlagCount}
-                    </span>
-                {/if}
-                {#if $inReviewFlagCount > 0}
-                    <span title="in Bearbeitung"
-                          class="text-xs font-semibold px-1.5 py-0.5 rounded-full
-                                 bg-light-bl/20 dark:bg-dark-bl/20 text-light-bl dark:text-dark-bl">
-                        {$inReviewFlagCount}
-                    </span>
-                {/if}
+                <ZaehlerMarke zahl={$openFlagCount} art="krise" titel="neu" klasse="" />
+                <ZaehlerMarke zahl={$inReviewFlagCount} art="laufend" titel="in Bearbeitung" klasse="" />
             </span>
         </a>
     {/if}
