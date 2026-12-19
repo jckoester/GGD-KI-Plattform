@@ -1983,6 +1983,13 @@ class LessonSlot(Base):
     verlegung_geprueft: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("false")
     )
+    # Am **Zieltermin** einer Verlegung, die der Stundenplan zurückgenommen hat, solange dort
+    # noch Inhalt liegt: der Ursprung, wohin der Stoff zurückgehört (Alembic 0128). Beim Lösen
+    # der Verlegung wird `verlegt_auf_slot_id` am Ursprung leer — ohne diese Spalte ginge die
+    # Verbindung verloren. Leer, sobald zurückgeschoben oder „Geprüft, bleibt hier“.
+    zurueckgenommen_von_slot_id: Mapped[Optional[UUIDType]] = mapped_column(
+        ForeignKey("lesson_slots.id", ondelete="SET NULL"), nullable=True
+    )
     nachbereitet_at: Mapped[Optional[datetime]] = mapped_column(
         TIMESTAMP(timezone=True), nullable=True
     )

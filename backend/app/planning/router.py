@@ -793,6 +793,38 @@ async def verlegten_inhalt_verschieben(
     return {"ok": True}
 
 
+@router.post("/slots/{slot_id}/inhalt-zurueckschieben", response_model=dict)
+async def verlegung_zurueckschieben(
+    slot_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """Stoff einer zurückgenommenen Verlegung zurück auf den Ursprung (seit 0.93).
+
+    `slot_id` ist der frühere Zieltermin. Den hat der Abgleich angelegt und ist er danach
+    leer, wird er gelöscht (`geloescht: true`).
+    """
+    try:
+        geloescht = await umplanung.verlegung_zurueckschieben(db, user, slot_id)
+    except umplanung.UmplanungsFehler as fehler:
+        raise HTTPException(fehler.status, fehler.detail) from None
+    return {"ok": True, "geloescht": geloescht}
+
+
+@router.post("/slots/{slot_id}/ruecknahme-geprueft", response_model=dict)
+async def ruecknahme_geprueft(
+    slot_id: UUID,
+    db: AsyncSession = Depends(get_db),
+    user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
+):
+    """„Geprüft, bleibt hier“ am Zieltermin einer zurückgenommenen Verlegung (seit 0.93)."""
+    try:
+        await umplanung.ruecknahme_geprueft(db, user, slot_id)
+    except umplanung.UmplanungsFehler as fehler:
+        raise HTTPException(fehler.status, fehler.detail) from None
+    return {"ok": True}
+
+
 @router.delete("/parkplatz/{parkplatz_id}", response_model=dict)
 async def delete_parkplatz_eintrag(
     parkplatz_id: UUID,
@@ -2619,6 +2651,8 @@ class StundenplanHinweisRead(BaseModel):
     ziel_id: Optional[UUID] = None
     ziel_datum: Optional[date] = None
     ziel_start_period: Optional[int] = None
+    zurueck_moeglich: bool = False
+    bleiben_moeglich: bool = False
 
 
 @router.get("/groups/{group_id}/stundenplan-hinweise", response_model=list[StundenplanHinweisRead])
@@ -2639,6 +2673,7 @@ async def stundenplan_hinweise_lesen(
             art=h.art, slot_id=h.slot_id, datum=h.datum, start_period=h.start_period,
             text=h.text, ziel_id=h.ziel_id, ziel_datum=h.ziel_datum,
             ziel_start_period=h.ziel_start_period,
+            zurueck_moeglich=h.zurueck_moeglich, bleiben_moeglich=h.bleiben_moeglich,
         )
         for h in stundenplan_hinweise(slots)
     ]

@@ -217,6 +217,13 @@ was in deiner Planung nach einem Abgleich noch offen ist, je Termin:
   nichts mehr zu tun ist; erst dann verschwindet der Hinweis.
 - **Zurückgenommene Meldung:** Der Stundenplan hat eine frühere Meldung zurückgenommen. Mit
   **„Geprüft“** bestätigst du, dass der Inhalt noch stimmt.
+- **Zurückgenommene Verlegung mit Inhalt:** Du hattest den Stoff schon auf den neuen Termin
+  verschoben, dann hat der Stundenplan die Verlegung zurückgenommen. Der Hinweis steht am neuen
+  Termin. **„Inhalte zurückschieben“** bringt den Stoff an die alte Stunde zurück; einen Termin,
+  den nur die Verlegung erzeugt hatte, entfernt die Plattform dabei. Ist die alte Stunde
+  inzwischen anders belegt, fehlt der Knopf — dann hilft **„Inhalte anpassen (Assistent)“**. War der
+  neue Termin ohnehin eine Stunde deines Wochenmusters, kannst du mit **„Geprüft, bleibt hier“**
+  den Stoff dort lassen.
 
 Die Liste verschwindet von einem Termin, sobald du erledigt hast, was dort offen war. Gespeichert
 wird dafür nichts. Die Plattform benachrichtigt niemanden: Die Liste steht nur hier im Planer.
@@ -289,8 +296,9 @@ Die entfallene Stunde trägt im Planer die Marke **„Verlegt“**. Ihre Zeile i
 die Stunde ganz normal.
 
 **Nimmt der Stundenplan eine Verlegung zurück**, findet die Stunde wieder am alten Termin statt.
-Ein leerer Zieltermin, den der Abgleich angelegt hatte, verschwindet wieder. Hattest du dort schon
-etwas geplant, bleibt der Termin stehen und erscheint in der Liste mit **„Geprüft“**.
+Ein leerer Zieltermin, den der Abgleich angelegt hatte, verschwindet wieder. Hattest du den Stoff
+schon dorthin verschoben, bleibt der Termin stehen, bis du entschieden hast — die Liste bietet
+**„Inhalte zurückschieben“** an ([siehe oben](#was-der-stundenplan-geändert-hat)).
 
 **Verlegungen und zusätzliche Stunden** kommen nur aus dem Vertretungsplan. Von Hand lassen sie sich
 nicht eintragen; ist der Stundenplan nicht im Bilde, gleicht der nächste Abgleich das nach.

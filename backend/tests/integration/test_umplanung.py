@@ -241,3 +241,124 @@ async def test_verlegung_offen_bleibt_bis_zur_pruefung_durch_die_lehrkraft(
 
     # Quittieren ist keine Verschiebung: der Inhalt bleibt am Ursprung.
     assert _leses_thema(sync_conn, ursprung) == "Mittelwert"
+
+
+# ── Zurückgenommene Verlegung: Stoff zurück (Nachtrag 18.12., aus der Browserprüfung) ──────
+
+
+def _zurueckgenommen(conn, *, ziel_source="import", ursprung_thema=None):
+    """Stand nach dem Abgleich: Ursprung wieder Unterricht, Stoff am Ziel. (ursprung, ziel)"""
+    ursprung = _slot(conn, sp=4, thema=ursprung_thema, source="import")
+    ziel = _slot(conn, sp=4, datum=DATUM + timedelta(days=1), thema="Satz des Pythagoras",
+                 source=ziel_source)
+    conn.rollback()
+    with conn.cursor() as cur:
+        cur.execute("UPDATE lesson_slots SET zurueckgenommen_von_slot_id = %s,"
+                    " anpassung_noetig = true WHERE id = %s", (str(ursprung), str(ziel)))
+    conn.commit()
+    return ursprung, ziel
+
+
+async def _hinweise_an(test_client, auth, sid):
+    r = await test_client.get(f"/planning/groups/{GRUPPE}/stundenplan-hinweise", headers=auth)
+    assert r.status_code == 200, r.text
+    return [h for h in r.json() if str(h["slot_id"]) == str(sid)]
+
+
+async def test_zurueckgenommene_verlegung_schiebt_den_stoff_zurueck_und_raeumt_auf(
+    test_client, auth_lehrkraft, sync_conn
+):
+    ursprung, ziel = _zurueckgenommen(sync_conn)
+    (h,) = await _hinweise_an(test_client, auth_lehrkraft, ziel)
+    assert h["art"] == "verlegung_zurueckgenommen"
+    assert str(h["ziel_id"]) == str(ursprung)
+    assert (h["zurueck_moeglich"], h["bleiben_moeglich"]) == (True, False)
+
+    resp = await test_client.post(f"/planning/slots/{ziel}/inhalt-zurueckschieben",
+                                  headers=auth_lehrkraft)
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["geloescht"] is True
+    assert _leses_thema(sync_conn, ursprung) == "Satz des Pythagoras"
+    assert _lese(sync_conn, ziel) is None
+
+
+async def test_rueckgaengig_nach_dem_zurueckschieben_verliert_keinen_stoff(
+    test_client, auth_lehrkraft, sync_conn
+):
+    # Der gelöschte Zieltermin ließe sich nicht wiederherstellen; ein Rückgängig, das den
+    # Ursprung auf den Stand davor setzt, leerte ihn — der Stoff wäre weg.
+    ursprung, ziel = _zurueckgenommen(sync_conn)
+    await test_client.post(f"/planning/slots/{ziel}/inhalt-zurueckschieben", headers=auth_lehrkraft)
+    sync_conn.rollback()
+    with sync_conn.cursor() as cur:
+        cur.execute("SELECT id FROM slot_plan_snapshots WHERE group_id = %s"
+                    " ORDER BY created_at DESC LIMIT 1", (GRUPPE,))
+        (snap,) = cur.fetchone()
+    resp = await test_client.post(f"/planning/snapshots/{snap}/restore", headers=auth_lehrkraft)
+    assert resp.status_code == 200, resp.text
+    assert _leses_thema(sync_conn, ursprung) == "Satz des Pythagoras"
+
+
+async def test_zurueckschieben_auf_eine_musterstunde_laesst_das_ziel_stehen(
+    test_client, auth_lehrkraft, sync_conn
+):
+    ursprung, ziel = _zurueckgenommen(sync_conn, ziel_source="pattern")
+    (h,) = await _hinweise_an(test_client, auth_lehrkraft, ziel)
+    assert h["bleiben_moeglich"] is True
+
+    resp = await test_client.post(f"/planning/slots/{ziel}/inhalt-zurueckschieben",
+                                  headers=auth_lehrkraft)
+    assert resp.status_code == 200, resp.text
+    assert resp.json()["geloescht"] is False
+    assert _leses_thema(sync_conn, ursprung) == "Satz des Pythagoras"
+    assert _leses_thema(sync_conn, ziel) is None
+    assert await _hinweise_an(test_client, auth_lehrkraft, ziel) == []
+
+
+async def test_belegter_ursprung_nimmt_den_stoff_nicht_zurueck(
+    test_client, auth_lehrkraft, sync_conn
+):
+    ursprung, ziel = _zurueckgenommen(sync_conn, ursprung_thema="Neues Thema")
+    (h,) = await _hinweise_an(test_client, auth_lehrkraft, ziel)
+    assert h["zurueck_moeglich"] is False
+
+    resp = await test_client.post(f"/planning/slots/{ziel}/inhalt-zurueckschieben",
+                                  headers=auth_lehrkraft)
+    assert resp.status_code == 409, resp.text
+    assert _leses_thema(sync_conn, ursprung) == "Neues Thema"
+    assert _leses_thema(sync_conn, ziel) == "Satz des Pythagoras"
+
+
+async def test_geprueft_bleibt_hier_nimmt_den_hinweis_weg(
+    test_client, auth_lehrkraft, sync_conn
+):
+    _, ziel = _zurueckgenommen(sync_conn, ziel_source="pattern")
+    resp = await test_client.post(f"/planning/slots/{ziel}/ruecknahme-geprueft",
+                                  headers=auth_lehrkraft)
+    assert resp.status_code == 200, resp.text
+    assert await _hinweise_an(test_client, auth_lehrkraft, ziel) == []
+    assert _leses_thema(sync_conn, ziel) == "Satz des Pythagoras"
+    assert _lese(sync_conn, ziel)[2] is False  # anpassung_noetig
+
+
+async def test_ohne_ruecknahme_gibt_es_nichts_zurueckzuschieben(
+    test_client, auth_lehrkraft, sync_conn
+):
+    sid = _slot(sync_conn, sp=8, thema="Irgendwas")
+    for pfad in ("inhalt-zurueckschieben", "ruecknahme-geprueft"):
+        resp = await test_client.post(f"/planning/slots/{sid}/{pfad}", headers=auth_lehrkraft)
+        assert resp.status_code == 409, resp.text
+
+
+async def test_fremder_termin_bleibt_unberuehrt(test_client, auth_lehrkraft, sync_conn):
+    ursprung = _slot(sync_conn, gid=FREMDE_GRUPPE, sp=4)
+    ziel = _slot(sync_conn, gid=FREMDE_GRUPPE, sp=5, thema="Fremd")
+    sync_conn.rollback()
+    with sync_conn.cursor() as cur:
+        cur.execute("UPDATE lesson_slots SET zurueckgenommen_von_slot_id = %s WHERE id = %s",
+                    (str(ursprung), str(ziel)))
+    sync_conn.commit()
+    resp = await test_client.post(f"/planning/slots/{ziel}/inhalt-zurueckschieben",
+                                  headers=auth_lehrkraft)
+    assert resp.status_code == 404, resp.text
+    assert _leses_thema(sync_conn, ziel) == "Fremd"

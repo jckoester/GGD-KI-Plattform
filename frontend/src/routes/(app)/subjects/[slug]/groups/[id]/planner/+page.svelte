@@ -23,6 +23,8 @@
     setzeAusfall,
     nimmAusfallZurueck,
     verlegtenInhaltVerschieben,
+    verlegungZurueckschieben,
+    ruecknahmeGeprueft,
   } from '$lib/api.js'
   import SubjectIcon from '$lib/components/SubjectIcon.svelte'
   import ErrorBanner from '$lib/components/ErrorBanner.svelte'
@@ -201,6 +203,14 @@
         + `${fmt(h.ziel_datum)}, ${h.ziel_start_period}. Stunde, verlegt. Bitte hilf mir, `
         + `die geplanten Inhalte vom ${fmt(h.datum)} auf den ${fmt(h.ziel_datum)} zu verschieben — `
         + `mit Unterrichtseinheit und Stundenentwurf, nicht nur dem Thema.`
+      return neuerChatPfad({ groupId, faehigkeit: 'planning', frage: p })
+    }
+    if (h.art === 'verlegung_zurueckgenommen') {
+      const p = `Der Stundenplan hat die Verlegung auf den ${fmt(h.datum)}, ${h.start_period}. Stunde, `
+        + `zurückgenommen` + (h.ziel_datum ? `; die Stunde findet wieder am ${fmt(h.ziel_datum)}, `
+        + `${h.ziel_start_period}. Stunde, statt` : '') + `. Die geplanten Inhalte stehen noch am `
+        + `${fmt(h.datum)}. Bitte hilf mir, sie passend einzuplanen — mit Unterrichtseinheit und `
+        + `Stundenentwurf, nicht nur dem Thema.`
       return neuerChatPfad({ groupId, faehigkeit: 'planning', frage: p })
     }
     return null
@@ -519,6 +529,26 @@
   async function verlegungHinweisVerschieben(h) {
     try {
       await verlegtenInhaltVerschieben(h.slot_id, h.ziel_id)
+      await refreshVomServer()
+    } catch (e) {
+      error = e.message
+    }
+  }
+
+  /** Zurückgenommene Verlegung: Stoff zurück auf den Ursprung. Ein leerer Zieltermin verschwindet. */
+  async function ruecknahmeZurueckschieben(h) {
+    try {
+      await verlegungZurueckschieben(h.slot_id)
+      await refreshVomServer()
+    } catch (e) {
+      error = e.message
+    }
+  }
+
+  /** „Geprüft, bleibt hier“: Der Stoff bleibt an der Musterstunde. */
+  async function ruecknahmeBleibt(h) {
+    try {
+      await ruecknahmeGeprueft(h.slot_id)
       await refreshVomServer()
     } catch (e) {
       error = e.message
@@ -956,6 +986,8 @@
   onErledigt={hinweisErledigt}
   onVerschieben={verlegungHinweisVerschieben}
   onVerlegungGeprueft={verlegungHinweisGeprueft}
+  onZurueckschieben={ruecknahmeZurueckschieben}
+  onRuecknahmeGeprueft={ruecknahmeBleibt}
 />
 
 <!-- Ansage für Screenreader: eine Region, die immer da ist — erst mit dem Text eingefügt, ginge sie

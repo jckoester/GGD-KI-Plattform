@@ -12,6 +12,7 @@ from app.planning.hinweise import (
     AUSFALL_OFFEN,
     VERLEGUNG_OFFEN,
     VERLEGUNG_OHNE_ZIEL,
+    VERLEGUNG_ZURUECKGENOMMEN,
     ZURUECKGENOMMEN,
     stundenplan_hinweise,
 )
@@ -20,11 +21,12 @@ TAG = date(2027, 3, 10)
 
 
 def termin(sp=1, *, kategorie="unterricht", source="import", anpassung=False, thema=None,
-           verlegt_auf=None, tag=TAG, geprueft=False):
+           verlegt_auf=None, tag=TAG, geprueft=False, zurueck_von=None):
     return SimpleNamespace(
         id=uuid4(), group_id=1, date=tag, start_period=sp, kategorie=kategorie,
         source=source, anpassung_noetig=anpassung, thema=thema, ue_node_id=None,
         stunde_node_id=None, verlegt_auf_slot_id=verlegt_auf, verlegung_geprueft=geprueft,
+        zurueckgenommen_von_slot_id=zurueck_von,
     )
 
 
@@ -98,3 +100,42 @@ def test_reihenfolge_folgt_datum_und_stunde():
     frueh = termin(sp=2, kategorie="ausfall", anpassung=True, thema="B")
     hinweise = stundenplan_hinweise([spaet, frueh])
     assert [h.slot_id for h in hinweise] == [frueh.id, spaet.id]
+
+
+# ── Zurückgenommene Verlegung, Stoff noch am Ziel (Nachtrag 18.12.) ─────────────
+
+
+def test_zurueckgenommene_verlegung_zeigt_den_weg_zurueck():
+    ursprung = termin(sp=5)
+    ziel = termin(sp=3, tag=TAG + timedelta(days=1), thema="Ionenbindung", anpassung=True,
+                  zurueck_von=ursprung.id)
+    (h,) = stundenplan_hinweise([ursprung, ziel])
+    assert h.art == VERLEGUNG_ZURUECKGENOMMEN and h.slot_id == ziel.id
+    assert h.ziel_id == ursprung.id and h.zurueck_moeglich is True
+    # Vom Abgleich angelegt: Stehenlassen ergäbe eine Stunde, die es nicht gibt.
+    assert h.bleiben_moeglich is False
+    assert "10.3., 5. Stunde" in h.text
+
+
+def test_musterstunde_als_ziel_darf_den_stoff_behalten():
+    ursprung = termin(sp=5)
+    ziel = termin(sp=3, source="pattern", thema="Ionenbindung", zurueck_von=ursprung.id)
+    (h,) = stundenplan_hinweise([ursprung, ziel])
+    assert h.bleiben_moeglich is True
+
+
+def test_belegter_oder_ausgefallener_ursprung_nimmt_nichts_zurueck():
+    for ursprung in (termin(sp=5, thema="Anderes"), termin(sp=5, kategorie="ausfall")):
+        ziel = termin(sp=3, thema="Ionenbindung", zurueck_von=ursprung.id)
+        (h,) = stundenplan_hinweise([ursprung, ziel])
+        assert h.zurueck_moeglich is False
+
+
+def test_leeres_ziel_braucht_keinen_hinweis_und_keinen_zweiten():
+    ursprung = termin(sp=5)
+    leer = termin(sp=3, anpassung=True, zurueck_von=ursprung.id)
+    assert stundenplan_hinweise([ursprung, leer]) == []
+    # Mit Inhalt und `anpassung_noetig` aus dem Import: nur der neue Hinweis, nicht zusätzlich
+    # „zurückgenommen“.
+    voll = termin(sp=3, anpassung=True, thema="X", zurueck_von=ursprung.id)
+    assert [h.art for h in stundenplan_hinweise([ursprung, voll])] == [VERLEGUNG_ZURUECKGENOMMEN]

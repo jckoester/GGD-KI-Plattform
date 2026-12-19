@@ -16,7 +16,7 @@ Plan: `Plaene/Stundenplan-Abgleich-Lehrkraft-Plan.md` (Päckchen F), Schritte 1 
 | `app/calendar/groups.py` | `match_groups` ordnet Lerngruppen den Gruppen zu. Eine gespeicherte Zuordnung gilt vor dem Raten. |
 | `app/calendar/router.py` | `POST /calendar/sync` (Handabgleich, liefert das Ergebnis für die Übersicht), `PUT`/`DELETE /calendar/group-mapping`, `/calendar/week-patterns` |
 | `app/planning/ausfall.py` | Reine Regeln: `plane_ausfall`, `plane_ruecknahme`, `setze_kategorie`, `hat_inhalt`. Dazu die Datenbankfunktionen `wende_ausfall_an`, `nimm_ausfall_zurueck`. |
-| `app/planning/umplanung.py` | Ein Dienst für Oberfläche und MCP: Ausfall eintragen und zurücknehmen. Vor jeder Änderung ein Snapshot. Verlegungen und zusätzliche Termine kommen nur aus dem Abgleich (seit 0.93). |
+| `app/planning/umplanung.py` | Ein Dienst für Oberfläche und MCP: Ausfall eintragen und zurücknehmen; Stoff einer zurückgenommenen Verlegung zurückschieben (`POST /planning/slots/{id}/inhalt-zurueckschieben`) oder stehen lassen (`…/ruecknahme-geprueft`). Vor jeder Änderung ein Snapshot. Verlegungen und zusätzliche Termine kommen nur aus dem Abgleich (seit 0.93). |
 | `app/planning/hinweise.py` | `stundenplan_hinweise(slots)`: die offenen Folgen aus den Daten, ohne eigene Tabelle |
 | `app/mcp/planung.py`, `planung_schreiben.py` | `abgleich_lesen` (lesend); Ausfall schreibend, über `umplanung` |
 
@@ -43,9 +43,21 @@ Hinweis sichtbar (Entscheidung „nur melden“, 16.12.2026).
 | `verlegung_offen` | Ursprung `verlegt` aus dem Import mit Inhalt, Ziel leer, nicht ausgefallen und nicht `verlegung_geprueft` | Zeile mit „Inhalte verschieben“, „Inhalte anpassen (Assistent)“, „Geprüft, passt so“ |
 | `verlegung_ohne_ziel` | Ursprung `verlegt`, Ziel fehlt in der Planung | nur Text |
 | `zurueckgenommen` | Unterricht, Anpassung nötig, Inhalt am Termin | Knopf „Geprüft“ (setzt `anpassung_noetig` zurück) |
+| `verlegung_zurueckgenommen` | Ziel einer zurückgenommenen Verlegung mit Inhalt (`zurueckgenommen_von_slot_id`, jede Herkunft) | „Inhalte zurückschieben“ (nur wenn der Ursprung wieder stattfindet und leer ist), Assistent, „Geprüft, bleibt hier“ (nur Musterslot) |
 
 Die Liste hat keine Tabelle: Sie verschwindet, sobald die Lehrkraft den Termin ändert. Sie liest nur
 gespeicherte Termine; das Laden des Planers löst keine Abfrage beim Stundenplan aus.
+
+**Rücknahme einer Verlegung.** `apply_sync` leert `verlegt_auf_slot_id` am Ursprung und setzt
+`verlegung_geprueft` zurück. Das alte Ziel: leer, `source='import'` und von keinem Termin mehr
+referenziert → gelöscht; leerer Musterslot → bleibt; mit Inhalt → `anpassung_noetig = true` und
+`zurueckgenommen_von_slot_id` = Ursprung (Migration 0128). Die Herkunft bleibt unverändert; an ihr
+entscheidet der Hinweis, ob „Geprüft, bleibt hier“ sinnvoll ist. Verlegt der Stundenplan erneut auf
+denselben Termin, wird `zurueckgenommen_von_slot_id` geleert.
+
+⚠️ **Zurückschieben und „Rückgängig“.** `verlegung_zurueckschieben` löscht ein leeres Import-Ziel.
+`restore_snapshot` überspringt gelöschte Termine und setzte den Ursprung auf den leeren Stand davor —
+der Stoff wäre weg. Deshalb nimmt die Funktion beide Termine aus dem Snapshot dieses Schritts.
 
 Endpunkt: `GET /planning/groups/{group_id}/stundenplan-hinweise` (nur Gruppenlehrkräfte,
 `require_group_teacher`).

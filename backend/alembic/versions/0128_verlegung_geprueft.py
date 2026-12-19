@@ -1,4 +1,4 @@
-"""Verlegung geprüft: eigene Entscheidung der Lehrkraft am Ursprung (Päckchen F, Nachtrag)
+"""Verlegung geprüft und zurückgenommene Verlegung (Päckchen F, Nachtrag)
 
 Revision ID: 0128
 Revises: 0127
@@ -14,8 +14,15 @@ Die Spalte gilt nur für den Ursprung einer Verlegung (`kategorie == 'verlegt'`)
 „nein“ für alle bestehenden Zeilen: Der Hinweis erscheint dort wie bisher, bis die Lehrkraft
 ihn quittiert.
 
-**Rücknahme:** `alembic downgrade 0127` entfernt die Spalte. Gesetzte Prüfungen gehen dabei
-verloren; offene Verlegungshinweise erscheinen wieder.
+`zurueckgenommen_von_slot_id` steht am **Zieltermin** einer Verlegung, die der Stundenplan
+zurückgenommen hat, solange dort noch Inhalt liegt. Sie zeigt auf den Ursprung — dorthin gehört
+der Stoff zurück. Beim Lösen der Verlegung wird `verlegt_auf_slot_id` am Ursprung geleert; ohne
+diese Spalte wüsste danach niemand mehr, woher der Stoff kam. Wird der Ursprung gelöscht, wird
+sie leer (`ON DELETE SET NULL`).
+
+**Rücknahme:** `alembic downgrade 0127` entfernt beide Spalten. Gesetzte Prüfungen gehen dabei
+verloren; offene Verlegungshinweise erscheinen wieder. Zurückgenommene Verlegungen mit Inhalt am
+Ziel zeigen danach keinen Hinweis mehr.
 """
 import sqlalchemy as sa
 from alembic import op
@@ -33,7 +40,17 @@ def upgrade() -> None:
             "verlegung_geprueft", sa.Boolean(), nullable=False, server_default=sa.text("false")
         ),
     )
+    op.add_column(
+        "lesson_slots",
+        sa.Column(
+            "zurueckgenommen_von_slot_id",
+            sa.UUID(),
+            sa.ForeignKey("lesson_slots.id", ondelete="SET NULL"),
+            nullable=True,
+        ),
+    )
 
 
 def downgrade() -> None:
+    op.drop_column("lesson_slots", "zurueckgenommen_von_slot_id")
     op.drop_column("lesson_slots", "verlegung_geprueft")

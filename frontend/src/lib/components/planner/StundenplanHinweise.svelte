@@ -12,11 +12,14 @@
     onErledigt = () => {},
     onVerschieben = () => {},
     onVerlegungGeprueft = () => {},
+    onZurueckschieben = () => {},
+    onRuecknahmeGeprueft = () => {},
   } = $props()
 
   const BESCHRIFTUNG = {
     ausfall_offen: 'Inhalte klären (Assistent)',
     verlegung_offen: 'Inhalte anpassen (Assistent)',
+    verlegung_zurueckgenommen: 'Inhalte anpassen (Assistent)',
   }
 
   function tagKurz(iso) {
@@ -48,6 +51,13 @@
                 class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md bg-primary dark:bg-primary-dark text-on-fill font-medium hover:opacity-90 transition-opacity"
               >Inhalte verschieben</button>
             {/if}
+            {#if h.art === 'verlegung_zurueckgenommen' && h.zurueck_moeglich}
+              <button
+                type="button"
+                onclick={() => onZurueckschieben(h)}
+                class="flex-shrink-0 px-2.5 py-1 text-xs rounded-md bg-primary dark:bg-primary-dark text-on-fill font-medium hover:opacity-90 transition-opacity"
+              >Inhalte zurückschieben</button>
+            {/if}
             {#if hrefFuer(h)}
               <a
                 href={hrefFuer(h)}
@@ -67,6 +77,13 @@
                 class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs"
                 onclick={() => onVerlegungGeprueft(h)}
               >Geprüft, passt so</button>
+            {/if}
+            {#if h.art === 'verlegung_zurueckgenommen' && h.bleiben_moeglich}
+              <button
+                type="button"
+                class="knopf-zweit flex-shrink-0 px-2.5 py-1 text-xs"
+                onclick={() => onRuecknahmeGeprueft(h)}
+              >Geprüft, bleibt hier</button>
             {/if}
           </li>
         {/each}

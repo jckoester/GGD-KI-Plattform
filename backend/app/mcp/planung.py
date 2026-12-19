@@ -171,6 +171,9 @@ async def umplanung_lesen(db: AsyncSession, user, gruppe_id: int, anlass: str, t
     return _ergebnis(await _handle_get_reflow_context(args, _kontext(db, user, gruppe_id)))
 
 
+_ANDERER = {"verlegung_zurueckgenommen": "ursprung"}
+
+
 async def abgleich_lesen(db: AsyncSession, user, gruppe_id: int) -> dict:
     """Was der Stundenplan-Abgleich in dieser Gruppe gemeldet hat und in der Planung noch offen ist.
 
@@ -190,8 +193,10 @@ async def abgleich_lesen(db: AsyncSession, user, gruppe_id: int) -> dict:
                 "datum": h.datum.isoformat(),
                 "stunde": h.start_period,
                 "text": h.text,
-                **({"ziel_termin_id": str(h.ziel_id), "ziel_datum": h.ziel_datum.isoformat(),
-                    "ziel_stunde": h.ziel_start_period} if h.ziel_id else {}),
+                # Bei einer zurückgenommenen Verlegung ist der andere Termin der Ursprung.
+                **({f"{_ANDERER.get(h.art, 'ziel')}_termin_id": str(h.ziel_id),
+                    f"{_ANDERER.get(h.art, 'ziel')}_datum": h.ziel_datum.isoformat(),
+                    f"{_ANDERER.get(h.art, 'ziel')}_stunde": h.ziel_start_period} if h.ziel_id else {}),
             }
             for h in stundenplan_hinweise(slots)
         ],

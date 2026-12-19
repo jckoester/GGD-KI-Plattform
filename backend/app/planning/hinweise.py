@@ -5,7 +5,9 @@ der Termine. Erledigt die Lehrkraft etwas — Inhalte verschoben, Folge geklärt
 geprüft —, verschwindet der Hinweis von selbst. So kann nichts veralten.
 
 Berücksichtigt werden nur Termine, die der Abgleich geschrieben hat (`source='import'`).
-Was die Lehrkraft selbst eingetragen hat, zeigt der Planer ohnehin.
+Was die Lehrkraft selbst eingetragen hat, zeigt der Planer ohnehin. Ausnahme: der Zieltermin
+einer zurückgenommenen Verlegung (`zurueckgenommen_von_slot_id`) — er kann eine Stunde des
+Wochenmusters sein.
 
 Die Plattform benachrichtigt niemanden (Plan, Grundsatz 3). Die Liste erscheint nur im
 Planer der Gruppe.
@@ -25,6 +27,7 @@ AUSFALL_OFFEN = "ausfall_offen"
 VERLEGUNG_OFFEN = "verlegung_offen"
 VERLEGUNG_OHNE_ZIEL = "verlegung_ohne_ziel"
 ZURUECKGENOMMEN = "zurueckgenommen"
+VERLEGUNG_ZURUECKGENOMMEN = "verlegung_zurueckgenommen"
 
 
 @dataclass(frozen=True)
@@ -37,6 +40,10 @@ class Stundenplanhinweis:
     ziel_id: UUID | None = None
     ziel_datum: date | None = None
     ziel_start_period: int | None = None
+    # Nur bei `verlegung_zurueckgenommen`; `ziel_*` ist dort der Ursprung, wohin der Stoff
+    # zurückgehört.
+    zurueck_moeglich: bool = False
+    bleiben_moeglich: bool = False
 
 
 def _tag(d: date) -> str:
@@ -54,10 +61,16 @@ def stundenplan_hinweise(slots: Iterable) -> list[Stundenplanhinweis]:
     hinweise: list[Stundenplanhinweis] = []
 
     for s in sorted(slots, key=lambda s: (s.date, s.start_period or 0)):
-        if s.source != "import":
-            continue
         inhalt = ausfall_modul.hat_inhalt(s)
         basis = dict(slot_id=s.id, datum=s.date, start_period=s.start_period or 0)
+
+        if getattr(s, "zurueckgenommen_von_slot_id", None) is not None:
+            if inhalt:
+                hinweise.append(_zurueckgenommene_verlegung(s, nach_id, basis))
+            continue
+
+        if s.source != "import":
+            continue
 
         if s.kategorie == "ausfall" and s.anpassung_noetig and inhalt:
             hinweise.append(Stundenplanhinweis(
@@ -97,3 +110,39 @@ def stundenplan_hinweise(slots: Iterable) -> list[Stundenplanhinweis]:
             ))
 
     return hinweise
+
+
+def _zurueckgenommene_verlegung(s, nach_id: dict, basis: dict) -> Stundenplanhinweis:
+    """Der Stundenplan hat eine Verlegung zurückgenommen; der Stoff liegt noch am Zieltermin.
+
+    Zurückschieben geht nur auf einen Ursprung, der wieder stattfindet und leer ist.
+    Stehenlassen nur, wenn der Zieltermin eine echte Stunde des Wochenmusters ist — einen
+    Termin, den nur die Verlegung erzeugt hat, kennt der Stundenplan nicht mehr.
+    """
+    ursprung = nach_id.get(s.zurueckgenommen_von_slot_id)
+    bleiben = s.source == "pattern"
+    if ursprung is None:
+        return Stundenplanhinweis(
+            art=VERLEGUNG_ZURUECKGENOMMEN,
+            text="Der Stundenplan hat die Verlegung auf diesen Termin zurückgenommen. "
+                 "Die Inhalte stehen noch hier.",
+            bleiben_moeglich=bleiben,
+            **basis,
+        )
+    zurueck = (ursprung.kategorie not in NICHT_GEHALTEN
+               and not ausfall_modul.hat_inhalt(ursprung))
+    text = (f"Der Stundenplan hat die Verlegung zurückgenommen. Die Stunde findet wieder am "
+            f"{_tag(ursprung.date)}, {ursprung.start_period}. Stunde statt; die Inhalte stehen "
+            "noch hier.")
+    if not zurueck:
+        text += " Dort ist inzwischen anderes geplant."
+    return Stundenplanhinweis(
+        art=VERLEGUNG_ZURUECKGENOMMEN,
+        text=text,
+        ziel_id=ursprung.id,
+        ziel_datum=ursprung.date,
+        ziel_start_period=ursprung.start_period,
+        zurueck_moeglich=zurueck,
+        bleiben_moeglich=bleiben,
+        **basis,
+    )

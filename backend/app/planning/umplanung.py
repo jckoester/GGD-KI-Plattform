@@ -1,11 +1,10 @@
-"""Umplanung: Ausfall, Verlegung, zusätzlicher Termin, Rücknahme — eine Stelle.
+"""Umplanung: Ausfall und Rücknahme, zurückgenommene Verlegung — eine Stelle.
 
 Oberfläche (`app/planning/router.py`) und MCP (`app/mcp/planung.py`) rufen dieselben
 Funktionen. Die Regeln stehen hier, nicht in den Routen, damit sie nicht doppelt stehen
 (Plan „Stundenplan-Abgleich in Lehrkraft-Hand“, Schritt 4).
 
-**Fakt und Folge trennen.** Diese Stelle schreibt nur den Fakt: ausgefallen, verlegt,
-zusätzlich. Was daraus folgt — Inhalte verschieben, umplanen, entfallen lassen —, entscheidet
+**Fakt und Folge trennen.** Diese Stelle schreibt beim Ausfall nur den Fakt. Was daraus folgt — Inhalte verschieben, umplanen, entfallen lassen —, entscheidet
 die Lehrkraft (Verschiebe-Dialog, `plan_umbauen`). Niemand wird benachrichtigt.
 
 **Von Hand gesetzte Fakten tragen `source='manual'`.** Der Stundenplan-Abgleich meldet sie
@@ -22,6 +21,7 @@ from dataclasses import dataclass, field
 from typing import Iterable
 from uuid import UUID
 
+import sqlalchemy as sa
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.jwt import JwtPayload
@@ -159,3 +159,77 @@ async def ausfall_zuruecknehmen(
     return AusfallErgebnis(
         betroffen=len(ruecknahmen), slot_ids=[r.slot_id for r in ruecknahmen]
     )
+
+
+# ── Zurückgenommene Verlegung (seit 0.93) ────────────────────────────────────
+
+
+async def _zurueckgenommener_termin(db: AsyncSession, user: JwtPayload, slot_id: UUID) -> LessonSlot:
+    slot = await _eigener_slot(db, user, slot_id)
+    if slot.zurueckgenommen_von_slot_id is None:
+        raise UmplanungsFehler(409, "An diesem Termin gibt es keine zurückgenommene Verlegung")
+    return slot
+
+
+async def verlegung_zurueckschieben(db: AsyncSession, user: JwtPayload, slot_id: UUID) -> bool:
+    """Bringt den Stoff vom Zieltermin einer zurückgenommenen Verlegung auf den Ursprung.
+
+    Hat der Abgleich den Zieltermin angelegt (`source='import'`) und ist er danach leer,
+    verschwindet er — der Stundenplan kennt ihn nicht mehr. Gibt zurück, ob er gelöscht wurde.
+
+    ⚠️ **„Rückgängig“ und der gelöschte Termin.** Der Snapshot vor dem Verschieben kennt beide
+    Termine. Ein Wiederherstellen überspränge den gelöschten und leerte den Ursprung — der Stoff
+    wäre weg. Deshalb nimmt diese Funktion beide Termine aus dem Snapshot; „Rückgängig“ lässt
+    sie dann in Ruhe.
+    """
+    from app.db.models import SlotPlanSnapshot
+    from app.planning.operations import apply_operations, parse_operations
+
+    slot = await _zurueckgenommener_termin(db, user, slot_id)
+    ursprung_id = slot.zurueckgenommen_von_slot_id
+    group_id = slot.group_id
+    ergebnis = await apply_operations(
+        db,
+        group_id,
+        parse_operations([
+            {"op": "move_content", "from_slot_id": str(slot_id), "to_slot_id": str(ursprung_id)}
+        ]),
+        summary="Inhalte der zurückgenommenen Verlegung zurückgeschoben",
+        created_by=user.sub,
+    )
+    if ergebnis.errors:
+        raise UmplanungsFehler(409, " · ".join(ergebnis.errors))
+
+    slot = await db.get(LessonSlot, slot_id)
+    await db.refresh(slot)
+    slot.zurueckgenommen_von_slot_id = None
+    slot.anpassung_noetig = False
+    verwiesen = await db.scalar(
+        sa.select(sa.func.count()).where(LessonSlot.verlegt_auf_slot_id == slot_id)
+    )
+    loeschen = slot.source == "import" and not ausfall_modul.hat_inhalt(slot) and not verwiesen
+    if loeschen:
+        await db.delete(slot)
+        if ergebnis.snapshot_id:
+            snap = await db.get(SlotPlanSnapshot, UUID(str(ergebnis.snapshot_id)))
+            if snap is not None:
+                weg = {str(slot_id), str(ursprung_id)}
+                snap.payload = {
+                    **snap.payload,
+                    "slots": [d for d in snap.payload.get("slots", []) if d["slot_id"] not in weg],
+                }
+    await db.commit()
+    return loeschen
+
+
+async def ruecknahme_geprueft(db: AsyncSession, user: JwtPayload, slot_id: UUID) -> None:
+    """„Geprüft, bleibt hier“: Der Stoff bleibt am Zieltermin, der Hinweis verschwindet.
+
+    Nur für eine echte Stunde des Wochenmusters sinnvoll; die Oberfläche bietet es nur dort an.
+    """
+    slot = await _zurueckgenommener_termin(db, user, slot_id)
+    await _snapshots(db, user, [slot.group_id])
+    slot = await db.get(LessonSlot, slot_id)
+    slot.zurueckgenommen_von_slot_id = None
+    slot.anpassung_noetig = False
+    await db.commit()

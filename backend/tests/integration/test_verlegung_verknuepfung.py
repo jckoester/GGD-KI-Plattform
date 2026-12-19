@@ -242,6 +242,13 @@ def _ziel(sync_conn, ziel):
     )
 
 
+def _zurueck_von(sync_conn, ziel):
+    (wert,) = _lese_alle(
+        sync_conn, "SELECT zurueckgenommen_von_slot_id FROM lesson_slots WHERE id = %s", str(ziel),
+    )[0]
+    return wert
+
+
 async def test_stornierung_entfernt_den_leeren_zieltermin(sync_conn, async_engine):
     ursprung, ziel = _verlegt(sync_conn)
     await _storniere(async_engine, ursprung)
@@ -250,15 +257,19 @@ async def test_stornierung_entfernt_den_leeren_zieltermin(sync_conn, async_engin
 
 async def test_stornierung_meldet_einen_zieltermin_mit_inhalt(sync_conn, async_engine):
     # Häufiger Fall: Ziel war ein Musterslot, die Lehrkraft hat den Inhalt schon verschoben.
+    # Die Herkunft bleibt: An ihr erkennt der Hinweis, ob der Termin eine echte Stunde ist.
+    # Der Ursprung steht am Ziel, damit der Stoff zurückfindet (Nachtrag 18.12.).
     ursprung, ziel = _verlegt(sync_conn, ziel_source="pattern", ziel_thema="Redoxreihe")
     await _storniere(async_engine, ursprung)
-    assert _ziel(sync_conn, ziel) == [(True, "import", "Redoxreihe")]
+    assert _ziel(sync_conn, ziel) == [(True, "pattern", "Redoxreihe")]
+    assert str(_zurueck_von(sync_conn, ziel)) == str(ursprung)
 
 
 async def test_stornierung_laesst_einen_leeren_musterslot_stehen(sync_conn, async_engine):
     ursprung, ziel = _verlegt(sync_conn, ziel_source="pattern")
     await _storniere(async_engine, ursprung)
     assert _ziel(sync_conn, ziel) == [(False, "pattern", None)]
+    assert _zurueck_von(sync_conn, ziel) is None
 
 
 async def test_stornierung_laesst_ein_ziel_stehen_auf_das_noch_ein_termin_zeigt(sync_conn, async_engine):
@@ -286,3 +297,17 @@ async def test_stornierung_setzt_die_pruefung_am_ursprung_zurueck(sync_conn, asy
         sync_conn, "SELECT verlegung_geprueft FROM lesson_slots WHERE id = %s", str(ursprung),
     )[0]
     assert geprueft is False
+
+
+async def test_neue_verlegung_auf_das_ziel_hebt_die_ruecknahme_auf(sync_conn, async_engine):
+    ursprung, ziel = _verlegt(sync_conn, ziel_thema="Redoxreihe")
+    await _storniere(async_engine, ursprung)
+    assert _zurueck_von(sync_conn, ziel) is not None
+
+    # Der Stundenplan verlegt erneut auf denselben Termin.
+    plan = SyncPlan(changes=[_aenderung(ursprung, von="unterricht", nach="verlegt",
+                                        verlegt_nach=(GRUPPE, DIENSTAG, 6))])
+    factory = async_sessionmaker(async_engine, class_=AsyncSession, expire_on_commit=False)
+    async with factory() as db:
+        await apply_sync(db, plan)
+    assert _zurueck_von(sync_conn, ziel) is None

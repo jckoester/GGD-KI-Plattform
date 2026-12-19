@@ -706,8 +706,14 @@ def _meldungen(changes: list[SlotChange]) -> list[str]:
     return meldungen
 
 
-async def _zielterm_nach_stornierung(db, ziel) -> int:
-    """Räumt den Zieltermin einer zurückgenommenen Verlegung auf. Gibt 1 zurück, wenn er sich änderte."""
+async def _zielterm_nach_stornierung(db, ziel, ursprung) -> int:
+    """Räumt den Zieltermin einer zurückgenommenen Verlegung auf. Gibt 1 zurück, wenn er sich änderte.
+
+    Leer und vom Abgleich angelegt: Er verschwindet. Mit Inhalt: Er merkt sich den Ursprung
+    (`zurueckgenommen_von_slot_id`), damit der Hinweis „Verlegung zurückgenommen“ den Stoff
+    zurückschieben kann. Die Herkunft bleibt, wie sie ist — an ihr erkennt die Oberfläche, ob
+    der Termin eine echte Stunde des Wochenmusters ist.
+    """
     from sqlalchemy import text
 
     zeile = (await db.execute(
@@ -718,13 +724,10 @@ async def _zielterm_nach_stornierung(db, ziel) -> int:
         return 0
     source, ue, stunde, thema = zeile
     if ue or stunde or (thema or "").strip():
-        # Mit Inhalt: Hinweis „zurückgenommen“. `source='import'` gehört dazu — sonst zeigt die
-        # Hinweisliste nur Termine aus dem Stundenplan und der Hinweis fehlte bei Musterslots.
-        # Zugleich überlebt der Termin so einen Neuaufbau.
         await db.execute(
-            text("UPDATE lesson_slots SET anpassung_noetig = true, source = 'import',"
-                 " updated_at = now() WHERE id = :id"),
-            {"id": ziel},
+            text("UPDATE lesson_slots SET anpassung_noetig = true,"
+                 " zurueckgenommen_von_slot_id = :ursprung, updated_at = now() WHERE id = :id"),
+            {"id": ziel, "ursprung": ursprung},
         )
         return 1
     if source != "import":
@@ -783,7 +786,7 @@ async def apply_sync(db, plan: SyncPlan) -> int:
                 {"id": change.slot_id},
             )).scalar_one_or_none()
             if ziel is not None:
-                aufgeloeste_ziele.append(ziel)
+                aufgeloeste_ziele.append((ziel, change.slot_id))
             felder.append("verlegt_auf_slot_id = NULL")
             # Eine neue Verlegung auf demselben Termin beginnt ungeprüft.
             felder.append("verlegung_geprueft = false")
@@ -794,9 +797,9 @@ async def apply_sync(db, plan: SyncPlan) -> int:
     # Der Stundenplan hat die Verlegung zurückgenommen. Ein Zieltermin, den er nicht mehr
     # braucht, verschwindet, wenn er leer ist und der Abgleich ihn angelegt hat. Trägt er
     # schon Inhalt (die Lehrkraft hat verschoben), meldet die Hinweisliste ihn.
-    for ziel in aufgeloeste_ziele:
+    for ziel, ursprung in aufgeloeste_ziele:
         if ziel not in beruehrt:
-            geaendert += await _zielterm_nach_stornierung(db, ziel)
+            geaendert += await _zielterm_nach_stornierung(db, ziel, ursprung)
 
     # Ursprünge (vorhandene und gerade angelegte), deren Ziel sich geändert hat.
     verlegungen: list[tuple[object, tuple]] = [
@@ -848,6 +851,12 @@ async def apply_sync(db, plan: SyncPlan) -> int:
             await db.execute(
                 text("UPDATE lesson_slots SET verlegt_auf_slot_id = :ziel WHERE id = :id"),
                 {"ziel": ziel_id, "id": ursprung_id},
+            )
+            # Ist der Termin wieder Ziel einer Verlegung, gilt eine frühere Rücknahme nicht mehr.
+            await db.execute(
+                text("UPDATE lesson_slots SET zurueckgenommen_von_slot_id = NULL"
+                     " WHERE id = :ziel AND zurueckgenommen_von_slot_id IS NOT NULL"),
+                {"ziel": ziel_id},
             )
 
     if geaendert:

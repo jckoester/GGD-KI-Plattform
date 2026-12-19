@@ -2938,6 +2938,27 @@ export async function verlegtenInhaltVerschieben(slotId, toSlotId) {
     return res.json()
 }
 
+// Zurückgenommene Verlegung (F, seit 0.93): `slotId` ist der frühere Zieltermin. Den Stoff
+// zurück auf den Ursprung — ein leerer, vom Abgleich angelegter Zieltermin wird gelöscht.
+export async function verlegungZurueckschieben(slotId) {
+    const res = await fetch(`${BASE}/planning/slots/${slotId}/inhalt-zurueckschieben`, {
+        method: 'POST',
+        credentials: 'include',
+    })
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Die Inhalte konnten nicht zurückgeschoben werden')
+    return res.json()
+}
+
+// „Geprüft, bleibt hier“: der Stoff bleibt am Zieltermin, der Hinweis verschwindet.
+export async function ruecknahmeGeprueft(slotId) {
+    const res = await fetch(`${BASE}/planning/slots/${slotId}/ruecknahme-geprueft`, {
+        method: 'POST',
+        credentials: 'include',
+    })
+    if (!res.ok) throw new ApiError(res.status, (await res.json().catch(() => ({}))).detail ?? 'Der Hinweis konnte nicht bestätigt werden')
+    return res.json()
+}
+
 export async function teileSlot(slotId, expectedUpdatedAt = null) {
     const res = await fetch(`${BASE}/planning/slots/${slotId}/teilen`, {
         method: 'POST',
