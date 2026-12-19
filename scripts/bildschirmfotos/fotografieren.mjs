@@ -246,6 +246,8 @@ async function main() {
         try {
           // Dunkel nur, wo das Bild sonst grell aus der dunklen Seite fiele (Plan Schritt 20).
           if (szene.dunkel) await seite.emulateMedia({ colorScheme: 'dark' })
+          // Ein Dialog, der sonst nur rollend ganz zu sehen wäre, braucht ein höheres Fenster.
+          if (szene.hoehe) await seite.setViewportSize({ width: fenster.breite, height: szene.hoehe })
           const chat = szene.chat ? await chatUmleiten(seite, szene.chat, arg.aufnehmen) : null
           const ids = kennungen()
           const oauth = platzhalter(szene.adresse).some(([art]) => art === 'oauth')

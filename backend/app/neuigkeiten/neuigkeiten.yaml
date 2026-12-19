@@ -868,7 +868,7 @@
 
 - id: "0.93-stundenplan-abgleich"
   version: "0.93.0"
-  datum: 2026-12-18
+  datum: 2026-12-19
   rollen: [teacher]
   titel: "Stundenplan-Abgleich: was offen ist"
   text: >-

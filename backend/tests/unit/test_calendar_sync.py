@@ -827,3 +827,17 @@ def _slot_mit(period, kategorie, sid, *, verlegt_auf=None, herkunft=None, inhalt
         pinned=False, source="import", note=None, periods=periods,
         ausfall_herkunft=herkunft, verlegt_auf_slot_id=verlegt_auf, hat_inhalt=inhalt,
     )
+
+
+@pytest.mark.parametrize("inhalt", [True, False])
+def test_aenderung_traegt_ob_die_stunde_inhalt_hatte(inhalt):
+    """Die Übersicht sagt „Die Stunde hatte Inhalt“ nur, wenn sie welchen hatte (0.93).
+
+    `anpassung_noetig` taugt dafür nicht: Es steht bei jedem Ausfall, auch bei leeren Stunden.
+    """
+    plan = plan_sync(
+        [(1, stunde(3, LessonState.CANCELLED))],
+        [_slot_mit(3, "unterricht", "A", inhalt=inhalt)],
+    )
+    assert plan.changes[0].anpassung_noetig is True
+    assert plan.changes[0].hat_inhalt is inhalt

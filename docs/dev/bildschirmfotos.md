@@ -166,6 +166,10 @@ In `szenen.yaml` einen Eintrag anlegen; die Felder stehen oben in der Datei.
   `{chat:<name>}` die Konversation eines Mitschnitts; `{oauth:anfrage}` eine frische Anfrage eines KI-Programms
   (sie gilt zehn Minuten, deshalb holt das Werkzeug sie selbst).
 - **`dunkel: true`** nur, wo das Bild sonst grell aus der dunklen Seite fiele.
+- **`hoehe: <Pixel>`** setzt für eine Szene ein höheres Fenster, wenn ein Dialog sonst nur rollend ganz zu
+  sehen wäre (etwa „Was sich geändert hat“). Die Breite bleibt die aus `fenster`.
+- **Szenen, die etwas auslösen** (etwa „Jetzt abgleichen“), ändern die Foto-Datenbank. Ein zweiter Lauf zeigt
+  dann ein anderes Bild; vorher `aufbauen` und `fuellen` wiederholen.
 - **Neue Daten** gehören nach `fuellen` und laufen über die Schnittstellen der App — sie sollen nach jedem
   Neuaufbau wieder entstehen. Für einen schnellen Versuch lässt sich dasselbe gegen das laufende Foto-Backend
   schicken, `fuellen` muss es danach trotzdem können: Einmal gegen eine Wegwerf-Datenbank laufen lassen

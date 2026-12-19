@@ -19,7 +19,7 @@ def test_jede_liste_traegt_die_gruppe():
     plan.changes.append(SlotChange(
         slot_id=1, group_id=7, datum=date(2026, 12, 8), start_period=3,
         von_kategorie="unterricht", nach_kategorie="ausfall", anpassung_noetig=True,
-        notiz=None, external_uid=None,
+        notiz=None, external_uid=None, hat_inhalt=True,
     ))
     plan.conflicts.append(SyncConflict(
         date(2026, 12, 9), 2, "pinned", "x", group_id=8, slot_id=42, stundenplan="Entfall",
@@ -35,3 +35,5 @@ def test_jede_liste_traegt_die_gruppe():
     # Für „Termin entsperren“ in der Übersicht (0.93)
     assert daten["konflikte"][0]["slot_id"] == "42"
     assert daten["konflikte"][0]["stundenplan"] == "Entfall"
+    # „Die Stunde hatte Inhalt“ nur, wenn sie welchen hatte — anpassung_noetig sagt das nicht.
+    assert daten["aenderungen"][0]["hat_inhalt"] is True

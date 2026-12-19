@@ -198,7 +198,7 @@ Ausfall, den du selbst eingetragen hast. Bei einer festgehaltenen Stunde steht d
 **„Termin entsperren“**. Er hebt das Festhalten auf und gleicht sofort neu ab; dann gilt, was der
 Stundenplan meldet.
 
-![Was sich geändert hat — Ausfälle, Verlegungen und eine festgehaltene Stunde mit „Termin entsperren“](/help-images/stundenplan/abgleich.png)
+![Was sich geändert hat — Ausfall, Verlegung, neue Stunden, eine Vertretung und ein eigener Ausfall, der bleibt](/help-images/stundenplan/abgleich.png)
 
 Darunter steht, wann zuletzt abgeglichen wurde. War der letzte automatische Lauf gestört,
 siehst du auch das.
@@ -224,6 +224,8 @@ was in deiner Planung nach einem Abgleich noch offen ist, je Termin:
   inzwischen anders belegt, fehlt der Knopf — dann hilft **„Inhalte anpassen (Assistent)“**. War der
   neue Termin ohnehin eine Stunde deines Wochenmusters, kannst du mit **„Geprüft, bleibt hier“**
   den Stoff dort lassen.
+
+![Was der Stundenplan geändert hat — die verlegte Mittwochsstunde der 6a mit „Inhalte verschieben“, „Inhalte anpassen (Assistent)“ und „Geprüft, passt so“](/help-images/stundenplan/hinweise.png)
 
 Die Liste verschwindet von einem Termin, sobald du erledigt hast, was dort offen war. Gespeichert
 wird dafür nichts. Die Plattform benachrichtigt niemanden: Die Liste steht nur hier im Planer.

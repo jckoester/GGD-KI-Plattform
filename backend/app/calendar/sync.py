@@ -91,6 +91,9 @@ class SlotChange:
     verlegt_nach: tuple | None = None
     verknuepft: bool = False
     loese_verlegung: bool = False
+    # Ob an der Stunde etwas geplant ist — nur für die Übersicht nach dem Abgleich.
+    # `anpassung_noetig` sagt das nicht: Es steht bei jedem Ausfall und jeder Vertretung.
+    hat_inhalt: bool = False
 
     @property
     def wirkt(self) -> bool:
@@ -542,6 +545,7 @@ def plan_sync(
                     verlegt_nach=verlegt_nach,
                     verknuepft=verknuepft,
                     loese_verlegung=slot.kategorie == "verlegt" and ziel_hier != "verlegt",
+                    hat_inhalt=slot.hat_inhalt,
                 )
             )
 

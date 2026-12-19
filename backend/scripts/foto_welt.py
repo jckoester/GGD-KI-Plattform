@@ -174,6 +174,8 @@ RASTER_8B = [{"weekday": 1, "start_period": 3, "periods": 2}]
 #: Die 6a Mathematik: montags 1./2., mittwochs 3. — wie der Foto-Stundenplan (ohne die 14-tägliche
 #: Freitagsstunde, die zeigt das Wochenmuster als Vorschlag).
 RASTER_6A = [{"weekday": 0, "start_period": 1, "periods": 2}, {"weekday": 2, "start_period": 3, "periods": 1}]
+#: Die Mittwochsstunde der 6a, die der Foto-Stundenplan auf Freitag verlegt (`foto_stundenplan.py`).
+VERLEGT_6A = date(2027, 6, 2)
 #: Die Parallelklasse 8c: donnerstags 5./6., Termine ohne Einheiten.
 RASTER_8C = [{"weekday": 3, "start_period": 5, "periods": 2}]
 #: „Heute“ der Fotos: der wievielte Termin der Einheit Redoxreaktionen. Davor liegt eine
@@ -421,7 +423,12 @@ async def _termine_6a(anna: _Sitzung) -> int:
     for hj in (1, 2):
         await anna("PUT", f"/planning/groups/{gid}/pattern", json={"halbjahr": hj, "patterns": RASTER_6A})
         await anna("POST", f"/planning/groups/{gid}/slots/generate", json={"halbjahr": hj})
-    print("Termine 6a: Stundenplan")
+    # Hilfe „Stundenplan“, Hinweisliste im Planer: Die Mittwochsstunde, die der Foto-Stundenplan auf
+    # Freitag verlegt, hat ein Thema — so meldet der Planer nach dem Abgleich „Verlegung offen“.
+    sid = (await _eine("SELECT id FROM lesson_slots WHERE group_id = :g AND date = :d AND start_period = 3",
+                       g=gid, d=VERLEGT_6A))[0]
+    await anna("PATCH", f"/planning/slots/{sid}", json={"thema": "Brüche vergleichen"})
+    print("Termine 6a: Stundenplan, Thema an der verlegten Stunde")
     return gid
 
 

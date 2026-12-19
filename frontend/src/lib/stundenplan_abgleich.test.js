@@ -338,8 +338,8 @@ import { abgleichUebersicht, tagKurz, uebersichtHatInhalt } from "./stundenplan_
 describe("Übersicht nach dem Abgleich", () => {
   const ERGEBNIS = {
     aenderungen: [
-      { group_id: 2, datum: "2026-12-09", stunde: 1, von: "unterricht", nach: "vertretung", anpassung_noetig: true, notiz: "[Stundenplan] Raum 104" },
-      { group_id: 1, datum: "2026-12-08", stunde: 3, von: "unterricht", nach: "ausfall", anpassung_noetig: true, notiz: null },
+      { group_id: 2, datum: "2026-12-09", stunde: 1, von: "unterricht", nach: "vertretung", anpassung_noetig: true, hat_inhalt: true, notiz: "[Stundenplan] Raum 104" },
+      { group_id: 1, datum: "2026-12-08", stunde: 3, von: "unterricht", nach: "ausfall", anpassung_noetig: true, hat_inhalt: true, notiz: null },
       { group_id: 1, datum: "2026-12-07", stunde: 2, von: "unterricht", nach: "verlegt", anpassung_noetig: false, notiz: null },
       { group_id: 2, datum: "2026-12-14", stunde: 4, von: "unterricht", nach: "verlegt", anpassung_noetig: false, notiz: null },
       { group_id: 1, datum: "2026-12-15", stunde: 1, von: "ausfall", nach: "unterricht", anpassung_noetig: false, notiz: null },
@@ -380,6 +380,17 @@ describe("Übersicht nach dem Abgleich", () => {
     ])
     expect(gruppe(g, "Neue Stunden").zeilen[0].text).toBe("Neue Stunde aus dem Stundenplan.")
     expect(gruppe(g, "Zum Halbjahr").zeilen.map((z) => z.gruppe)).toEqual(["Kurs 6d", "Abi 28"])
+  })
+
+  it("ohne Inhalt kein Aufruf zum Umplanen, auch wenn der Abgleich anpassung_noetig setzt", () => {
+    const g = abgleichUebersicht({
+      aenderungen: [
+        { group_id: 1, datum: "2026-12-08", stunde: 3, von: "unterricht", nach: "ausfall", anpassung_noetig: true, hat_inhalt: false, notiz: null },
+        { group_id: 1, datum: "2026-12-09", stunde: 1, von: "unterricht", nach: "vertretung", anpassung_noetig: true, notiz: "[Stundenplan] Raum 104" },
+      ],
+    }, { name })
+    expect(gruppe(g, "Ausfälle").zeilen[0].text).toBe("Fällt aus.")
+    expect(gruppe(g, "Weitere Änderungen").zeilen[0].text).toBe("Vertretung (Raum 104).")
   })
 
   it("eine Verlegung steht nur einmal, auch wenn sie zugleich als Änderung kommt", () => {

@@ -821,6 +821,7 @@ def _plan_als_json(plan, kontext) -> dict:
                 "von": c.von_kategorie,
                 "nach": c.nach_kategorie,
                 "anpassung_noetig": c.anpassung_noetig,
+                "hat_inhalt": c.hat_inhalt,
                 "notiz": c.notiz,
             }
             for c in plan.wirksame_changes

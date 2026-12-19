@@ -59,6 +59,9 @@ export function pruefeSzenen(liste) {
       fehler.push(`${wo}: \`ausschnitt\` ist „fenster“, „seite“ oder { element: <Selektor> }.`)
     }
     if (s?.dunkel != null && typeof s.dunkel !== 'boolean') fehler.push(`${wo}: \`dunkel\` ist true oder false.`)
+    if (s?.hoehe != null && !(Number.isInteger(s.hoehe) && s.hoehe >= 400 && s.hoehe <= 2000)) {
+      fehler.push(`${wo}: \`hoehe\` ist die Fensterhöhe in Pixeln, eine ganze Zahl von 400 bis 2000.`)
+    }
     if (s?.chat != null && !MITSCHNITT.test(String(s.chat))) {
       fehler.push(`${wo}: \`chat\` ist ein Name aus Buchstaben, Ziffern, - und _.`)
     }

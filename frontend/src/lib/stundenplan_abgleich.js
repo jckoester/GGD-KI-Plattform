@@ -269,6 +269,7 @@ function mitNotiz(text, notiz) {
     return n ? `${text} (${n})` : text
 }
 
+// Nur bei geplanter Stunde (`hat_inhalt`): `anpassung_noetig` steht bei jedem Ausfall und jeder Vertretung.
 const UMPLANEN = " Die Stunde hatte Inhalt – bitte umplanen."
 
 /** Was einer Stunde geschah, als ganzer Satz. */
@@ -276,9 +277,9 @@ function aenderungSatz(a) {
     if (a.von === a.nach) return `Hinweis aus dem Stundenplan: ${notizText(a.notiz) || "ohne Text"}.`
     switch (a.nach) {
         case "ausfall":
-            return mitNotiz("Fällt aus", a.notiz) + "." + (a.anpassung_noetig ? UMPLANEN : "")
+            return mitNotiz("Fällt aus", a.notiz) + "." + (a.hat_inhalt ? UMPLANEN : "")
         case "vertretung":
-            return mitNotiz("Vertretung", a.notiz) + "." + (a.anpassung_noetig ? UMPLANEN : "")
+            return mitNotiz("Vertretung", a.notiz) + "." + (a.hat_inhalt ? UMPLANEN : "")
         case "pruefung":
             return mitNotiz("Prüfung", a.notiz) + "."
         case "unterricht":

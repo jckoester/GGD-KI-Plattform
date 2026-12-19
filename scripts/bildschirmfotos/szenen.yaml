@@ -14,6 +14,7 @@
 #              data/foto/aufnahmen/<name>-<n>.json abgespielt (aufnehmen: --aufnehmen). Szenen mit
 #              demselben Namen teilen die Aufrufe — L1-2 spielt Aufruf 1 ab und nimmt Aufruf 2 auf.
 #   dunkel     true: Dunkelmodus (nur wo das Bild sonst grell aus der dunklen Seite fiele)
+#   hoehe      Fensterhöhe in Pixeln für diese Szene (Vorgabe aus `fenster`), etwa für einen langen Dialog
 #   ziel       PNG unter frontend/static/help-images/ oder site/seiten/bilder/
 #   alt        Alternativtext — Pflicht
 #   verwendet  wo das Bild steht (Hilfeseite, Seite der Produktseite)
@@ -550,10 +551,27 @@ szenen:
     adresse: /teaching
     schritte:
       - klick: role=button[name="Jetzt abgleichen"]
-      - warte_ms: 2500
-      - scrolle: h3:text-is("Abgleich")
+      - warte: '[role="dialog"]'
+      - warte_ms: 1000
+    hoehe: 1000
+    ausschnitt: { element: '[role="dialog"]', rand: 16 }
     ziel: frontend/static/help-images/stundenplan/abgleich.png
-    alt: Vorschau des Abgleichs mit dem Stundenplan — Ausfall, Vertretung, Verlegung und was unverändert bleibt
+    alt: Was sich geändert hat — Ausfall, Verlegung, neue Stunden, eine Vertretung und ein eigener Ausfall, der bleibt
+    verwendet: Hilfe, Stundenplan
+
+  # Gleicht selbst ab (Knopf „Stundenplan“ im Planer), falls die Szene davor nicht lief; ein
+  # offener Ergebnis-Dialog schließt mit Escape. Das Thema der verlegten Stunde setzt `fuellen`.
+  - id: hilfe/stundenplan/hinweise
+    konto: lehrerin
+    adresse: /subjects/mathematik/groups/{id:gruppe_6a}/planner?ansicht=jahr
+    schritte:
+      - klick: button[title*="abgeglichen"]
+      - warte_ms: 2500
+      - druecke: Escape
+      - warte: section[aria-labelledby="stundenplan-hinweise-titel"]
+    ausschnitt: { element: 'section[aria-labelledby="stundenplan-hinweise-titel"]', rand: 8 }
+    ziel: frontend/static/help-images/stundenplan/hinweise.png
+    alt: Was der Stundenplan geändert hat — die verlegte Mittwochsstunde der 6a mit „Inhalte verschieben“, „Inhalte anpassen (Assistent)“ und „Geprüft, passt so“
     verwendet: Hilfe, Stundenplan
 
   # Curriculum

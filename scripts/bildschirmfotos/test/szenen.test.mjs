@@ -124,3 +124,13 @@ test('dunkel ist ein Wahrheitswert', () => {
   l.szenen[0].dunkel = 'ja'
   assert.match(pruefeSzenen(l).join(), /dunkel/)
 })
+
+test('hoehe ist eine ganze Zahl in vernünftigen Grenzen', () => {
+  const l = gut()
+  l.szenen[0].hoehe = 1000
+  assert.deepEqual(pruefeSzenen(l), [])
+  for (const falsch of ['hoch', 100, 950.5]) {
+    l.szenen[0].hoehe = falsch
+    assert.match(pruefeSzenen(l).join(), /hoehe/)
+  }
+})
