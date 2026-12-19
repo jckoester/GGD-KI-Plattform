@@ -18,7 +18,7 @@
         "artifacts.owner_pseudonym": { href: "/workshop", text: "Werkstatt" },
         "user_preferences.pseudonym": { href: "/profile", text: "Profil" },
         "personal_access_tokens.pseudonym": { href: "/profile", text: "Profil" },
-        "feedback.pseudonym": { href: "/feedback", text: "Rückmeldungen" },
+        "feedback.pseudonym": { href: "/feedback", text: "Feedback" },
     };
 
     let daten = $state(null);

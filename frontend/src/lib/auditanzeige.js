@@ -31,7 +31,7 @@ const ZIELTYPEN = {
     assistant: "Assistent",
     conversation: "Chat",
     curriculum: "Curriculum",
-    feedback: "Rückmeldung",
+    feedback: "Feedback",
     flag: "Meldung",
     group: "Gruppe",
     haushaltsjahr: "Haushaltsjahr",

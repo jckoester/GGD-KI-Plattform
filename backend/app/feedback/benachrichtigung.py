@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 # Innerhalb dieses Fensters verschickt nur die erste Meldung eine Mail.
 DAEMPFUNG = timedelta(hours=1)
 
-BETREFF = "KI-Client: neue Rückmeldung(en)"
+BETREFF = "KI-Client: neues Feedback"
 
 # So viel Text wandert in die Mail. Genug, um Dringliches zu erkennen; zu wenig, um
 # das Postfach zum Zweitarchiv der Meldungen zu machen.
@@ -71,7 +71,7 @@ def _vorschau(inhalt: str) -> str:
 def text(offen: int, eintraege: list[Eintrag]) -> str:
     """Der Mailtext. Rein, damit sich prüfen lässt, was **nicht** drinsteht."""
     zeilen = [
-        "In der KI-Plattform sind neue Rückmeldungen eingegangen.",
+        "In der KI-Plattform ist neues Feedback eingegangen.",
         "",
         f"Neu in der letzten Stunde: {len(eintraege)}",
         f"Unerledigt insgesamt: {offen}",

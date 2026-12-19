@@ -117,7 +117,7 @@ SPALTEN: dict[str, Spalte] = {
         zeit="created_at"),
     "feedback.pseudonym": Spalte(
         NULL, "Meldung bleibt, Personenbezug geht (ADR-020)",
-        "Deine Rückmeldungen",
+        "Dein Feedback",
         "werden 180 Tage nach Abschluss gelöscht; mit dem Konto verlieren sie den Bezug zu dir",
         zeit="created_at"),
     "audit_log.actor_pseudonym": Spalte(

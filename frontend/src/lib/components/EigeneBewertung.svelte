@@ -40,7 +40,7 @@
         <p class="text-xs text-light-tx-2 dark:text-dark-tx-2">
             Daumen unter den Antworten, seit es den Assistenten gibt — ohne Namen und ohne Chat.
             Die meisten Antworten bewertet niemand; Test- und Vorschau-Chats zählen nicht. Was
-            genau nicht stimmt, erfährst du aus Rückmeldungen mit angehängtem Chat.
+            genau nicht stimmt, erfährst du aus Feedback mit angehängtem Chat.
         </p>
     {/if}
 </div>

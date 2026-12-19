@@ -57,7 +57,7 @@ ARTEN: dict[str, Art] = {
     "widerspruch": Art("pseudonym_audit", ("pseudonym",), "Kontolöschung nach Widerspruch"),
     "chat": Art("conversations", ("kennung",), "einzeln gelöschter Chat"),
     "produkt": Art("artifacts", ("kennung",), "einzeln gelöschtes Produkt der Werkstatt"),
-    "rueckmeldung": Art("feedback", ("kennung",), "zurückgezogene Rückmeldung"),
+    "rueckmeldung": Art("feedback", ("kennung",), "zurückgezogenes Feedback"),
     "zugang": Art("personal_access_tokens", ("kennung",), "widerrufener Zugang für KI-Programme"),
     "sitzung": Art("jwt_revocations", ("kennung", "pseudonym", "bis"),
                    "beendete Sitzung (Abmelden, Ende der Vorschau)"),

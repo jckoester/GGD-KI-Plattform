@@ -15,7 +15,7 @@ Gespeichert werden:
 - Passwörter oder andere Zugangsdaten
 
 Das sind nur die wichtigsten Punkte. **Vollständig** — mit Werkstatt, Einstellungen,
-Gruppen, Rückmeldungen und allem anderen — zeigt es dir **Profil → Meine Daten** (siehe
+Gruppen, Feedback und allem anderen — zeigt es dir **Profil → Meine Daten** (siehe
 [unten](#deine-daten-ansehen-herunterladen-löschen)).
 
 ## Was landet beim KI-Anbieter?
@@ -111,8 +111,8 @@ einsehbar. In zwei eng geregelten Ausnahmefällen ist ein Zugriff möglich:
   in deinem eigenen Verlauf nicht mehr.
 - **Rechtliche Verpflichtung:** etwa auf richterliche Anordnung.
 
-Außerdem kannst du einen Chat selbst weitergeben: Hängst du ihn an eine
-[Rückmeldung](#rückmeldungen), lesen die Administrator:innen der Schule diese Kopie.
+Außerdem kannst du einen Chat selbst weitergeben: Hängst du ihn an ein
+[Feedback](#feedback), lesen die Administrator:innen der Schule diese Kopie.
 
 Die Plattform kann ein Gespräch **nicht** von sich aus deiner Person zuordnen: Die
 Verbindung zwischen dem anonymen Code und einer Person liegt allein auf dem Schulserver.
@@ -132,7 +132,7 @@ geschrieben hast.
 | Eigene Assistenten, die du geteilt hast *(Lehrkräfte)* | bleiben — ohne deinen Namen; ändern können sie dann nur Admins |
 | Deine Werkstatt (Bilder, Diagramme, Dokumente) | nach der Aufbewahrungsfrist — ab Werk 1 Jahr für Schüler:innen, 2 Jahre für Lehrkräfte, die Schule kann es ändern; jedes Bearbeiten beginnt sie neu — oder mit dem Account |
 | Gruppenmitgliedschaften, Lernstand, eigene Einstellungen | mit dem Account |
-| Rückmeldungen (Feedback) | 180 Tage nach dem Abschluss; offene bleiben stehen |
+| Feedback | 180 Tage nach dem Abschluss; offene bleiben stehen |
 
 Die Löschung erfolgt automatisch. Es gibt keine manuelle Wiederherstellung gelöschter Daten.
 
@@ -193,7 +193,7 @@ Gespräch, das die Schule wegen eines möglichen Krisen-Hinweises noch aufbewahr
 zum Ende dieser Frist. Statt der Plattform siehst du dann eine Seite, auf der steht, wie du wieder
 Zugang bekommst.
 
-## Rückmeldungen
+## Feedback
 
 Wenn du über **„Feedback geben"** eine Meldung schreibst, werden drei Arten von Daten
 gespeichert:

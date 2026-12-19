@@ -108,7 +108,7 @@ class TestDaempfung:
         ok = await b.benachrichtige(_factory(1, 1), sender=sender, jetzt=JETZT)
         assert ok is True
         assert len(versendet) == 1
-        assert versendet[0][0] == "KI-Client: neue Rückmeldung(en)"
+        assert versendet[0][0] == "KI-Client: neues Feedback"
 
     async def test_weitere_meldungen_im_fenster_schweigen(self, empfaenger):
         """Eine Klasse, die eine Panne gemeinsam meldet, löst zwanzig Einträge aus."""

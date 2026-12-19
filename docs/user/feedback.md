@@ -1,7 +1,7 @@
 # Feedback geben
 
 Etwas funktioniert nicht, ist umständlich oder fehlt? Sag Bescheid. Die Plattform wird
-an der Schule entwickelt, und Rückmeldungen aus dem Unterricht sind der einzige Weg,
+an der Schule entwickelt, und Feedback aus dem Unterricht ist der einzige Weg,
 von dem zu erfahren, was im Alltag stört.
 
 ## Erst schauen: Ist es schon bekannt?

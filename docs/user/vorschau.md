@@ -44,8 +44,8 @@ Daten echter Schüler:innen kommen darin nicht vor.
 
 ## Was geht und was nicht
 
-- **Chatten, Bilder erzeugen, Feedback geben** — ja. Eine Rückmeldung aus der Vorschau ist für
-  die Administration als solche markiert.
+- **Chatten, Bilder erzeugen, Feedback geben** — ja. Feedback aus der Vorschau ist für
+  die Administration als solches markiert.
 - **Ändern** — nein. Einstellungen, Werkstatt, Gruppen, Zugangstoken bleiben, wie sie sind;
   die Plattform antwortet mit „In der Vorschau lässt sich nichts ändern.“ Im Chat fehlen deshalb
   „Speichern“ und „Als Dokument bearbeiten“; Herunterladen, Code kopieren und GeoGebra gehen.

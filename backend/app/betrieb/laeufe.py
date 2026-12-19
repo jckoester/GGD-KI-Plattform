@@ -36,7 +36,7 @@ class Lauf:
 LAEUFE: tuple[Lauf, ...] = (
     Lauf("cleanup_inactive_accounts", "taeglich", "Löscht Konten nach 90 Tagen ohne Anmeldung."),
     Lauf("cleanup_stale_conversations", "taeglich", "Löscht Chats nach 93 Tagen ohne neue Nachricht."),
-    Lauf("cleanup_feedback", "taeglich", "Löscht abgeschlossene Rückmeldungen nach 180 Tagen."),
+    Lauf("cleanup_feedback", "taeglich", "Löscht abgeschlossenes Feedback nach 180 Tagen."),
     Lauf("cleanup_audit_log", "taeglich",
          "Löscht Einträge des Audit-Logs und alte Tage des Löschprotokolls nach ihrer Frist."),
     Lauf("refresh_ecb_rate", "monatlich", "Holt den Wechselkurs EUR/USD von der EZB."),

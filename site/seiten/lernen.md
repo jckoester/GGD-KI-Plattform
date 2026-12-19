@@ -42,7 +42,7 @@ und eine rechtliche Verpflichtung, etwa eine richterliche Anordnung.
 
 **Die Grenze.** Der Text jeder Frage geht an den KI-Anbieter — ohne Namen
 ([Was über mein Kind die Schule verlässt](#was-über-mein-kind-die-schule-verlässt)). Wer einen Chat
-selbst an eine Rückmeldung an die Schule hängt, zeigt ihn damit der Administration. Vorgesehen
+selbst an ein Feedback an die Schule hängt, zeigt ihn damit der Administration. Vorgesehen
 sind allein die beiden genannten Ausnahmen.
 
 <!-- L1 -->

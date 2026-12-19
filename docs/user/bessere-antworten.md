@@ -168,7 +168,7 @@ Hilfreich ist es, das mit der Klasse offen zu besprechen: Der Assistent ist eine
 Lernbegleitung, kein Lösungsheft. Nennt er doch mal das Ergebnis, ist die eigene Rechnung
 trotzdem der Weg zum Verstehen.
 
-## Rückmeldung geben
+## Feedback geben
 
 Ist dir eine Antwort aufgefallen, die falsch war oder zu viel verraten hat, melde sie über
 [Feedback geben](feedback.md). Die Administration sieht dann den Fall und kann ihn prüfen.

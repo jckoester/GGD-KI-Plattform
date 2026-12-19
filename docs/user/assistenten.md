@@ -215,7 +215,7 @@ Antworten deines Assistenten ausfallen — getrennt nach Schüler:innen und Lehr
 seit es ihn gibt. Zahlen erscheinen erst ab 10 Bewertungen je Gruppe; darunter könnte man in
 einer kleinen Klasse erraten, wer bewertet hat. Unter **Meine Assistenten** zeigt die Spalte
 „Bewertung" den Anteil „hilfreich". Eine **Kopie** beginnt bei null — die Bewertungen gehören
-zum Original. Willst du wissen, *was* nicht stimmt, helfen Rückmeldungen mit angehängtem Chat
+zum Original. Willst du wissen, *was* nicht stimmt, hilft Feedback mit angehängtem Chat
 mehr als die Zahl.
 
 **Wer sieht ihn?** Auf der Seite deiner Unterrichtsgruppe zeigt der Reiter **„Assistenten"**,
