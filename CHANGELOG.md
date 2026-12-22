@@ -3,7 +3,7 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
-## [Unveröffentlicht]
+## [0.95.0] – 2026-12-22
 
 ### Neu
 
