@@ -103,6 +103,7 @@ EREIGNISSE: dict[str, frozenset[str]] = {
         "node_lifecycle_run",
         "audit_log_cleaned",
         "schueler_bausteine_ueberfuehrt",
+        "ablauf_nachgezogen",
     }),
 }
 

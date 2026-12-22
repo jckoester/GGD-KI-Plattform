@@ -70,25 +70,19 @@ class TestGetValidUntilOffset:
         for ct in permanent:
             assert get_valid_until_offset(ct) is None
 
-    def test_schueler_artefakte_laufen_zum_schuljahresende_ab(self):
-        """Seit 02.09.2026 kein Tages-Offset mehr, sondern Schuljahresende.
+    def test_nur_stunde_und_einheit_laufen_zum_schuljahresende_ab(self):
+        """Q, F11 (22.12.2026): Das Schuljahresende tragen nur noch Stunde und Einheit.
 
-        Die Typen trugen vorher 42 Tage — ein aus **einem** ADR-013-Beispiel
-        (`artifact.lernplan` → ~6 Wochen) verallgemeinerter Wert. Der Offset ist damit
-        `None`; die Frist steht als `valid_until_default: schuljahresende` in der
-        Taxonomie. (`gliederung`/`mindmap` sind seit AP3 in `strukturierung` aufgegangen.)
+        Schüler-Artefakte und Gliederung trugen erst 42 Tage, ab 02.09.2026 das
+        Schuljahresende — eine Vorgabe aus der Zeit, als sie Schülerarbeit waren. Jetzt
+        laufen sie nicht mehr ab; es gelten Löschen und Kontolöschung.
         """
-        from app.context.taxonomy import get_valid_until_schuljahresende
+        from app.context.taxonomy import SCHULJAHRESENDE_CONTENT_TYPES, get_valid_until_schuljahresende
 
-        for ct in [
-            "lernplan",
-            "schuelertext",
-            "schuelerpraesentation",
-            "strukturierung",
-            "feedback_text",
-        ]:
+        assert SCHULJAHRESENDE_CONTENT_TYPES == {"unterrichtsstunde", "unterrichtseinheit"}
+        for ct in ["lernplan", "schuelertext", "schuelerpraesentation", "strukturierung", "feedback_text"]:
             assert get_valid_until_offset(ct) is None, ct
-            assert get_valid_until_schuljahresende(ct), ct
+            assert not get_valid_until_schuljahresende(ct), ct
 
     def test_none_content_type_returns_none(self):
         assert get_valid_until_offset(None) is None
@@ -195,8 +189,7 @@ class TestLifecycleVollstaendigkeit:
         """Zwei Mechanismen, die sich ausschließen — nie beide an einem Typ.
 
         Bis 02.09.2026 trugen fünf Schüler-Artefakte 42 Tage; die Zahl war ein auf
-        mehrere Typen verallgemeinertes Beispiel aus ADR-013 und nie begründet. Jetzt
-        gilt für sie das Schuljahresende, wie bei Stunde und Einheit.
+        mehrere Typen verallgemeinertes Beispiel aus ADR-013 und nie begründet.
         """
         from app.context.taxonomy import (
             SCHULJAHRESENDE_CONTENT_TYPES,

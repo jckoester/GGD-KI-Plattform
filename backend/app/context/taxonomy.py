@@ -122,11 +122,9 @@ VALID_UNTIL_DEFAULTS_DAYS: Final[dict[str, int | None]] = {
     "klausur": None,
     "code_beispiel": None,
     "lerntext": None,
-    # Schüler-Artefakte: kein Tages-Offset, sondern `valid_until_default:
-    # schuljahresende` in der YAML — dieselbe Grenze wie bei Stunde und Einheit.
-    # Bis 02.09.2026 standen hier 42 Tage; die Zahl war ein auf fünf Typen
-    # verallgemeinertes Beispiel aus ADR-013 („artifact.lernplan → ~6 Wochen") und
-    # nie begründet. Sie ist vorläufig — siehe Todo „valid_until-Defaults prüfen".
+    # Schüler-Artefakte und Gliederung: kein Ablaufdatum (Q, F11, 22.12.2026). Bis
+    # 02.09.2026 standen hier 42 Tage (ein verallgemeinertes Beispiel aus ADR-013), danach
+    # bis 22.12.2026 `valid_until_default: schuljahresende` in der YAML.
     "lernplan": None,
     "schuelertext": None,
     "schuelerpraesentation": None,

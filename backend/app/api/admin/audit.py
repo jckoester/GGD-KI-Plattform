@@ -75,6 +75,7 @@ BEZEICHNUNG: dict[str, str] = {
     "node_lifecycle_run": "Lebenszyklus der Bibliothek",
     "audit_log_cleaned": "Audit-Log aufgeräumt",
     "schueler_bausteine_ueberfuehrt": "Schüler-Bausteine in die Werkstatt überführt",
+    "ablauf_nachgezogen": "Ablaufdatum für Stunden und Einheiten nachgezogen",
 }
 
 MAX_PRO_SEITE = 200

@@ -541,26 +541,23 @@ categories:
       # wieder, der Bestand wird mit `schueler_bausteine_ueberfuehren.py` überführt.
       # `strukturierung` bleibt aktiv — rollenoffen, für Lehrkräfte. `feedback_text`
       # ruht weiter: Den Feedback-Flow, der solche Knoten erzeugte, gibt es nicht.
-      # Sie laufen zum Schuljahresende ab — dieselbe Grenze wie bei Stunde und
-      # Einheit; die früheren 42 Tage waren ein verallgemeinertes Beispiel aus
-      # ADR-013 und nie begründet (Todo: Defaults prüfen).
+      # Kein Ablaufdatum (Q, F11, 22.12.2026): Bis dahin liefen sie zum Schuljahresende
+      # ab — eine Vorgabe aus der Zeit, als sie Schülerarbeit waren. Eine Gliederung der
+      # Lehrkraft gehört nicht ans Schuljahr; es gelten Löschen und Kontolöschung.
       - key: lernplan
         label_de: "Lernplan"
         icon: ListChecks
         scope_defaults: {read_scope: private,  write_scope: private }
-        valid_until_default: schuljahresende
         ui_status: ruhend
       - key: schuelertext
         label_de: "Schülertext"
         icon: NotebookPen
         scope_defaults: {read_scope: private,  write_scope: private }
-        valid_until_default: schuljahresende
         ui_status: ruhend
       - key: schuelerpraesentation
         label_de: "Schülerpräsentation"
         icon: Album
         scope_defaults: {read_scope: private,  write_scope: private }
-        valid_until_default: schuljahresende
         ui_status: ruhend
         # Kein Embedding: fremdes Eigentum ohne Suchnutzen (Ausschlussgrund 3).
         # Was eine Schüler:in für sich ablegt, gehört nicht in den Suchraum anderer.
@@ -568,7 +565,6 @@ categories:
         label_de: "Gliederung/Mindmap"
         icon: Network
         scope_defaults: {read_scope: private,  write_scope: private }
-        valid_until_default: schuljahresende
         # Kein Embedding: wie `schuelerpraesentation`.
         # Rollenoffen: Eine Lehrkraft darf read_scope auf `group` heben, damit die
         # Klasse eine gemeinsame Mindmap sieht — an der Rolle hängt keine Mechanik.
@@ -583,7 +579,6 @@ categories:
         label_de: "Feedback-Text"
         icon: MessageSquareQuote
         scope_defaults: {read_scope: private,  write_scope: private }
-        valid_until_default: schuljahresende
         # Ruhend, bis es den Feedback-Flow gibt, der diese Knoten erzeugt.
         ui_status: ruhend
 

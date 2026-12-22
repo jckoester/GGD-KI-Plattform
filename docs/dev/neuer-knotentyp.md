@@ -226,7 +226,10 @@ und Schüler:innen derselben Gruppe sie über `GET /context/nodes` lesen konnten
 
 `VALID_UNTIL_DEFAULTS_DAYS` in `backend/app/context/taxonomy.py` — **auch dann eintragen,
 wenn der Wert `None` lautet** (siehe Falle 1 oben). Läuft der Typ zum Schuljahresende ab,
-gehört er zusätzlich in `valid_until_default: schuljahresende` in der `taxonomy.yaml`.
+gehört er zusätzlich in `valid_until_default: schuljahresende` in der `taxonomy.yaml`. Das
+tragen seit 22.12.2026 nur Unterrichtsstunde und -einheit: Sie hängen am Schuljahr einer
+Gruppe. Schüler-Artefakte und Gliederung haben die Vorgabe verloren (Q, F11). Das
+Schuljahresende ist kein allgemeines Verfallsdatum.
 
 **Beides zugleich geht nicht.** Ein Tages-Offset *und* Schuljahresende an demselben Typ
 wäre eine Frage der Aufrufreihenfolge, und die steht nirgends geschrieben — die

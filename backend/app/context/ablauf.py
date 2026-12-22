@@ -26,7 +26,8 @@ def vorgeschlagenes_ablaufdatum(content_type: str | None) -> date | None:
 
     Zwei Formen: ein Tages-Offset ab heute (``valid_until_default: 42``) oder das Ende des
     laufenden Schuljahres (``valid_until_default: schuljahresende``). Aktuell trägt kein
-    Typ einen Offset; sieben tragen das Schuljahresende.
+    Typ einen Offset; das Schuljahresende tragen nur Unterrichtsstunde und -einheit (seit
+    Q, 22.12.2026; bis dahin auch die Schüler-Artefakte und die Gliederung).
     """
     from app.context.taxonomy import (
         get_valid_until_offset,

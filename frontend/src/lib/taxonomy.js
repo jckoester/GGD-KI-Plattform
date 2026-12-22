@@ -120,12 +120,7 @@ export const RUHENDE_CONTENT_TYPES = new Set([
 // leeres Feld heißt hier nicht „läuft nie ab".
 export const SCHULJAHRESENDE_CONTENT_TYPES = new Set([
   "unterrichtsstunde",
-  "unterrichtseinheit",
-  "lernplan",
-  "schuelertext",
-  "schuelerpraesentation",
-  "strukturierung",
-  "feedback_text"
+  "unterrichtseinheit"
 ])
 
 // Typen mit gepflegter Sammlungsansicht (/knowledge/collections/<typ>).

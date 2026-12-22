@@ -40,7 +40,8 @@ class TestAbleitung:
         with _mit_schuljahresende(ende):
             assert vorgeschlagenes_ablaufdatum("unterrichtsstunde") == ende
             assert vorgeschlagenes_ablaufdatum("unterrichtseinheit") == ende
-            assert vorgeschlagenes_ablaufdatum("schuelertext") == ende
+            # Seit Q (F11) läuft ein Schülertext nicht mehr ab.
+            assert vorgeschlagenes_ablaufdatum("schuelertext") is None
 
     def test_vergangenes_schuljahresende_ergibt_kein_datum(self):
         """Sonst archivierte der nächtliche Lauf den Knoten noch in derselben Nacht.
@@ -98,12 +99,9 @@ class TestModellregel:
         self._vor_dem_insert(node)
         assert node.valid_until is None
 
-    @pytest.mark.parametrize("content_type", [
-        "unterrichtsstunde", "unterrichtseinheit", "lernplan", "schuelertext",
-        "schuelerpraesentation", "strukturierung", "feedback_text",
-    ])
-    def test_alle_sieben_ablaufenden_typen(self, content_type):
-        """Der Beschluss vom 04.09.2026: alle sieben, auch die Planungsknoten."""
+    @pytest.mark.parametrize("content_type", ["unterrichtsstunde", "unterrichtseinheit"])
+    def test_beide_ablaufenden_typen(self, content_type):
+        """Seit Q (F11, 22.12.2026) nur Stunde und Einheit; bis dahin sieben (Beschluss 04.09.2026)."""
         from app.context.taxonomy import CONTENT_TYPE_TO_CATEGORY
 
         ende = date.today() + timedelta(days=100)
@@ -114,3 +112,18 @@ class TestModellregel:
         with _mit_schuljahresende(ende):
             self._vor_dem_insert(node)
         assert node.valid_until == ende
+
+    @pytest.mark.parametrize("content_type", [
+        "lernplan", "schuelertext", "schuelerpraesentation", "strukturierung", "feedback_text",
+    ])
+    def test_die_uebrigen_fuenf_laufen_nicht_mehr_ab(self, content_type):
+        """Q, F11: Sie verlieren die Vorgabe und bleiben ohne Ablaufdatum."""
+        from app.context.taxonomy import CONTENT_TYPE_TO_CATEGORY
+
+        node = ContextNode(
+            category=CONTENT_TYPE_TO_CATEGORY[content_type],
+            content_type=content_type, title="T",
+        )
+        with _mit_schuljahresende(date.today() + timedelta(days=100)):
+            self._vor_dem_insert(node)
+        assert node.valid_until is None

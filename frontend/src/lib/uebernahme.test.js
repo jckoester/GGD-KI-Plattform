@@ -149,11 +149,15 @@ describe("erfolgsMeldung", () => {
 
 describe("ablaufHinweis", () => {
   it("warnt bei Arten, die der Server aufs Schuljahresende setzt", () => {
-    expect(ablaufHinweis("schuelertext", "")).toContain("Schuljahres")
+    expect(ablaufHinweis("unterrichtsstunde", "")).toContain("Schuljahres")
+  })
+
+  it("schweigt bei der Gliederung — sie läuft seit Q (F11) nicht mehr ab", () => {
+    expect(ablaufHinweis("strukturierung", "")).toBeNull()
   })
 
   it("schweigt, wenn ein Datum gewählt wurde", () => {
-    expect(ablaufHinweis("schuelertext", "2027-07-28")).toBeNull()
+    expect(ablaufHinweis("unterrichtsstunde", "2027-07-28")).toBeNull()
   })
 
   it("schweigt bei Arten ohne Vorbelegung", () => {
