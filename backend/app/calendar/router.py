@@ -736,19 +736,24 @@ async def _stundenplan_abgleich(
 
     # Vorläufige Halbjahre im **ganzen** Halbjahr, nicht nur im Abrufzeitraum (BT): Liegt
     # im Fenster zufällig kein vorläufiger Termin, wäre die Gruppe sonst nicht erkannt.
+    #
+    # Nur im laufenden Schuljahr (Q): `halbjahr` ist 1 oder 2, und ein Kursstufenkurs trägt im
+    # zweiten Jahr auch die Termine des ersten.
+    jahr = load_school_year()
     vorlaeufig: set[tuple[int, int]] = set()
     if gruppen:
         vorlaeufig = {
             (gid, hj) for gid, hj in (await db.execute(
                 text(
                     "SELECT DISTINCT group_id, halbjahr FROM lesson_slots "
-                    "WHERE group_id = ANY(:gruppen) AND vorlaeufig"
+                    "WHERE group_id = ANY(:gruppen) AND vorlaeufig "
+                    "AND date BETWEEN :beginn AND :ende"
                 ),
-                {"gruppen": gruppen},
+                {"gruppen": gruppen, "beginn": jahr.beginn, "ende": jahr.ende},
             )).all()
         }
 
-    wechsel = load_school_year().halbjahreswechsel
+    wechsel = jahr.halbjahreswechsel
     plan = plan_sync(
         zugeordnet, slots, zeitraum=zeitraum, vorlaeufig=vorlaeufig,
         halbjahreswechsel=wechsel,

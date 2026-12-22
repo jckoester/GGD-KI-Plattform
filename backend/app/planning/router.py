@@ -50,6 +50,7 @@ from app.groups.jahrgang import jahrgang_aus
 from app.planning.calendar import ab_schultage, load_school_year
 from app.planning.curriculum_resolver import resolve_group_curricula
 from app.planning.material_edges import synchronisiere_materialkanten
+from app.planning.schuljahr_fenster import im_schuljahr
 from app.planning.jetzt import NICHT_GEHALTEN
 from app.planning import ausfall as ausfall_modul
 from app.planning import umplanung
@@ -266,9 +267,13 @@ async def get_overview(
 ):
     await require_group_teacher(group_id, user, db)
 
+    cfg = load_school_year()
+
+    # Nur das laufende Schuljahr (Q): Ein Kursstufenkurs trägt im zweiten Jahr auch die Termine
+    # des ersten. Die liest die Archivansicht.
     slots_result = await db.execute(
         sa.select(LessonSlot)
-        .where(LessonSlot.group_id == group_id)
+        .where(LessonSlot.group_id == group_id, im_schuljahr(cfg))
         .order_by(LessonSlot.date, LessonSlot.start_period)
     )
     slots = slots_result.scalars().all()
@@ -296,9 +301,6 @@ async def get_overview(
                 updated_at=ue.updated_at,
             )
         )
-
-    from app.planning.calendar import load_school_year
-    cfg = load_school_year()
 
     return OverviewRead(
         slots=[
@@ -346,7 +348,7 @@ async def get_jetzt(
 
     result = await db.execute(
         sa.select(LessonSlot)
-        .where(LessonSlot.group_id == group_id)
+        .where(LessonSlot.group_id == group_id, im_schuljahr())
         .order_by(LessonSlot.date, LessonSlot.start_period)
     )
     slots = list(result.scalars().all())
@@ -1233,7 +1235,7 @@ async def get_balance(
     await require_group_teacher(group_id, user, db)
 
     slots_result = await db.execute(
-        sa.select(LessonSlot).where(LessonSlot.group_id == group_id)
+        sa.select(LessonSlot).where(LessonSlot.group_id == group_id, im_schuljahr())
     )
     slots = slots_result.scalars().all()
 
@@ -1819,6 +1821,7 @@ async def get_review_status(
             LessonSlot.stunde_node_id.is_not(None),
             LessonSlot.kategorie.in_(["unterricht", "vertretung"]),
             LessonSlot.date < today,
+            im_schuljahr(),
         ).order_by(LessonSlot.date.desc())
     )
     slots = result.scalars().all()
@@ -2666,7 +2669,9 @@ async def stundenplan_hinweise_lesen(
 
     await require_group_teacher(group_id, user, db)
     slots = (
-        await db.execute(sa.select(LessonSlot).where(LessonSlot.group_id == group_id))
+        await db.execute(
+            sa.select(LessonSlot).where(LessonSlot.group_id == group_id, im_schuljahr())
+        )
     ).scalars().all()
     return [
         StundenplanHinweisRead(

@@ -3,6 +3,15 @@
 Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 [Semantic Versioning](https://semver.org/lang/de/) (0.x = vor dem ersten Stable-Release).
 
+## [Unveröffentlicht]
+
+### Behoben
+
+- Kursstufenkurse über zwei Schuljahre: Termine lassen sich im zweiten Jahr erzeugen; „Neu aufbauen“ lässt die Termine und Stunden des ersten Jahres unberührt.
+- Planer, Bilanz, „Jetzt“, offene Nachbereitungen, Stundenplan-Hinweise und die Planungsassistenten zeigen nur das laufende Schuljahr.
+- Beim Nachrücken nach einem Ausfall springt der Inhalt nicht mehr ins nächste Schuljahr.
+- Der Jahrgang eines Kurses mit Abiturjahrgang im Namen (etwa „abi28“) wechselt mit dem Schuljahr, auch wenn er von Hand eingetragen war. Auf „Unterricht“ steht er dann als Angabe statt als Eingabefeld.
+
 ## [0.94.0] – 2026-12-19
 
 ### Geändert

@@ -380,7 +380,9 @@ async def test_ausfall_ueber_mcp_und_rueckgaengig(db, welt):
 
 
 async def test_abgleich_lesen_zeigt_offene_folgen(db, welt):
-    slot = await _termin(db, welt["eigen"], date.today() + timedelta(days=401),
+    # Im laufenden Schuljahr: Die Hinweise gelten nur dort (Q, Schritt 1). Der letzte Tag liegt
+    # weit genug hinten, um anderen Terminen dieser Datei nicht in die Quere zu kommen.
+    slot = await _termin(db, welt["eigen"], load_school_year().ende,
                          kategorie="ausfall", source="import", anpassung_noetig=True, thema="Titration")
     async with _verbunden(db, [SCOPE, "planning:read"]) as ruf:
         aus, fehler = await ruf("abgleich_lesen", gruppe_id=welt["eigen"].id)

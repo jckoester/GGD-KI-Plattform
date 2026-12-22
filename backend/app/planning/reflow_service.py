@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import ContextNode, LessonSlot, SlotPlanSnapshot
 from app.planning.calendar import load_school_year
+from app.planning.schuljahr_fenster import im_schuljahr
 
 VALID_TRIGGERS: frozenset[str] = frozenset(
     {"ausfall", "drag_drop", "open_phases", "regeneration", "manual"}
@@ -108,7 +109,7 @@ async def detect_overhang(
         (
             await db.execute(
                 sa.select(LessonSlot)
-                .where(LessonSlot.group_id == group_id)
+                .where(LessonSlot.group_id == group_id, im_schuljahr())
                 .order_by(LessonSlot.date, LessonSlot.start_period)
             )
         ).scalars().all()
@@ -206,7 +207,7 @@ async def build_reflow_context(
         (
             await db.execute(
                 sa.select(LessonSlot)
-                .where(LessonSlot.group_id == group_id)
+                .where(LessonSlot.group_id == group_id, im_schuljahr())
                 .order_by(LessonSlot.date, LessonSlot.start_period)
             )
         ).scalars().all()

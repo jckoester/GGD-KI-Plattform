@@ -33,6 +33,7 @@ from app.planning.operations import apply_operations, parse_operations
 from app.planning.phasen import geplant_min, sichere_phasen_kennungen, uebernimm_zusatzfelder
 from app.planning.permissions import zugang_zur_stunde
 from app.planning.reflow_service import build_reflow_context
+from app.planning.schuljahr_fenster import im_schuljahr
 from app.planning.schemas import BEGRIFF_TYPEN
 from app.planning.snapshots import restore_snapshot
 from app.planning.student_context import get_exam_scope
@@ -83,7 +84,7 @@ async def _build_compact_balance(db: AsyncSession, group_id: int) -> dict:
 
     slots_result = await db.execute(
         sa.select(LessonSlot)
-        .where(LessonSlot.group_id == group_id)
+        .where(LessonSlot.group_id == group_id, im_schuljahr())
         .order_by(LessonSlot.date)
     )
     slots = slots_result.scalars().all()
@@ -127,7 +128,11 @@ async def _handle_get_lesson_slots(args: dict, ctx: ToolContext) -> list[dict]:
     von_str = args.get("von")
     bis_str = args.get("bis")
 
+    # Ohne Zeitraum das laufende Schuljahr (Q): `halbjahr` allein trifft bei einem Kursstufenkurs
+    # zwei Jahre. Wer `von`/`bis` nennt, bekommt genau diesen Zeitraum.
     q = sa.select(LessonSlot).where(LessonSlot.group_id == group_id)
+    if not (von_str or bis_str):
+        q = q.where(im_schuljahr())
     if halbjahr:
         q = q.where(LessonSlot.halbjahr == halbjahr)
     if von_str:

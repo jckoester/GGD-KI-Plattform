@@ -23,7 +23,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.context import verlaufsplan as vp
 from app.context.curriculum_entwurf import ENTWURF
 from app.db.models import ContextEdge, ContextNode, Group, LessonSlot
+from app.planning.calendar import kalender_fuer
 from app.planning.curriculum_resolver import _group_grade
+from app.planning.schuljahr_fenster import im_schuljahr
 
 #: Warum eine Gruppe keinen Plan hat — die Oberfläche formuliert den Satz dazu.
 KEIN_FACH, KEINE_STUFE, KEIN_PLAN = "kein_fach", "keine_stufe", "kein_plan"
@@ -212,7 +214,12 @@ async def vorschlaege(db: AsyncSession, group: Group, plan: ContextNode, lage: O
     andere = [e for e in einheiten if e not in aus_plan]
     # `populate_existing`: Die Sitzung läuft mit `expire_on_commit=False`; ohne das gäbe ein zweiter
     # Aufruf (nach der Sperre in :func:`anlegen`) die Termine im Stand des ersten zurück.
-    slots = (await db.execute(sa.select(LessonSlot).where(LessonSlot.group_id == group.id)
+    #
+    # Nur die Termine im Schuljahr des Plans (Q): Ein Kursstufenkurs trägt im zweiten Jahr auch die
+    # des ersten. Kennt die Plattform den Kalender nicht, bleibt es bei allen.
+    kalender = kalender_fuer(meta.get("schuljahr", ""))
+    fenster = (im_schuljahr(kalender),) if kalender is not None else ()
+    slots = (await db.execute(sa.select(LessonSlot).where(LessonSlot.group_id == group.id, *fenster)
                               .execution_options(populate_existing=True))).scalars().all()
     return vorschau(
         abschnitte, lage, planungsart=art, kapitel_von=kapitel_von, titel=titel, kapitel_aktiv=aktiv,

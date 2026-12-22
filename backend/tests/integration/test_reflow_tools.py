@@ -17,7 +17,12 @@ from app.planning.assistant_tools import (
 )
 
 GROUP_ID = 203
-D0 = date(2026, 9, 1)
+
+
+def _d0() -> date:
+    """Erster Schultag des laufenden Schuljahrs: Die Werkzeuge lesen nur dieses (Q, Schritt 1)."""
+    from app.planning.calendar import load_school_year
+    return load_school_year().beginn
 
 
 @pytest.fixture(scope="module")
@@ -55,8 +60,8 @@ def _patch_commit(db_session):
 
 @pytest.mark.asyncio
 async def test_tool_get_reflow_context(db_session, seed_rtool_group):
-    s = _slot(D0, thema="Auslöser")
-    db_session.add_all([s, _slot(D0 + timedelta(days=1), thema="Folge")])
+    s = _slot(_d0(), thema="Auslöser")
+    db_session.add_all([s, _slot(_d0() + timedelta(days=1), thema="Folge")])
     await db_session.flush()
 
     out = await _handle_get_reflow_context(
@@ -69,7 +74,7 @@ async def test_tool_get_reflow_context(db_session, seed_rtool_group):
 
 @pytest.mark.asyncio
 async def test_tool_apply_and_undo(db_session, seed_rtool_group):
-    s = _slot(D0, thema="Original")
+    s = _slot(_d0(), thema="Original")
     db_session.add(s)
     await db_session.flush()
 
@@ -101,7 +106,7 @@ async def test_undo_restores_phases(db_session, seed_rtool_group):
         read_scope="group", read_scope_group_id=GROUP_ID, status="active",
     )
     db_session.add(stunde)
-    s = _slot(D0, thema="X")
+    s = _slot(_d0(), thema="X")
     s.stunde_node_id = stunde.id
     db_session.add(s)
     await db_session.flush()
@@ -121,7 +126,7 @@ async def test_undo_restores_phases(db_session, seed_rtool_group):
 
 @pytest.mark.asyncio
 async def test_tool_apply_invalid_returns_errors(db_session, seed_rtool_group):
-    pin = _slot(D0, thema="Fix", pinned=True)
+    pin = _slot(_d0(), thema="Fix", pinned=True)
     db_session.add(pin)
     await db_session.flush()
 
@@ -138,7 +143,7 @@ async def test_tool_apply_invalid_returns_errors(db_session, seed_rtool_group):
 async def test_undo_geht_schritt_fuer_schritt_zurueck(db_session, seed_rtool_group):
     """0.61: Ein zweites Rückgängig nimmt die Änderung **davor** zurück — bis dahin pendelte es,
     weil `restore_snapshot` einen eigenen Snapshot anlegt und der danach der jüngste war."""
-    s = _slot(D0, thema="Original")
+    s = _slot(_d0(), thema="Original")
     db_session.add(s)
     await db_session.flush()
 

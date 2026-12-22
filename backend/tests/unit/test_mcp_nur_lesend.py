@@ -54,6 +54,7 @@ ERLAUBT: dict[tuple[str, str], str] = {
     ("app.chat.tools", "ToolContext"): "Datentyp für die Lesefunktionen",
     ("app.db.models", "LessonSlot"): "Lesen der Termine für den Stundenplan-Abgleich (abgleich_lesen, Schritt 6)",
     ("app.planning.hinweise", "stundenplan_hinweise"): "reine Ableitung der offenen Folgen (Schritt 5)",
+    ("app.planning.schuljahr_fenster", "im_schuljahr"): "SQL-Bedingung: Termine im laufenden Schuljahr (Q)",
     ("app.db.models", "Group"): "Abfragen",
     ("app.db.models", "GroupMembership"): "Abfragen",
     ("app.groups.aktualitaet", "gruppe_ist_aktuell"): "liest (laufendes Schuljahr)",

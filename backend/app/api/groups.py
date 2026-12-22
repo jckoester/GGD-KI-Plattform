@@ -29,7 +29,7 @@ from app.groups.aktualitaet import (
     schuljahr_des_knotens,
 )
 from app.db.session import get_db
-from app.groups.jahrgang import jahrgang_aus
+from app.groups.jahrgang import jahrgang_aus, jahrgang_aus_abitur
 from app.planning.calendar import SchoolYearConfig, load_school_year
 from app.auth.vorschau import mitglied
 
@@ -100,6 +100,9 @@ class MyGroupOut(GroupOut):
     # bzw. Namen abgeleitet (`jahrgang_aus`) — anders als `jahrgang`, das nur die Festlegung
     # trägt. Für den Vorschau-Dialog: Mit Gruppe steht die Klasse fest. Nur bei Unterrichtsgruppen.
     jahrgang_wirksam: Optional[int] = None
+    # Trägt der Name einen Abiturjahrgang, leitet die Plattform den Jahrgang immer daraus ab
+    # (Q): Ein Kursstufenkurs läuft über zwei Schuljahre. Die Oberfläche zeigt dann kein Feld.
+    jahrgang_aus_abitur: bool = False
 
 
 class MyGroupsResponse(BaseModel):
@@ -187,6 +190,8 @@ async def list_my_groups(
                     jahrgang_aus(g, klassen.get(g.id, []), schuljahr_ende=cfg.ende.year)
                     if g.type == "teaching_group" else None
                 ),
+                jahrgang_aus_abitur=g.type == "teaching_group"
+                and jahrgang_aus_abitur(g.anzeigename, schuljahr_ende=cfg.ende.year) is not None,
             )
             for g in gruppen
         ]

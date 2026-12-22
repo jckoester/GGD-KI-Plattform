@@ -92,3 +92,31 @@ def test_ohne_klasse_der_name():
 
 def test_unlesbare_klassen_fallen_auf_den_namen_zurueck():
     assert jahrgang_aus(_gruppe("nwt-tl-10abcd"), ["Kursstufe"], schuljahr_ende=ENDE) == 10
+
+
+# ── Kursstufe über zwei Jahre (Q, Jan 22.12.2026) ─────────────────────────────
+
+
+def test_abiturjahrgang_schlaegt_die_festlegung():
+    """Ein Kursstufenkurs behält seine Gruppe über J1 und J2. Eine gespeicherte 11 bliebe im
+    zweiten Jahr stehen; die Gruppe bekäme Verlaufsplan und Curricula der Klasse 11."""
+    gruppe = _gruppe("ch-tl-abi28", jahrgang=11)
+    assert jahrgang_aus(gruppe, [], schuljahr_ende=2027) == 11
+    assert jahrgang_aus(gruppe, [], schuljahr_ende=2028) == 12
+
+
+def test_ohne_abitur_im_namen_bleibt_die_festlegung():
+    assert jahrgang_aus(_gruppe("Chemie Kurs", jahrgang=11), [], schuljahr_ende=2028) == 11
+
+
+def test_unplausibler_abiturjahrgang_laesst_die_festlegung_gelten():
+    """„abi99" ergibt keinen Jahrgang — dann zählt, was ein Mensch eingetragen hat."""
+    assert jahrgang_aus(_gruppe("abi99", jahrgang=12), [], schuljahr_ende=2027) == 12
+
+
+@pytest.mark.parametrize("name,erwartet", [
+    ("ch-tl-abi28", 11), ("CH Abi 28", 11), ("abi99", None), ("nwt-tl-10abcd", None), (None, None),
+])
+def test_jahrgang_aus_abitur(name, erwartet):
+    from app.groups.jahrgang import jahrgang_aus_abitur
+    assert jahrgang_aus_abitur(name, schuljahr_ende=2027) == erwartet

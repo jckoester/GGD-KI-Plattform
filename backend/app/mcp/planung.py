@@ -181,10 +181,13 @@ async def abgleich_lesen(db: AsyncSession, user, gruppe_id: int) -> dict:
     """
     from app.db.models import LessonSlot
     from app.planning.hinweise import stundenplan_hinweise
+    from app.planning.schuljahr_fenster import im_schuljahr
 
     _scope(user)
     await _gruppe(db, user, gruppe_id)
-    slots = (await db.execute(sa.select(LessonSlot).where(LessonSlot.group_id == gruppe_id))).scalars().all()
+    slots = (await db.execute(
+        sa.select(LessonSlot).where(LessonSlot.group_id == gruppe_id, im_schuljahr())
+    )).scalars().all()
     return _ergebnis({
         "hinweise": [
             {

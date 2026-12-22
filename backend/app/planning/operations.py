@@ -9,6 +9,7 @@ fehl, wird **nichts** geschrieben (Fehlerliste zurück). Andernfalls: ein Snapsh
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from itertools import takewhile
 from typing import Annotated, Literal, Union
 from uuid import UUID
 
@@ -325,10 +326,14 @@ def _nachrueck_kette(
         return (s.date, s.start_period or 0)
 
     kette = [quelle]
-    folgende = sorted(
-        (s for s in slots if s.halbjahr == quelle.halbjahr and schluessel(s) > schluessel(quelle)),
-        key=schluessel,
-    )
+    # **Das Halbjahr endet am ersten späteren Termin eines anderen Halbjahrs** (Q, 22.12.2026).
+    # `halbjahr` ist nur 1 oder 2; ein Kursstufenkurs hat zwei erste Halbjahre in zwei
+    # Schuljahren. Bis Q zählten alle späteren Termine mit gleicher Nummer — aus dem zweiten
+    # Halbjahr heraus also auch das erste des nächsten Schuljahrs.
+    folgende = list(takewhile(
+        lambda s: s.halbjahr == quelle.halbjahr,
+        sorted((s for s in slots if schluessel(s) > schluessel(quelle)), key=schluessel),
+    ))
     for s in folgende:
         if _is_fixpunkt(s):
             return None, s

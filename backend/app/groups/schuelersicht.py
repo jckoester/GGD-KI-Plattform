@@ -22,6 +22,8 @@ from app.assistants.sichtbarkeit import (
     GRUPPENSCOPES, Zugang, sichtbar_klausel, warum_nicht,
 )
 from app.db.models import Assistant, Group
+from app.groups.jahrgang import jahrgang_aus_abitur
+from app.planning.calendar import load_school_year
 from app.litellm.team_models import erlaubte_modelle_fuer
 from app.planning.curriculum_resolver import group_grade
 
@@ -62,7 +64,10 @@ async def schuelersicht(
     """Sichtbare Assistenten der Gruppe und die eigenen, die sie nicht sieht."""
     if jahrgang_wahl is not None:
         jahrgang, quelle = jahrgang_wahl, "gewaehlt"
-    elif gruppe.jahrgang is not None:
+    elif gruppe.jahrgang is not None and jahrgang_aus_abitur(
+        gruppe.anzeigename, schuljahr_ende=load_school_year().ende.year
+    ) is None:
+        # Ein Abiturjahrgang im Namen schlägt die Festlegung (`jahrgang_aus`, Q).
         jahrgang, quelle = gruppe.jahrgang, "festgelegt"
     else:
         jahrgang = await group_grade(db, gruppe.id)

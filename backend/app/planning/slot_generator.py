@@ -167,13 +167,22 @@ async def generate_slots(
     entscheidet `ab_phasen` — dieselbe Regel, mit der die Ableitung aus dem Stundenplan das
     Etikett vergeben hat. Bis zum 14.09.2026 wurde `rhythmus` hier gar nicht gelesen; ein
     14-tägiger Termin erzeugte doppelt so viele Stunden, wie er sollte.
+
+    **Nur Termine im Halbjahr dieses Schuljahrs zählen** (Q, 22.12.2026). `halbjahr` allein
+    ist 1 oder 2 und kennt kein Jahr. Ein Kursstufenkurs behält seine Gruppe über zwei
+    Schuljahre; bis Q zählte die Prüfung im zweiten Jahr die Termine des ersten (409), und
+    der Neuaufbau löschte sie und hängte ihre Stunden auf das neue Jahr um. Begrenzt wird
+    auf das Datumsfenster `halbjahr_bounds` des Kalenders.
     """
-    existing_count = await db.scalar(
-        sa.select(sa.func.count()).where(
-            LessonSlot.group_id == group_id,
-            LessonSlot.halbjahr == halbjahr,
-        )
+    calendar = cfg or load_school_year()
+    start, end = halbjahr_bounds(halbjahr, calendar)
+    im_halbjahr = (
+        LessonSlot.group_id == group_id,
+        LessonSlot.halbjahr == halbjahr,
+        LessonSlot.date >= start,
+        LessonSlot.date <= end,
     )
+    existing_count = await db.scalar(sa.select(sa.func.count()).where(*im_halbjahr))
     if existing_count and not regenerate:
         raise HTTPException(
             status_code=409,
@@ -202,8 +211,6 @@ async def generate_slots(
         patterns = patterns_result.scalars().all()
         used_hj1_fallback = True
 
-    calendar = cfg or load_school_year()
-    start, end = halbjahr_bounds(halbjahr, calendar)
     # Einmal bauen, danach nachschlagen: Die Unterrichtswochenzählung fängt bei jeder
     # Einzelabfrage wieder am Schuljahresbeginn an.
     phasen = ab_phasen(calendar)
@@ -216,12 +223,7 @@ async def generate_slots(
     if regenerate and existing_count:
         vorhanden = list(
             (
-                await db.execute(
-                    sa.select(LessonSlot).where(
-                        LessonSlot.group_id == group_id,
-                        LessonSlot.halbjahr == halbjahr,
-                    )
-                )
+                await db.execute(sa.select(LessonSlot).where(*im_halbjahr))
             )
             .scalars()
             .all()

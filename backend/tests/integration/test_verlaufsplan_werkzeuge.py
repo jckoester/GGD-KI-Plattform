@@ -101,7 +101,9 @@ async def test_rueckgaengig_ueber_weitere_aenderungen_bis_zum_anlegen(db, welt, 
     # Eine Transaktion im Test: den Snapshot vor dem Anlegen zurückdatieren (im Betrieb je Aufruf ein Commit)
     await db.execute(sa.update(SlotPlanSnapshot).where(SlotPlanSnapshot.group_id == g.id)
                      .values(created_at=SlotPlanSnapshot.created_at - sa.text("interval '1 minute'")))
-    slots = await at._handle_get_lesson_slots({}, ctx)
+    # Mit Zeitraum: Die Termine liegen im Schuljahr 2025/26 der Testwelt, ohne Zeitraum gälte das
+    # laufende (Q, Schritt 1).
+    slots = await at._handle_get_lesson_slots({"von": "2025-09-01", "bis": "2025-10-31"}, ctx)
     slot = next(x for x in slots if x["ue"])["id"]
     assert (await at._handle_set_slot_topics({"items": [{"slot_id": slot, "thema": "Neu"}]}, ctx)).get("error") is None
 

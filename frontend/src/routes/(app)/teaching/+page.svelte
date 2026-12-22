@@ -482,6 +482,13 @@
                 <div
                     class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-light-tx-2 dark:text-dark-tx-2"
                 >
+                    <!-- Kursstufe (Q): Der Abiturjahrgang im Namen bestimmt den Jahrgang über
+                         beide Jahre; eine Festlegung bliebe im zweiten Jahr stehen. -->
+                    {#if group.jahrgang_aus_abitur}
+                        <span title="Aus dem Abiturjahrgang im Gruppennamen, wechselt mit dem Schuljahr.">
+                            Jahrgang {group.jahrgang_wirksam ?? "–"}
+                        </span>
+                    {:else}
                     <label class="flex items-center gap-2">
                         Jahrgang
                         <input
@@ -497,6 +504,7 @@
                                    text-light-tx dark:text-dark-tx"
                         />
                     </label>
+                    {/if}
                     <!-- Ende der Gruppe (BT): Stand und Rücknahme, sonst „Zum Halbjahr beenden“. -->
                     {#if group.endet_am}
                         <span class="flex items-center gap-2">

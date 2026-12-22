@@ -60,10 +60,8 @@ def leite_jahrgang_ab(name: str | None, *, schuljahr_ende: int) -> int | None:
     # ⚠️ **Abitur zuerst.** „ch-tl-abi28" enthält die Zahl 28; die Klassenregel machte
     # daraus einen 28. Jahrgang, und die Schranke unten verwürfe ihn stillschweigend —
     # aus einer ableitbaren Gruppe würde eine ohne Jahrgang.
-    treffer = _ABI.search(name)
-    if treffer:
-        jahrgang = ABITURJAHRGANG - (_abiturjahr(treffer.group(1)) - schuljahr_ende)
-        return jahrgang if KLEINSTER <= jahrgang <= GROESSTER else None
+    if _ABI.search(name):
+        return jahrgang_aus_abitur(name, schuljahr_ende=schuljahr_ende)
 
     for roh in _KLASSE.findall(name):
         jahrgang = int(roh)
@@ -72,11 +70,31 @@ def leite_jahrgang_ab(name: str | None, *, schuljahr_ende: int) -> int | None:
     return None
 
 
+def jahrgang_aus_abitur(name: str | None, *, schuljahr_ende: int) -> int | None:
+    """Der Jahrgang aus einem Abiturjahrgang im Namen („ch-tl-abi28") — sonst ``None``.
+
+    Nur das Abitur-Muster, nicht die Klassenzahl: Ein Abiturjahrgang verschiebt sich mit dem
+    Schuljahr von selbst, eine Klassenzahl nicht.
+    """
+    if not name:
+        return None
+    treffer = _ABI.search(name)
+    if not treffer:
+        return None
+    jahrgang = ABITURJAHRGANG - (_abiturjahr(treffer.group(1)) - schuljahr_ende)
+    return jahrgang if KLEINSTER <= jahrgang <= GROESSTER else None
+
+
 def jahrgang_aus(gruppe, klassennamen: Iterable[str], *, schuljahr_ende: int) -> int | None:
     """Der Jahrgang einer Unterrichtsgruppe — **eine** Regel für alle, die ihn brauchen.
 
-    Drei Lagen, in dieser Reihenfolge:
+    Vier Lagen, in dieser Reihenfolge:
 
+    0. **Ein Abiturjahrgang im Namen** (`jahrgang_aus_abitur`) gewinnt auch gegen die
+       Festlegung (Q, Jan 22.12.2026). Ein Kursstufenkurs behält seine Gruppe über zwei
+       Schuljahre; eine gespeicherte 11 bliebe im zweiten Jahr stehen, und die Gruppe
+       bekäme den Verlaufsplan und die Curricula der Klasse 11. Die Oberfläche bietet für
+       solche Gruppen kein Feld an. An einer G9-Schule ist `ABITURJAHRGANG` anzupassen.
     1. **Die Festlegung** (`groups.jahrgang`, Alembic 0073) gewinnt.
     2. **Die Klassen**, aus denen die Gruppe stammt (`group_source_classes`). Eine Gruppe
        kann aus mehreren kommen (Alembic 0068), der Jahrgang ist aber genau einer:
@@ -92,6 +110,9 @@ def jahrgang_aus(gruppe, klassennamen: Iterable[str], *, schuljahr_ende: int) ->
     derselben Regel liefen auseinander, und das Obsidian-Plugin zeigte dann einen anderen
     Jahrgang als die Curriculum-Auswahl.
     """
+    aus_abitur = jahrgang_aus_abitur(gruppe.anzeigename, schuljahr_ende=schuljahr_ende)
+    if aus_abitur is not None:
+        return aus_abitur
     if gruppe.jahrgang is not None:
         return gruppe.jahrgang
     jahrgaenge = [j for j in (parse_class_grade(n) for n in klassennamen) if j is not None]
