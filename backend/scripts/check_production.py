@@ -7,8 +7,9 @@ gesetzt werden können — und mehrere davon fallen **still** aus: `ALLOWED_HOST
 heißt Host-Schutz aus, ein unpassendes `TRUSTED_PROXIES` heißt falsche IP im Audit-Log.
 Diese Prüfung macht daraus eine Ausgabe.
 
-Rein lokal: kein Netz, keine Datenbank, kein laufender Proxy. Läuft damit auch vor dem
-ersten Start.
+Rein lokal: kein Netz, kein laufender Proxy. Läuft damit auch vor dem ersten Start. Einzige
+Ausnahme ist das Schuljahr: Es steht seit Stufe B in der Datenbank und wird dort gelesen, nur
+lesend. Ist sie nicht erreichbar, gelten die Jahresdateien in `config/`, mit Hinweis.
 
 Verwendung:
     cd backend && python scripts/check_production.py
@@ -52,14 +53,57 @@ def _auth_config():
         return None
 
 
-def _schuljahr():
-    try:
-        from app.planning.calendar import jahresdateien_laufend
+def _aus_der_datenbank():
+    """Das laufende Schuljahr und den Stichtag aus der Datenbank — nur lesen, nichts übernehmen.
 
-        return jahresdateien_laufend()
-    except Exception as exc:  # noqa: BLE001
-        logger.info("WARNUNG  school_year.yaml nicht lesbar (%s) — Prüfung entfällt.", exc)
-        return None
+    Eigene Engine mit kurzem Verbindungs-Timeout: Vor dem ersten Start läuft die Datenbank oft
+    noch nicht, und die Prüfung soll dann nicht eine Minute hängen.
+    """
+    import asyncio
+
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+
+    from app.core.betreiber_konfiguration import beim_start
+    from app.planning import calendar as kal  # meldet die Bereiche an, bevor geladen wird
+
+    async def _lauf():
+        engine = create_async_engine(settings.database_url, connect_args={"timeout": 5})
+        try:
+            fabrik = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+            await beim_start(fabrik, uebernehmen_erlaubt=False)
+        finally:
+            await engine.dispose()
+
+    asyncio.run(_lauf())
+    return kal.laufendes_schuljahr(), kal.stichtag_einstellung()
+
+
+def _schuljahr():
+    """Das laufende Schuljahr mit Stichtag (Q). Seit Stufe B steht es in der Datenbank; die
+    Jahresdateien in `config/` sind nur noch der Rückfall, wenn sie nicht erreichbar ist."""
+    from app.planning.calendar import KeinSchuljahr, jahresdateien_laufend
+
+    try:
+        cfg, stichtag = _aus_der_datenbank()
+        logger.info("INFO     Schuljahr %s aus der Datenbank (Stichtag %s).\n", cfg.schuljahr, stichtag)
+        return cfg, stichtag
+    except KeinSchuljahr:
+        logger.info("WARNUNG  In der Datenbank steht kein Schuljahr. Auf der Ferienseite "
+                    "(/settings/holidays) eintragen — Prüfung entfällt.\n")
+        return None, "08-01"
+    except Exception as exc:  # noqa: BLE001 — Datenbank nicht erreichbar: Rückfall auf die Dateien
+        grund = type(exc).__name__
+    try:
+        cfg = jahresdateien_laufend()
+    except Exception:  # noqa: BLE001
+        cfg = None
+    if cfg is None:
+        logger.info("WARNUNG  Datenbank nicht erreichbar (%s), keine Jahresdatei — "
+                    "Schuljahresprüfung entfällt.\n", grund)
+        return None, "08-01"
+    logger.info("WARNUNG  Datenbank nicht erreichbar (%s). Schuljahr %s aus den Jahresdateien in "
+                "config/ — sie können veraltet sein.\n", grund, cfg.schuljahr)
+    return cfg, "08-01"
 
 
 def _betrieb():
@@ -90,7 +134,9 @@ def _altdateien() -> list[str]:
 def main() -> None:
     logger.info("Betriebsprüfung — ENVIRONMENT=%s\n", settings.environment)
 
-    befunde = pruefe_produktion(settings, _auth_config(), _schuljahr()) + pruefe_betrieb(_betrieb())
+    schuljahr, stichtag = _schuljahr()
+    befunde = (pruefe_produktion(settings, _auth_config(), schuljahr, stichtag=stichtag)
+               + pruefe_betrieb(_betrieb()))
     altdateien = _altdateien()
 
     for level in (ERROR, WARNING, INFO):

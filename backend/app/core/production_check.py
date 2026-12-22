@@ -57,11 +57,13 @@ def pruefe_produktion(
     schuljahr: Any = None,
     heute: Optional[date] = None,
     umgebung: Optional[Mapping[str, str]] = None,
+    stichtag: str = "08-01",
 ) -> list[Befund]:
     """Gleicht die Betriebswerte ab. ``auth_config``/``schuljahr`` optional (dann übersprungen).
 
     ``umgebung``: die Umgebungsvariablen (Vorgabe ``os.environ``) — für die ``PUBLIC_…``-Werte des
-    Frontends, die nicht in ``settings`` stehen."""
+    Frontends, die nicht in ``settings`` stehen. ``stichtag``: MM-TT von der Ferienseite (Q) — er
+    trennt den Sommer zwischen zwei Jahren von einem fehlenden neuen Jahr."""
     from app.config import _MIN_SECRET_LEN, _PLACEHOLDER_MASTER_KEYS, _PLACEHOLDER_SECRETS
 
     befunde: list[Befund] = []
@@ -156,24 +158,25 @@ def pruefe_produktion(
     if schuljahr is not None:
         from app.planning.calendar import in_den_sommerferien
 
-        stichtag = heute or date.today()
-        if (stichtag < schuljahr.beginn or stichtag > schuljahr.ende) and in_den_sommerferien(
-            schuljahr, stichtag
+        tag = heute or date.today()
+        if (tag < schuljahr.beginn or tag > schuljahr.ende) and in_den_sommerferien(
+            schuljahr, tag, stichtag
         ):
             # Sommer zwischen zwei Schuljahren (Q): Normalbetrieb, nur ein Hinweis.
             befunde.append(Befund(
                 INFO,
-                f"Sommerferien: Heute ({stichtag}) liegt außerhalb des Schuljahres "
+                f"Sommerferien: Heute ({tag}) liegt außerhalb des Schuljahres "
                 f"{schuljahr.schuljahr} ({schuljahr.beginn} – {schuljahr.ende}). Bis zum "
                 f"ersten Schultag teilt der wöchentliche Zuteilungslauf nichts zu.",
             ))
-        elif stichtag < schuljahr.beginn or stichtag > schuljahr.ende:
+        elif tag < schuljahr.beginn or tag > schuljahr.ende:
             befunde.append(Befund(
                 ERROR,
-                f"Heute ({stichtag}) liegt außerhalb des konfigurierten Schuljahres "
+                f"Heute ({tag}) liegt außerhalb des konfigurierten Schuljahres "
                 f"{schuljahr.schuljahr} ({schuljahr.beginn} – {schuljahr.ende}). Der "
                 f"wöchentliche Zuteilungslauf findet nie eine Unterrichtswoche: Budgets "
-                f"wachsen nicht, der Jahreswechsel-Reset löst nicht aus. "
+                f"wachsen nicht, der Jahreswechsel-Reset löst nicht aus. Das neue Schuljahr "
+                f"auf der Ferienseite (/settings/holidays) eintragen. "
                 f"→ docs/runbooks/schuljahreswechsel.md",
             ))
 

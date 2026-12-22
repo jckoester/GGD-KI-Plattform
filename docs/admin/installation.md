@@ -306,7 +306,10 @@ Anmeldung, Schuljahr:
 docker compose exec backend python scripts/check_production.py
 ```
 
-Sie kommt ohne Netz und Datenbank aus und meldet die Einstellungen, deren Fehlen
+Sie kommt ohne Netz aus. Nur das Schuljahr liest sie, nur lesend, aus der Datenbank; ist sie
+nicht erreichbar, etwa vor dem ersten Start, nimmt sie die Jahresdateien in `config/` und sagt
+das. In den Sommerferien zwischen zwei Schuljahren gibt sie dazu nur einen Hinweis, nach dem
+Stichtag ohne neues Schuljahr einen Fehler. Sie meldet die Einstellungen, deren Fehlen
 **nichts auslöst**: `ALLOWED_HOSTS` auf `*` heißt Host-Schutz aus, ein
 Loopback-`TRUSTED_PROXIES` hinter dem nginx-Container heißt, dass im Protokoll der
 Krisen-Einsicht (`conversation_access_audit`) die Adresse des Proxys statt der lesenden

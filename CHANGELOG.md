@@ -26,6 +26,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Budget und Ferienimport verwiesen bei fehlenden Unterrichtswochen oder Halbjahreswechsel noch auf `school_year.yaml` statt auf die Ferienseite.
 - Die Sommerferien zwischen zwei Schuljahren gelten im Montagslauf und in `check_production.py` nicht mehr als Fehler, nur als Hinweis. Ein Fehler bleibt es, wenn nach dem Stichtag das neue Schuljahr fehlt.
 - Ein Probelauf des Montagslaufs mit `--stichtag` rechnet mit dem Schuljahr dieses Tages statt mit dem von heute.
+- `check_production.py` liest das Schuljahr aus der Datenbank statt aus den Jahresdateien in `config/`. Ist sie nicht erreichbar, gelten die Dateien, mit Hinweis.
 - Der Jahrgang eines Kurses mit Abiturjahrgang im Namen (etwa „abi28“) wechselt mit dem Schuljahr, auch wenn er von Hand eingetragen war. Auf „Unterricht“ steht er dann als Angabe statt als Eingabefeld.
 
 ## [0.94.0] – 2026-12-19
