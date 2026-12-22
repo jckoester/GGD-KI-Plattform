@@ -147,7 +147,20 @@ docker compose exec backend python scripts/weekly_budget_accrual.py --dry-run
 
 Sobald auf der Ferienseite (`/settings/holidays`) ein neues Schuljahr laufend ist, erkennt der Zuteilungslauf
 das am Merkposten (`budget_accrual.schuljahr`) und setzt beim ersten Lauf des neuen Jahres
-**Obergrenze und Verbrauch** zurück. Die Nutzerin startet mit genau einem Wochenbetrag.
+**Obergrenze und Verbrauch** neu. Kommt dieser Lauf in der ersten Unterrichtswoche, startet die
+Nutzerin mit genau einem Wochenbetrag.
+
+**Ein später erster Lauf zählt wie ein pünktlicher.** Kommt er erst Wochen nach Schulbeginn,
+
+- **Verbrauch:** steht danach auf dem Verbrauch seit Schulbeginn, nicht auf 0. Der Lauf liest ihn
+  einmal für alle Konten aus den Ausgabe-Protokollen von LiteLLM (SpendLogs), mindestens aber die
+  Kosten der Chat-Nachrichten. Sind die SpendLogs nicht erreichbar, gelten die Nachrichten. Denen
+  fehlen gelöschte Chats sowie Titel und Begriffe.
+- **Wochen:** Gebucht werden alle Unterrichtswochen bis zum Lauf, gedeckelt wie jede Woche. Was der
+  Deckel abschneidet, geht in den Schultopf.
+- **Zuschläge des neuen Jahres:** zählen mit, auch wenn sie schon verbraucht sind.
+
+Der Trockenlauf (`--dry-run`) zeigt je Konto Grenze und Verbrauch vorher und nachher.
 
 **Reste wandern nicht ins nächste Schuljahr.** Das ist die Zusage, die auch in der
 Admin-Oberfläche steht: Was im Juli übrig ist, ist im September nicht mehr da. Wer es
@@ -164,7 +177,7 @@ Checkliste zum Wechsel (ausführlich im [Runbook](../runbooks/schuljahreswechsel
 4. Den ersten Zuteilungslauf abwarten (montags) oder von Hand anstoßen:
    `docker compose exec backend python scripts/weekly_budget_accrual.py --dry-run`
 
-> Der Lauf setzt **nur** beim erkannten Jahreswechsel zurück. Eine Nutzerin ohne
+> Der Lauf stellt Grenze und Verbrauch **nur** beim erkannten Jahreswechsel neu. Eine Nutzerin ohne
 > Merkposten — etwa direkt nach der Umstellung vom Monatsmodell — behält ihren Verbrauch;
 > ihn stillschweigend zu löschen wäre Datenverlust.
 

@@ -22,9 +22,12 @@ sie verletzt, meldet er es (Betrieb, Mail an OPS_NOTIFY_TO, /budget) — ändern
 
 **Zum Schuljahreswechsel** beginnt die Zählung von vorn: Beim ersten Lauf eines neuen
 Schuljahres (erkannt am `schuljahr`-Feld des Merkpostens) werden Obergrenze **und
-Verbrauch** zurückgesetzt. Reste wandern also nicht ins nächste Schuljahr — das ist die
+Verbrauch** neu gesetzt. Reste wandern also nicht ins nächste Schuljahr — das ist die
 Zusage, die auch in der Admin-Oberfläche steht. Es ist der einzige Reset im ganzen Modell
-und braucht keinen eigenen Lauf.
+und braucht keinen eigenen Lauf. Seit Q (22.12.2026) gleicht ein später erster Lauf einem
+pünktlichen: Der Verbrauch steht danach auf dem Verbrauch seit Schuljahresbeginn
+(`app/budget/startwert.py`), und alle Unterrichtswochen bis zum Stichtag sind gebucht. Der
+Trockenlauf zeigt beides je Konto.
 
 Verwendung:
     python scripts/weekly_budget_accrual.py
@@ -46,7 +49,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from sqlalchemy import select
 
 from app.budget import haushalt, invariante, topf, wochenstatistik
-from app.budget.accrual import merke, plane
+from app.budget.accrual import merke, plane, zurueckgestellte
+from app.budget.startwert import startwerte
 from app.budget.sperre import sperre
 from app.budget.exchange import get_current_rate
 from app.budget.tiers import get_budget_for, vorsprung_wochen
@@ -102,6 +106,15 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
         montag = wochenstatistik.montag_von(stichtag)
         client = LiteLLMClient()
         try:
+            # Startwerte für den Jahreswechsel (Q, F3): einmal je Lauf, und nur, wenn noch Konten
+            # auf einem früheren Schuljahr stehen. Ein Aufruf bei LiteLLM für alle Konten.
+            werte = None
+            if cfg.beginn <= stichtag <= cfg.ende and await zurueckgestellte(db, cfg.schuljahr):
+                werte = await startwerte(db, client, cfg.beginn, stichtag)
+                logger.info(
+                    "Jahreswechsel: Verbrauch seit %s aus %s (%d Konten mit Verbrauch)",
+                    cfg.beginn, werte.quelle, len(werte.je_konto),
+                )
             for user in users:
                 counters["total"] += 1
                 roles = user.roles or [user.role]
@@ -132,6 +145,7 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                             stichtag=stichtag,
                             cfg=cfg,
                             neuaufbau=neuaufbau,
+                            startwert_usd=werte.von(user.pseudonym) if werte else None,
                         )
                     except Exception:
                         logger.exception("Zuteilung nicht planbar pseudonym=%s", user.pseudonym)
@@ -143,8 +157,11 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                         guthaben(user, info.get("max_budget"), info.get("spend"))
                         continue
 
-                    # Nach dem Lauf: neue Grenze; beim Jahreswechsel ist der Verbrauch genullt.
-                    verbrauch_danach = 0.0 if zuteilung.jahreswechsel else info.get("spend")
+                    # Nach dem Lauf: neue Grenze; beim Jahreswechsel steht der Verbrauch auf dem
+                    # Startwert, dem Verbrauch seit Schuljahresbeginn (Q).
+                    verbrauch_danach = (
+                        zuteilung.verbrauch_neu_usd if zuteilung.jahreswechsel else info.get("spend")
+                    )
 
                     if dry_run:
                         logger.info(
@@ -152,7 +169,8 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                             user.pseudonym, info.get("max_budget") or 0.0,
                             zuteilung.neue_grenze_usd, zuteilung.gebuchte_wochen,
                             zuteilung.bis_woche, zuteilung.verfall_usd,
-                            "  ⟲ Schuljahreswechsel, Verbrauch wird genullt"
+                            f"  ⟲ Schuljahreswechsel, Verbrauch {info.get('spend') or 0.0:.4f} → "
+                            f"{zuteilung.verbrauch_neu_usd:.4f}"
                             if zuteilung.jahreswechsel else "",
                         )
                         counters["gebucht"] += 1
@@ -165,7 +183,7 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
                         await client.update_user_budget(
                             user.pseudonym, zuteilung.neue_grenze_usd,
                             # Der einzige Anlass, den Verbrauchszähler anzufassen.
-                            spend=0.0 if zuteilung.jahreswechsel else None,
+                            spend=zuteilung.verbrauch_neu_usd if zuteilung.jahreswechsel else None,
                         )
                     except Exception:
                         # Merkposten NICHT fortschreiben — sonst gilt die Woche als gebucht,

@@ -1,6 +1,7 @@
 import base64
 import logging
 from dataclasses import dataclass
+from datetime import date
 from typing import Optional
 
 import httpx
@@ -588,6 +589,40 @@ class LiteLLMClient:
         except Exception:
             logger.exception("get_spend_log Exception für request_id=%s", request_id)
             return None
+
+    async def get_spend_by_user(self, von: date, bis: date) -> dict[str, float]:
+        """
+        GET /spend/logs?start_date=…&end_date=… (zusammengefasst) — Verbrauch je Nutzer.
+
+        **Ein Aufruf für alle Konten** (Q, F3): Die Antwort gruppiert je Tag, darin
+        `users: {user_id: spend}`. `user_id` ist der Eigentümer des Schlüssels, also das
+        Pseudonym. `bis` ist exklusiv gemeint (LiteLLM vergleicht `startTime <= bis 00:00 UTC`);
+        wer heute einschließen will, übergibt morgen.
+
+        ⚠️ Die SpendLogs löscht LiteLLM nach `maximum_spend_logs_retention_period` (93 Tage).
+        Was davor lag, fehlt — der Aufrufer nimmt deshalb nie weniger als die eigenen
+        Nachrichten (`app/budget/startwert.py`).
+
+        Wirft bei einem Fehler, statt still `{}` zu liefern: Ein leeres Ergebnis hieße sonst
+        „niemand hat etwas verbraucht".
+        """
+        client = await self._get_client()
+        response = await client.get(
+            f"{self.base_url}/spend/logs",
+            headers={"Authorization": f"Bearer {self.master_key}"},
+            params={"start_date": von.isoformat(), "end_date": bis.isoformat()},
+            timeout=120.0,
+        )
+        if response.status_code != 200:
+            raise RuntimeError(
+                f"/spend/logs fehlerhaft: status={response.status_code} body={response.text[:200]}"
+            )
+        summe: dict[str, float] = {}
+        for tag in response.json() or []:
+            for user_id, betrag in ((tag or {}).get("users") or {}).items():
+                if user_id:
+                    summe[user_id] = summe.get(user_id, 0.0) + float(betrag or 0.0)
+        return summe
 
     async def get_model_deployments(self) -> list[dict]:
         """GET /model/info → die Roh-Einträge (`model_name`, `litellm_params`, `model_info`).

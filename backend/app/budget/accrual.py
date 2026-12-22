@@ -46,8 +46,11 @@ class Zuteilung:
     #: angezeigte Obergrenze wüchse über die Jahre ins Sinnlose.
     jahreswechsel: bool = False
     #: Was die Kappung abschneidet — der Betrag, der in den Schultopf fließt (Päckchen AI).
-    #: Null beim Jahreswechsel und beim Neuaufbau: Dort wird nichts gekappt, sondern neu gesetzt.
+    #: Null beim Neuaufbau: Dort wird nichts gekappt, sondern neu gesetzt.
     verfall_usd: float = 0.0
+    #: Beim Jahreswechsel: der Verbrauch seit Beginn des neuen Schuljahrs, auf den der Zähler
+    #: gesetzt wird (Q, F3). Null, wenn der Wechsel in der ersten Woche kommt.
+    verbrauch_neu_usd: float = 0.0
 
     @property
     def zu_tun(self) -> bool:
@@ -124,6 +127,7 @@ async def plane(
     stichtag: date,
     cfg: Optional[SchoolYearConfig] = None,
     neuaufbau: bool = False,
+    startwert_usd: Optional[float] = None,
 ) -> Zuteilung:
     """Ermittelt die Zuteilung für **eine** Nutzerin, ohne sie zu schreiben.
 
@@ -131,6 +135,9 @@ async def plane(
     Die bestehende Grenze wird **ignoriert** statt geschützt, weil sie einen Monatsbetrag
     trägt und die Schutzregel sie sonst monatelang stehen ließe. Nur so, nie im Regellauf —
     sonst wäre die Zusicherung „es wird nie gekürzt" wertlos.
+
+    ``startwert_usd`` ist der Verbrauch seit Beginn des Schuljahrs (`app/budget/startwert.py`).
+    Er zählt nur beim Jahreswechsel; ohne ihn gilt 0, wie bis Q.
     """
     if not wochenbetrag_usd:
         return Zuteilung(None, 0, None, "kein Wochenbetrag konfiguriert")
@@ -194,15 +201,36 @@ async def plane(
         # nicht Verbrauchtes wanderte ins nächste Schuljahr — entgegen der Zusage, die
         # in der Admin-Oberfläche steht.
         #
-        # Der Verbrauch wird beim Schreiben genullt (`Zuteilung.jahreswechsel`), deshalb
-        # steht die neue Grenze bei genau einem Wochenbetrag.
+        # **Ein später Wechsel entspricht einem pünktlichen** (Q, F3/F4, Jan 22.12.2026).
+        # Bis Q setzte der Zweig die Grenze auf einen Wochenbetrag und den Verbrauch auf 0 —
+        # kam der erste Lauf erst in Woche 3, verfiel der Verbrauch seit Schulbeginn, und
+        # schon verbrauchte Zuschläge galten wieder als frei. Jetzt:
+        #
+        # * Der Verbrauch wird auf den **Startwert** gesetzt — was seit `cfg.beginn`
+        #   verbraucht wurde (`Zuteilung.verbrauch_neu_usd`).
+        # * Gebucht werden **alle Unterrichtswochen bis zum Stichtag**, gedeckelt wie im
+        #   Regellauf. Was der Deckel abschneidet, fließt in den Schultopf.
         #
         # ⚠️ **Plus Zuschlag des neuen Jahres.** Wird im September aufgebucht, bevor der
-        # erste Lauf des Schuljahres stattfand, steht der Betrag schon am Proxy — und
-        # dieser Zweig setzte die Grenze auf genau einen Wochenbetrag zurück. Der
-        # Zuschlag wäre verschwunden, ohne dass es jemand bemerkt.
+        # erste Lauf des Schuljahres stattfand, steht der Betrag schon am Proxy — er ist
+        # die Grundlinie, auf die die Wochen kommen, und zählt mit in den Deckel.
+        start = round(startwert_usd or 0.0, 6)
+        fehlende = len(wochen_bis(stichtag, c))
+        neue = berechne(
+            wochenbetrag_usd=wochenbetrag_usd,
+            aktuelle_grenze_usd=zusatz,
+            verbrauch_usd=start,
+            fehlende_wochen=fehlende,
+            vorsprung=vorsprung_wochen(),
+            zusatz_usd=zusatz,
+        )
+        weg = verfall(
+            wochenbetrag_usd=wochenbetrag_usd, aktuelle_grenze_usd=zusatz,
+            fehlende_wochen=fehlende, neue_grenze_usd=neue,
+        )
         return Zuteilung(
-            round(wochenbetrag_usd + zusatz, 4), 1, woche.index, jahreswechsel=True
+            neue, fehlende, woche.index, jahreswechsel=True, verfall_usd=weg,
+            verbrauch_neu_usd=start,
         )
 
     if stand is None:

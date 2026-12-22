@@ -14,6 +14,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Kursstufenkurse über zwei Schuljahre: Termine lassen sich im zweiten Jahr erzeugen; „Neu aufbauen“ lässt die Termine und Stunden des ersten Jahres unberührt.
 - Planer, Bilanz, „Jetzt“, offene Nachbereitungen, Stundenplan-Hinweise und die Planungsassistenten zeigen nur das laufende Schuljahr.
 - Beim Nachrücken nach einem Ausfall springt der Inhalt nicht mehr ins nächste Schuljahr.
+- Budget zum Schuljahreswechsel: Kommt der erste Montagslauf erst nach Schulbeginn, bleibt der Verbrauch seit Schulbeginn erhalten (aus den SpendLogs von LiteLLM, mindestens die Kosten der Nachrichten), und die versäumten Wochen werden nachgebucht. Ein schon verbrauchter Zuschlag gilt nicht mehr als frei.
 - Der Jahrgang eines Kurses mit Abiturjahrgang im Namen (etwa „abi28“) wechselt mit dem Schuljahr, auch wenn er von Hand eingetragen war. Auf „Unterricht“ steht er dann als Angabe statt als Eingabefeld.
 
 ## [0.94.0] – 2026-12-19

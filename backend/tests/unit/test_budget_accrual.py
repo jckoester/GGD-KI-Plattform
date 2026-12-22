@@ -693,3 +693,96 @@ async def test_jahreswechsel_ohne_verfall():
     )
     assert zuteilung.jahreswechsel
     assert zuteilung.verfall_usd == 0.0
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Später Jahreswechsel (Q, F3/F4, Jan 22.12.2026)
+#
+# Bis Q: Grenze = ein Wochenbetrag + Zuschlag, Verbrauch = 0 — kam der erste Lauf des
+# Schuljahrs erst in Woche 3, verfiel der Verbrauch seit Schulbeginn, und ein schon
+# verbrauchter Zuschlag galt wieder als frei. Jetzt gleicht ein später Wechsel einem
+# pünktlichen.
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+async def _wechsel(stichtag, *, startwert, zuschlag=0.0, vorsprung=3):
+    from unittest.mock import patch
+
+    from app.budget.accrual import plane
+    from app.db.models import BudgetAccrual
+
+    alt = BudgetAccrual(pseudonym="p", schuljahr="2025/26", letzte_woche=38)
+    with patch("app.budget.accrual.vorsprung_wochen", lambda: vorsprung):
+        return await plane(
+            _FakeDb(alt, zuschlag=zuschlag), "p",
+            wochenbetrag_usd=1.0, aktuelle_grenze_usd=40.0, verbrauch_usd=39.0,
+            stichtag=stichtag, cfg=_schuljahr(), startwert_usd=startwert,
+        )
+
+
+async def test_spaeter_wechsel_bucht_die_versaeumten_wochen():
+    z = await _wechsel(date(2026, 9, 28), startwert=1.5)   # Woche 3
+
+    assert z.jahreswechsel and z.gebuchte_wochen == 3 and z.bis_woche == 3
+    assert z.neue_grenze_usd == 3.0
+    assert z.verbrauch_neu_usd == 1.5, "der Verbrauch seit Schulbeginn verfällt nicht"
+
+
+async def test_spaeter_wechsel_ist_gedeckelt_wie_der_regellauf():
+    """Woche 5, nichts verbraucht, Vorsprung 3: drei Wochenbeträge, zwei verfallen in den Topf."""
+    z = await _wechsel(date(2026, 10, 12), startwert=0.0)
+
+    assert z.gebuchte_wochen == 5
+    assert z.neue_grenze_usd == 3.0
+    assert z.verfall_usd == 2.0
+
+
+async def test_verbrauchter_zuschlag_gilt_nicht_wieder_als_frei():
+    """Zuschlag 2,00 im September, davon schon 2,50 verbraucht (mit einem Wochenbetrag)."""
+    z = await _wechsel(date(2026, 9, 15), startwert=2.5, zuschlag=2.0)
+
+    assert z.neue_grenze_usd == 3.0          # Wochenbetrag + Zuschlag
+    assert z.verbrauch_neu_usd == 2.5        # frei: 0,50 — bis Q wären es 3,00 gewesen
+
+
+async def test_puenktlicher_wechsel_wie_bisher():
+    z = await _wechsel(date(2026, 9, 15), startwert=None)
+
+    assert z.neue_grenze_usd == 1.0 and z.gebuchte_wochen == 1
+    assert z.verbrauch_neu_usd == 0.0 and z.verfall_usd == 0.0
+
+
+@pytest.mark.asyncio
+async def test_lauf_setzt_den_verbrauch_auf_den_startwert():
+    """Beim Jahreswechsel geht der Startwert an den Proxy, nicht 0 — und der Trockenlauf holt ihn
+    nur, wenn noch Konten auf dem alten Schuljahr stehen."""
+    from unittest.mock import AsyncMock, patch
+
+    from app.budget.accrual import Zuteilung
+    from app.budget.startwert import Startwerte
+    from scripts.weekly_budget_accrual import run
+
+    cm, _ = _mock_session([_nutzer("p1")])
+    client = AsyncMock()
+    client.close = AsyncMock()
+    client.get_user = AsyncMock(return_value={"max_budget": 40.0, "spend": 39.0})
+    client.update_user_budget = AsyncMock()
+    plane = AsyncMock(return_value=Zuteilung(3.0, 3, 3, jahreswechsel=True, verbrauch_neu_usd=1.5))
+    werte = AsyncMock(return_value=Startwerte({"p1": 1.5}, "litellm"))
+
+    with patch.multiple(
+        "scripts.weekly_budget_accrual",
+        AsyncSessionLocal=lambda: cm,
+        get_current_rate=AsyncMock(return_value=1.0),
+        get_budget_for=lambda *a, **k: 1.0,
+        load_school_year=lambda: _schuljahr(),
+        LiteLLMClient=lambda: client,
+        plane=plane,
+        zurueckgestellte=AsyncMock(return_value=["p1"]),
+        startwerte=werte,
+    ):
+        await run(dry_run=False, stichtag=date(2026, 9, 28), pseudonym_filter=None)
+
+    assert werte.await_count == 1
+    assert plane.await_args.kwargs["startwert_usd"] == 1.5
+    assert client.update_user_budget.await_args.kwargs["spend"] == 1.5

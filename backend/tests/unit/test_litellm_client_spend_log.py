@@ -113,3 +113,48 @@ async def test_get_spend_log_sends_required_date_params():
     assert params["start_date"]  # nicht leer
     assert params["end_date"]  # nicht leer
     assert params["request_id"] == "req-6"
+
+
+# ── Verbrauch je Nutzer über einen Zeitraum (Q, F3) ───────────────────────────
+
+
+@pytest.mark.asyncio
+async def test_get_spend_by_user_summiert_ueber_die_tage():
+    """Die zusammengefasste Antwort von `/spend/logs`: je Tag `users: {user_id: spend}`."""
+    from datetime import date
+
+    client = LiteLLMClient()
+    http_client = AsyncMock()
+    response = MagicMock()
+    response.status_code = 200
+    response.json.return_value = [
+        {"startTime": "2027-09-13", "spend": 1.5, "users": {"a": 1.0, "b": 0.5}, "models": {}},
+        {"startTime": "2027-09-14", "spend": 0.25, "users": {"a": 0.25, "": 3.0}, "models": {}},
+        {"startTime": "2027-09-15", "spend": 0, "users": {}, "models": {}},
+    ]
+    http_client.get = AsyncMock(return_value=response)
+
+    with patch.object(client, "_get_client", new=AsyncMock(return_value=http_client)):
+        result = await client.get_spend_by_user(date(2027, 9, 13), date(2027, 9, 16))
+
+    assert result == {"a": 1.25, "b": 0.5}  # ohne Nutzer (Master-Schlüssel) zählt nicht
+    assert http_client.get.await_args.kwargs["params"] == {
+        "start_date": "2027-09-13", "end_date": "2027-09-16",
+    }
+
+
+@pytest.mark.asyncio
+async def test_get_spend_by_user_wirft_bei_fehler():
+    """Ein leeres Ergebnis hieße „niemand hat etwas verbraucht" — deshalb lieber werfen."""
+    from datetime import date
+
+    client = LiteLLMClient()
+    http_client = AsyncMock()
+    response = MagicMock()
+    response.status_code = 500
+    response.text = "kaputt"
+    http_client.get = AsyncMock(return_value=response)
+
+    with patch.object(client, "_get_client", new=AsyncMock(return_value=http_client)):
+        with pytest.raises(RuntimeError):
+            await client.get_spend_by_user(date(2027, 9, 13), date(2027, 9, 16))
