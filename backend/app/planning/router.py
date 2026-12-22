@@ -47,7 +47,7 @@ from app.db.models import (
 from app.db.session import get_db
 from app.groups.aktualitaet import gruppen_mit_beleg, ist_aktuell
 from app.groups.jahrgang import jahrgang_aus
-from app.planning.calendar import ab_schultage, load_school_year
+from app.planning.calendar import ab_schultage, load_school_year, schuljahr_eines_tages
 from app.planning.curriculum_resolver import resolve_group_curricula
 from app.planning.material_edges import synchronisiere_materialkanten
 from app.planning.schuljahr_fenster import im_schuljahr
@@ -290,6 +290,15 @@ async def get_overview(
     units = await _load_units(db, group_id)
     balance = await _build_balance(db, group_id, units, slots)
 
+    # Ein Vorjahr mit Terminen (Q, Schritt 2): Ein Kursstufenkurs läuft über zwei Schuljahre. Der
+    # Planer verweist dann auf die Archivansicht dieses Jahres.
+    letzter_frueherer = await db.scalar(
+        sa.select(sa.func.max(LessonSlot.date)).where(
+            LessonSlot.group_id == group_id, LessonSlot.date < cfg.beginn
+        )
+    )
+    vorjahr = schuljahr_eines_tages(letzter_frueherer) if letzter_frueherer else None
+
     unit_reads = []
     for ue in units:
         unit_reads.append(
@@ -313,6 +322,7 @@ async def get_overview(
         units=unit_reads,
         balance=balance,
         schuljahr=cfg.schuljahr,
+        vorjahr=vorjahr,
         beginn=cfg.beginn,
         ende=cfg.ende,
         halbjahreswechsel=cfg.halbjahreswechsel,
@@ -2203,13 +2213,22 @@ async def list_archiv(
 @router.get("/archive/groups/{group_id}", response_model=ArchivInhaltRead)
 async def get_archiv_gruppe(
     group_id: int,
+    schuljahr: str | None = None,
     db: AsyncSession = Depends(get_db),
     user: JwtPayload = Depends(_TEACHER_OR_ADMIN),
 ):
     """Einheiten und Stunden einer Gruppe im Archiv, dazu „Stunden ohne Einheit“.
 
     404 ohne Zugang — ob es die Gruppe gibt, verrät die Antwort nicht.
+
+    `?schuljahr=2026/27` zeigt nur dieses Jahr (Q, Schritt 2). Der Planer eines Kursstufenkurses
+    verweist so auf das erste Jahr; die Gruppe ist dann noch aktuell und steht nicht in der
+    Archivliste, der Zugang ist derselbe.
     """
+    from app.planning.calendar import ist_schuljahr
+
+    if schuljahr is not None and not ist_schuljahr(schuljahr):
+        raise HTTPException(status_code=422, detail="Schuljahr in der Form 2026/27 angeben")
     gruppe = await db.get(Group, group_id)
     zugang = (
         await archiv.archiv_zugang(db, group_id, user)
@@ -2218,7 +2237,7 @@ async def get_archiv_gruppe(
     if zugang is None:
         raise HTTPException(status_code=404, detail="Nicht im Archiv")
     fach = await db.get(Subject, gruppe.subject_id) if gruppe.subject_id else None
-    inhalt = await archiv.archiv_inhalt(db, gruppe, fach, zugang, user)
+    inhalt = await archiv.archiv_inhalt(db, gruppe, fach, zugang, user, schuljahr=schuljahr)
     return _inhalt_read(inhalt)
 
 

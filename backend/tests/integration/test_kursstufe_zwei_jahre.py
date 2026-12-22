@@ -9,6 +9,7 @@ Ein Kursstufenkurs behält seine Gruppe über J1 und J2. `lesson_slots` trägt n
 
 Gegen die Datenbank, weil die Zusage im `WHERE` steckt.
 """
+import time
 import uuid
 from datetime import date, timedelta
 
@@ -16,6 +17,7 @@ import psycopg2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from app.auth.vorschau import Vorschau
 from app.planning.calendar import SchoolYearConfig, load_school_year
 from app.planning.slot_generator import generate_slots
 from tests.integration.conftest import TEACHER1_PSEUDO
@@ -54,6 +56,7 @@ def bestand(sync_conn):
         sync_conn.rollback()
         with sync_conn.cursor() as cur:
             cur.execute("DELETE FROM lesson_slots WHERE group_id = %s", (GRUPPE,))
+            cur.execute("DELETE FROM context_nodes WHERE write_scope_group_id = %s", (GRUPPE,))
             cur.execute("DELETE FROM slot_plan_snapshots WHERE group_id = %s", (GRUPPE,))
             cur.execute("DELETE FROM group_week_patterns WHERE group_id = %s", (GRUPPE,))
             cur.execute("DELETE FROM group_memberships WHERE group_id = %s", (GRUPPE,))
@@ -172,3 +175,89 @@ class TestUebersicht:
         assert bilanz.json()["total_slots"] == 0
         assert jetzt.status_code == 200, jetzt.text
         assert jetzt.json()["hat_plan"] is False
+
+
+# ── Schritt 2: das erste Jahr in der Archivansicht ─────────────────────────────
+
+
+def _einheit(conn, titel, schuljahr, *, status):
+    conn.rollback()
+    with conn.cursor() as cur:
+        cur.execute(
+            "INSERT INTO context_nodes (category, content_type, title, metadata, read_scope,"
+            " read_scope_group_id, write_scope, write_scope_group_id, owner_pseudonym, status)"
+            " VALUES ('artifact','unterrichtseinheit',%s,%s::jsonb,'group_teachers',%s,"
+            " 'group_teachers',%s,%s,%s)",
+            (titel, f'{{"schuljahr": "{schuljahr}"}}', GRUPPE, GRUPPE, TEACHER1_PSEUDO, status),
+        )
+    conn.commit()
+
+
+def _vorjahr_von(cfg) -> str:
+    anfang = int(cfg.schuljahr[:4]) - 1
+    return f"{anfang}/{(anfang + 1) % 100:02d}"
+
+
+class TestVorjahr:
+    async def test_uebersicht_nennt_das_vorjahr(self, sync_conn, test_client, auth_headers):
+        cfg = load_school_year()
+        _slot(sync_conn, cfg.beginn - timedelta(days=364))
+
+        ov = (await test_client.get(f"/planning/groups/{GRUPPE}/overview", headers=auth_headers)).json()
+
+        assert ov["vorjahr"] == _vorjahr_von(cfg)
+
+    async def test_ohne_fruehere_termine_kein_vorjahr(self, sync_conn, test_client, auth_headers):
+        _slot(sync_conn, load_school_year().beginn)
+
+        ov = (await test_client.get(f"/planning/groups/{GRUPPE}/overview", headers=auth_headers)).json()
+
+        assert ov["vorjahr"] is None
+
+    async def test_archiv_mit_jahresfilter(self, sync_conn, test_client, auth_headers):
+        cfg = load_school_year()
+        vorjahr = _vorjahr_von(cfg)
+        _einheit(sync_conn, "Redox (J1)", vorjahr, status="archived")
+        _einheit(sync_conn, "Organik (J2)", cfg.schuljahr, status="active")
+
+        alle = await test_client.get(f"/planning/archive/groups/{GRUPPE}", headers=auth_headers)
+        nur_j1 = await test_client.get(
+            f"/planning/archive/groups/{GRUPPE}", params={"schuljahr": vorjahr}, headers=auth_headers,
+        )
+
+        assert alle.status_code == 200, alle.text
+        assert {e["titel"] for e in alle.json()["einheiten"]} == {"Redox (J1)", "Organik (J2)"}
+        assert [e["titel"] for e in nur_j1.json()["einheiten"]] == ["Redox (J1)"]
+        assert nur_j1.json()["gruppe"]["zugang"] == "mitglied"
+
+    async def test_fremde_lehrkraft_sieht_nichts(self, sync_conn, test_client, auth_headers_teacher2):
+        _einheit(sync_conn, "Redox (J1)", _vorjahr_von(load_school_year()), status="archived")
+
+        resp = await test_client.get(
+            f"/planning/archive/groups/{GRUPPE}", params={"schuljahr": _vorjahr_von(load_school_year())},
+            headers=auth_headers_teacher2,
+        )
+
+        assert resp.status_code == 404  # wie das Archiv sonst: kein Hinweis, ob es die Gruppe gibt
+
+    async def test_vorschau_sieht_nichts(self, sync_conn, test_client, jwt_service):
+        """In der Vorschau ist die Lehrkraft eine gedachte Schüler:in — das Archiv bleibt zu."""
+        jetzt = int(time.time())
+        token, _ = jwt_service.issue(
+            pseudonym=TEACHER1_PSEUDO, roles=["student"], grade="11",
+            preview=Vorschau(echte_rollen=["teacher"], beginn=jetzt, sitzung_ablauf=jetzt + 3600),
+            exp=jetzt + 3600,
+        )
+
+        resp = await test_client.get(
+            f"/planning/archive/groups/{GRUPPE}", params={"schuljahr": _vorjahr_von(load_school_year())},
+            headers={"Cookie": f"session={token}"},
+        )
+
+        assert resp.status_code == 403
+
+    async def test_unlesbares_schuljahr(self, test_client, auth_headers):
+        resp = await test_client.get(
+            f"/planning/archive/groups/{GRUPPE}", params={"schuljahr": "2026"}, headers=auth_headers,
+        )
+        assert resp.status_code == 422

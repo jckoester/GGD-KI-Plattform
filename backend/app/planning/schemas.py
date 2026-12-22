@@ -449,6 +449,8 @@ class OverviewRead(BaseModel):
     units: list[UnitRead]
     balance: BalanceRead
     schuljahr: str
+    # Das letzte frühere Schuljahr mit Terminen der Gruppe (Kursstufe, Q) — sonst None.
+    vorjahr: Optional[str] = None
     beginn: date
     ende: date
     halbjahreswechsel: date

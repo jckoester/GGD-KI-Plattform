@@ -52,6 +52,17 @@ in fester Zahl von Abfragen.
 - Stunden in `follows`-Reihenfolge (`_ordne`), Einheiten nach erstem Termin. Gruppen ohne
   Inhalt fallen weg; gruppenlose Knoten (Gruppe gelöscht, `write_scope_group_id` NULL)
   erscheinen nicht.
+- **Jahresfilter `?schuljahr=2026/27`** (Q, Schritt 2): nur dieses Jahr. Gedacht für Kursstufenkurse.
+  - Sie laufen über zwei Schuljahre in derselben Gruppe und sind deshalb immer aktuell. In der
+    Archivliste stehen sie nie.
+  - Den Weg liefert `OverviewRead.vorjahr`: das Schuljahr des letzten Termins vor `cfg.beginn`
+    (`schuljahr_eines_tages`). Der Planer verlinkt darauf.
+  - Eine Einheit gehört zum Jahr in `metadata.schuljahr`, ohne Angabe zu dem ihres ersten Termins.
+    Eine Stunde ohne Einheit gehört zum Jahr ihres Termins, ohne Termin zu dem ihres Anlegens.
+  - Zugang wie ohne Filter (`archiv_zugang`): 404 für Fremde, 403 in der Vorschau
+    (Schülerrolle).
+- Planer, Bilanz und Werkzeuge lesen nur Termine im laufenden Schuljahr
+  (`app/planning/schuljahr_fenster.py`).
 
 ## Kopieren
 

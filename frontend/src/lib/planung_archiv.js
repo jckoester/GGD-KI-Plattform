@@ -79,10 +79,14 @@ export function plannerPfad(gruppe) {
     return `/subjects/${gruppe.fach.slug}/groups/${gruppe.id}/planner`
 }
 
-export function archivPfad(groupId, einheit = null) {
+export function archivPfad(groupId, einheit = null, schuljahr = null) {
     if (groupId == null) return '/planning/archive'
     const basis = `/planning/archive/${groupId}`
-    return einheit ? `${basis}?einheit=${encodeURIComponent(einheit)}` : basis
+    // `schuljahr` (Q): das erste Jahr eines Kursstufenkurses, dessen Gruppe weiterläuft.
+    const teile = []
+    if (schuljahr) teile.push(`schuljahr=${encodeURIComponent(schuljahr)}`)
+    if (einheit) teile.push(`einheit=${encodeURIComponent(einheit)}`)
+    return teile.length ? `${basis}?${teile.join('&')}` : basis
 }
 
 /** Der Stundenentwurf öffnet sich im Lesezustand — er liegt unter dem Planer der Gruppe. */

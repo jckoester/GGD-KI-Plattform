@@ -5,6 +5,10 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Kursstufe: Im zweiten Jahr führt „Schuljahr … ansehen“ im Planer zur Planung des ersten Jahres (lesen, kopieren). Das Archiv einer Gruppe lässt sich auf ein Schuljahr beschränken.
+
 ### Behoben
 
 - Kursstufenkurse über zwei Schuljahre: Termine lassen sich im zweiten Jahr erzeugen; „Neu aufbauen“ lässt die Termine und Stunden des ersten Jahres unberührt.

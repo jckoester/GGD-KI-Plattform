@@ -244,6 +244,19 @@ def kalender_fuer(schuljahr: str) -> SchoolYearConfig | None:
     return alle("schuljahr").get(schuljahr)  # type: ignore[return-value]
 
 
+def schuljahr_eines_tages(d: date) -> str:
+    """Das Schuljahr, zu dem ein Tag gehört — etwa für die Termine eines Vorjahrs (Q, Schritt 2).
+
+    Erst der Kalender, der den Tag enthält; ohne einen solchen (Sommerferien zwischen zwei Jahren,
+    ein Jahr, das die Plattform nicht kennt) nach dem Kalenderdatum: ab August das neue.
+    """
+    for c in alle("schuljahr").values():
+        if c.beginn <= d <= c.ende:  # type: ignore[attr-defined]
+            return c.schuljahr  # type: ignore[attr-defined]
+    beginn = d.year if d.month >= 8 else d.year - 1
+    return f"{beginn}/{(beginn + 1) % 100:02d}"
+
+
 def is_schoolday(d: date, cfg: SchoolYearConfig | None = None) -> bool:
     """True wenn d ein regulärer Schultag ist (kein Wochenende, Ferien, Feiertag)."""
     c = cfg or load_school_year()

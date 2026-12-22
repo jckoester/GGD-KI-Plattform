@@ -19,6 +19,8 @@
 
     const groupId = $derived(Number($page.params.id))
     const schluessel = $derived($page.url.searchParams.get('einheit'))
+    // Nur ein Schuljahr (Q): das erste Jahr eines Kursstufenkurses, verlinkt aus dem Planer.
+    const schuljahr = $derived($page.url.searchParams.get('schuljahr'))
 
     let inhalt = $state(null)
     let laedt = $state(true)
@@ -37,9 +39,10 @@
 
     $effect(() => {
         const id = groupId
+        const jahr = schuljahr
         laedt = true
         fehler = null
-        getPlanungsArchivGruppe(id)
+        getPlanungsArchivGruppe(id, jahr)
             .then((d) => (inhalt = d))
             .catch((e) => (fehler = e.message))
             .finally(() => (laedt = false))
@@ -60,7 +63,7 @@
         {#if inhalt}
             <span>›</span>
             {#if einheit}
-                <a href={archivPfad(groupId)} class="hover:text-light-bl dark:hover:text-dark-bl">{inhalt.gruppe.name}</a>
+                <a href={archivPfad(groupId, null, schuljahr)} class="hover:text-light-bl dark:hover:text-dark-bl">{inhalt.gruppe.name}</a>
                 <span>›</span>
                 <span>{einheit.titel}</span>
             {:else}
@@ -84,13 +87,20 @@
                 {:else}
                     <h1 class="text-2xl font-semibold text-light-tx dark:text-dark-tx">{inhalt.gruppe.name}</h1>
                     <FachBadge fach={inhalt.gruppe.fach} />
-                    {#if inhalt.gruppe.schuljahr}
-                        <span class="text-sm text-light-tx-2 dark:text-dark-tx-2">{inhalt.gruppe.schuljahr}</span>
+                    {#if schuljahr || inhalt.gruppe.schuljahr}
+                        <span class="text-sm text-light-tx-2 dark:text-dark-tx-2">{schuljahr || inhalt.gruppe.schuljahr}</span>
                     {/if}
                 {/if}
             </div>
             <ArchivAnsicht bind:ansicht />
         </div>
+        {#if schuljahr && inhalt.gruppe.fach?.slug}
+            <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">
+                Die Planung des Schuljahrs {schuljahr}, nur zum Nachlesen und Kopieren.
+                <a href={`/subjects/${inhalt.gruppe.fach.slug}/groups/${groupId}/planner`}
+                   class="text-light-bl dark:text-dark-bl hover:underline">Zum Planer</a>
+            </p>
+        {/if}
         {#if inhalt.gruppe.zugang === 'eigentum'}
             <p class="text-sm text-light-tx-2 dark:text-dark-tx-2">
                 Du bist in dieser Gruppe nicht mehr eingetragen. Hier steht nur deine eigene Planung.
@@ -101,7 +111,7 @@
             {inhalt}
             {ansicht}
             {schluessel}
-            einheitPfad={(k) => archivPfad(groupId, k)}
+            einheitPfad={(k) => archivPfad(groupId, k, schuljahr)}
             onKopiereEinheit={kopiereEinheit}
             onKopiereStunde={kopiereStunde}
             fehltText="Diese Einheit gibt es im Archiv nicht."

@@ -65,6 +65,8 @@ describe('Pfade', () => {
         expect(archivPfad()).toBe('/planning/archive')
         expect(archivPfad(7)).toBe('/planning/archive/7')
         expect(archivPfad(7, OHNE_EINHEIT)).toBe('/planning/archive/7?einheit=ohne')
+        expect(archivPfad(7, null, '2026/27')).toBe('/planning/archive/7?schuljahr=2026%2F27')
+        expect(archivPfad(7, 'abc', '2026/27')).toBe('/planning/archive/7?schuljahr=2026%2F27&einheit=abc')
         expect(stundenPfad(g, 'abc')).toBe('/subjects/chemie/groups/7/planner/lessons/abc')
     })
 })

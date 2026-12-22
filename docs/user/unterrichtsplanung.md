@@ -160,6 +160,8 @@ ihrem Namen (`10abcd nwt` → 10, `ch-tl-abi28` → Kursstufe). Beides ist nur e
   jahrgangsübergreifenden Kursen und Wiederholer-Gruppen ist die Klasse der falsche
   Anhaltspunkt.
 - Das Feld wieder zu leeren nimmt die Festlegung zurück.
+- Trägt der Name einen Abiturjahrgang (`ch-tl-abi28`), gibt es kein Feld. Der Jahrgang folgt dann
+  dem Schuljahr: 11 im ersten Jahr der Kursstufe, 12 im zweiten.
 
 Der Jahrgang entscheidet, **welche** Curricula angeboten werden. Ist er unbekannt, wird
 gar keines angeboten — früher waren es alle des Fachs, was einem Abiturkurs auch
@@ -678,6 +680,11 @@ unter **Stunden ohne Einheit**. Jede Ebene kannst du als Liste oder als Kacheln 
 merkt sich die Plattform.
 
 Bist du in einer früheren Gruppe nicht mehr eingetragen, siehst du dort nur deine eigene Planung.
+
+**Kursstufe:** Ein Kurs läuft über zwei Schuljahre in derselben Gruppe. Im zweiten Jahr zeigt der
+Planer nur das laufende Jahr. Die Planung des ersten erreichst du oben im Planer über
+**Schuljahr … ansehen**: Dort kannst du sie nachlesen, etwa zur Prüfungsvorbereitung, und Stunden
+oder Einheiten kopieren.
 
 Alles im Archiv lässt sich **lesen und exportieren, aber nicht mehr ändern**. Das gilt auch für
 Stunden einer Gruppe, die nicht mehr zum laufenden Schuljahr gehört. Willst du eine alte Stunde

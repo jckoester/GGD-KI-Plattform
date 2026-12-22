@@ -35,7 +35,7 @@ from app.groups.aktualitaet import (
     ist_aktuell,
     schuljahr_des_knotens,
 )
-from app.planning.calendar import load_school_year
+from app.planning.calendar import load_school_year, schuljahr_eines_tages
 
 EINHEIT = "unterrichtseinheit"
 STUNDE = "unterrichtsstunde"
@@ -235,11 +235,17 @@ async def archiv_inhalt(
     zugang: str,
     user: JwtPayload,
     stati: tuple[str, ...] = LESBAR,
+    schuljahr: str | None = None,
 ) -> ArchivInhalt:
     """Einheiten mit ihren Stunden in Reihenfolge, dazu „Stunden ohne Einheit“.
 
     Auch die Einheitenansicht des Planers (0.42.3) liest hierüber — dort mit
     `stati=("active",)`, also dem, was auch die Jahresübersicht zeigt.
+
+    `schuljahr` beschränkt auf ein Schuljahr (Q, Schritt 2): für das erste Jahr eines
+    Kursstufenkurses, dessen Gruppe im zweiten weiterläuft. Eine Einheit gehört zu dem Jahr in
+    `metadata.schuljahr`, ohne Angabe zu dem ihres ersten Termins; ihre Stunden gehen mit ihr.
+    Eine Stunde ohne Einheit gehört zum Jahr ihres Termins, ohne Termin zu dem ihres Anlegens.
     """
     nur_eigene = zugang == EIGENTUM
     bedingung = [
@@ -317,6 +323,18 @@ async def archiv_inhalt(
         .where(ContextEdge.from_node_id.in_(list(einheiten)), ContextEdge.relation == "references",
                ContextNode.content_type == "kapitel", ContextNode.status == "archived")
     )).scalars()) if einheiten else set()
+
+    if schuljahr is not None:
+        einheiten = {
+            eid: e for eid, e in einheiten.items()
+            if ((e.metadata_ or {}).get("schuljahr") or schuljahr_eines_tages(erstes_datum(eid)))
+            == schuljahr
+        }
+        ohne = {
+            sid: n for sid, n in ohne.items()
+            if schuljahr_eines_tages(termine[sid][0] if sid in termine else n.created_at.date())
+            == schuljahr
+        }
 
     liste = [
         ArchivEinheit(

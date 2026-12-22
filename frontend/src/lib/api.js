@@ -2817,8 +2817,10 @@ export async function getPlanungsArchiv() {
     return (await res.json()).items ?? []
 }
 
-export async function getPlanungsArchivGruppe(groupId) {
-    const res = await fetch(`${BASE}/planning/archive/groups/${groupId}`, { credentials: 'include' })
+export async function getPlanungsArchivGruppe(groupId, schuljahr = null) {
+    // `schuljahr` (Q): nur dieses Jahr — das erste eines Kursstufenkurses.
+    const query = schuljahr ? `?schuljahr=${encodeURIComponent(schuljahr)}` : ''
+    const res = await fetch(`${BASE}/planning/archive/groups/${groupId}${query}`, { credentials: 'include' })
     if (!res.ok) {
         throw new ApiError(res.status, res.status === 404
             ? 'Diese Gruppe gibt es im Archiv nicht.' : 'Archiv konnte nicht geladen werden')

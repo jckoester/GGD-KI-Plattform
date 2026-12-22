@@ -48,7 +48,7 @@
   import { getSyncStatus } from '$lib/api.js'
   import GruppeBeendenDialog from '$lib/components/GruppeBeendenDialog.svelte'
   import { planerHinweise } from '$lib/gruppe_ende.js'
-  import { datumKurz } from '$lib/planung_archiv.js'
+  import { archivPfad, datumKurz } from '$lib/planung_archiv.js'
   import { umhaengeErgebnis } from '$lib/jahresraster.js'
   // Einheitenansicht (0.42.3): Einheiten mit Stunden, auch ohne Termin — etwa Kopien.
   import { getGruppenAbsprachen, getGruppenInhalt, getPreferences, patchPreferences } from '$lib/api.js'
@@ -745,6 +745,14 @@
         <span class="text-light-tx dark:text-dark-tx font-medium">
           Planung {overview?.schuljahr ?? ''}
         </span>
+        <!-- Kursstufe (Q, Schritt 2): Das erste Jahr steht in der Archivansicht, nur lesend. -->
+        {#if overview?.vorjahr}
+          <span>·</span>
+          <a
+            href={archivPfad(groupId, null, overview.vorjahr)}
+            class="text-light-bl dark:text-dark-bl hover:underline"
+          >Schuljahr {overview.vorjahr} ansehen</a>
+        {/if}
       </div>
     </div>
 
