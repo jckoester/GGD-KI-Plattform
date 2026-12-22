@@ -51,15 +51,15 @@ def vorgeschlagenes_ablaufdatum(content_type: str | None) -> date | None:
         from app.planning.calendar import load_school_year
 
         ende = load_school_year().ende
-        # ⚠️ Ein Schuljahresende in der Vergangenheit heißt: `school_year.yaml` ist nicht
-        # umgestellt. Diesen Wert zu setzen wäre schlimmer als keiner — der nächtliche
+        # ⚠️ Ein Schuljahresende in der Vergangenheit heißt: Das laufende Schuljahr ist auf der
+        # Ferienseite nicht eingetragen. Diesen Wert zu setzen wäre schlimmer als keiner — der nächtliche
         # Lauf archivierte den Baustein noch in derselben Nacht, und das Anlegen bzw. die
         # Reaktivierung sähe aus, als hätte sie nicht funktioniert. Am Live-Test am
         # 02.09.2026 genau so aufgetreten (Config stand auf 2025/26, Ende 29.07.2026).
         if ende <= heute:
             logger.warning(
                 "Schuljahresende %s liegt nicht in der Zukunft — Baustein bekommt kein "
-                "Ablaufdatum. config/school_year.yaml umstellen "
+                "Ablaufdatum. Das laufende Schuljahr auf der Ferienseite eintragen "
                 "(docs/runbooks/schuljahreswechsel.md).", ende,
             )
             return None

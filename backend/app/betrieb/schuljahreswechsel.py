@@ -139,19 +139,19 @@ def checkliste(
 
     if k is None:
         punkte.append(Punkt("kalender", f"Kalender {ziel}", "offen",
-                            "Nicht eingetragen.", "1. Schuljahr auf der Ferienseite eintragen"))
+                            "Nicht eingetragen.", "1. Kommendes Schuljahr eintragen"))
     else:
         punkte.append(Punkt(
             "kalender", f"Kalender {ziel}", "ok",
             (f"Beginn {_datum(k.beginn)}, Halbjahreswechsel {_datum(k.halbjahreswechsel)}, "
              f"Ende {_datum(k.ende)}. Gilt ab dem Stichtag {_datum(_stichtag_im(k.beginn.year, stichtag))}."),
-            "1. Schuljahr auf der Ferienseite eintragen",
+            "1. Kommendes Schuljahr eintragen",
         ))
         punkte.append(Punkt(
             "wochen", "Unterrichtswochen", "pruefen",
             f"{anzahl_unterrichtswochen(k)} Unterrichtswochen. Mit der Zahl auf /budget und dem "
             "Haushaltsansatz abgleichen.",
-            "2. ⚠️ Die Zahl der Unterrichtswochen prüfen",
+            "2. Die Zahl der Unterrichtswochen prüfen",
         ))
 
     montag = erste_woche(k) if k is not None else None
@@ -159,24 +159,24 @@ def checkliste(
         punkte.append(Punkt(
             "montagslauf", "Wechsel im Montagslauf", "wartet",
             f"Beim ersten Montagslauf ab {_datum(montag)}." if montag else "Nach dem Eintragen des Kalenders.",
-            "5. Ersten Zuteilungslauf prüfen",
+            "9. Ersten Zuteilungslauf prüfen",
         ))
     elif zahlen.konten_alt:
         punkte.append(Punkt(
             "montagslauf", "Wechsel im Montagslauf", "offen",
             f"{zahlen.konten_alt} Konten stehen noch auf einem früheren Schuljahr, "
             f"{zahlen.konten_neu or 0} auf {ziel}.",
-            "5. Ersten Zuteilungslauf prüfen",
+            "9. Ersten Zuteilungslauf prüfen",
         ))
     else:
         punkte.append(Punkt(
             "montagslauf", "Wechsel im Montagslauf", "ok",
-            f"Vollzogen: {zahlen.konten_neu or 0} Konten auf {ziel}.", "5. Ersten Zuteilungslauf prüfen",
+            f"Vollzogen: {zahlen.konten_neu or 0} Konten auf {ziel}.", "9. Ersten Zuteilungslauf prüfen",
         ))
 
     if not begonnen or zahlen.gruppen is None:
         punkte.append(Punkt("gruppen", "Gruppen mit Muster und Terminen", "wartet",
-                            "Ab Schuljahresbeginn.", "4. Nutzerkreis und Jahrgänge"))
+                            "Ab Schuljahresbeginn.", "10. Gruppen, Muster und Termine"))
     else:
         offen = (zahlen.ohne_muster or 0) + (zahlen.ohne_termine or 0)
         punkte.append(Punkt(
@@ -184,14 +184,14 @@ def checkliste(
             (f"Von {zahlen.gruppen} Unterrichtsgruppen haben {zahlen.ohne_muster} kein Wochenmuster und "
              f"{zahlen.ohne_termine} keine Termine in {ziel}. Beides richten die Lehrkräfte selbst ein.")
             if offen else f"Alle {zahlen.gruppen} Unterrichtsgruppen haben Muster und Termine.",
-            "4. Nutzerkreis und Jahrgänge",
+            "10. Gruppen, Muster und Termine",
         ))
 
     punkte.append(Punkt(
         "altdateien", "Alte Jahresdateien", "pruefen" if altdateien else "ok",
         (f"{altdateien} Jahresdatei(en) in config/ werden nicht mehr gelesen und können gelöscht werden."
          if altdateien else "Keine."),
-        "1. Schuljahr auf der Ferienseite eintragen",
+        "6. Alte Jahresdateien entfernen",
     ))
     return Checkliste(schuljahr=ziel, runbook=RUNBOOK, punkte=punkte)
 

@@ -191,7 +191,7 @@ export function grundlagenText(sicht) {
             teile.push(`${sicht.wochen_geschaetzt} davon nach dem Kalender des laufenden Schuljahres geschätzt`);
         }
     } else {
-        teile.push("Unterrichtswochen nicht ermittelbar (school_year.yaml prüfen)");
+        teile.push("Unterrichtswochen nicht ermittelbar (Schuljahre auf der Ferienseite prüfen)");
     }
     teile.push(
         `Zusage mit ${sicht.schueler_konten} Schüler:innen- und ${sicht.lehrkraefte_konten} Lehrkräfte-Konten (angemeldet)`,

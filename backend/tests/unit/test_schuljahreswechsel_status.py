@@ -95,6 +95,26 @@ def test_checkliste_nach_dem_wechsel():
     assert p["gruppen"].zustand == "ok"
 
 
+def test_jeder_abschnitt_steht_im_runbook():
+    """Die Checkliste nennt Abschnitte des Runbooks; jeder muss dort als `###`-Überschrift stehen."""
+    from pathlib import Path
+
+    from app.betrieb.schuljahreswechsel import RUNBOOK
+
+    text = (Path(__file__).resolve().parents[3] / RUNBOOK).read_text(encoding="utf-8")
+    ueberschriften = {z[4:].replace("⚠️ ", "").strip() for z in text.splitlines() if z.startswith("### ")}
+    kal = {"2026/27": J26, "2027/28": J27}
+    abschnitte = set()
+    for heute, laufend, zahlen in [
+        (date(2027, 6, 15), J26, Zahlen()),
+        (date(2027, 9, 20), J27, Zahlen(konten_alt=0, konten_neu=1, gruppen=1, ohne_muster=0, ohne_termine=0)),
+    ]:
+        for k in (kal, {"2026/27": J26}):
+            liste = checkliste(heute, laufend, k, "08-01", zahlen, 1)
+            abschnitte |= {p.abschnitt for p in liste.punkte}
+    assert abschnitte and abschnitte <= ueberschriften, abschnitte - ueberschriften
+
+
 def test_planer_hinweis_kalender_fehlt_ab_juni(monkeypatch):
     """F8: Der Planer nennt das fehlende kommende Jahr ab Juni, nicht vorher und nicht, wenn es da ist."""
     from app.planning import calendar as kal

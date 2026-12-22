@@ -163,7 +163,9 @@ Nutzerin mit genau einem Wochenbetrag.
 Der Trockenlauf (`--dry-run`) zeigt je Konto Grenze und Verbrauch vorher und nachher.
 
 **Reste wandern nicht ins nächste Schuljahr.** Das ist die Zusage, die auch in der
-Admin-Oberfläche steht: Was im Juli übrig ist, ist im September nicht mehr da. Wer es
+Admin-Oberfläche steht: Was im Juli übrig ist, ist im September nicht mehr da. In den
+Sommerferien teilt der Lauf nichts zu und setzt nichts zurück; bis zur ersten Unterrichtswoche
+bleibt der Rest des alten Jahres also nutzbar. Wer es
 verwenden will, hebt die Wochenbeträge rechtzeitig an — dafür ist die Hochrechnung da.
 
 Checkliste zum Wechsel (ausführlich im [Runbook](../runbooks/schuljahreswechsel.md)):

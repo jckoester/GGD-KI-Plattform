@@ -127,7 +127,7 @@ def _bounds_pruefen(
         return None, [
             f"Die Schuljahresgrenzen der Quelle ({bounds[0]} – {bounds[1]}) passen nicht "
             f"zum eingetragenen Halbjahreswechsel ({cfg.halbjahreswechsel}). Erst den "
-            f"Halbjahreswechsel in school_year.yaml setzen, dann erneut übernehmen."
+            f"Halbjahreswechsel auf der Ferienseite setzen, dann erneut übernehmen."
         ]
     return bounds, [
         f"Beginn und Ende werden von {cfg.beginn} – {cfg.ende} auf "

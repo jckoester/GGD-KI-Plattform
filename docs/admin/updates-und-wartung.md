@@ -123,6 +123,14 @@ Seit 0.76 hinterlässt jeder Lauf eine Spur, und Probleme melden sich.
   Datenbank, fehlt der Betrag in Statistik und Budget. Das zählt als Problem, bis sieben Tage
   nach dem letzten Verlust (`data/cron_status/_systemkosten_verloren.json`, nur Anzahl, Summe,
   Zeitpunkte).
+  Seit Päckchen Q steht dort auch das **Schuljahr**. Als Problem zählen: Das laufende Schuljahr
+  fehlt; das kommende fehlt (ab 1. Juni); der Montagslauf hat den Wechsel nicht vollzogen (ab der
+  ersten Unterrichtswoche). Von Juni bis Ende Oktober kommt der Abschnitt **Schuljahreswechsel**
+  dazu, eine Checkliste für das Schuljahr, das im laufenden Kalenderjahr beginnt. Sie zeigt den
+  Kalender, die Zahl der Unterrichtswochen, den Wechsel im Montagslauf mit der Zahl der Konten,
+  die Unterrichtsgruppen ohne Wochenmuster oder Termine (nur Zahlen) und alte Jahresdateien. Jede
+  Zeile nennt den Schritt im [Runbook](../runbooks/schuljahreswechsel.md). Die Zeilen selbst zählen
+  nicht als Problem.
 - **Audit-Log** (`/operations/audit`, bis 0.75 unter Einstellungen).
 - Gibt es Probleme, steht ihre Zahl gelb an „Betrieb“ in der Seitenleiste und im Nutzermenü.
 
@@ -769,10 +777,13 @@ docker compose exec backup sh -c 'dropdb ggd_ki_probe && dropdb litellm_probe'
   Jahrgangsgruppe verschoben werden, greift der neue Wochenbetrag beim nächsten
   Zuteilungslauf (montags) automatisch; die Team-Zugehörigkeit zieht der
   Monatslauf nach.
-- **Budget-Rücksetzung:** Sobald das neue Schuljahr auf der Ferienseite laufend ist,
-  setzt der erste Zuteilungslauf Obergrenze **und** Verbrauch zurück.
-  Reste des Vorjahres wandern **nicht** mit — siehe
+- **Budget-Rücksetzung:** Der erste Zuteilungslauf in einer Unterrichtswoche des neuen
+  Schuljahres setzt Obergrenze **und** Verbrauch neu. Bis dahin bleibt der Rest des alten Jahres
+  nutzbar; ins neue wandert er **nicht** mit — siehe
   [Budget-System → Schuljahreswechsel](budget.md#schuljahreswechsel).
+- **Planung des alten Jahres:** Unterrichtsstunden und -einheiten wandern nach dem letzten
+  Schultag ins Archiv der Planung. Bausteine von vor dem 04.09.2026 brauchen dafür einmal
+  `scripts/ablauf_nachziehen.py` (Runbook, Schritt 4).
 
 ### Was manuell geprüft werden sollte
 

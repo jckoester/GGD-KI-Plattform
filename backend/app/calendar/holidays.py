@@ -1,5 +1,5 @@
-"""Ferienkalender aus der Quelle in einen Vorschlag für `school_year.yaml` überführen
-(UP-8, Schritt 4).
+"""Ferienkalender aus der Quelle in einen Vorschlag für das Schuljahr auf der Ferienseite überführen
+(UP-8, Schritt 4; bis Stufe B für `school_year.yaml`).
 
 **Der Import schlägt vor, er entscheidet nicht** — und er **ergänzt, statt zu ersetzen.**
 Das ist hier keine Höflichkeit, sondern notwendig: Der Abgleich vom 06.08.2026 hat gezeigt,

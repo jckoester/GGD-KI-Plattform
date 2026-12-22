@@ -15,6 +15,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Geändert
 
 - Gliederungen und Mindmaps in der Bibliothek laufen nicht mehr zum Schuljahresende ab. Das Ablaufdatum zum Schuljahresende tragen nur noch Unterrichtsstunden und -einheiten.
+- Runbook Schuljahreswechsel neu gegliedert: vor dem Stichtag, zum ersten Schultag, in den ersten Wochen. Neu darin: Gruppen, Kursstufe, Muster und Termine, Archiv, Ablaufdaten, neue Fächer, Bildungsplan-Fassungen.
 
 ### Behoben
 
@@ -22,6 +23,7 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Planer, Bilanz, „Jetzt“, offene Nachbereitungen, Stundenplan-Hinweise und die Planungsassistenten zeigen nur das laufende Schuljahr.
 - Beim Nachrücken nach einem Ausfall springt der Inhalt nicht mehr ins nächste Schuljahr.
 - Budget zum Schuljahreswechsel: Kommt der erste Montagslauf erst nach Schulbeginn, bleibt der Verbrauch seit Schulbeginn erhalten (aus den SpendLogs von LiteLLM, mindestens die Kosten der Nachrichten), und die versäumten Wochen werden nachgebucht. Ein schon verbrauchter Zuschlag gilt nicht mehr als frei.
+- Budget und Ferienimport verwiesen bei fehlenden Unterrichtswochen oder Halbjahreswechsel noch auf `school_year.yaml` statt auf die Ferienseite.
 - Der Jahrgang eines Kurses mit Abiturjahrgang im Namen (etwa „abi28“) wechselt mit dem Schuljahr, auch wenn er von Hand eingetragen war. Auf „Unterricht“ steht er dann als Angabe statt als Eingabefeld.
 
 ## [0.94.0] – 2026-12-19

@@ -96,10 +96,10 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
             logger.warning(
                 "Der Stichtag %s liegt AUSSERHALB des konfigurierten Schuljahres %s "
                 "(%s – %s). Es wird nichts zugeteilt — und zwar bei jedem Lauf, bis "
-                "config/school_year.yaml das laufende Schuljahr führt. Die Konten "
+                "die Ferienseite das laufende Schuljahr führt. Die Konten "
                 "behalten so lange ihre bisherigen Obergrenzen, und der "
                 "Jahreswechsel-Reset löst nicht aus (er hängt am Wechsel des "
-                "Config-Jahres). Vorgehen: docs/runbooks/schuljahreswechsel.md",
+                "Schuljahres). Vorgehen: docs/runbooks/schuljahreswechsel.md",
                 stichtag, cfg.schuljahr, cfg.beginn, cfg.ende,
             )
 

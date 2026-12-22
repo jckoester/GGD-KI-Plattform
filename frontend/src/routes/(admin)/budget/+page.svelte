@@ -288,14 +288,14 @@
                 {#if wochen}
                     <li>
                         Das Haushaltsjahr hat <strong>{wochen} Unterrichtswochen</strong>
-                        (nach <code>school_year.yaml</code>; September bis November geschätzt).
+                        (nach den Schuljahren auf der Ferienseite; September bis November geschätzt).
                         Ferienwochen bekommen keine Zuteilung — die Spalte „Max-Kosten im
                         Haushaltsjahr" ist, was die Beträge höchstens kosten.
                     </li>
                 {:else}
                     <li class="text-light-re dark:text-dark-re">
                         Die Zahl der Unterrichtswochen ist nicht ermittelbar —
-                        <code>school_year.yaml</code> prüfen. Ohne sie fehlt die Jahressumme.
+                        die Schuljahre auf der Ferienseite prüfen. Ohne sie fehlt die Jahressumme.
                     </li>
                 {/if}
                 <li>

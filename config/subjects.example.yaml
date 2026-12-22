@@ -29,8 +29,8 @@ untis_kein_unterricht:
   - PRÄS # Präsenzstunde / Vertretungsbereitschaft
   - ÖPR # Örtlicher Personalrat
   - SL # Erweiterte Schulleitung
-# aktuelles Schuljahr: Single Source of Truth ist config/school_year.yaml
-# (hier bewusst NICHT mehr gepflegt, um Doppelkonfig/Divergenz zu vermeiden).
+# aktuelles Schuljahr: steht in der Datenbank und wird auf der Ferienseite (/settings/holidays)
+# gepflegt (hier bewusst NICHT, um Doppelkonfig/Divergenz zu vermeiden).
 
 bildungsplan_default: # gilt für alle Fächer ohne eigene Fach-Edition (bildungsplan_suffix)
   bp_basis: BP2016BW # Prefix; zukunftsoffen für BP2030

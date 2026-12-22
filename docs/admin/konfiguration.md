@@ -59,10 +59,11 @@ Die betroffene Ablage funktioniert dann nicht; der übrige Betrieb läuft unver�
 
 ### Kalender anderer Schuljahre
 
-Neben dem laufenden Schuljahr liest die Plattform Jahresdateien wie `school_year_2027-28.yaml`
-für die Jahresverlaufspläne der Fachschaften — seit Stufe B ebenfalls über die Datenbank und
-die Ferienseite. Fehlt ein Schuljahr, zählen dessen Pläne nur Wochen. Ablauf zum Schuljahreswechsel:
-[Runbook Schuljahreswechsel](../runbooks/schuljahreswechsel.md).
+Vergangene und kommende Schuljahre stehen wie das laufende in der Datenbank und werden auf der
+Ferienseite (`/settings/holidays`) gepflegt. Die Jahresverlaufspläne der Fachschaften lesen ihren
+Kalender von dort; fehlt ein Schuljahr, zählen dessen Pläne nur Wochen. Jahresdateien wie
+`school_year_2027-28.yaml` werden nur einmal übernommen und danach nicht mehr gelesen. Ablauf zum
+Schuljahreswechsel: [Runbook Schuljahreswechsel](../runbooks/schuljahreswechsel.md).
 
 > **`subjects.yaml` braucht zusätzlich einen Seed-Lauf.** Der Neustart macht die Datei nur
 > für die Editionslogik wirksam; die Fächer-Tabelle der Datenbank füllt
@@ -611,8 +612,8 @@ roles:
     wochenbudget_eur: 0.31
 ```
 
-Die **Jahressumme** ist `wochenbudget_eur × Anzahl Unterrichtswochen` (aus
-`school_year.yaml`) — der Betrag, auf den sich die Schule festlegt. `/budget` zeigt ihn
+Die **Jahressumme** ist `wochenbudget_eur × Anzahl Unterrichtswochen` (aus den
+Schuljahren auf der Ferienseite) — der Betrag, auf den sich die Schule festlegt. `/budget` zeigt ihn
 beim Eintragen an; dort lassen sich die Beträge auch bearbeiten, ohne die Datei anzufassen.
 
 > ⚠️ **`max_budget_eur` + `budget_duration` wird nicht mehr gelesen.** Das war bis 08/2026
@@ -686,12 +687,12 @@ Steuert die **pädagogischen Leitplanken** im System-Prompt (zielgruppendifferen
   Sie steht im Code (`app/pedagogy/compose.py`), weil sie eine Tatsache der Plattform beschreibt und
   keine Haltung der Schule; keine Schule soll sie versehentlich streichen.
 - Seit 0.79 steht in **jedem** Chat zusätzlich eine Zeile mit dem heutigen Datum und allen
-  schulfreien Zeiten des Schuljahrs aus `config/school_year.yaml`: Ferien, Feiertage, unterrichtsfreie
+  schulfreien Zeiten des Schuljahrs von der Ferienseite: Ferien, Feiertage, unterrichtsfreie
   Tage. Gesetzliche Feiertage berechnet die Plattform zusätzlich selbst (Baden-Württemberg, wie beim
   Ferienimport), auch die in den Ferien. Die Zeile endet mit dem Satz, dass es **keine anderen**
-  schulfreien Tage gibt — ohne ihn erfand das Modell Feiertage. Er stimmt nur, wenn die Datei
-  vollständig ist: Tragen Sie auch bewegliche Ferientage, pädagogische Tage und schulinterne freie
-  Tage ein (Einstellungen → Ferienkalender). Das Datum richtet sich nach der Zeitzone des Servers
+  schulfreien Tage gibt — ohne ihn erfand das Modell Feiertage. Er stimmt nur, wenn das Schuljahr
+  vollständig eingetragen ist: Tragen Sie auch bewegliche Ferientage, pädagogische Tage und schulinterne freie
+  Tage ein (`/settings/holidays`). Das Datum richtet sich nach der Zeitzone des Servers
   (`TZ`, Vorgabe `Europe/Berlin`).
 - `student_augmentations` — sanfte Lernverhalten-Leitplanken (keine Komplettlösungen,
   sokratische Rückfragen …), **nur** für die Schüler-Behandlung. Pro Assistent über die

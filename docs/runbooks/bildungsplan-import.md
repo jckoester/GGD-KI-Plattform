@@ -110,8 +110,9 @@ Kennzeichen. Wer wissen will, was gerade gilt, schaut also stets in dieselbe Dat
 > ```
 
 > **Zum Schuljahr:** Ob eine Fassung *gilt*, entscheidet der Fahrplan zusammen mit dem
-> laufenden Schuljahr aus `config/school_year.yaml`. Eine Edition mit
-> `ab_schuljahr: "2026/27"` bleibt wirkungslos, solange dort noch `2025/26` steht.
+> laufenden Schuljahr von der Ferienseite. Eine Edition mit
+> `ab_schuljahr: "2026/27"` bleibt wirkungslos, solange dort 2026/27 nicht eingetragen ist oder
+> der Stichtag noch nicht erreicht ist.
 
 > **Seed nach Code-Änderung:** Wird ein `fach_code` in `subjects.yaml` ergänzt oder
 > geändert, die `subjects`-Tabelle neu seeden (`python scripts/seed_subjects.py`),
