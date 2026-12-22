@@ -8,6 +8,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 ### Neu
 
 - Kursstufe: Im zweiten Jahr führt „Schuljahr … ansehen“ im Planer zur Planung des ersten Jahres (lesen, kopieren). Das Archiv einer Gruppe lässt sich auf ein Schuljahr beschränken.
+- System-Status: Abschnitt „Schuljahr“ mit Checkliste zum Wechsel (Juni bis Oktober): Kalender, Unterrichtswochen, Wechsel im Montagslauf, Gruppen ohne Wochenmuster oder Termine, alte Jahresdateien. Als Problem zählen ein fehlendes laufendes Schuljahr, ab Juni ein fehlendes kommendes und ein ausstehender Wechsel im Montagslauf.
+- Planer: Hinweis, wenn der Kalender des kommenden Schuljahrs ab Juni noch fehlt.
 
 ### Behoben
 

@@ -13,10 +13,10 @@
     import SuccessBanner from "$lib/components/SuccessBanner.svelte";
     import WarningBanner from "$lib/components/WarningBanner.svelte";
     import { onMount } from "svelte";
-    import { Activity, HardDrive, PiggyBank, ReceiptText, Settings, ShieldCheck } from "@lucide/svelte";
+    import { Activity, CalendarClock, HardDrive, PiggyBank, ReceiptText, Settings, ShieldCheck } from "@lucide/svelte";
     import GuardrailZustand from "$lib/components/GuardrailZustand.svelte";
     import { getBetrieb } from "$lib/api.js";
-    import { buchungenText, dauer, gesamtstatus, groesse, TAKT, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
+    import { buchungenText, dauer, gesamtstatus, groesse, TAKT, WECHSEL, ZUSTAND, zeitpunkt } from "$lib/betrieb.js";
     import { betriebProbleme } from "$lib/stores/betriebAlerts.js";
     import { POSTEN_NAME, waechterText } from "$lib/haushaltsansatz.js";
     import { betrag } from "$lib/kostendiagramm.js";
@@ -82,6 +82,50 @@
             nicht. Fehlt darin etwas, steht es hier. Nach jedem Update diese Seite ansehen.
         </p>
     </section>
+
+    {#if (daten.schuljahr ?? []).length || daten.schuljahreswechsel}
+        {@const w = daten.schuljahreswechsel}
+        <section class="mb-8">
+            <h2 class="flex items-center gap-2 text-lg font-semibold mb-2 text-light-tx dark:text-dark-tx">
+                <CalendarClock class="w-5 h-5" /> Schuljahr{#if w}{` — Wechsel ${w.schuljahr}`}{/if}
+            </h2>
+            {#if (daten.schuljahr ?? []).length}
+                <ul class="text-sm text-light-tx dark:text-dark-tx space-y-2 mb-3">
+                    {#each daten.schuljahr as b (b.datei + b.art + b.name)}
+                        <li>
+                            <code>{b.datei}</code>: {b.art}{b.name ? ` — ${b.name}` : ""}.
+                            {b.folge}
+                            {#if b.zaehlt}<strong class="text-light-re dark:text-dark-re"> Zählt als Problem.</strong>{/if}
+                        </li>
+                    {/each}
+                </ul>
+            {/if}
+            {#if w}
+                <ul class="text-sm text-light-tx dark:text-dark-tx divide-y divide-light-ui-2 dark:divide-dark-ui-2">
+                    {#each w.punkte as p (p.schluessel)}
+                        <li class="py-2 flex items-start gap-3">
+                            <span
+                                class="inline-block shrink-0 w-20 text-center px-2 py-0.5 text-xs rounded border whitespace-nowrap {WECHSEL[p.zustand]?.klasse ?? ''}"
+                            >
+                                {WECHSEL[p.zustand]?.label ?? p.zustand}
+                            </span>
+                            <div>
+                                <div class="font-medium">{p.titel}</div>
+                                <div>{p.text}</div>
+                                <div class="text-xs text-light-tx-2 dark:text-dark-tx-2">
+                                    Runbook <code>{w.runbook}</code>, Abschnitt „{p.abschnitt}“
+                                </div>
+                            </div>
+                        </li>
+                    {/each}
+                </ul>
+                <p class="text-xs text-light-tx-2 dark:text-dark-tx-2 mt-2">
+                    Die Liste steht von Juni bis Ende Oktober. Was davon als Problem zählt, steht zusätzlich
+                    oben als Befund.
+                </p>
+            {/if}
+        </section>
+    {/if}
 
     {#if daten.speicher}
         {@const s = daten.speicher}

@@ -19,6 +19,14 @@ export const GUARDRAIL = {
   kein_bericht: { label: "kein Bericht", klasse: ZUSTAND.nie.klasse },
 };
 
+/** Zeile der Checkliste zum Schuljahreswechsel (Q, `app/betrieb/schuljahreswechsel.py`) → Marke. */
+export const WECHSEL = {
+  ok: { label: "erledigt", klasse: ZUSTAND.ok.klasse },
+  offen: { label: "offen", klasse: ZUSTAND.fehler.klasse },
+  pruefen: { label: "prüfen", klasse: ZUSTAND.ueberfaellig.klasse },
+  wartet: { label: "steht an", klasse: ZUSTAND.nie.klasse },
+};
+
 export const TAKT = {
   taeglich: "täglich",
   werktags: "werktags",
@@ -91,6 +99,9 @@ export function hinweis(betrieb) {
   const sicherheit = (betrieb.konfiguration ?? []).filter((b) => b.zaehlt).length;
   if (sicherheit === 1) teile.push("in der Konfiguration fehlt ein Sicherheitsauslöser oder ist nicht prüfbar");
   else if (sicherheit > 1) teile.push(`in der Konfiguration fehlen ${sicherheit} Sicherheitsauslöser oder sind nicht prüfbar`);
+  const jahr = (betrieb.schuljahr ?? []).filter((b) => b.zaehlt).length;
+  if (jahr === 1) teile.push("zum Schuljahr ist ein Punkt offen");
+  else if (jahr > 1) teile.push(`zum Schuljahr sind ${jahr} Punkte offen`);
   if (!teile.length) return null;
   const satz = teile.join(", und ");
   return `Betrieb: ${satz.charAt(0).toUpperCase()}${satz.slice(1)}.`;

@@ -89,6 +89,12 @@ export function archivPfad(groupId, einheit = null, schuljahr = null) {
     return teile.length ? `${basis}?${teile.join('&')}` : basis
 }
 
+/** Hinweis im Planer, wenn der Kalender des kommenden Schuljahrs fehlt (Q, F8; `OverviewRead.kalender_fehlt`). */
+export function kalenderFehltText(schuljahr) {
+    return `Der Kalender für ${schuljahr} ist noch nicht eingetragen. Termine für das neue Schuljahr `
+        + 'kannst du erzeugen, sobald die Schule ihn angelegt hat.'
+}
+
 /** Der Stundenentwurf öffnet sich im Lesezustand — er liegt unter dem Planer der Gruppe. */
 export function stundenPfad(gruppe, stundeId) {
     const slug = gruppe?.fach?.slug ?? '_'

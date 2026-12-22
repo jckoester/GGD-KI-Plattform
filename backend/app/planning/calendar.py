@@ -244,6 +244,23 @@ def kalender_fuer(schuljahr: str) -> SchoolYearConfig | None:
     return alle("schuljahr").get(schuljahr)  # type: ignore[return-value]
 
 
+#: Ab diesem Monat im letzten Halbjahr gilt ein fehlendes kommendes Schuljahr als Lücke (Q).
+KOMMEND_AB_MONAT = 6
+
+
+def kommendes_fehlt(cfg: SchoolYearConfig, heute: date | None = None) -> str | None:
+    """Das kommende Schuljahr, wenn sein Kalender fehlt und das laufende in seine letzten Monate geht.
+
+    Ab Juni (Q, F6/F8): Der Planer weist darauf hin, die Status-Seite zählt es als Problem. Ab dem
+    Stichtag bleibt ohne Kalender das alte Jahr laufend (F12), und die Antwort gilt weiter.
+    """
+    heute = heute or _heute()
+    kommend = naechstes_schuljahr(cfg.schuljahr)
+    if heute < date(cfg.beginn.year + 1, KOMMEND_AB_MONAT, 1) or kommend in alle("schuljahr"):
+        return None
+    return kommend
+
+
 def schuljahr_eines_tages(d: date) -> str:
     """Das Schuljahr, zu dem ein Tag gehört — etwa für die Termine eines Vorjahrs (Q, Schritt 2).
 

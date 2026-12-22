@@ -3,17 +3,24 @@
 Nur lesend; die Bewertung steht in `app/betrieb/zustand.py`. Die letzten Zeilen der Ausgabe
 gehen mit hinaus — sie stammen aus den eigenen Skripten und nennen Zählungen, keine Inhalte.
 """
+import logging
 from dataclasses import asdict
-from datetime import datetime
+from datetime import date, datetime
 
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.dependencies import require_role
 from app.auth.jwt import JwtPayload
+from app.betrieb import schuljahreswechsel
 from app.betrieb.konfiguration import befunde as konfiguration_befunde, zaehlende
 from app.betrieb.zustand import aktuell
 from app.config import settings
+from app.core.befund import Befund
+from app.db.session import get_db
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/betrieb", tags=["admin-betrieb"])
 
@@ -88,6 +95,22 @@ class KonfigBefundRead(BaseModel):
     zaehlt: bool
 
 
+class WechselPunktRead(BaseModel):
+    schluessel: str
+    titel: str
+    zustand: str
+    text: str
+    abschnitt: str
+
+
+class WechselRead(BaseModel):
+    """Checkliste zum Schuljahreswechsel (Q, F7), von Juni bis Ende Oktober."""
+
+    schuljahr: str
+    runbook: str
+    punkte: list[WechselPunktRead]
+
+
 class BetriebRead(BaseModel):
     in_ordnung: bool
     probleme: int
@@ -98,15 +121,32 @@ class BetriebRead(BaseModel):
     budget: BudgetRead | None = None
     buchungen: BuchungenRead | None = None
     konfiguration: list[KonfigBefundRead] = []
+    # Befunde zum Schuljahr (Q, F6): fehlendes Jahr, Wechsel im Montagslauf ausstehend.
+    schuljahr: list[KonfigBefundRead] = []
+    schuljahreswechsel: WechselRead | None = None
+
+
+def _befund(b: Befund) -> KonfigBefundRead:
+    return KonfigBefundRead(datei=b.datei, art=b.art, name=b.name, folge=b.folge, zaehlt=b.zaehlt)
 
 
 @router.get("", response_model=BetriebRead)
-async def betrieb(_: JwtPayload = Depends(require_role("admin"))) -> BetriebRead:
+async def betrieb(
+    _: JwtPayload = Depends(require_role("admin")),
+    db: AsyncSession = Depends(get_db),
+) -> BetriebRead:
     z = aktuell()
     s = z.speicher
     kon = konfiguration_befunde()
-    # F6: Konfigurationsprobleme zählen nur, wenn sie ein Sicherheitsauslöser sind.
-    probleme = z.anzahl_probleme + len(zaehlende(kon))
+    try:
+        jahr, wechsel = await schuljahreswechsel.erheben(db, date.today())
+    except Exception as fehler:  # noqa: BLE001 — die Status-Seite bleibt benutzbar
+        logger.warning("Prüfung des Schuljahrs nicht möglich: %s", fehler)
+        jahr, wechsel = [Befund(datei="schuljahr", art="nicht prüfbar", name="",
+                                folge=f"Die Prüfung ist fehlgeschlagen: {fehler}")], None
+    # F6: Konfigurationsprobleme zählen nur, wenn sie ein Sicherheitsauslöser sind; die zum
+    # Schuljahr (Q), wenn ohne sie Budget oder Termine ausbleiben.
+    probleme = z.anzahl_probleme + len(zaehlende(kon)) + len(zaehlende(jahr))
     return BetriebRead(
         in_ordnung=probleme == 0,
         probleme=probleme,
@@ -119,8 +159,12 @@ async def betrieb(_: JwtPayload = Depends(require_role("admin"))) -> BetriebRead
         guardrail=GuardrailRead(**asdict(z.guardrail)) if z.guardrail else None,
         budget=_budget(z.budget),
         buchungen=BuchungenRead(**asdict(z.buchungen)) if z.buchungen else None,
-        konfiguration=[KonfigBefundRead(datei=b.datei, art=b.art, name=b.name, folge=b.folge,
-                                        zaehlt=b.zaehlt) for b in kon],
+        konfiguration=[_befund(b) for b in kon],
+        schuljahr=[_befund(b) for b in jahr],
+        schuljahreswechsel=WechselRead(
+            schuljahr=wechsel.schuljahr, runbook=wechsel.runbook,
+            punkte=[WechselPunktRead(**asdict(p)) for p in wechsel.punkte],
+        ) if wechsel else None,
     )
 
 

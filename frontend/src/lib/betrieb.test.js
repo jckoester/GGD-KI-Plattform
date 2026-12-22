@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dauer, gesamtstatus, groesse, GUARDRAIL, hinweis, TAKT, ZUSTAND } from "./betrieb.js";
+import { dauer, gesamtstatus, groesse, GUARDRAIL, hinweis, TAKT, WECHSEL, ZUSTAND } from "./betrieb.js";
 
 describe("betrieb", () => {
   it("kennt alle Zustände und Takte des Backends", () => {
@@ -48,6 +48,15 @@ describe("betrieb", () => {
     expect(hinweis({ in_ordnung: true, laeufe: [], konfiguration: [{ zaehlt: false }] })).toBeNull();
     expect(hinweis({ in_ordnung: false, laeufe: [], buchungen: { anzahl: 1 } }))
       .toBe("Betrieb: Eine Buchung von Systemkosten ging verloren.");
+    // Q: Befunde zum Schuljahr, nur die zählenden.
+    expect(hinweis({ in_ordnung: false, laeufe: [], schuljahr: [{ zaehlt: true }, { zaehlt: false }] }))
+      .toBe("Betrieb: Zum Schuljahr ist ein Punkt offen.");
+    expect(hinweis({ in_ordnung: false, laeufe: [], schuljahr: [{ zaehlt: true }, { zaehlt: true }] }))
+      .toBe("Betrieb: Zum Schuljahr sind 2 Punkte offen.");
+  });
+
+  it("jede Marke der Checkliste zum Schuljahreswechsel hat ein Wort", () => {
+    for (const z of ["ok", "offen", "pruefen", "wartet"]) expect(WECHSEL[z].label).toBeTruthy();
   });
 
   it("ein Gesamtstatus für die ganze Seite", () => {

@@ -451,6 +451,8 @@ class OverviewRead(BaseModel):
     schuljahr: str
     # Das letzte frühere Schuljahr mit Terminen der Gruppe (Kursstufe, Q) — sonst None.
     vorjahr: Optional[str] = None
+    # Das kommende Schuljahr, wenn sein Kalender ab Juni noch fehlt (Q, F8) — sonst None.
+    kalender_fehlt: Optional[str] = None
     beginn: date
     ende: date
     halbjahreswechsel: date

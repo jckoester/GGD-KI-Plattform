@@ -47,7 +47,7 @@ from app.db.models import (
 from app.db.session import get_db
 from app.groups.aktualitaet import gruppen_mit_beleg, ist_aktuell
 from app.groups.jahrgang import jahrgang_aus
-from app.planning.calendar import ab_schultage, load_school_year, schuljahr_eines_tages
+from app.planning.calendar import ab_schultage, kommendes_fehlt, load_school_year, schuljahr_eines_tages
 from app.planning.curriculum_resolver import resolve_group_curricula
 from app.planning.material_edges import synchronisiere_materialkanten
 from app.planning.schuljahr_fenster import im_schuljahr
@@ -323,6 +323,7 @@ async def get_overview(
         balance=balance,
         schuljahr=cfg.schuljahr,
         vorjahr=vorjahr,
+        kalender_fehlt=kommendes_fehlt(cfg),
         beginn=cfg.beginn,
         ende=cfg.ende,
         halbjahreswechsel=cfg.halbjahreswechsel,

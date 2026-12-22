@@ -29,6 +29,7 @@
   import SubjectIcon from '$lib/components/SubjectIcon.svelte'
   import ErrorBanner from '$lib/components/ErrorBanner.svelte'
   import WarningBanner from '$lib/components/WarningBanner.svelte'
+  import InfoBanner from '$lib/components/InfoBanner.svelte'
   import { ersetztHinweis } from '$lib/curriculum.js'
   import StufenHinweis from '$lib/components/StufenHinweis.svelte'
   import TimetableSyncButton from '$lib/components/TimetableSyncButton.svelte'
@@ -48,7 +49,7 @@
   import { getSyncStatus } from '$lib/api.js'
   import GruppeBeendenDialog from '$lib/components/GruppeBeendenDialog.svelte'
   import { planerHinweise } from '$lib/gruppe_ende.js'
-  import { archivPfad, datumKurz } from '$lib/planung_archiv.js'
+  import { archivPfad, datumKurz, kalenderFehltText } from '$lib/planung_archiv.js'
   import { umhaengeErgebnis } from '$lib/jahresraster.js'
   // Einheitenansicht (0.42.3): Einheiten mit Stunden, auch ohne Termin — etwa Kopien.
   import { getGruppenAbsprachen, getGruppenInhalt, getPreferences, patchPreferences } from '$lib/api.js'
@@ -853,6 +854,13 @@
 <div class="px-6 pt-4">
   <StufenHinweis eintrag="planner" />
 </div>
+
+<!-- Schuljahreswechsel (Q, F8): Termine des neuen Jahres hängen am Kalender, den die Schule einträgt. -->
+{#if overview?.kalender_fehlt}
+  <div class="px-4 pt-2">
+    <InfoBanner message={kalenderFehltText(overview.kalender_fehlt)} />
+  </div>
+{/if}
 
 <!-- Halbjahreswechsel (BT): neu erzeugen bzw. beenden — aus dem letzten Abgleich -->
 {#if halbjahrHinweise.neuErzeugen}

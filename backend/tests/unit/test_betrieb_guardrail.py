@@ -107,7 +107,13 @@ def test_endpunkt_liefert_den_filter(tmp_path, monkeypatch):
     async def admin():
         return JwtPayload(sub="p", roles=["admin"], grade=None, jti="j", iat=1, exp=9999999999)
 
+    async def keine_db():
+        yield None
+
+    from app.db.session import get_db
+
     app.dependency_overrides[get_current_user] = admin
+    app.dependency_overrides[get_db] = keine_db
     daten = TestClient(app).get("/betrieb").json()
     assert daten["guardrail"]["zustand"] == "veraltet"
     assert daten["probleme"] >= 1 and daten["in_ordnung"] is False

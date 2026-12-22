@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import {
     ansichtAusEinstellungen, anzahl, archivPfad, datumKurz, einheitenMitOhne, gewaehlteEinheit, klassenKurz,
     menueBeschriftung, menueGruppen, mitBeschriftung, OHNE_EINHEIT, plannerPfad, stundenPfad,
+    kalenderFehltText,
     EINHEITEN, JAHR, ohneTermin, stundenOhneTermin, planerAnsichtPfad, planungsAnsichtAusAdresse, planungsAnsichtAusEinstellungen,
 } from './planung_archiv.js'
 
@@ -68,6 +69,19 @@ describe('Pfade', () => {
         expect(archivPfad(7, null, '2026/27')).toBe('/planning/archive/7?schuljahr=2026%2F27')
         expect(archivPfad(7, 'abc', '2026/27')).toBe('/planning/archive/7?schuljahr=2026%2F27&einheit=abc')
         expect(stundenPfad(g, 'abc')).toBe('/subjects/chemie/groups/7/planner/lessons/abc')
+    })
+})
+
+describe('Kalender des kommenden Schuljahrs (Q, F8)', () => {
+    it('nennt das Jahr und duzt', () => {
+        const t = kalenderFehltText('2027/28')
+        expect(t).toContain('Kalender für 2027/28')
+        expect(t).toContain('kannst du erzeugen')
+    })
+    it('der Planer zeigt den Hinweis aus der Übersicht', () => {
+        const planer = quelle('routes/(app)/subjects/[slug]/groups/[id]/planner/+page.svelte')
+        expect(planer).toContain('overview?.kalender_fehlt')
+        expect(planer).toContain('kalenderFehltText(overview.kalender_fehlt)')
     })
 })
 

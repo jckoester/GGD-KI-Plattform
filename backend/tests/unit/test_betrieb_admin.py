@@ -10,6 +10,7 @@ from app.auth.dependencies import get_current_user
 from app.auth.jwt import JwtPayload
 from app.betrieb.laeufe import LAEUFE, schreibe_status
 from app.config import settings
+from app.db.session import get_db
 
 
 def _client(rollen: list[str]) -> TestClient:
@@ -19,7 +20,12 @@ def _client(rollen: list[str]) -> TestClient:
     async def nutzer():
         return JwtPayload(sub="p", roles=rollen, grade=None, jti="j", iat=1, exp=9999999999)
 
+    async def keine_db():
+        yield None
+
     app.dependency_overrides[get_current_user] = nutzer
+    # Unit-Test ohne Datenbank; die Prüfung des Schuljahrs wird je Test ersetzt (Q, Schritt 4).
+    app.dependency_overrides[get_db] = keine_db
     return TestClient(app)
 
 
@@ -63,3 +69,44 @@ def test_verlorene_buchungen(status):
     daten = _client(["admin"]).get("/betrieb").json()
     assert daten["buchungen"]["anzahl"] == 1 and daten["buchungen"]["betrag_usd"] == pytest.approx(0.0005)
     assert daten["probleme"] == vorher + 1
+
+
+def test_befunde_zum_schuljahr_zaehlen(status, monkeypatch):
+    """Q, F6/F7: zählende Befunde zum Schuljahr erhöhen die Problemzahl, die Checkliste geht mit."""
+    from app.betrieb import schuljahreswechsel as sw
+    from app.core.befund import Befund
+
+    async def ohne(db, heute):
+        return [], None
+
+    monkeypatch.setattr(sw, "erheben", ohne)
+    vorher = _client(["admin"]).get("/betrieb").json()
+    assert vorher["schuljahr"] == [] and vorher["schuljahreswechsel"] is None
+
+    async def mit(db, heute):
+        return (
+            [Befund(datei="weekly_budget_accrual", art="Wechsel ausstehend", name="2027/28",
+                    folge="…", zaehlt=True),
+             Befund(datei="schuljahr", art="fehlt", name="2028/29", folge="…")],
+            sw.Checkliste(schuljahr="2027/28", runbook=sw.RUNBOOK,
+                          punkte=[sw.Punkt("kalender", "Kalender 2027/28", "ok", "…", "1.")]),
+        )
+
+    monkeypatch.setattr(sw, "erheben", mit)
+    daten = _client(["admin"]).get("/betrieb").json()
+    assert daten["probleme"] == vorher["probleme"] + 1
+    assert [b["art"] for b in daten["schuljahr"]] == ["Wechsel ausstehend", "fehlt"]
+    assert daten["schuljahreswechsel"]["punkte"][0]["schluessel"] == "kalender"
+
+
+def test_kaputte_pruefung_des_schuljahrs_leert_die_seite_nicht(status, monkeypatch):
+    from app.betrieb import schuljahreswechsel as sw
+
+    async def kaputt(db, heute):
+        raise RuntimeError("Boom")
+
+    monkeypatch.setattr(sw, "erheben", kaputt)
+    antwort = _client(["admin"]).get("/betrieb")
+    assert antwort.status_code == 200
+    [b] = antwort.json()["schuljahr"]
+    assert b["art"] == "nicht prüfbar" and b["zaehlt"] is False
