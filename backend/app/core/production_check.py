@@ -154,8 +154,20 @@ def pruefe_produktion(
 
     # ── Schuljahr ────────────────────────────────────────────────────────────
     if schuljahr is not None:
+        from app.planning.calendar import in_den_sommerferien
+
         stichtag = heute or date.today()
-        if stichtag < schuljahr.beginn or stichtag > schuljahr.ende:
+        if (stichtag < schuljahr.beginn or stichtag > schuljahr.ende) and in_den_sommerferien(
+            schuljahr, stichtag
+        ):
+            # Sommer zwischen zwei Schuljahren (Q): Normalbetrieb, nur ein Hinweis.
+            befunde.append(Befund(
+                INFO,
+                f"Sommerferien: Heute ({stichtag}) liegt außerhalb des Schuljahres "
+                f"{schuljahr.schuljahr} ({schuljahr.beginn} – {schuljahr.ende}). Bis zum "
+                f"ersten Schultag teilt der wöchentliche Zuteilungslauf nichts zu.",
+            ))
+        elif stichtag < schuljahr.beginn or stichtag > schuljahr.ende:
             befunde.append(Befund(
                 ERROR,
                 f"Heute ({stichtag}) liegt außerhalb des konfigurierten Schuljahres "

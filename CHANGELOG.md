@@ -24,6 +24,8 @@ Alle nennenswerten Änderungen an der GGD-KI-Plattform. Versionierung nach
 - Beim Nachrücken nach einem Ausfall springt der Inhalt nicht mehr ins nächste Schuljahr.
 - Budget zum Schuljahreswechsel: Kommt der erste Montagslauf erst nach Schulbeginn, bleibt der Verbrauch seit Schulbeginn erhalten (aus den SpendLogs von LiteLLM, mindestens die Kosten der Nachrichten), und die versäumten Wochen werden nachgebucht. Ein schon verbrauchter Zuschlag gilt nicht mehr als frei.
 - Budget und Ferienimport verwiesen bei fehlenden Unterrichtswochen oder Halbjahreswechsel noch auf `school_year.yaml` statt auf die Ferienseite.
+- Die Sommerferien zwischen zwei Schuljahren gelten im Montagslauf und in `check_production.py` nicht mehr als Fehler, nur als Hinweis. Ein Fehler bleibt es, wenn nach dem Stichtag das neue Schuljahr fehlt.
+- Ein Probelauf des Montagslaufs mit `--stichtag` rechnet mit dem Schuljahr dieses Tages statt mit dem von heute.
 - Der Jahrgang eines Kurses mit Abiturjahrgang im Namen (etwa „abi28“) wechselt mit dem Schuljahr, auch wenn er von Hand eingetragen war. Auf „Unterricht“ steht er dann als Angabe statt als Eingabefeld.
 
 ## [0.94.0] – 2026-12-19

@@ -204,7 +204,7 @@ async def test_stichtag_ausserhalb_des_schuljahres_wird_benannt():
     zuteilung = await plane(
         _FakeDb(), "p",
         wochenbetrag_usd=1.0, aktuelle_grenze_usd=5.0, verbrauch_usd=0.0,
-        stichtag=date(2026, 8, 30),          # davor — die Config führt noch das Vorjahr
+        stichtag=date(2027, 8, 30),          # nach dem Stichtag 2027 — das neue Jahr fehlt
         cfg=cfg,
     )
 
@@ -224,11 +224,27 @@ async def test_nach_dem_schuljahresende_ebenso():
     zuteilung = await plane(
         _FakeDb(), "p",
         wochenbetrag_usd=1.0, aktuelle_grenze_usd=5.0, verbrauch_usd=0.0,
-        stichtag=date(2026, 11, 2),          # nach dem Ende
+        stichtag=date(2027, 11, 2),          # nach dem Ende und nach dem Stichtag 2027
         cfg=_schuljahr(),
     )
 
     assert "außerhalb des Schuljahres" in zuteilung.grund
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("tag", [date(2026, 8, 30), date(2026, 11, 2), date(2027, 7, 31)])
+async def test_sommerferien_sind_kein_fehler(tag):
+    """Vor dem ersten Schultag und nach dem letzten bis zum Stichtag des Folgejahrs: Sommer (Q)."""
+    from app.budget.accrual import plane
+
+    zuteilung = await plane(
+        _FakeDb(), "p",
+        wochenbetrag_usd=1.0, aktuelle_grenze_usd=5.0, verbrauch_usd=0.0,
+        stichtag=tag, cfg=_schuljahr(),      # 2026/27, 14.09. – 16.10.2026
+    )
+
+    assert not zuteilung.zu_tun
+    assert zuteilung.grund.startswith("Sommerferien") and "2026/27" in zuteilung.grund
 
 
 @pytest.mark.asyncio
@@ -397,7 +413,7 @@ async def test_fehler_bei_einer_nutzerin_stoppt_den_lauf_nicht():
     with patch("scripts.weekly_budget_accrual.AsyncSessionLocal", return_value=cm), \
          patch("scripts.weekly_budget_accrual.get_current_rate", new=AsyncMock(return_value=1.1)), \
          patch("scripts.weekly_budget_accrual.get_budget_for", return_value=0.05), \
-         patch("scripts.weekly_budget_accrual.load_school_year", return_value=_schuljahr()), \
+         patch("scripts.weekly_budget_accrual.laufendes_schuljahr", return_value=_schuljahr()), \
          patch("scripts.weekly_budget_accrual.LiteLLMClient", return_value=client):
         await run(dry_run=False, stichtag=date(2026, 9, 15), pseudonym_filter=None)
 
@@ -422,7 +438,7 @@ async def test_dry_run_schreibt_nichts():
     with patch("scripts.weekly_budget_accrual.AsyncSessionLocal", return_value=cm), \
          patch("scripts.weekly_budget_accrual.get_current_rate", new=AsyncMock(return_value=1.1)), \
          patch("scripts.weekly_budget_accrual.get_budget_for", return_value=0.05), \
-         patch("scripts.weekly_budget_accrual.load_school_year", return_value=_schuljahr()), \
+         patch("scripts.weekly_budget_accrual.laufendes_schuljahr", return_value=_schuljahr()), \
          patch("scripts.weekly_budget_accrual.LiteLLMClient", return_value=client):
         await run(dry_run=True, stichtag=date(2026, 9, 15), pseudonym_filter=None)
 
@@ -512,7 +528,7 @@ async def test_lauf_nullt_den_verbrauch_nur_beim_jahreswechsel():
             AsyncSessionLocal=lambda: cm,
             get_current_rate=AsyncMock(return_value=1.0),
             get_budget_for=lambda *a, **k: 1.0,
-            load_school_year=lambda: _schuljahr(),
+            laufendes_schuljahr=lambda *_: _schuljahr(),
             LiteLLMClient=lambda: client,
             plane=AsyncMock(return_value=zuteilung),
         )
@@ -775,7 +791,7 @@ async def test_lauf_setzt_den_verbrauch_auf_den_startwert():
         AsyncSessionLocal=lambda: cm,
         get_current_rate=AsyncMock(return_value=1.0),
         get_budget_for=lambda *a, **k: 1.0,
-        load_school_year=lambda: _schuljahr(),
+        laufendes_schuljahr=lambda *_: _schuljahr(),
         LiteLLMClient=lambda: client,
         plane=plane,
         zurueckgestellte=AsyncMock(return_value=["p1"]),

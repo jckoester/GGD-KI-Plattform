@@ -125,3 +125,14 @@ def test_planer_hinweis_kalender_fehlt_ab_juni(monkeypatch):
     assert kal.kommendes_fehlt(J26, date(2027, 9, 1)) == "2027/28"  # ab dem Stichtag bleibt 2026/27 laufend
     monkeypatch.setattr(kal, "alle", lambda familie: {"2026/27": J26, "2027/28": J27})
     assert kal.kommendes_fehlt(J26, date(2027, 6, 1)) is None
+
+
+def test_sommerferien_zwischen_zwei_jahren():
+    """Q: Sommer ist kein Fehler — außer der Stichtag des Folgejahrs ist vorbei und es gilt noch das alte."""
+    from app.planning.calendar import in_den_sommerferien
+
+    assert in_den_sommerferien(J26, date(2026, 8, 20))          # nach dem Stichtag, vor Schulbeginn
+    assert in_den_sommerferien(J26, date(2027, 7, 31))          # nach dem letzten Schultag
+    assert not in_den_sommerferien(J26, date(2027, 8, 1))       # Stichtag 2027: 2027/28 fehlt
+    assert not in_den_sommerferien(J26, date(2026, 12, 22))     # mitten im Jahr
+    assert in_den_sommerferien(J26, date(2027, 8, 10), "08-15")  # späterer Stichtag

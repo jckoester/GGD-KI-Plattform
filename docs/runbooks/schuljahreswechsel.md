@@ -185,10 +185,11 @@ Nicht auf den Montag warten, sondern trocken vorab:
 docker compose exec backend python scripts/weekly_budget_accrual.py --dry-run
 ```
 
-In den Sommerferien steht dort „Stichtag außerhalb des Schuljahres …“ samt Warnung im Log: Der Tag
-liegt zwischen letztem Schultag und erstem Schultag des neuen Jahres. Das ist vor dem ersten
-Schultag richtig so, solange das genannte Schuljahr das neue ist. Ab der ersten Unterrichtswoche
-erwartet: für jedes Konto eine Zeile mit
+In den Sommerferien steht dort „Sommerferien (Schuljahr …)“, im Log ein Hinweis: Vor dem ersten
+Schultag wird nichts zugeteilt, und das ist richtig so. Nach dem Stichtag muss dort das neue
+Schuljahr stehen. Den ersten Montag mit Unterricht spielt `--stichtag 2027-09-13` (zusammen mit
+`--dry-run`) schon in den Ferien durch; der Lauf rechnet dann mit dem Schuljahr dieses Tages. Ab
+der ersten Unterrichtswoche erwartet: für jedes Konto eine Zeile mit
 `⟲ Schuljahreswechsel, Verbrauch alt → neu` und der neuen Grenze.
 
 **Ein später erster Lauf zählt wie ein pünktlicher.** Fällt der Montagslauf aus oder kommt er
@@ -263,7 +264,8 @@ Auf `/budget` sollte die Hochrechnung neu beginnen und als **unsicher** gekennze
 | Nutzer:innen ohne Budget | Die alte Monatsdatei `budget_tiers.yaml` wurde nicht übernommen (`max_budget_eur`) | Stufen auf `/budget` neu eintragen; der Befund steht auf der Status-Seite |
 | Befund „Wechsel ausstehend“ | Der Montagslauf lief nicht oder scheiterte | Unter „Automatische Läufe“ nachsehen und den Lauf von Hand starten; er holt Verbrauch und versäumte Wochen nach (Schritt 9) |
 | Verbrauch nicht zurückgesetzt | Erster Lauf lief noch mit dem alten Schuljahr | Schuljahr auf der Ferienseite korrigieren; der nächste Lauf erkennt den Wechsel dann |
-| „Stichtag außerhalb des Schuljahres" oder „keine Unterrichtswoche" bei allen | Sommerferien oder Ferien im Schuljahr | Kein Fehler — vor dem ersten Schultag erwartet. **Aber prüfen, welches Schuljahr die Meldung nennt:** Ist es nach dem Stichtag noch das alte, fehlt das neue auf der Ferienseite, und der Lauf findet *nie* eine Unterrichtswoche; die Status-Seite zeigt dann „fehlt“ |
+| „Sommerferien" oder „keine Unterrichtswoche" bei allen | Sommer zwischen zwei Schuljahren oder Ferien im Schuljahr | Kein Fehler. Nach dem Stichtag muss die Meldung das neue Schuljahr nennen |
+| „Stichtag außerhalb des Schuljahres" mit Warnung im Log, `check_production.py` meldet einen Fehler | Der Stichtag ist vorbei, das neue Schuljahr fehlt auf der Ferienseite; der Lauf findet *nie* eine Unterrichtswoche | Schuljahr eintragen (Schritt 1); die Status-Seite zeigt den Befund „fehlt“ |
 | Ferienimport: „Die Quelle kennt kein Schuljahr …" | Das neue Jahr ist in der Stundenplanquelle noch nicht veröffentlicht | Warten oder Grenzen von Hand eintragen, Ferien später ergänzen (Schritt 1) |
 | Stunden des alten Jahres noch in Planung und Chat | Bausteine ohne Ablaufdatum aus der Zeit vor 04.09.2026 | `ablauf_nachziehen.py` (Schritt 4); der nächste nächtliche Lauf archiviert sie |
 | Neue Fassung eines Fachs fehlt in Suche und Chat | Seit dem Stichtag lief kein Bildungsplan-Import | Import ausführen (Schritt 8) |

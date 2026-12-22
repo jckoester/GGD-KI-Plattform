@@ -58,7 +58,12 @@ from app.core.betreiber_konfiguration import mit_konfiguration
 from app.db.models import BudgetAccrual, PseudonymAudit
 from app.db.session import AsyncSessionLocal
 from app.litellm.client import LiteLLMClient
-from app.planning.calendar import load_school_year
+from app.planning.calendar import (
+    in_den_sommerferien,
+    laufendes_schuljahr,
+    load_school_year,
+    stichtag_einstellung,
+)
 
 logging.basicConfig(
     level=logging.INFO,
@@ -69,7 +74,10 @@ logger = logging.getLogger(__name__)
 
 async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
               neuaufbau: bool = False) -> None:
-    cfg = load_school_year()
+    # Das Schuljahr des Stichtags, nicht das von heute (Q, Schritt 7): Ein Probelauf mit
+    # `--stichtag` im kommenden Jahr rechnete sonst mit dem laufenden Kalender und meldete
+    # „außerhalb“, obwohl das neue Jahr eingetragen ist. Ohne `--stichtag` dasselbe wie bisher.
+    cfg = laufendes_schuljahr(stichtag)
     counters: dict[str, int] = defaultdict(int)
     # Offene Guthaben je Topf (Grenze − Verbrauch nach diesem Lauf) für den Wächter.
     offen_usd: dict[str, float] = defaultdict(float)
@@ -92,7 +100,17 @@ async def run(*, dry_run: bool, stichtag: date, pseudonym_filter: str | None,
 
         # Einmal je Lauf, nicht je Nutzer:in: Bei sieben Konten wären es sieben gleiche
         # Zeilen, und die Warnung ginge in der eigenen Wiederholung unter.
-        if stichtag < cfg.beginn or stichtag > cfg.ende:
+        if (stichtag < cfg.beginn or stichtag > cfg.ende) and in_den_sommerferien(
+            cfg, stichtag, stichtag_einstellung()
+        ):
+            # Sommer zwischen zwei Schuljahren (Q): Normalbetrieb, nur ein Hinweis.
+            logger.info(
+                "Sommerferien: Der Stichtag %s liegt außerhalb des Schuljahres %s (%s – %s). "
+                "Bis zum ersten Schultag wird nichts zugeteilt; die Konten behalten ihre "
+                "Grenzen.",
+                stichtag, cfg.schuljahr, cfg.beginn, cfg.ende,
+            )
+        elif stichtag < cfg.beginn or stichtag > cfg.ende:
             logger.warning(
                 "Der Stichtag %s liegt AUSSERHALB des konfigurierten Schuljahres %s "
                 "(%s – %s). Es wird nichts zugeteilt — und zwar bei jedem Lauf, bis "

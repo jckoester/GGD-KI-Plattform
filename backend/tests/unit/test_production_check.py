@@ -208,6 +208,14 @@ def test_schuljahr_abgelaufen():
     assert "außerhalb des konfigurierten Schuljahres" in _texte(befunde, ERROR)
 
 
+def test_sommerferien_sind_nur_ein_hinweis():
+    """Q: Vor dem ersten Schultag und nach dem letzten bis zum Stichtag — Normalbetrieb."""
+    for heute in (date(2026, 8, 20), date(2027, 7, 30)):
+        befunde = pruefe_produktion(_settings(), _auth(), _schuljahr(), heute=heute)
+        assert _texte(befunde, ERROR) == "", _texte(befunde)
+        assert _texte(befunde, INFO).startswith("Sommerferien"), _texte(befunde)
+
+
 def test_ferien_im_laufenden_schuljahr_sind_kein_befund():
     """Nur außerhalb des Schuljahres ist ein Fehler — Ferien sind Normalbetrieb."""
     befunde = pruefe_produktion(

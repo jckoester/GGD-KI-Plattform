@@ -186,9 +186,28 @@ def laufendes_schuljahr(heute: date | None = None) -> SchoolYearConfig:
             "Das Schuljahr ist nicht eingerichtet. Auf der Ferienseite (/settings/holidays) den "
             "Kalender holen oder anlegen."
         )
+    return _laufendes_aus(kalender, stichtag_einstellung(), heute or _heute())
+
+
+def stichtag_einstellung() -> str:
+    """Der Stichtag als MM-TT von der Ferienseite, Vorgabe 08-01."""
     einstellung = wert("school_year")
-    stichtag = einstellung.stichtag if einstellung is not None else "08-01"  # type: ignore[attr-defined]
-    return _laufendes_aus(kalender, stichtag, heute or _heute())
+    return einstellung.stichtag if einstellung is not None else "08-01"  # type: ignore[attr-defined]
+
+
+def in_den_sommerferien(cfg: SchoolYearConfig, heute: date, stichtag: str = "08-01") -> bool:
+    """Ob `heute` außerhalb von `cfg` liegt, weil Sommer ist — und nicht, weil ein Jahr fehlt (Q).
+
+    Zwei Lagen sind normal: nach dem Stichtag vor dem ersten Schultag von `cfg`, und nach dem
+    letzten Schultag von `cfg` vor dem Stichtag des Folgejahrs. Liegt dieser Stichtag zurück und
+    gilt `cfg` noch, fehlt das neue Jahr: kein Sommer, sondern ein Fehler.
+    """
+    if heute < cfg.beginn:
+        return True
+    if heute > cfg.ende:
+        monat, tag = (int(teil) for teil in stichtag.split("-"))
+        return heute < date(cfg.beginn.year + 1, monat, tag)
+    return False
 
 
 def _laufendes_aus(kalender: list[SchoolYearConfig], stichtag: str, heute: date) -> SchoolYearConfig:
